@@ -16,7 +16,7 @@ import {YesNo} from 'form/models/yesNo';
 import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {
   buildSystemGeneratedCaseDocumentUrl,
-  getSystemGeneratedCaseDocumentIdByType,
+  getLatestSystemGeneratedCaseDocumentIdByType,
 } from 'models/document/systemGeneratedCaseDocuments';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';
@@ -145,13 +145,18 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
       break;
     }
     case 'VIEW_DECISION_RECONSIDERATION': {
-      const decisionDocumentId = getSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.DECISION_MADE_ON_APPLICATIONS)
-        || getSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.SDO_ORDER);
-      redirectUrl = buildSystemGeneratedCaseDocumentUrl(
-        claimId,
-        decisionDocumentId,
-        CASE_DOCUMENT_VIEW_URL,
-      ) ?? missingDocumentDashboardUrl(claimId, claim.isClaimant());
+      const documentId = getRouteParam(req, 'documentId');
+      if (documentId && documentId !== 'awaiting-translation') {
+        redirectUrl = CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', documentId);
+      } else {
+        const decisionDocumentId = getLatestSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.DECISION_MADE_ON_APPLICATIONS)
+          || getLatestSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.SDO_ORDER);
+        redirectUrl = buildSystemGeneratedCaseDocumentUrl(
+          claimId,
+          decisionDocumentId,
+          CASE_DOCUMENT_VIEW_URL,
+        ) ?? missingDocumentDashboardUrl(claimId, claim.isClaimant());
+      }
       break;
     }
   }
