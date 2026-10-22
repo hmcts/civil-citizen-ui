@@ -12,6 +12,10 @@ describe('EmailValidator', () => {
       expect(result).toBe(true);
     });
 
+    it('should return true for null', () => {
+      expect(validator.validate(null)).toBe(true);
+    });
+
     it('should return true for empty string', () => {
       //Given
       //When
@@ -23,6 +27,7 @@ describe('EmailValidator', () => {
     it.each([
       'plain@example.com',
       'first.last@example.co.uk',
+      'user.name@mail.example.co.uk',
       'user+tag@example.org',
       'user@example.technology',
       'user@example.solicitors',
@@ -38,6 +43,8 @@ describe('EmailValidator', () => {
       'John Doe <john@example.com>',
       '<john@example.com>',
       'aaa',
+      'testexample.com',
+      'test@',
       'a@b',
       'john@example',
       'john@@example.com',

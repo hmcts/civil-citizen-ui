@@ -18,5 +18,6 @@ describe('Language service', () => {
       expect(res.locals.lang).toBe(expectedLanguage);
       expect(res.locals.htmlLang).toBe(expectedLanguage);
       expect(next).toHaveBeenCalledTimes(1);
+      expect(next).toHaveBeenCalledWith();
     });
 });
