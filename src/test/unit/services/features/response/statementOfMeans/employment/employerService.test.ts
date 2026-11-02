@@ -1,109 +1,107 @@
 import {getEmployers, saveEmployers} from 'services/features/response/statementOfMeans/employment/employerService';
-import * as draftStoreService from '../../../../../../../main/modules/draft-store/draftStoreService';
+import {getResponseClaimById, getResponseDraft, updateResponseDraft} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {StatementOfMeans} from 'models/statementOfMeans';
 import {Employer} from 'form/models/statementOfMeans/employment/employer';
 import {Employers} from 'form/models/statementOfMeans/employment/employers';
+import {AppRequest} from 'models/AppRequest';
+import {TestMessages} from '../../../../../../utils/errorMessageTestConstants';
 
-jest.mock('../../../../../../../main/modules/draft-store/draftStoreService', () => ({getCaseDataFromStore: jest.fn(), saveDraftClaim: jest.fn()}));
+jest.mock('modules/draft-store/response/responseDraftStoreService');
 
-const claimId = '123';
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
+const mockGetResponseDraft = getResponseDraft as jest.Mock;
+const mockUpdateResponseDraft = updateResponseDraft as jest.Mock;
 
-describe('employerService', () => {
-  let writes: {key: string; claim: Claim}[];
+const caseId = '1645882162449409';
+const mockReq = {
+  params: {id: caseId},
+  session: {user: {id: 'user-1', accessToken: 'token'}},
+} as unknown as AppRequest;
 
+const mockDraftResult = (claim: Claim) => ({
+  claimResponse: {id: 'draft-123', case_data: claim},
+  rawResponse: {draftId: 'draft-123', payload: claim},
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '',
+  expiresAt: '',
+});
+
+describe('employer service', () => {
   beforeEach(() => {
-    jest.resetAllMocks();
-    writes = [];
-    jest.mocked(draftStoreService.saveDraftClaim).mockImplementation(async (key, claim) => {
-      writes.push({key, claim: structuredClone(claim)});
-    });
+    jest.clearAllMocks();
   });
-  describe('getEmployers', () => {
-    it('should return empty employer row when no data', async () => {
-      const mockGetCaseData = draftStoreService.getCaseDataFromStore as jest.Mock;
-      mockGetCaseData.mockResolvedValue(new Claim());
 
-      const result = await getEmployers(claimId);
+  describe('getEmployers', () => {
+    it('should return a blank employer row when none are set', async () => {
+      mockGetResponseClaimById.mockResolvedValue(new Claim());
+
+      const result = await getEmployers(mockReq);
 
       expect(result.rows).toHaveLength(1);
       expect(result.rows[0].employerName).toBeUndefined();
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(mockReq, caseId);
     });
 
-    it('should return employers when data exists', async () => {
+    it('should return populated employers when data exists', async () => {
       const claim = new Claim();
       claim.statementOfMeans = new StatementOfMeans();
-      claim.statementOfMeans.employers = new Employers([
-        new Employer('Acme', 'Developer'),
-        new Employer('Beta', 'Manager'),
-      ]);
-      const mockGetCaseData = draftStoreService.getCaseDataFromStore as jest.Mock;
-      mockGetCaseData.mockResolvedValue(claim);
+      claim.statementOfMeans.employers = new Employers([new Employer('Acme', 'Dev')]);
+      mockGetResponseClaimById.mockResolvedValue(claim);
 
-      const result = await getEmployers(claimId);
+      const result = await getEmployers(mockReq);
 
-      expect(result.rows).toHaveLength(2);
-      expect(result.rows[0].employerName).toEqual('Acme');
-      expect(result.rows[0].jobTitle).toEqual('Developer');
-      expect(result.rows[1].employerName).toEqual('Beta');
-      expect(result.rows[1].jobTitle).toBe('Manager');
+      expect(result.rows).toHaveLength(1);
+      expect(result.rows[0].employerName).toBe('Acme');
+      expect(result.rows[0].jobTitle).toBe('Dev');
     });
 
-    it('should rethrow error when store fails', async () => {
-      const mockGetCaseData = draftStoreService.getCaseDataFromStore as jest.Mock;
-      mockGetCaseData.mockRejectedValue(new Error('Redis failure'));
+    it('should throw when getResponseClaimById fails', async () => {
+      mockGetResponseClaimById.mockRejectedValue(new Error(TestMessages.REDIS_FAILURE));
 
-      await expect(getEmployers(claimId)).rejects.toThrow('Redis failure');
+      await expect(getEmployers(mockReq)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
   describe('saveEmployers', () => {
-    it('should filter empty employers and save', async () => {
-      const claim = new Claim();
-      claim.id = claimId;
-      claim.totalClaimAmount = 1300;
-      claim.statementOfMeans = new StatementOfMeans();
-      claim.statementOfMeans.employers = new Employers([new Employer('Previous employer', 'Previous role')]);
-      const expected = structuredClone(claim);
-      expected.statementOfMeans.employers = structuredClone(new Employers([new Employer('Acme', 'Developer')]));
-      const mockGetCaseData = draftStoreService.getCaseDataFromStore as jest.Mock;
-      mockGetCaseData.mockResolvedValue(claim);
+    it('should throw when no response draft is found', async () => {
+      mockGetResponseDraft.mockResolvedValue(null);
 
-      await saveEmployers(claimId, new Employers([
-        new Employer('Acme', 'Developer'),
+      await expect(saveEmployers(mockReq, new Employers([new Employer('Acme', 'Dev')])))
+        .rejects.toThrow('[employerService] no response draft found');
+      expect(mockUpdateResponseDraft).not.toHaveBeenCalled();
+    });
+
+    it('should save filtered employers onto the response draft', async () => {
+      mockGetResponseDraft.mockResolvedValue(mockDraftResult(new Claim()));
+      mockUpdateResponseDraft.mockResolvedValue({});
+
+      await saveEmployers(mockReq, new Employers([
+        new Employer('Acme', 'Dev'),
         new Employer('', ''),
-        new Employer('Beta', ''),
       ]));
 
-      expect(writes).toEqual([{key: claimId, claim: expected}]);
-      expect(draftStoreService.saveDraftClaim).toHaveBeenCalledTimes(1);
-      expect(claim.statementOfMeans.employers.rows).toHaveLength(1);
-      expect(claim.statementOfMeans.employers.rows).toEqual([new Employer('Acme', 'Developer')]);
+      expect(mockUpdateResponseDraft).toHaveBeenCalledWith(
+        mockReq,
+        caseId,
+        expect.objectContaining({
+          statementOfMeans: expect.objectContaining({
+            employers: expect.objectContaining({
+              rows: [expect.objectContaining({employerName: 'Acme', jobTitle: 'Dev'})],
+            }),
+          }),
+          draftClaimCreatedAt: new Date('2026-01-01T00:00:00.000Z'),
+        }),
+        'draft-123',
+      );
     });
 
-    it('should create statementOfMeans when missing', async () => {
-      const claim = new Claim();
-      claim.id = claimId;
-      claim.totalClaimAmount = 1300;
-      const expected = structuredClone(claim);
-      expected.statementOfMeans = structuredClone(new StatementOfMeans());
-      expected.statementOfMeans.employers = structuredClone(new Employers([new Employer('Acme', 'Dev')]));
-      const mockGetCaseData = draftStoreService.getCaseDataFromStore as jest.Mock;
-      mockGetCaseData.mockResolvedValue(claim);
+    it('should throw when updateResponseDraft fails', async () => {
+      mockGetResponseDraft.mockResolvedValue(mockDraftResult(new Claim()));
+      mockUpdateResponseDraft.mockRejectedValue(new Error(TestMessages.REDIS_FAILURE));
 
-      await saveEmployers(claimId, new Employers([new Employer('Acme', 'Dev')]));
-
-      expect(writes).toEqual([{key: claimId, claim: expected}]);
-      expect(draftStoreService.saveDraftClaim).toHaveBeenCalledTimes(1);
-      expect(claim.statementOfMeans.employers.rows[0].employerName).toEqual('Acme');
-    });
-
-    it('should rethrow error when save fails', async () => {
-      jest.mocked(draftStoreService.getCaseDataFromStore).mockResolvedValue(new Claim());
-      jest.mocked(draftStoreService.saveDraftClaim).mockRejectedValue(new Error('Save failure'));
-
-      await expect(saveEmployers(claimId, new Employers([new Employer('A', 'B')])))
-        .rejects.toThrow('Save failure');
+      await expect(saveEmployers(mockReq, new Employers([new Employer('Acme', 'Dev')])))
+        .rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 });
