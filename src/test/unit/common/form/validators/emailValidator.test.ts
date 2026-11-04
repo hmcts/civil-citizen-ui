@@ -61,11 +61,11 @@ describe('EmailValidator', () => {
 
     it('should reject an email longer than 320 characters', () => {
       //Given
-      const email = `${'a'.repeat(64)}@${'b'.repeat(255)}.com`;
+      const email = `${'a'.repeat(64)}@${'b'.repeat(252)}.com`;
       //When
       const result = validator.validate(email);
       //Then
-      expect(email.length).toBeGreaterThan(320);
+      expect(email).toHaveLength(321);
       expect(result).toBe(false);
     });
   });
