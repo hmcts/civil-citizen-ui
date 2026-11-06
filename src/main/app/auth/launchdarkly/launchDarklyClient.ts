@@ -23,6 +23,7 @@ const BREATHING_SPACE = 'cui-breathing-space';
 const HMCTS_ACCESS_MIGRATION = 'hmcts-access-migration';
 const USER_CASE_ROLES_SESSION_CACHE = 'cui-user-case-roles-session-cache-enabled';
 const DRAFT_CLAIM_DATABASE = 'cui-draft-claim-database';
+const DRAFT_DEFENDANT_RESPONSE_DATABASE = 'defendant-response-draft-database';
 
 async function getClient(): Promise<void> {
   const launchDarklyTestSdk = isUiPreviewEnabled() ? 'local-preview' : process.env.LAUNCH_DARKLY_SDK || config.get<string>('services.launchDarkly.sdk');
@@ -46,6 +47,7 @@ async function getClient(): Promise<void> {
       await testData.update(testData.flag(USER_CASE_ROLES_SESSION_CACHE).booleanFlag().variationForAll(true));
       await testData.update(testData.flag(BREATHING_SPACE).booleanFlag().variationForAll(false));
       await testData.update(testData.flag(DRAFT_CLAIM_DATABASE).booleanFlag().variationForAll(false));
+      await testData.update(testData.flag(DRAFT_DEFENDANT_RESPONSE_DATABASE).booleanFlag().variationForAll(false));
 
       if (isUiPreviewEnabled()) {
         for (const flag of [GA_FOR_LIPS, EA_COURT_FOR_GA_LIPS, IS_DASHBOARD_ENABLED_FOR_CASE, QUERY_MANAGEMENT, WELSH_FOR_MAIN_CLAIM]) {
@@ -199,6 +201,10 @@ export async function isBreathingSpaceEnabled(): Promise<boolean> {
 
 export async function isDraftClaimDatabaseEnabled(): Promise<boolean> {
   return await getFlagValue(DRAFT_CLAIM_DATABASE) as boolean;
+}
+
+export async function isDraftDefendantResponseDatabaseEnabled(): Promise<boolean> {
+  return await getFlagValue(DRAFT_DEFENDANT_RESPONSE_DATABASE) as boolean;
 }
 
 /**
