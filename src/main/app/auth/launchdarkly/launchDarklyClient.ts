@@ -24,6 +24,7 @@ const HMCTS_ACCESS_MIGRATION = 'hmcts-access-migration';
 const USER_CASE_ROLES_SESSION_CACHE = 'cui-user-case-roles-session-cache-enabled';
 const PART36_ENABLED = 'part36-enabled';
 const EARLY_CLAIM_TERMINATION = 'early-claim-termination';
+const DRAFT_DEFENDANT_RESPONSE_DATABASE = 'defendant-response-draft-database';
 
 async function getClient(): Promise<void> {
   const launchDarklyTestSdk = isUiPreviewEnabled() ? 'local-preview' : process.env.LAUNCH_DARKLY_SDK || config.get<string>('services.launchDarkly.sdk');
@@ -48,6 +49,7 @@ async function getClient(): Promise<void> {
       await testData.update(testData.flag(BREATHING_SPACE).booleanFlag().variationForAll(false));
       await testData.update(testData.flag(PART36_ENABLED).booleanFlag().variationForAll(false));
       await testData.update(testData.flag(EARLY_CLAIM_TERMINATION).booleanFlag().variationForAll(false));
+      await testData.update(testData.flag(DRAFT_DEFENDANT_RESPONSE_DATABASE).booleanFlag().variationForAll(false));
 
       if (isUiPreviewEnabled()) {
         for (const flag of [GA_FOR_LIPS, EA_COURT_FOR_GA_LIPS, IS_DASHBOARD_ENABLED_FOR_CASE, QUERY_MANAGEMENT, WELSH_FOR_MAIN_CLAIM]) {
@@ -205,6 +207,10 @@ export async function isPart36Enabled(): Promise<boolean> {
 
 export async function isEarlyClaimTerminationEnabled(): Promise<boolean> {
   return await getFlagValue(EARLY_CLAIM_TERMINATION) as boolean;
+}
+
+export async function isDraftDefendantResponseDatabaseEnabled(): Promise<boolean> {
+  return await getFlagValue(DRAFT_DEFENDANT_RESPONSE_DATABASE) as boolean;
 }
 
 /**
