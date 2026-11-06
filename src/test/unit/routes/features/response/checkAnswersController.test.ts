@@ -40,6 +40,7 @@ jest.mock('modules/draft-store/response/responseDraftStoreService');
 jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({
   isCarmEnabledForCase: jest.fn(),
   isMintiEnabledForCase: jest.fn(),
+  isDraftClaimDatabaseEnabled: jest.fn().mockResolvedValue(false),
 }));
 jest.mock('i18next', () => ({
   t: (i: string) => i,
