@@ -265,4 +265,5 @@ nodejs:
     ORDNANCE_SURVEY_API_KEY: null
     GOVPAY_URL: https://card.payments.service.gov.uk
 wiremock:
-  enabled: false
+  enabled: true
+  verbose: false
