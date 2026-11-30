@@ -89,7 +89,7 @@ describe('Civil Service document and case progression contracts', () => {
       .uponReceiving('a document download by identifier')
       .withRequest({method: 'GET', path: '/case/document/downloadDocument/document-001',
         headers: {Authorization: 'Bearer some-access-token', 'Content-Type': 'application/json'}})
-      .withResponseBinaryFile({status: 200, headers: {'Content-Type': 'text/plain', 'original-file-name': 'evidence.txt'}}, 'text/plain', fixture);
+      .withResponseBinaryFile({status: 200, headers: {'Content-Type': 'text/plain', 'original-file-name': 'evidence.txt', 'X-DTSCCI-7202-Proof': 'required'}}, 'text/plain', fixture);
     await provider.executeTest(async server => {
       const client = new CivilServiceClient(server.url, true);
       const downloaded: FileResponse = await client.retrieveDocument(request, 'document-001');
