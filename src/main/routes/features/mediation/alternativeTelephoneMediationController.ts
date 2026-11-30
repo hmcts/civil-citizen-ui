@@ -8,11 +8,11 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AlternativeTelephone} from 'form/models/mediation/AlternativeTelephone';
+import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const alternativeTelephoneMediationViewPath = 'features/mediation/alternative-telephone';
 const alternativeTelephoneMediationController = Router();
@@ -28,8 +28,7 @@ const renderView = (form: GenericForm<AlternativeTelephone>, res: Response, req:
 
 alternativeTelephoneMediationController.get(MEDIATION_ALTERNATIVE_PHONE_URL, (async (req, res, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(<AppRequest>req);
     const form = new GenericForm(mediation.alternativeMediationTelephone);
     renderView(form, res, req);
   } catch (error) {
@@ -45,9 +44,8 @@ alternativeTelephoneMediationController.post(MEDIATION_ALTERNATIVE_PHONE_URL, (a
     if (form.hasErrors()) {
       renderView(form, res, req);
     } else {
-      const redisKey = generateRedisKey(<AppRequest>req);
-      const claimId = req.params.id;
-      await saveMediationCarm(redisKey, form.model, MEDIATION_PROPERTY_NAME);
+      const claimId = getRouteParam(<AppRequest>req, 'id');
+      await saveMediationCarm(<AppRequest>req, form.model, MEDIATION_PROPERTY_NAME);
       res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_EMAIL_CONFIRMATION_URL));
     }
   } catch (error) {

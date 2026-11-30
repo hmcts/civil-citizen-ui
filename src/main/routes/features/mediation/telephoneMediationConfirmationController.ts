@@ -61,7 +61,7 @@ emailMediationConfirmationController.get(MEDIATION_PHONE_CONFIRMATION_URL, (asyn
     const claim = await getCaseDataFromStore(redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const partyPhone = await getPartyPhone(redisKey, isClaimantResponse);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(<AppRequest>req);
     const form = new GenericForm(new GenericYesNo(mediation.isMediationPhoneCorrect?.option));
     renderView(form, res, req, partyPhone);
   } catch (error) {
@@ -89,7 +89,7 @@ emailMediationConfirmationController.post(MEDIATION_PHONE_CONFIRMATION_URL, (asy
       }];
       renderView(form, res, req, partyPhone, formatValues);
     } else {
-      await saveMediationCarm(redisKey, form.model, 'isMediationPhoneCorrect');
+      await saveMediationCarm(<AppRequest>req, form.model, 'isMediationPhoneCorrect');
       (req.body.option === YesNo.NO) ? res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_ALTERNATIVE_PHONE_URL))
         : res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_EMAIL_CONFIRMATION_URL));
     }
