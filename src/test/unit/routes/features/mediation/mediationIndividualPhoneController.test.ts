@@ -136,7 +136,7 @@ describe('Repayment Plan', () => {
     it('should redirect with valid input', async () => {
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960001'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(MediationIndividualPhoneNumber), 'canWeUse');
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), expect.any(MediationIndividualPhoneNumber), 'canWeUse');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 
@@ -148,18 +148,18 @@ describe('Repayment Plan', () => {
       claim.mediation = new Mediation();
       claim.mediation.mediationDisagreement = new GenericYesNo(YesNo.NO);
       mockGetCaseData.mockResolvedValue(claim);
+      mockGetMediation.mockResolvedValue(claim.mediation);
 
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960001'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(GenericYesNo), 'mediationDisagreement');
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), expect.any(GenericYesNo), 'mediationDisagreement');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     });
 
     it('should redirect with input option equal to yes', async () => {
       const {res} = await invoke('post', {body: {option: 'yes', mediationPhoneNumber: ''}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(
-        redisKey,
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}),
         expect.objectContaining({option: YesNo.YES, mediationPhoneNumber: undefined}),
         'canWeUse',
       );
@@ -180,8 +180,7 @@ describe('Repayment Plan', () => {
 
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960002'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(
-        redisKey,
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}),
         expect.objectContaining({option: YesNo.NO, mediationPhoneNumber: '01632960002'}),
         'canWeUse',
       );
