@@ -4094,7 +4094,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pact-foundation/pact-cli@npm:^19.0.0":
+"@pact-foundation/pact-cli@npm:19.0.0":
   version: 19.0.0
   resolution: "@pact-foundation/pact-cli@npm:19.0.0"
   dependencies:
@@ -6988,7 +6988,7 @@ __metadata:
     "@hmcts/properties-volume": "npm:1.4.1"
     "@launchdarkly/node-server-sdk": "npm:9.16.4"
     "@pact-foundation/pact": "npm:17.1.4"
-    "@pact-foundation/pact-cli": "npm:^19.0.0"
+    "@pact-foundation/pact-cli": "npm:19.0.0"
     "@pact-foundation/pact-node": "npm:10.18.0"
     "@playwright/test": "npm:1.65.1"
     "@types/chai": "npm:5.2.3"
