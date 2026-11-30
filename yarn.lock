@@ -2103,6 +2103,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@csstools/css-syntax-patches-for-csstree@npm:^1.1.16":
+  version: 1.1.17
+  resolution: "@csstools/css-syntax-patches-for-csstree@npm:1.1.17"
+  peerDependencies:
+    css-tree: ^3.2.1
+  peerDependenciesMeta:
+    css-tree:
+      optional: true
+  checksum: 10/10103db42cbc5ddf15cf510b20162b3413fdf5eb5fa54b363a3b49e62470675bc82eb19aace2407d384a5f0cbff5da59b71e4ec83eb4a6eda82d73f9f8b67e46
+  languageName: node
+  linkType: hard
+
 "@csstools/css-tokenizer@npm:^4.0.0":
   version: 4.0.0
   resolution: "@csstools/css-tokenizer@npm:4.0.0"
@@ -5895,15 +5907,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"allure-codeceptjs@npm:3.14.0":
-  version: 3.14.0
-  resolution: "allure-codeceptjs@npm:3.14.0"
+"allure-codeceptjs@npm:3.15.0":
+  version: 3.15.0
+  resolution: "allure-codeceptjs@npm:3.15.0"
   dependencies:
-    allure-js-commons: "npm:3.14.0"
-    allure-mocha: "npm:3.14.0"
+    allure-js-commons: "npm:3.15.0"
+    allure-mocha: "npm:3.15.0"
   peerDependencies:
     codeceptjs: ">=2.3.6"
-  checksum: 10/27b75f479bfb73c0255237142a5f09fc8d09bc0695d4a6ec32f634a54c7d6b200e0e1b1daca12cecf83e545285ab93d25ee8d3350e382c82538beebf736a2c3c
+  checksum: 10/a568c21e44db7cdd2c799f71c4dd3a35ad9dc22651ba3e883f85572fb62e41eafc989468fff31bbd99a6a7ea98860a9d705245fbba7bd729de5164bdb6b843ab
   languageName: node
   linkType: hard
 
@@ -5916,39 +5928,39 @@ __metadata:
   languageName: node
   linkType: hard
 
-"allure-js-commons@npm:3.14.0":
-  version: 3.14.0
-  resolution: "allure-js-commons@npm:3.14.0"
+"allure-js-commons@npm:3.15.0":
+  version: 3.15.0
+  resolution: "allure-js-commons@npm:3.15.0"
   dependencies:
     md5: "npm:^2.3.0"
   peerDependencies:
-    allure-playwright: 3.14.0
+    allure-playwright: 3.15.0
   peerDependenciesMeta:
     allure-playwright:
       optional: true
-  checksum: 10/5728fabda388b2fff6107c45193f3b0f42053b81b1f90937aac9abbe387e4da84a69139c2d94e42c044d8d6159fec51a7e160248c7042952e1bb7c9d1cd3ce1d
+  checksum: 10/1069933c279703c0e2c7ef3af4873956f1e4945f204e9173999c50de6962678579b4c55aa3b5d6bf32691686ddbcd56329ce3f46636814b3d36f1a8fa294198e
   languageName: node
   linkType: hard
 
-"allure-mocha@npm:3.14.0":
-  version: 3.14.0
-  resolution: "allure-mocha@npm:3.14.0"
+"allure-mocha@npm:3.15.0":
+  version: 3.15.0
+  resolution: "allure-mocha@npm:3.15.0"
   dependencies:
-    allure-js-commons: "npm:3.14.0"
+    allure-js-commons: "npm:3.15.0"
   peerDependencies:
     mocha: ">=6.2.0"
-  checksum: 10/eb9b345f1f1b57bc1d37e7a998eef55b4cbc4658475ed1ef7c0583528b60bb68cc073aeddf39a55432d94afcd0994c04c0b665e197065bd692282d45e30c0304
+  checksum: 10/3cd1f47f1e39734f677293867f61c3150fae1882864b517ec9fdc4acf5f9944e841f856c50bc5371b1f0b039ed84c8df2e4abd313b215c6bae4db6a6775be826
   languageName: node
   linkType: hard
 
-"allure-playwright@npm:3.14.0":
-  version: 3.14.0
-  resolution: "allure-playwright@npm:3.14.0"
+"allure-playwright@npm:3.15.0":
+  version: 3.15.0
+  resolution: "allure-playwright@npm:3.15.0"
   dependencies:
-    allure-js-commons: "npm:3.14.0"
+    allure-js-commons: "npm:3.15.0"
   peerDependencies:
     "@playwright/test": ">=1.62.0"
-  checksum: 10/89044a8dc7f0cdf5c2380af775172bd4d08bb2be4e98850214f74a0e0b2ea44de0bd2d6691a0813ce14a0e374252f1dffd5286d524839c3a206ab661562863dc
+  checksum: 10/6d0b97356a8ecdf4e2b557c83c8dd205349c0b17eb105807d48897e2affb54d68fc7e55f5bab06b67085c4bf68c6c2956f6c52e94607b22a4921cc93370e50b0
   languageName: node
   linkType: hard
 
@@ -6923,10 +6935,10 @@ __metadata:
     "@types/uuid": "npm:10.0.0"
     "@typescript-eslint/eslint-plugin": "npm:8.72.2"
     "@typescript-eslint/parser": "npm:8.72.2"
-    allure-codeceptjs: "npm:3.14.0"
+    allure-codeceptjs: "npm:3.15.0"
     allure-commandline: "npm:2.46.1"
-    allure-js-commons: "npm:3.14.0"
-    allure-playwright: "npm:3.14.0"
+    allure-js-commons: "npm:3.15.0"
+    allure-playwright: "npm:3.15.0"
     applicationinsights: "npm:3.17.0"
     axios: "npm:1.21.1"
     babel-jest: "npm:30.5.2"
@@ -6993,7 +7005,7 @@ __metadata:
     serve-favicon: "npm:2.5.1"
     sonar-scanner: "npm:3.1.0"
     style-loader: "npm:4.0.0"
-    stylelint: "npm:18.0.0"
+    stylelint: "npm:18.1.0"
     stylelint-config-standard-scss: "npm:18.0.0"
     supertest: "npm:7.3.2"
     supertest-session: "npm:5.0.1"
@@ -7235,10 +7247,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"colord@npm:^2.10.0":
-  version: 2.10.0
-  resolution: "colord@npm:2.10.0"
-  checksum: 10/0983763f320b52e9026a59bd7f7633f1487130310d1f381901d14939b3a6e0aef3128c8bd8e5669ededbda0b69e6ba12c801c8905fce6de359284d1ff5d48431
+"colord@npm:^2.13.0":
+  version: 2.14.0
+  resolution: "colord@npm:2.14.0"
+  checksum: 10/a89d026b02ec3edc83c0edd668526d6a682579fd9fc57e5c824efb292abb145dbf27d92efda8fcf97b28621348adc53feb57328491d2bdb0ce2012cb1bc3bf92
   languageName: node
   linkType: hard
 
@@ -13987,32 +13999,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stylelint@npm:18.0.0":
-  version: 18.0.0
-  resolution: "stylelint@npm:18.0.0"
+"stylelint@npm:18.1.0":
+  version: 18.1.0
+  resolution: "stylelint@npm:18.1.0"
   dependencies:
     "@csstools/css-calc": "npm:^3.4.3"
     "@csstools/css-parser-algorithms": "npm:^4.0.2"
-    "@csstools/css-syntax-patches-for-csstree": "npm:^1.1.15"
+    "@csstools/css-syntax-patches-for-csstree": "npm:^1.1.16"
     "@csstools/css-tokenizer": "npm:^4.0.2"
     "@csstools/media-query-list-parser": "npm:^5.0.2"
     "@csstools/selector-resolve-nested": "npm:^4.0.2"
     "@csstools/selector-specificity": "npm:^6.0.1"
-    colord: "npm:^2.10.0"
+    colord: "npm:^2.13.0"
     cosmiconfig: "npm:^10.0.1"
     css-tree: "npm:^3.2.1"
     ignore: "npm:^7.0.14"
     import-meta-resolve: "npm:^4.2.0"
     picomatch: "npm:^4.0.7"
-    postcss: "npm:^8.5.31"
+    postcss: "npm:^8.5.33"
     postcss-safe-parser: "npm:^7.1.0"
-    postcss-selector-parser: "npm:^7.1.7"
+    postcss-selector-parser: "npm:^7.2.1"
     postcss-value-parser: "npm:^4.2.0"
     tinyglobby: "npm:^0.2.17"
     write-file-atomic: "npm:^8.0.0"
   bin:
     stylelint: bin/stylelint.mjs
-  checksum: 10/885611ab559648c4419e465548091db326d9493526774288b748aaa91c99daa50831e4fb96de33504e1626877c6ece2c485bcfac95f2fd1a541e002b8f7c022b
+  checksum: 10/7d9a6b29cd8575a21c18f71a2484dd01a3b7acc0ffa29ad16aca4e1e0ffb640cdee1fdb7d7ec1a3e91093c9b106c9423f3477cb9b39798cd3c820a59c80acdb2
   languageName: node
   linkType: hard
 
