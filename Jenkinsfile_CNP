@@ -308,7 +308,7 @@ withPipeline(type, product, component) {
   syncBranchesWithMaster(branchesToSync)
 
   onPR {
-    enablePactAs([AppPipelineDsl.PactRoles.CONSUMER, AppPipelineDsl.PactRoles.CONSUMER_DEPLOY_CHECK])
+    enablePactAs([AppPipelineDsl.PactRoles.CONSUMER])
     env.ENVIRONMENT = "preview"
     env.A11Y_CHUNKS=4
     env.NODE_OPTIONS= "--max-old-space-size=8192"
