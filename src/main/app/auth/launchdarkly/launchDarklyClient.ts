@@ -46,7 +46,7 @@ async function getClient(): Promise<void> {
       await testData.update(testData.flag(USER_CASE_ROLES_SESSION_CACHE).booleanFlag().variationForAll(true));
       await testData.update(testData.flag(BREATHING_SPACE).booleanFlag().variationForAll(false));
       await testData.update(testData.flag(DRAFT_CLAIM_DATABASE).booleanFlag().variationForAll(false));
-      await testData.update(testData.flag(DRAFT_CLAIMANT_RESPONSE_DATABASE).booleanFlag().variationForAll(false));
+      await testData.update(testData.flag(DRAFT_CLAIMANT_RESPONSE_DATABASE).booleanFlag().variationForAll(true));
 
       client = init(launchDarklyTestSdk, { updateProcessor: testData.getFactory() });
     } else {
@@ -194,8 +194,13 @@ export async function isDraftClaimDatabaseEnabled(): Promise<boolean> {
   return await getFlagValue(DRAFT_CLAIM_DATABASE) as boolean;
 }
 
+/**
+ * Durable claimant-response drafts stay on until LaunchDarkly targeting is in place.
+ * The flag cui-draft-claimant-response-database is switched off, and an off flag
+ * ignores the SDK default, so this does not read LaunchDarkly yet.
+ */
 export async function isDraftClaimantResponseDatabaseEnabled(): Promise<boolean> {
-  return await getFlagValue(DRAFT_CLAIMANT_RESPONSE_DATABASE) as boolean;
+  return true;
 }
 
 /**
