@@ -110,7 +110,7 @@ describe('Mediation Disagreement', () => {
     it('should redirect page when NO', async () => {
       const {res} = await invoke('post', {body: {option: 'no'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.objectContaining({option: YesNo.NO}), 'mediationDisagreement');
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), expect.objectContaining({option: YesNo.NO}), 'mediationDisagreement');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, DONT_WANT_FREE_MEDIATION_URL));
     });
 
@@ -118,7 +118,7 @@ describe('Mediation Disagreement', () => {
       const {res} = await invoke('post', {body: {option: 'yes'}});
 
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_URL));
-      expect(mockSaveMediation).not.toHaveBeenCalledWith(redisKey, undefined, 'canWeUse');
+      expect(mockSaveMediation).not.toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), undefined, 'canWeUse');
     });
 
     it('should redirect page when YES and applicant type is ORGANISATION', async () => {
@@ -136,10 +136,11 @@ describe('Mediation Disagreement', () => {
       claim.claimantResponse.mediation = new Mediation();
       claim.claimantResponse.mediation.canWeUse = new MediationIndividualPhoneNumber(YesNo.YES, '6000000');
       mockGetCaseData.mockResolvedValue(claim);
+      mockGetMediation.mockResolvedValue(claim.claimantResponse.mediation);
 
       const {res} = await invoke('post', {body: {option: 'yes'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, undefined, 'canWeUse');
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), undefined, 'canWeUse');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_COMPANY_URL));
     });
 

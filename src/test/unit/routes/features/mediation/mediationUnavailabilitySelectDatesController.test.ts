@@ -119,7 +119,7 @@ describe('Mediation Unavailability Select Dates Confirmation Controller', () => 
         },
       });
 
-      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, true, 'hasAvailabilityMediationFinished');
+      expect(mockSaveMediationCarm).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), true, 'hasAvailabilityMediationFinished');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 

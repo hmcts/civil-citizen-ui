@@ -100,8 +100,7 @@ describe('I dont want free meditation', () => {
         body: {disagreeMediationOption: NoMediationReasonOptions.OTHER, otherReason: 'Other reason'},
       });
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(
-        redisKey,
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}),
         expect.objectContaining({
           iDoNotWantMediationReason: NoMediationReasonOptions.OTHER,
           otherReason: 'Other reason',
@@ -116,8 +115,7 @@ describe('I dont want free meditation', () => {
         body: {disagreeMediationOption: NoMediationReasonOptions.NOT_SURE, otherReason: 'unused'},
       });
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(
-        redisKey,
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}),
         expect.objectContaining({
           iDoNotWantMediationReason: NoMediationReasonOptions.NOT_SURE,
           otherReason: '',

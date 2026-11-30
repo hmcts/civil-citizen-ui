@@ -167,7 +167,7 @@ describe('Mediation - Company or Organisation - Confirm telephone number', () =>
         body: {option: YesNo.NO, mediationPhoneNumber: validPhoneNumber, mediationContactPerson: validName},
       });
 
-      expect(mockSaveCompanyTelephoneNumberData).toHaveBeenCalledWith(redisKey, expect.any(CompanyTelephoneNumber));
+      expect(mockSaveCompanyTelephoneNumberData).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), expect.any(CompanyTelephoneNumber));
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 

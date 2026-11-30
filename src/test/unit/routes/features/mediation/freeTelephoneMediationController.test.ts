@@ -1,9 +1,11 @@
 import {NextFunction, Response} from 'express';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Party} from 'models/party';
 import {PartyType} from 'models/partyType';
+import {CaseState} from 'form/models/claimDetails';
 import freeTelephoneMediationController from 'routes/features/mediation/freeTelephoneMediationController';
 import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/urls';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
@@ -13,9 +15,15 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
   getCaseDataFromStore: jest.fn(),
 }));
 
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn(),
+}));
+
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
 const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
 
+const claimId = '1111';
 const viewPath = 'features/mediation/free-telephone-mediation';
 
 const claimFor = (type: PartyType): Claim => {
@@ -29,6 +37,7 @@ const invoke = async (overrides: Partial<AppRequest> = {}) => {
   const res = createMockResponse();
   const next = jest.fn() as NextFunction;
   const req = {
+    params: {id: claimId},
     body: {},
     query: {},
     cookies: {},
@@ -50,24 +59,46 @@ describe('Free Telephone Mediation Controller', () => {
   });
 
   describe('on GET', () => {
-    it('should return free telephone mediation page successfully when applicant is business', async () => {
-      mockGetCaseData.mockResolvedValue(claimFor(PartyType.ORGANISATION));
+    it('should return free telephone mediation page successfully when defendant is business', async () => {
+      const claim = claimFor(PartyType.ORGANISATION);
+      mockGetCaseData.mockResolvedValue(new Claim());
+      mockGetResponseClaimById.mockResolvedValue(claim);
 
       const {res} = await invoke();
 
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(
+        expect.objectContaining({params: {id: claimId}}),
+        claimId,
+      );
       expect(res.render).toHaveBeenCalledWith(viewPath, {
         isBusiness: true,
         pageTitle: 'PAGES.FREE_TELEPHONE_MEDIATION.PAGE_TITLE',
       });
     });
 
-    it('should return free telephone mediation page successfully when applicant is individual', async () => {
-      mockGetCaseData.mockResolvedValue(claimFor(PartyType.INDIVIDUAL));
+    it('should return free telephone mediation page successfully when defendant is individual', async () => {
+      const claim = claimFor(PartyType.INDIVIDUAL);
+      mockGetCaseData.mockResolvedValue(new Claim());
+      mockGetResponseClaimById.mockResolvedValue(claim);
 
       const {res} = await invoke();
 
       expect(res.render).toHaveBeenCalledWith(viewPath, {
         isBusiness: false,
+        pageTitle: 'PAGES.FREE_TELEPHONE_MEDIATION.PAGE_TITLE',
+      });
+    });
+
+    it('should use redis claim when claimant intention is pending', async () => {
+      const claim = claimFor(PartyType.ORGANISATION);
+      claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
+      mockGetCaseData.mockResolvedValue(claim);
+
+      const {res} = await invoke();
+
+      expect(mockGetResponseClaimById).not.toHaveBeenCalled();
+      expect(res.render).toHaveBeenCalledWith(viewPath, {
+        isBusiness: true,
         pageTitle: 'PAGES.FREE_TELEPHONE_MEDIATION.PAGE_TITLE',
       });
     });
