@@ -19,6 +19,37 @@ import {
 } from './draftStoreService';
 import {getCachedDraft, deleteCachedDraft} from './draftClaimRedisCache';
 
+// Per-request memo of the active draft fetched from civil-service, so guards, controllers and services
+// handling the same HTTP request share one GET /dashboard/draft-claims/active call.
+// Keyed on the request object, so nothing is shared between requests.
+const activeDraftPerRequest = new WeakMap<object, Promise<DraftClaimResponse | null>>();
+
+const getActiveDraftOncePerRequest = async (req: AppRequest): Promise<DraftClaimResponse | null> => {
+  let pending = activeDraftPerRequest.get(req);
+  if (!pending) {
+    pending = getActiveDraftFromDraftStoreDb(req).then(dbResult => dbResult?.rawResponse ?? null);
+    activeDraftPerRequest.set(req, pending);
+    const fetched = pending;
+    // Don't remember a failed lookup, so a later call in the same request can try again.
+    fetched.catch(() => {
+      if (activeDraftPerRequest.get(req) === fetched) {
+        activeDraftPerRequest.delete(req);
+      }
+    });
+  }
+  const raw = await pending;
+  return raw ? structuredClone(raw) : null;
+};
+
+const rememberActiveDraft = (req: AppRequest, raw: DraftClaimResponse): void => {
+  // GET /active only returns drafts not yet linked to a case, so a draft with a caseId is no longer the active draft.
+  activeDraftPerRequest.set(req, Promise.resolve(raw?.caseId ? null : structuredClone(raw)));
+};
+
+const forgetActiveDraft = (req: AppRequest): void => {
+  activeDraftPerRequest.delete(req);
+};
+
 const buildManagerResult = (
   raw: DraftClaimResponse,
   isNew?: boolean,
@@ -87,11 +118,11 @@ export const getDraftClaim = async (req: AppRequest): Promise<DraftClaimManagerR
     if (cached && !cached.caseId) {
       return buildManagerResult(cached);
     }
-    const dbResult = await getActiveDraftFromDraftStoreDb(req);
-    if (!dbResult) {
+    const activeDraft = await getActiveDraftOncePerRequest(req);
+    if (!activeDraft) {
       return null;
     }
-    return buildManagerResult(dbResult.rawResponse);
+    return buildManagerResult(activeDraft);
   }
 
   const stored = await getDraftClaimFromStore(userId, true);
@@ -121,6 +152,7 @@ export const createOrLoadDraft = async (req: AppRequest, claim?: Claim): Promise
       return continueOnRedis(userId, claim, false);
     }
     const dbResult = await createOrLoadDraftClaimInDraftStoreDb(req, claim);
+    rememberActiveDraft(req, dbResult.rawResponse);
     return buildManagerResult(dbResult.rawResponse, dbResult.isNew);
   }
 
@@ -147,6 +179,7 @@ export const updateDraftClaim = async (req: AppRequest, claim: Claim, draftId: s
       return continueOnRedis(userId, claim, false);
     }
     const dbResult = await updateDraftClaimInStore(req, draftId, claim);
+    rememberActiveDraft(req, dbResult.rawResponse);
     return buildManagerResult(dbResult.rawResponse);
   }
 
@@ -166,6 +199,7 @@ export const deleteDraftClaim = async (req: AppRequest, draftId: string): Promis
       return;
     }
     await deleteDraftClaimFromStore(req, draftId);
+    forgetActiveDraft(req);
     await deleteCachedDraft(userId);
     return;
   }
@@ -195,6 +229,7 @@ export const applyPaymentRetention = async (
   }
 
   const dbResult = await applyPaymentRetentionInDraftStoreDb(req, draftId);
+  rememberActiveDraft(req, dbResult.rawResponse);
   await deleteCachedDraft(userId);
   return buildManagerResult(dbResult.rawResponse);
 };
