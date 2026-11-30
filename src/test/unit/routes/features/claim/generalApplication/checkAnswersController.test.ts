@@ -217,7 +217,6 @@ describe('General Application - Check your answers', () => {
     it('should map generalAppStatementOfTruth.role field errors onto the SoT title input', async () => {
       mockSubmitApplication.mockRejectedValue(new CallbackError(
         [],
-        [],
         [{id: 'generalAppStatementOfTruth.role', message: 'Enter a valid role'}],
       ));
       req.body = {signed: 'yes', name: 'Mr Applicant', title: 'Director'};
