@@ -148,6 +148,47 @@ export const syncResponseDocuments = async (documents: UploadGAFiles[]): Promise
   await upsertResponsePayload(req, {documents});
 };
 
+const payloadWithout = (
+  payload: GeneralApplicationDraftPayload,
+  field: 'documents' | 'helpWithFees',
+): GeneralApplicationDraftPayload => {
+  const next = {...payload};
+  delete next[field];
+  return next;
+};
+
+const payloadHasContent = (payload: GeneralApplicationDraftPayload): boolean =>
+  payload.generalApplication !== undefined
+  || payload.response !== undefined
+  || payload.helpWithFees !== undefined
+  || (Array.isArray(payload.documents) && payload.documents.length > 0);
+
+const clearDurableResponseField = async (field: 'documents' | 'helpWithFees'): Promise<void> => {
+  const req = generalApplicationRequestContext.getStore();
+  if (!req || !(await databaseEnabled())) {
+    return;
+  }
+  const caseId = getRouteParam(req, 'id');
+  const applicationId = getRouteParam(req, 'appId');
+  if (!isUsablePathSegment(caseId) || !isUsablePathSegment(applicationId)) {
+    return;
+  }
+  const existing = await getGeneralApplicationResponseDraft(req, applicationId);
+  if (!existing?.draftId) {
+    return;
+  }
+  const payload = payloadWithout(existing.payload ?? {}, field);
+  if (!payloadHasContent(payload)) {
+    await deleteResponseDraftForApplication(req, applicationId);
+    return;
+  }
+  await updateGeneralApplicationDraft(req, existing.draftId, caseId, applicationId, payload);
+};
+
+export const clearDurableResponseDocuments = (): Promise<void> => clearDurableResponseField('documents');
+
+export const clearDurableHelpWithFees = (): Promise<void> => clearDurableResponseField('helpWithFees');
+
 export const loadResponseDocuments = async (): Promise<UploadGAFiles[] | null> => {
   const req = generalApplicationRequestContext.getStore();
   if (!req || !(await databaseEnabled())) {

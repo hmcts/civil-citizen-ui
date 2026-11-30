@@ -3,7 +3,7 @@ import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/la
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {TTLCategory} from './ttlConfig';
 import {writeWithTTL} from './redisWriteHelper';
-import {loadHelpWithFeesDraft, syncHelpWithFeesDraft} from './generalApplication/generalApplicationDraftSync';
+import {clearDurableHelpWithFees, loadHelpWithFeesDraft, syncHelpWithFeesDraft} from './generalApplication/generalApplicationDraftSync';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('draftStoreService');
@@ -45,4 +45,12 @@ const convertRedisDataToGaRespondentResponse = (data: string) => {
     }
   }
   return Object.assign(new GaHelpWithFees(), jsonData);
+};
+
+export const deleteDraftGAHWFDetails = async (redisKey: string): Promise<void> => {
+  const existing = await app.locals.draftStoreClient.get(redisKey);
+  await app.locals.draftStoreClient.del(redisKey);
+  if (!existing) {
+    await clearDurableHelpWithFees();
+  }
 };

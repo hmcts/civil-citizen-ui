@@ -2,7 +2,7 @@ jest.mock('../../../../main/app-instance', () => jest.requireActual('../../../ut
 
 import {app} from '../../../../main/app-instance';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
-import {getDraftGAHWFDetails, saveDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
+import {deleteDraftGAHWFDetails, getDraftGAHWFDetails, saveDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
 import {YesNo} from 'form/models/yesNo';
 
 const mockDraftStoreClient = {
@@ -10,6 +10,7 @@ const mockDraftStoreClient = {
   ttl: jest.fn(),
   expireat: jest.fn(),
   get: jest.fn(),
+  del: jest.fn(),
 };
 app.locals.draftStoreClient = mockDraftStoreClient;
 
@@ -44,6 +45,14 @@ describe('GA Hwf Store Service', () => {
 
       expect(mockDraftStoreClient.get).toHaveBeenCalledWith(redisKey);
       expect(result).toEqual(mockGAHwF);
+    });
+
+    it('should delete the redis help with fees draft', async () => {
+      mockDraftStoreClient.get.mockResolvedValueOnce('{"helpWithFeesRequested":"yes"}');
+
+      await deleteDraftGAHWFDetails(redisKey);
+
+      expect(mockDraftStoreClient.del).toHaveBeenCalledWith(redisKey);
     });
 
     it('should return an empty GaResponse object if data is not available', async () => {

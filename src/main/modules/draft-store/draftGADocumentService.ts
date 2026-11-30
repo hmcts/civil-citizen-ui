@@ -3,7 +3,7 @@ import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/la
 import {app} from '../../app-instance';
 import {TTLCategory} from './ttlConfig';
 import {writeWithTTL} from './redisWriteHelper';
-import {loadResponseDocuments, syncResponseDocuments} from './generalApplication/generalApplicationDraftSync';
+import {clearDurableResponseDocuments, loadResponseDocuments, syncResponseDocuments} from './generalApplication/generalApplicationDraftSync';
 
 const { Logger } = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('draftStoreService');
@@ -60,6 +60,6 @@ export const deleteGADocumentsFromDraftStore = async (redisKey: string): Promise
   const existingDocuments = await app.locals.draftStoreClient.get(documentKey);
   await app.locals.draftStoreClient.del(documentKey);
   if (!existingDocuments) {
-    await syncResponseDocuments([]);
+    await clearDurableResponseDocuments();
   }
 };

@@ -23,6 +23,8 @@ import {
   deleteDurableResponseDraft,
   hydrateGeneralApplicationDraft,
   loadDurableGeneralApplication,
+  clearDurableHelpWithFees,
+  clearDurableResponseDocuments,
   loadHelpWithFeesDraft,
   loadResponseDocuments,
   loadResponseDraft,
@@ -156,6 +158,35 @@ describe('generalApplicationDraftSync', () => {
     mockedGetResponse.mockResolvedValueOnce(draft({documents}));
     await inContext(() => syncResponseDocuments([]));
     expect(mockedUpdate).toHaveBeenCalledWith(req, 'draft-1', '1234567890123456', '9876543210987654', {documents: []});
+  });
+
+  it('removes submitted documents and deletes a documents-only draft', async () => {
+    mockedGetResponse.mockResolvedValueOnce(draft({documents: [new UploadGAFiles()], response: {agreeToOrder: 'yes'}}));
+    await inContext(() => clearDurableResponseDocuments());
+    expect(mockedUpdate).toHaveBeenCalledWith(req, 'draft-1', '1234567890123456', '9876543210987654', {
+      response: {agreeToOrder: 'yes'},
+    });
+    expect(mockedDeleteResponse).not.toHaveBeenCalled();
+
+    mockedGetResponse.mockResolvedValueOnce(draft({documents: [new UploadGAFiles()]}));
+    await inContext(() => clearDurableResponseDocuments());
+    expect(mockedDeleteResponse).toHaveBeenCalledWith(req, '9876543210987654');
+  });
+
+  it('removes help with fees and deletes a fees-only draft', async () => {
+    mockedGetResponse.mockResolvedValueOnce(draft({helpWithFees: {helpWithFeesRequested: 'yes'}, response: {agreeToOrder: 'yes'}}));
+    await inContext(() => clearDurableHelpWithFees());
+    expect(mockedUpdate).toHaveBeenCalledWith(req, 'draft-1', '1234567890123456', '9876543210987654', {
+      response: {agreeToOrder: 'yes'},
+    });
+
+    mockedGetResponse.mockResolvedValueOnce(draft({helpWithFees: {helpWithFeesRequested: 'yes'}}));
+    await inContext(() => clearDurableHelpWithFees());
+    expect(mockedDeleteResponse).toHaveBeenCalledWith(req, '9876543210987654');
+
+    mockedGetResponse.mockResolvedValueOnce(null);
+    await inContext(() => clearDurableHelpWithFees());
+    expect(mockedDeleteResponse).toHaveBeenCalledTimes(1);
   });
 
   it('loads response documents from the durable draft', async () => {
