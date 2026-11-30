@@ -17,14 +17,14 @@ function merge(target, source) {
 const preview = (...overlays) => overlays.reduce((values, name) => merge(values, read(`values.${name}.preview.template.yaml`)),
   merge(read('values.yaml'), read('values.preview.template.yaml')));
 
-function expectBoundaries(values, mocked) {
+function expectBoundaries(values, mocked, wiremockEnabled = mocked) {
   const service = values['civil-service'];
   for (const key of ['FEES_API_URL', 'PAYMENTS_API_URL', 'DOCMOSIS_TORNADO_URL', 'CASE_DOCUMENT_AM_URL']) {
     expect(service.java.environment[key].includes('-wiremock')).toBe(mocked);
   }
   expect(service.ccd['ccd-data-store-api'].java.environment.CASE_DOCUMENT_AM_URL.includes('-wiremock')).toBe(mocked);
   expect(values.nodejs.environment.GOVPAY_URL).toBe(mocked ? 'https://wiremock-${SERVICE_FQDN}' : 'https://card.payments.service.gov.uk');
-  expect(values.wiremock.enabled).toBe(mocked);
+  expect(values.wiremock.enabled).toBe(wiremockEnabled);
   expect(service.ccd.ccd.apiGatewayWeb.enabled).toBe(!mocked);
   for (const key of ['xui-webapp', 'em-stitching', 'em-ccdorc', 'ccd-case-document-am-api']) {
     expect(service[key].enabled).toBe(!mocked);
@@ -56,7 +56,9 @@ describe('PR deployment selection', () => {
   it.each([['fullDeployment'], ['fullDeployment', 'noWiremock'], ['noWiremock', 'fullDeployment']])(
     'keeps full-deployment integrations on real dependencies for overlays %j', (...overlays) => {
       const values = preview(...overlays);
-      expectBoundaries(values, false);
+      // Temporary hybrid configuration for OCCC-689 testing.
+      const wiremockEnabled = overlays[overlays.length - 1] === 'fullDeployment';
+      expectBoundaries(values, false, wiremockEnabled);
       expect(values.wa.enabled).toBe(true);
       expect(values.servicebus.enabled).toBe(true);
       expect(values.hmcsb.enabled).toBe(true);
