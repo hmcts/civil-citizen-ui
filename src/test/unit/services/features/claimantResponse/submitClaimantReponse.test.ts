@@ -22,6 +22,9 @@ import {ChooseHowToProceed} from 'form/models/claimantResponse/chooseHowToProcee
 import {AppSession, UserDetails} from '../../../../../main/common/models/AppRequest';
 
 jest.mock('../../../../../main/modules/draft-store/draftStoreService');
+jest.mock('../../../../../main/modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  deleteClaimantResponseDraft: jest.fn(),
+}));
 jest.mock('../../../../../main/services/translation/claimantResponse/claimantResponseCCDTranslation');
 jest.spyOn(CivilServiceClient.prototype, 'getClaimAmountFee').mockImplementation(() => Promise.resolve(0));
 
