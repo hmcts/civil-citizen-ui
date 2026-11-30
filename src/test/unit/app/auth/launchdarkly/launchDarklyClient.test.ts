@@ -77,11 +77,16 @@ describe('launchDarklyClient', () => {
     expect(mockVariation).toHaveBeenCalled();
   });
 
-  it('keeps durable claimant response drafts on when LaunchDarkly serves false', async () => {
+  it('uses the LaunchDarkly value for durable claimant response drafts', async () => {
     mockVariation.mockResolvedValue(false);
     const client = await loadClient();
 
-    await expect(client.isDraftClaimantResponseDatabaseEnabled()).resolves.toBe(true);
+    await expect(client.isDraftClaimantResponseDatabaseEnabled()).resolves.toBe(false);
+    expect(mockVariation).toHaveBeenCalledWith(
+      'cui-draft-claimant-response-database',
+      expect.any(Object),
+      false,
+    );
   });
 
   it('initialises the e2e test data source and updates a flag', async () => {
@@ -102,7 +107,7 @@ describe('launchDarklyClient', () => {
 
     await expect(client.getFlagValue('shutter-cui-service')).resolves.toBeUndefined();
     await expect(client.getEaFlagValueForGaLips('ea-courts', 'London')).resolves.toBeUndefined();
-    await expect(client.isDraftClaimantResponseDatabaseEnabled()).resolves.toBe(true);
+    await expect(client.isDraftClaimantResponseDatabaseEnabled()).resolves.toBeUndefined();
     await expect(client.isUserCaseRolesSessionCacheEnabled()).resolves.toBe(true);
     expect(mockInit).not.toHaveBeenCalled();
   });
