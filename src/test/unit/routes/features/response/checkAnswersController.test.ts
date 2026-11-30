@@ -15,7 +15,6 @@ import {createMockResponse, createMockSession, getRouteHandler} from '../../../.
 import {StatementOfMeans} from 'models/statementOfMeans';
 import {CourtOrders} from 'form/models/statementOfMeans/courtOrders/courtOrders';
 import {CourtOrder} from 'form/models/statementOfMeans/courtOrders/courtOrder';
-import {submitResponse} from 'services/features/response/submission/submitResponse';
 
 jest.mock('services/features/response/checkAnswers/checkAnswersService', () => {
   const actual = jest.requireActual('services/features/response/checkAnswers/checkAnswersService');
@@ -29,9 +28,6 @@ jest.mock('services/features/response/submission/submitResponse', () => ({
   submitResponse: jest.fn(),
 }));
 jest.mock('modules/draft-store/draftStoreService');
-jest.mock('services/features/response/submission/submitResponse', () => ({
-  submitResponse: jest.fn(),
-}));
 jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({
   isCarmEnabledForCase: jest.fn(),
   isMintiEnabledForCase: jest.fn(),
