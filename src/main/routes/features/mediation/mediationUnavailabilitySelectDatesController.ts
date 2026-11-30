@@ -32,8 +32,7 @@ const renderView = (form: GenericForm<UnavailableDates>, res: Response, req: Req
 
 mediationUnavailabilitySelectDatesController.get(MEDIATION_UNAVAILABLE_SELECT_DATES_URL, (async (req, res, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(<AppRequest>req);
     const form = new GenericForm(mediation.unavailableDatesForMediation);
     renderView(form, res, req);
   } catch (error) {
@@ -54,8 +53,8 @@ mediationUnavailabilitySelectDatesController.post(MEDIATION_UNAVAILABLE_SELECT_D
       const claim = await getCaseDataFromStore(redisKey);
       const isClaimantResponse = claim.isClaimantIntentionPending();
       const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
-      await saveMediationCarm(redisKey, form.model, 'unavailableDatesForMediation');
-      await saveMediationCarm(redisKey, true, 'hasAvailabilityMediationFinished');
+      await saveMediationCarm(<AppRequest>req, form.model, 'unavailableDatesForMediation');
+      await saveMediationCarm(<AppRequest>req, true, 'hasAvailabilityMediationFinished');
       res.redirect(constructResponseUrlWithIdParams(claimId, url));
     }
   } catch (error) {

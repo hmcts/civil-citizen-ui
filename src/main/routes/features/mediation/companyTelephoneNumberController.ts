@@ -22,7 +22,7 @@ function renderForm(form: GenericForm<CompanyTelephoneNumber>, res: Response, co
 
 companyTelephoneNumberController.get(CAN_WE_USE_COMPANY_URL, (async (req, res, next: NextFunction) => {
   try {
-    const [contactPerson, telephoneNumberData] = await getCompanyTelephoneNumberData(generateRedisKey(<AppRequest>req));
+    const [contactPerson, telephoneNumberData] = await getCompanyTelephoneNumberData(<AppRequest>req);
     const form = new GenericForm(telephoneNumberData);
     renderForm(form, res, contactPerson);
   } catch (error) {
@@ -43,16 +43,16 @@ companyTelephoneNumberController.post(CAN_WE_USE_COMPANY_URL, (async (req, res, 
     new CompanyTelephoneNumber(YesNo.NO, mediationPhoneNumber, mediationContactPerson, mediationPhoneNumberConfirmation);
   const form = new GenericForm(companyTelephoneNumber);
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediation(redisKey);
+    const mediation = await getMediation(<AppRequest>req);
     await form.validate();
     if (form.hasErrors()) {
       renderForm(form, res, contactPerson);
     } else {
       if (mediation?.mediationDisagreement) {
-        await saveMediation(redisKey, new GenericYesNo(), 'mediationDisagreement');
+        await saveMediation(<AppRequest>req, new GenericYesNo(), 'mediationDisagreement');
       }
-      await saveCompanyTelephoneNumberData(redisKey, form.model);
+      await saveCompanyTelephoneNumberData(<AppRequest>req, form.model);
+      const redisKey = generateRedisKey(<AppRequest>req);
       const claim: Claim = await getCaseDataFromStore(redisKey);
       const redirectUrl = constructResponseUrlWithIdParams(req.params.id, claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL);
       res.redirect(redirectUrl);
