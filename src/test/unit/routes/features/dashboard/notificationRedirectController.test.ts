@@ -158,8 +158,27 @@ describe('Notification redirect controller', () => {
     );
   });
 
-  it('should redirect an awaiting-translation final order to the claimant dashboard when no order is on the claim yet', async () => {
-    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(buildClaim(CaseRole.CLAIMANT));
+  it('should show document-not-available for an English party when OrderMade has no document yet', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_FINAL_ORDER'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorDocumentNotAvailable`,
+    );
+  });
+
+  it('should show awaiting-translation for a Welsh party when OrderMade has no document yet', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
 
     const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
       ...redirectParams('VIEW_FINAL_ORDER'),
@@ -304,8 +323,25 @@ describe('Notification redirect controller', () => {
     );
   });
 
-  it('should redirect a missing hearing notice awaiting Welsh translation to the awaiting-translation banner', async () => {
+  it('should show document-not-available for an English party when hearing notice is held for Welsh translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
+    claim.caseProgressionHearing = hearingWithDocuments(undefined);
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT, redirectParams('VIEW_HEARING_NOTICE'));
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorDocumentNotAvailable`,
+    );
+  });
+
+  it('should redirect a missing hearing notice awaiting Welsh translation to the awaiting-translation banner', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
     claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
     claim.caseProgressionHearing = hearingWithDocuments(undefined);
     civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);

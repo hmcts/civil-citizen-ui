@@ -15,6 +15,12 @@ import {CaseRole} from 'form/models/caseRoles';
 import {CaseProgressionHearing} from 'models/caseProgression/caseProgressionHearing';
 import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePreference';
 
+jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({
+  isWelshEnabledForMainCase: jest.fn().mockResolvedValue(false),
+}));
+
+import {isWelshEnabledForMainCase} from 'app/auth/launchdarkly/launchDarklyClient';
+
 describe('dashboardInterpolationService', () => {
   const textToReplaceDynamic = 'You have {daysLeftToRespond} days left.';
   const textToReplaceUrl = '{VIEW_CLAIM_URL}';
@@ -487,10 +493,30 @@ describe('dashboardInterpolationService', () => {
     expect(textReplacedDynamic).toEqual(textExpected);
   });
 
-  it('should replace VIEW_HEARING_NOTICE with awaiting-translation when Welsh hearing notice is in translation', async () => {
+  it('should replace VIEW_HEARING_NOTICE with document-not-available for English when hearing notice is held for Welsh translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim: Claim = new Claim();
     claim.id = '123';
     claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
+    const textToReplaceUrl = '{VIEW_HEARING_NOTICE}';
+    const params: Map<string, object> = new Map<string, object>();
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders(textToReplaceUrl, dashboardValues);
+    const textExpected = '/dashboard/123/claimantNewDesign?errorDocumentNotAvailable';
+
+    expect(textReplacedDynamic).toEqual(textExpected);
+  });
+
+  it('should replace VIEW_HEARING_NOTICE with awaiting-translation when Welsh hearing notice is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
     claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
     const textToReplaceUrl = '{VIEW_HEARING_NOTICE}';
     const params: Map<string, object> = new Map<string, object>();
@@ -692,10 +718,12 @@ describe('dashboardInterpolationService', () => {
   });
 
   it('should replace placeholders when hearing notice not present for claimant and is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim: Claim = new Claim();
     claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
     claim.id = '123';
     claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
     const textToReplaceUrl = '{VIEW_THE_HEARING_URL}';
     const params: Map<string, object> = new Map<string, object>();
     const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
@@ -708,10 +736,12 @@ describe('dashboardInterpolationService', () => {
   });
 
   it('should replace placeholders when hearing notice not present for defendant when it is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim: Claim = new Claim();
     claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
     claim.id = '123';
     claim.caseRole = CaseRole.DEFENDANT;
+    claim.respondent1LiPResponse = {respondent1ResponseLanguage: 'WELSH'} as any;
     const textToReplaceUrl = '{VIEW_THE_HEARING_URL}';
     const params: Map<string, object> = new Map<string, object>();
     const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);

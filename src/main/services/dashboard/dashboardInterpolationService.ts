@@ -90,9 +90,14 @@ export const replaceDashboardPlaceholders = async (textToReplace: string, values
   return textToReplace;
 };
 
-function getRedirectUrlForViewHearing(claim: Claim, claimId: string) {
-  if (claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE) {
+function getRedirectUrlForViewHearing(claim: Claim, claimId: string, welshEnabled: boolean) {
+  // OCCC-647: only Welsh/BOTH parties see awaiting-translation while the notice is translated.
+  if (claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE
+    && partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)) {
     return dashboardHomeWithTranslationError(claim, claimId);
+  }
+  if (claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE) {
+    return dashboardHomeWithMissingDocument(claim, claimId);
   }
   return replaceId(VIEW_THE_HEARING_URL, claimId);
 }
@@ -108,8 +113,8 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
   const cmcCourtEmailId = config.get<string>('services.civilMoneyClaims.courtEmailId');
   const claimantRequirements = claim.getDocumentDetails(DocumentType.DIRECTIONS_QUESTIONNAIRE, DirectionQuestionnaireType.CLAIMANT);
   const notificationId = notification?.id;
-  const viewHearingUrl = getRedirectUrlForViewHearing(claim, claimId);
   const welshEnabled = await isWelshEnabledForMainCase();
+  const viewHearingUrl = getRedirectUrlForViewHearing(claim, claimId, welshEnabled);
   const hearingNoticeDocumentId = resolveOrderDocumentId(claim, claim.isClaimant(), 'HEARING_NOTICE', welshEnabled);
   const viewHearingNoticeUrl = hearingNoticeDocumentId
     ? buildSystemGeneratedCaseDocumentUrl(claimId, hearingNoticeDocumentId, CASE_DOCUMENT_VIEW_URL)
@@ -134,9 +139,9 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
   valuesMap.set('{VIEW_ORDERS_AND_NOTICES}', replaceId(VIEW_ORDERS_AND_NOTICES_URL, claimId));
   valuesMap.set('{VIEW_JUDGEMENT}', replaceId(VIEW_THE_JUDGMENT_URL, claimId));
   valuesMap.set('{VIEW_APPLICATIONS}', '#');
+  // OCCC-647: English missing → not available; Welsh/BOTH → awaiting translation.
   valuesMap.set('{VIEW_HEARING_NOTICE}', viewHearingNoticeUrl
     ?? (partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
-      || claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE
       ? dashboardHomeWithTranslationError(claim, claimId)
       : dashboardHomeWithMissingDocument(claim, claimId)));
   valuesMap.set('{VIEW_DEFENDANT_HEARING_REQS}', caseDocViewUrlOrMissing(claim, claimId, getDQDocumentId(claim,DirectionQuestionnaireType.DEFENDANT)));
