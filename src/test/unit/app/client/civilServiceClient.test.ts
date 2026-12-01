@@ -457,18 +457,22 @@ describe('Civil Service Client', () => {
         .rejects.toMatchObject({status: 422, reason});
     });
 
-    it('preserves actionable field errors on a reconsideration submit', async () => {
-      const data = {details: {field_errors: [{id: 'field', message: 'Invalid field value'}]}};
+    it.each([
+      {callbackErrors: [] as string[]},
+      {callbackErrors: ['The case status did not qualify for the event']},
+    ])('preserves actionable field errors on a reconsideration submit with $callbackErrors', async ({callbackErrors}) => {
+      const fieldErrors = [{id: 'field', message: 'Invalid field value'}];
+      const data = {details: {field_errors: fieldErrors}, callbackErrors};
       const post = jest.fn().mockRejectedValue(unprocessableEntity(data));
       mockedAxios.create.mockReturnValueOnce({post} as unknown as AxiosInstance);
       await expect(new CivilServiceClient(baseUrl).submitRequestForReconsideration('123', {}, appReq))
-        .rejects.toMatchObject({callbackErrors: ['Invalid field value']});
+        .rejects.toMatchObject({name: 'CallbackError', fieldErrors, callbackErrors});
     });
 
     it('should throw a CallbackError carrying the callbackErrors when civil-service returns 422 with a body', async () => {
       //Given
       const callbackErrors = ['There is a technical issue causing a delay. You do not need to do anything. Please come back later.'];
-      const mockPost = jest.fn().mockRejectedValue(unprocessableEntity({callbackErrors, callbackWarnings: []}));
+      const mockPost = jest.fn().mockRejectedValue(unprocessableEntity({callbackErrors}));
       mockedAxios.create.mockReturnValueOnce({post: mockPost} as unknown as AxiosInstance);
       const civilServiceClient = new CivilServiceClient(baseUrl);
       //Then
@@ -481,10 +485,11 @@ describe('Civil Service Client', () => {
 
     it('should throw a CallbackError carrying CCD field validation errors (details.field_errors)', async () => {
       //Given - CCD field-type validation (Category A) uses a CaseValidationException envelope
+      const fieldErrors = [{id: 'respondent1.partyEmail', message: 'notanemail is not a valid Email address'}];
       const data = {
         exception: 'uk.gov.hmcts.ccd.endpoint.exceptions.CaseValidationException',
         message: 'Case data validation failed',
-        details: {field_errors: [{id: 'respondent1.partyEmail', message: 'notanemail is not a valid Email address'}]},
+        details: {field_errors: fieldErrors},
       };
       const mockPost = jest.fn().mockRejectedValue(unprocessableEntity(data));
       mockedAxios.create.mockReturnValueOnce({post: mockPost} as unknown as AxiosInstance);
@@ -493,7 +498,8 @@ describe('Civil Service Client', () => {
       await expect(civilServiceClient.submitDefendantResponseEvent('123', {}, appReq)).rejects.toBeInstanceOf(CallbackError);
       await expect(civilServiceClient.submitDefendantResponseEvent('123', {}, appReq)).rejects.toMatchObject({
         status: 422,
-        callbackErrors: ['notanemail is not a valid Email address'],
+        callbackErrors: [],
+        fieldErrors,
       });
     });
 
