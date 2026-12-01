@@ -40,14 +40,15 @@ partPaymentReceivedController.get(CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, a
 partPaymentReceivedController.post(CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const claimId = req.params.id;
+    const redisKey = generateRedisKey(<AppRequest>req);
     const genericYesNoForm =  new GenericForm(getGenericOptionForm(req.body.option, claimantResponsePropertyName, ClaimantResponseErrorMessages));
     genericYesNoForm.validateSync();
 
     if (genericYesNoForm.hasErrors()) {
-      const claim = await getCaseDataFromStore(generateRedisKey(<AppRequest>req));
+      const claim: Claim = await getCaseDataFromStore(redisKey);
       renderView(genericYesNoForm, res, claim.getPaidAmount());
     } else {
-      await saveClaimantResponse(generateRedisKey(<AppRequest>req), genericYesNoForm.model, claimantResponsePropertyName);
+      await saveClaimantResponse(redisKey, genericYesNoForm.model, claimantResponsePropertyName);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

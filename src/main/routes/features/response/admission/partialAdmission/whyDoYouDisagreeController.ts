@@ -30,15 +30,15 @@ whyDoYouDisagreeController.get(CITIZEN_WHY_DO_YOU_DISAGREE_URL, PartAdmitHowMuch
 }) as RequestHandler);
 
 whyDoYouDisagreeController.post(CITIZEN_WHY_DO_YOU_DISAGREE_URL, (async (req, res, next: NextFunction) => {
-  const whyDoYouDisagree = new WhyDoYouDisagree(req.body.text);
-  const form = new GenericForm(whyDoYouDisagree);
-  await form.validate();
   try {
+    const redisKey = generateRedisKey(<AppRequest>req);
+    const form = new GenericForm(new WhyDoYouDisagree(req.body.text));
+    await form.validate();
     if (form.hasErrors() || form.hasNestedErrors()) {
-      const {claimAmount} = await getWhyDoYouDisagreeForm(generateRedisKey(<AppRequest>req), ResponseType.PART_ADMISSION);
-      renderView(form, claimAmount, res);
+      const savedForm = await getWhyDoYouDisagreeForm(redisKey, ResponseType.PART_ADMISSION);
+      renderView(form, savedForm.claimAmount, res);
     } else {
-      await saveWhyDoYouDisagreeData(generateRedisKey(<AppRequest>req), form.model, ResponseType.PART_ADMISSION);
+      await saveWhyDoYouDisagreeData(redisKey, form.model, ResponseType.PART_ADMISSION);
       const claimId = getRouteParam(req, 'id');
       res.redirect(constructResponseUrlWithIdParams(claimId, CITIZEN_TIMELINE_URL));
     }

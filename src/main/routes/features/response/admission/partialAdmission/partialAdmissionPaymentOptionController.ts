@@ -55,11 +55,12 @@ partialAdmissionPaymentOptionController.post(CITIZEN_PARTIAL_ADMISSION_PAYMENT_O
     const paymentOption = new PaymentOption(req.body.paymentType);
     const form = new GenericForm(paymentOption);
     await form.validate();
+    const redisKey = generateRedisKey(<AppRequest>req);
     if (form.hasErrors()) {
-      const claim = await getCaseDataFromStore(generateRedisKey(<AppRequest>req));
+      const claim: Claim = await getCaseDataFromStore(redisKey);
       renderView(form, res, claim.partialAdmissionPaymentAmount());
     } else {
-      await savePaymentOptionData(generateRedisKey(<AppRequest>req), form.model, ResponseType.PART_ADMISSION);
+      await savePaymentOptionData(redisKey, form.model, ResponseType.PART_ADMISSION);
       redirectToNextPage(claimId, form.model, res);
     }
   } catch (error) {

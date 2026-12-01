@@ -30,9 +30,8 @@ repaymentPlanPartAdmissionController.get(CITIZEN_REPAYMENT_PLAN_PARTIAL_URL, Par
   async (req, res, next: NextFunction) => {
     try {
       const claim = await getCaseDataFromStore(generateRedisKey(<AppRequest>req));
-      const amount = claim.partialAdmissionPaymentAmount();
       const form = await getRepaymentPlanForm(claim, true) as PartialAdmissionRepaymentPlanForm;
-      renderView(new GenericForm(form), res, amount);
+      renderView(new GenericForm(form), res, claim.partialAdmissionPaymentAmount());
     } catch (error) {
       next(error);
     }

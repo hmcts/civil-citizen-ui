@@ -63,9 +63,10 @@ const getCommonInformationSolveProblems = (pageSection: PageSectionBuilder, clai
 };
 
 const getContent = async (claimId: string, claim: Claim, isFollowUpScreen: boolean, qualifyQuestionType: QualifyingQuestionTypeOption, lang: string, judgmentBufferEnabled = false): Promise<{contents: ClaimSummarySection[], showAnythingElseSection: Version}> => {
-  let showAnythingElseSection: Version = undefined;
+
   const qualifySectionInfo = 'PAGES.QM.QUALIFY_SECTIONS';
   const pageSection = new PageSectionBuilder();
+  let showAnythingElseSection: Version = undefined;
   if (isFollowUpScreen) {
     showAnythingElseSection = undefined;
     const linkHref = QM_VIEW_QUERY_URL.replace(':id', claimId);

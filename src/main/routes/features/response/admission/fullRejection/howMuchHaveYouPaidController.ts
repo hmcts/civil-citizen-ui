@@ -16,20 +16,23 @@ import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const howMuchHaveYouPaidPath = 'features/response/admission/how-much-have-you-paid';
 const howMuchHaveYouPaidController = Router();
-const lastMonth = new Date(Date.now());
-lastMonth.setMonth(lastMonth.getMonth() - 1);
+
+const getLastMonth = (): Date => {
+  const lastMonth = new Date(Date.now());
+  lastMonth.setMonth(lastMonth.getMonth() - 1);
+  return lastMonth;
+};
 
 howMuchHaveYouPaidController
   .get(
     CITIZEN_FR_AMOUNT_YOU_PAID_URL, (async (req: Request, res: Response, next: NextFunction) => {
       try {
         const howMuchHaveYouPaid: HowMuchHaveYouPaid = await howMuchHaveYouPaidService.getHowMuchHaveYouPaid(generateRedisKey(<AppRequest>req), ResponseType.FULL_DEFENCE);
-        const totalClaimAmount = howMuchHaveYouPaid.totalClaimAmount;
 
         res.render(howMuchHaveYouPaidPath, {
           form: new GenericForm(howMuchHaveYouPaid),
-          lastMonth: lastMonth,
-          totalClaimAmount: totalClaimAmount,
+          lastMonth: getLastMonth(),
+          totalClaimAmount: howMuchHaveYouPaid.totalClaimAmount,
           responseType: ResponseType.FULL_DEFENCE,
         });
       } catch (error) {
@@ -40,8 +43,10 @@ howMuchHaveYouPaidController
     CITIZEN_FR_AMOUNT_YOU_PAID_URL, (async (req, res, next: NextFunction) => {
       try {
         const redisKey = generateRedisKey(<AppRequest>req);
+        // Always read the claim amount from this user's own draft claim - never cache it at module level,
+        // as module state is shared between all users on the same node process.
         const claim = await getCaseDataFromStore(redisKey);
-        const howMuchHaveYouPaid = howMuchHaveYouPaidService.buildHowMuchHaveYouPaid(toNumberOrUndefined(req.body.amount), claim.totalClaimAmount, req.body.year, req.body.month, req.body.day, req.body.text);
+        const howMuchHaveYouPaid = howMuchHaveYouPaidService.buildHowMuchHaveYouPaid(toNumberOrUndefined(req.body.amount), claim?.totalClaimAmount, req.body.year, req.body.month, req.body.day, req.body.text);
         const form: GenericForm<HowMuchHaveYouPaid> = new GenericForm<HowMuchHaveYouPaid>(howMuchHaveYouPaid);
         const paid = toNumberOrUndefined(req.body.amount);
         await form.validate();
@@ -49,7 +54,7 @@ howMuchHaveYouPaidController
         if (form.hasErrors()) {
           res.render(howMuchHaveYouPaidPath, {
             form: form,
-            lastMonth: lastMonth,
+            lastMonth: getLastMonth(),
             totalClaimAmount: howMuchHaveYouPaid.totalClaimAmount,
             responseType: ResponseType.FULL_DEFENCE,
           });

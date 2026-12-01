@@ -41,15 +41,17 @@ whyUnavailableForHearingController.get(DQ_UNAVAILABLE_FOR_HEARING_URL, (async (r
 whyUnavailableForHearingController.post(DQ_UNAVAILABLE_FOR_HEARING_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
     const claimId = req.params.id;
+    const redisKey = generateRedisKey(<AppRequest>req);
     const whyUnavailableForHearing = new GenericForm(new WhyUnavailableForHearing(req.body.reason));
     whyUnavailableForHearing.validateSync();
 
     if (whyUnavailableForHearing.hasErrors()) {
       logger.info(`why unavailable dates for hearing har error - ${whyUnavailableForHearing.hasErrors()}`);
-      const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
-      renderView(whyUnavailableForHearing, res, getNumberOfUnavailableDays(directionQuestionnaire.hearing?.unavailableDatesForHearing));
+      const directionQuestionnaire = await getDirectionQuestionnaire(redisKey);
+      const days = getNumberOfUnavailableDays(directionQuestionnaire.hearing?.unavailableDatesForHearing);
+      renderView(whyUnavailableForHearing, res, days);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), whyUnavailableForHearing.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(redisKey, whyUnavailableForHearing.model, dqPropertyName, dqParentName);
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_PHONE_OR_VIDEO_HEARING_URL));
     }
   } catch (error) {

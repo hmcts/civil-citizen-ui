@@ -63,14 +63,15 @@ courtProposedPlanController.get(CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL,
 courtProposedPlanController.post(CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL, async (req: Request, res: Response, next) => {
   try {
     const claimId = req.params.id;
+    const redisKey = generateRedisKey(req as unknown as AppRequest);
     const courtProposedPlan = new GenericForm(new CourtProposedPlan(req.body.decision));
     courtProposedPlan.validateSync();
     if (courtProposedPlan.hasErrors()) {
       const lng = req.query.lang ? req.query.lang : req.cookies.lang;
-      const claim: Claim = await getCaseDataFromStore(generateRedisKey(req as unknown as AppRequest));
+      const claim: Claim = await getCaseDataFromStore(redisKey);
       renderView(courtProposedPlan, buildRepaymentPlan(claim, lng), res);
     } else {
-      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), courtProposedPlan.model.decision, crPropertyName, crParentName);
+      await saveClaimantResponse(redisKey, courtProposedPlan.model.decision, crPropertyName, crParentName);
       if (courtProposedPlan.model.decision === CourtProposedPlanOptions.ACCEPT_REPAYMENT_PLAN) {
         res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
       } else {
