@@ -75,6 +75,18 @@ describe('responseDraftStoreDbService Unit Tests', () => {
       await expect(getDraftResponseForCaseFromDb(mockReq, mockCaseId)).resolves.toBeNull();
     });
 
+    it('should return null when the API responds with 204 (no draft for case)', async () => {
+      mockedAxios.get.mockResolvedValueOnce({status: 204, data: ''});
+
+      await expect(getDraftResponseForCaseFromDb(mockReq, mockCaseId)).resolves.toBeNull();
+    });
+
+    it('should return null when the API responds with 200 and an empty body', async () => {
+      mockedAxios.get.mockResolvedValueOnce({status: 200, data: ''});
+
+      await expect(getDraftResponseForCaseFromDb(mockReq, mockCaseId)).resolves.toBeNull();
+    });
+
     it('should rethrow non-404 errors', async () => {
       mockedAxios.isAxiosError.mockReturnValueOnce(false);
       mockedAxios.get.mockRejectedValueOnce(new Error('Internal Server Error'));
