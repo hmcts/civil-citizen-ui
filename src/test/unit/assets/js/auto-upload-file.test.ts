@@ -32,9 +32,13 @@ describe('auto-upload-file', () => {
         <div class="file-upload-slots" ${uploadSlotsAttributes}>
           <div class="row-container govuk-inset-text">
             <div class="govuk-form-group">
+              <label for="typeOfDocument">Type of document</label>
+              <div id="typeOfDocument-hint" class="govuk-hint">For example, contract</div>
+              <input type="text" id="typeOfDocument" name="typeOfDocument" aria-describedby="typeOfDocument-hint">
+            </div>
+            <div class="govuk-form-group">
               <label for="selectedFile">Upload a file</label>
               ${serverErrors.inline}
-              <input type="text" id="typeOfDocument" name="typeOfDocument">
               ${fileInputHtml}
             </div>
             <button class="js-auto-upload-button" name="action" value="uploadButton" ${saveButtonAttributes}>Save file</button>
@@ -91,6 +95,75 @@ describe('auto-upload-file', () => {
     expect(submitted).toBe(0);
     expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(false);
     expect(document.activeElement).toBe(document.getElementById('typeOfDocument'));
+  });
+
+  const requiresTypeWithError = 'data-auto-upload-requires="typeOfDocument" data-auto-upload-requires-error="You need to tell us what type of document you are uploading."';
+  const typeOfDocument = () => document.getElementById('typeOfDocument') as HTMLInputElement;
+  const typeOfDocumentFormGroup = () => typeOfDocument().closest('.govuk-form-group');
+
+  function typeIn(value: string) {
+    typeOfDocument().value = value;
+    typeOfDocument().dispatchEvent(new dom.window.Event('input'));
+  }
+
+  it('shows the required field error inline and in the error summary when a file is chosen first', () => {
+    setupDom(requiresTypeWithError, `${fileRules} data-error-prefix="Gwall" data-error-summary-title="Roedd problem"`);
+
+    chooseFiles('evidence.pdf');
+
+    expect(submitted).toBe(0);
+    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(false);
+    const fieldProblem = document.getElementById('typeOfDocument-error');
+    expect(fieldProblem.textContent).toBe('Gwall: You need to tell us what type of document you are uploading.');
+    expect(fieldProblem.nextElementSibling).toBe(typeOfDocument());
+    expect(typeOfDocumentFormGroup().classList.contains('govuk-form-group--error')).toBe(true);
+    expect(typeOfDocument().classList.contains('govuk-input--error')).toBe(true);
+    expect(typeOfDocument().getAttribute('aria-describedby')).toBe('typeOfDocument-hint typeOfDocument-error');
+    const summary = document.querySelector('.govuk-error-summary');
+    expect(summary.querySelector('.govuk-error-summary__title').textContent).toBe('Roedd problem');
+    const link = summary.querySelector('.govuk-error-summary__list a');
+    expect(link.textContent).toBe('You need to tell us what type of document you are uploading.');
+    expect(link.getAttribute('href')).toBe('#typeOfDocument');
+    expect(document.activeElement).toBe(summary);
+  });
+
+  it('keeps the chosen file while asking for the required field', () => {
+    setupDom(requiresTypeWithError);
+
+    chooseFiles('evidence.pdf');
+
+    expect(fileInput().files).toHaveLength(1);
+  });
+
+  it('shows the required field error only once when files are chosen again', () => {
+    setupDom(requiresTypeWithError);
+
+    chooseFiles('evidence.pdf');
+    chooseFiles('evidence.pdf');
+
+    expect(typeOfDocumentFormGroup().querySelectorAll('.govuk-error-message')).toHaveLength(1);
+    expect(typeOfDocument().getAttribute('aria-describedby')).toBe('typeOfDocument-hint typeOfDocument-error');
+  });
+
+  it('removes the required field error once the field is filled in', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    typeIn('Witness statement');
+
+    expect(document.getElementById('typeOfDocument-error')).toBeNull();
+    expect(typeOfDocumentFormGroup().classList.contains('govuk-form-group--error')).toBe(false);
+    expect(typeOfDocument().classList.contains('govuk-input--error')).toBe(false);
+    expect(typeOfDocument().getAttribute('aria-describedby')).toBe('typeOfDocument-hint');
+  });
+
+  it('keeps the required field error while the field only has spaces', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    typeIn('   ');
+
+    expect(document.getElementById('typeOfDocument-error')).not.toBeNull();
   });
 
   it('uploads straight away when the required field is filled in', () => {
