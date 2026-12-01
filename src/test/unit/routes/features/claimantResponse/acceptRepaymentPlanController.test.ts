@@ -16,6 +16,7 @@ import {TransactionSchedule} from 'form/models/statementOfMeans/expensesAndIncom
 import {YesNo} from 'form/models/yesNo';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+import * as setDatePaymentDetailsService from 'services/features/claimantResponse/getSetDatePaymentDetails';
 
 jest.mock('services/features/claimantResponse/claimantResponseService');
 jest.mock('modules/draft-store/draftStoreService');
@@ -64,6 +65,7 @@ const invoke = async (method: 'get' | 'post', req: Record<string, unknown> = {})
 
 describe('Accept Repayment Plan Page', () => {
   beforeEach(() => {
+    jest.restoreAllMocks();
     jest.clearAllMocks();
     (generateRedisKey as jest.Mock).mockReturnValue(claimId);
     (getCaseDataFromStore as jest.Mock).mockResolvedValue(planClaim());
@@ -77,6 +79,23 @@ describe('Accept Repayment Plan Page', () => {
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
         pageTitle: 'PAGES.ACCEPT_REPAYMENT_PLAN.PAGE_TITLE',
         defendantName: 'John White',
+      }));
+    });
+
+    it('should use the language from the query string over the cookie', async () => {
+      const {res} = await invoke('get', {query: {lang: 'cy'}, cookies: {lang: 'en'}});
+
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        proposedSetDate: '1 Rhagfyr 2026',
+        repaymentPlan: expect.objectContaining({firstRepaymentDate: '1 Rhagfyr 2026'}),
+      }));
+    });
+
+    it('should use the language from the cookie when no query string language is given', async () => {
+      const {res} = await invoke('get', {cookies: {lang: 'cy'}});
+
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        proposedSetDate: '1 Rhagfyr 2026',
       }));
     });
 
@@ -109,6 +128,27 @@ describe('Accept Repayment Plan Page', () => {
       const {res} = await invoke('post', {body: {option: undefined}});
 
       expect(res.render.mock.calls[0][1].form.hasErrors()).toBe(true);
+      expect(saveClaimantResponse).not.toHaveBeenCalled();
+    });
+
+    it('should re-render in the language from the query string when no option selected', async () => {
+      const {res} = await invoke('post', {body: {option: undefined}, query: {lang: 'cy'}, cookies: {lang: 'en'}});
+
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        proposedSetDate: '1 Rhagfyr 2026',
+        repaymentPlan: expect.objectContaining({firstRepaymentDate: '1 Rhagfyr 2026'}),
+      }));
+    });
+
+    it('should re-render without defendant name and proposed set date when payment details are unavailable', async () => {
+      jest.spyOn(setDatePaymentDetailsService, 'getSetDatePaymentDetails').mockReturnValue(undefined);
+
+      const {res} = await invoke('post', {body: {option: undefined}});
+
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        defendantName: undefined,
+        proposedSetDate: undefined,
+      }));
       expect(saveClaimantResponse).not.toHaveBeenCalled();
     });
 
