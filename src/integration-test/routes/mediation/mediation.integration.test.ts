@@ -52,8 +52,10 @@ const mockResponseDraft = (claim: Claim) => {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '',
     expiresAt: '',
-  } as Awaited<ReturnType<typeof responseDraftStoreService.getResponseDraft>>);
-  jest.spyOn(responseDraftStoreService, 'updateResponseDraft').mockResolvedValue(undefined);
+  } as unknown as Awaited<ReturnType<typeof responseDraftStoreService.getResponseDraft>>);
+  jest.spyOn(responseDraftStoreService, 'updateResponseDraft').mockResolvedValue(
+    undefined as unknown as Awaited<ReturnType<typeof responseDraftStoreService.updateResponseDraft>>,
+  );
 };
 
 describe('Integration: mediation contact details', () => {
