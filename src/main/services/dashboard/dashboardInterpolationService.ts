@@ -139,9 +139,12 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
   valuesMap.set('{VIEW_ORDERS_AND_NOTICES}', replaceId(VIEW_ORDERS_AND_NOTICES_URL, claimId));
   valuesMap.set('{VIEW_JUDGEMENT}', replaceId(VIEW_THE_JUDGMENT_URL, claimId));
   valuesMap.set('{VIEW_APPLICATIONS}', '#');
-  // OCCC-647: English missing → not available; Welsh/BOTH → awaiting translation.
+  // OCCC-647: awaiting-translation only while a hearing notice is in translation for
+  // Welsh/BOTH; English (or Welsh with no translation in progress) → not available.
+  // Mirrors hearingNoticeFallbackDashboardUrl used by the VIEW_HEARING_NOTICE redirect.
   valuesMap.set('{VIEW_HEARING_NOTICE}', viewHearingNoticeUrl
-    ?? (partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+    ?? (claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE
+      && partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
       ? dashboardHomeWithTranslationError(claim, claimId)
       : dashboardHomeWithMissingDocument(claim, claimId)));
   valuesMap.set('{VIEW_DEFENDANT_HEARING_REQS}', caseDocViewUrlOrMissing(claim, claimId, getDQDocumentId(claim,DirectionQuestionnaireType.DEFENDANT)));

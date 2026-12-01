@@ -173,6 +173,22 @@ describe('resolveOrderDocumentId (OCCC-827)', () => {
     expect(resolveLanguageVariantForOrderNotification(claim, true, 'awaiting-translation')).toBe('en-sdo');
   });
 
+  it('resolveLanguageVariantForOrderNotification does not open SDO when English final order awaits Welsh translation', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+      doc(DocumentType.SDO_TRANSLATED_DOCUMENT, 'http://dm/documents/cy-sdo/binary') as any,
+    ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order/binary') as any,
+    ];
+
+    expect(resolveLanguageVariantForOrderNotification(claim, true, 'awaiting-translation')).toBeUndefined();
+    expect(resolveLanguageVariantForOrderNotification(claim, true, undefined)).toBeUndefined();
+  });
+
   it('returns bilingual hearing notice for BOTH preference', () => {
     const claim = new Claim();
     claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH_AND_ENGLISH;

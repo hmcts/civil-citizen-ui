@@ -326,6 +326,46 @@ describe('Notification redirect controller', () => {
     );
   });
 
+  it('should show awaiting-translation for Welsh awaiting-translation OrderMade when English FO exists and only SDO is translated', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [{
+      id: '1',
+      value: {
+        documentType: DocumentType.SDO_TRANSLATED_DOCUMENT,
+        documentLink: {
+          document_binary_url: 'http://dm/documents/cy-sdo/binary',
+          document_url: 'u',
+          document_filename: 'sdo-cy.pdf',
+        },
+      },
+    }] as any;
+    claim.caseProgression = {
+      finalOrderDocumentCollection: [{
+        id: '2',
+        value: {
+          documentType: DocumentType.JUDGE_FINAL_ORDER,
+          documentLink: {
+            document_binary_url: 'http://dm/documents/en-final-order/binary',
+            document_url: 'u',
+            document_filename: 'fo.pdf',
+          },
+        },
+      }],
+    } as any;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_FINAL_ORDER'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorAwaitingTranslation`,
+    );
+  });
+
   it('should redirect a hearing notice to the English document', async () => {
     const claim = buildClaim();
     claim.caseProgressionHearing = hearingWithDocuments(englishDocumentUrl, welshDocumentUrl);

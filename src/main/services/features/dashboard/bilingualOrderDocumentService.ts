@@ -202,6 +202,10 @@ export const identifyOrderDocumentKind = (
   return undefined;
 };
 
+/** True when an English document of this kind exists on the claim (ignores party language). */
+const hasEnglishDocumentOfKind = (claim: Claim, kind: 'SDO' | 'FINAL_ORDER'): boolean =>
+  !!resolveOrderDocumentId(claim, true, kind, false);
+
 /**
  * Resolve the party's language variant for the specific order document a notification
  * refers to (SDO or final order). Does not substitute a different order on the case.
@@ -209,6 +213,9 @@ export const identifyOrderDocumentKind = (
  * When the notification has no concrete document id yet (e.g. baked
  * `awaiting-translation`), falls back to the latest viewable final order then SDO
  * so a document uploaded after the notification was created can still open (OCCC-827).
+ * If an English final order exists but the preferred FO language variant does not,
+ * do not fall through to SDO — that would open the wrong order while FO translation
+ * is pending (OCCC-647 / notification-identity).
  */
 export const resolveLanguageVariantForOrderNotification = (
   claim: Claim,
@@ -225,6 +232,12 @@ export const resolveLanguageVariantForOrderNotification = (
     // Concrete id that we could not classify — do not guess another order.
     return undefined;
   }
-  return resolveOrderDocumentId(claim, isClaimant, 'FINAL_ORDER', welshEnabled)
-    ?? resolveOrderDocumentId(claim, isClaimant, 'SDO', welshEnabled);
+  const finalOrderId = resolveOrderDocumentId(claim, isClaimant, 'FINAL_ORDER', welshEnabled);
+  if (finalOrderId) {
+    return finalOrderId;
+  }
+  if (hasEnglishDocumentOfKind(claim, 'FINAL_ORDER')) {
+    return undefined;
+  }
+  return resolveOrderDocumentId(claim, isClaimant, 'SDO', welshEnabled);
 };
