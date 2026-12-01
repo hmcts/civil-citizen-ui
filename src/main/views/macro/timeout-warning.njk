@@ -42,5 +42,11 @@
   <button type="button" class="govuk-button dialog-button js-dialog-close" data-module="govuk-button">
     {{ t('COMMON.TIMEOUT_WARNING.EXTEND_BUTTON') }}
   </button>
+  <div class="js-renewal-error" hidden>
+    <p class="govuk-body" role="alert">{{ t('COMMON.TECHNICAL_PROBLEMS') }}</p>
+    <a class="govuk-link" href="{{ urls.DASHBOARD_URL }}" target="_blank" rel="noopener noreferrer">
+      {{ t('PAGES.QM.CONFIRMATION_PAGE.GO_TO_DASHBOARD') }} {{ t('COMMON.OPENS_IN_NEW_TAB') }}
+    </a>
+  </div>
 </dialog>
 {% endmacro %}

@@ -88,11 +88,11 @@ describe('Session timeout', () => {
       expect(save).toHaveBeenCalledTimes(1);
     });
 
-    it('returns 401 when persisting the renewal fails', () => {
+    it('returns 503 when persisting an authenticated renewal fails', () => {
       const req = {method: 'POST', url: SESSION_EXTEND_URL, session: {user: {id: 'user-id'}, touch: jest.fn(), save: (callback: (error: Error) => void) => callback(new Error('store unavailable')), cookie: {maxAge: 1000}}} as unknown as AppRequest;
       const res = {status: jest.fn().mockReturnThis(), json: jest.fn()};
       (sessionTimeoutController as unknown as {handle: (request: AppRequest, response: Response, next: NextFunction) => unknown}).handle(req, res as unknown as Response, jest.fn());
-      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.status).toHaveBeenCalledWith(503);
       expect(res.json).toHaveBeenCalledWith({extended: false});
     });
 

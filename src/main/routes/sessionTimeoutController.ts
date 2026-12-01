@@ -17,7 +17,7 @@ sessionTimeoutController.post(SESSION_EXTEND_URL, (req: AppRequest, res: Respons
   req.session.touch();
   return req.session.save((error) => {
     if (error) {
-      return res.status(401).json({extended: false});
+      return res.status(503).json({extended: false});
     }
     const expiresAt = req.session.cookie.expires?.getTime()
       || Date.now() + (req.session.cookie.maxAge || 0);

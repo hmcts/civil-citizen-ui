@@ -64,6 +64,31 @@ describe('ErrorHandler', () => {
     expect(res.render).toHaveBeenCalledWith('error', {error: res.locals.error});
   });
 
+  it('returns a JSON 403 and logs one stack-free warning for a rejected renewal token', () => {
+    const error = Object.assign(new Error('invalid csrf token'), {status: 403, code: 'EBADCSRFTOKEN'});
+    const logger = require('@hmcts/nodejs-logging').Logger.getLogger('errorHandler');
+    const res = {status: jest.fn().mockReturnThis(), json: jest.fn()};
+    appUse.mock.calls[1][0](error, {path: '/session/extend', method: 'POST'}, res, jest.fn());
+
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith({extended: false});
+    expect(logger.warn).toHaveBeenCalledTimes(1);
+    expect(logger.warn).toHaveBeenCalledWith('CSRF token rejected on session renewal');
+    expect(logger.error).not.toHaveBeenCalled();
+    expect(getTrackExceptionMock()).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['/claim/check-answers', 'EBADCSRFTOKEN'],
+    ['/session/extend', 'OTHER_FORBIDDEN'],
+  ])('preserves normal error handling for %s with code %s', (path, code) => {
+    const error = Object.assign(new Error('Forbidden'), {status: 403, code});
+    const res = {locals: {}, status: jest.fn().mockReturnThis(), render: jest.fn()};
+    appUse.mock.calls[1][0](error, {path, method: 'POST'}, res, jest.fn());
+    expect(getErrorLoggerMock()).toHaveBeenCalledWith(error.stack);
+    expect(res.status).toHaveBeenCalledWith(403);
+  });
+
   it('closes the connection instead of rendering when the response headers were already sent', () => {
     const errorMiddleware = appUse.mock.calls[1][0];
     const err = new Error('Cannot pipe to a closed or destroyed stream');
