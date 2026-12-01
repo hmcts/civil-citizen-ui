@@ -67,7 +67,12 @@ import {CCDGeneralApplication} from 'models/gaEvents/eventDto';
 import {roundOffTwoDecimals} from 'common/utils/dateUtils';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {assertHasData, assertNonEmpty} from 'client/common/error/eventSubmissionError';
-import {CallbackError, CallbackErrorResponseBody, extractCallbackErrorMessages} from 'client/common/error/callbackError';
+import {
+  CallbackError,
+  CallbackErrorResponseBody,
+  extractCallbackOnlyMessage,
+  extractCcdFieldErrors,
+} from 'client/common/error/callbackError';
 import {
   buildAuthenticatedConfig,
   buildAuthorizationOnlyConfig,
@@ -361,7 +366,14 @@ export class CivilServiceClient {
         {pin: pin},
         buildJsonOnlyConfig(),
       ),// nosonar
-      `Error when verifying pin - req.params.id - ${req.params.id}`,
+      (err) => {
+        const status = (err as AxiosError).response?.status;
+        logCivilServiceFailure(
+          `Pin verification failed for case reference ${caseReference}`,
+          err,
+          status === 400 ? 'warn' : 'error',
+        );
+      },
     );
     if (!response.data) {
       return new Claim();
@@ -529,6 +541,14 @@ export class CivilServiceClient {
     return this.submitEvent(CaseEvent.REQUEST_FOR_RECONSIDERATION, claimId, updatedClaim, req);
   }
 
+  async submitEnterBreathingSpace(claimId: RouteParam, updatedClaim: ClaimUpdate, req?: AppRequest): Promise<Claim> {
+    return this.submitEvent(CaseEvent.ENTER_BREATHING_SPACE_SPEC, claimId, updatedClaim, req);
+  }
+
+  async submitLiftBreathingSpace(claimId: RouteParam, updatedClaim: ClaimUpdate, req?: AppRequest): Promise<Claim> {
+    return this.submitEvent(CaseEvent.LIFT_BREATHING_SPACE_SPEC, claimId, updatedClaim, req);
+  }
+
   async submitEvent(event: CaseEvent, claimId: RouteParam, updatedClaim?: ClaimUpdate, req?: AppRequest, submissionId?: string): Promise<Claim> {
     const normalizedClaimId = normalizeRouteParam(claimId);
     const userId = req.session?.user?.id;
@@ -562,9 +582,10 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
-          const messages = extractCallbackErrorMessages(body);
-          if (messages.length) {
-            throw new CallbackError(messages, body?.callbackWarnings);
+          const callbackMessages = extractCallbackOnlyMessage(body);
+          const fieldErrors = extractCcdFieldErrors(body);
+          if (callbackMessages.length || fieldErrors.length) {
+            throw new CallbackError(callbackMessages, fieldErrors);
           }
         }
       },

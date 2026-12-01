@@ -14,7 +14,7 @@ if (env.BRANCH_NAME?.startsWith('PR-')) {
   ])
 }
 
-@Library("Infrastructure@2.14.0")
+@Library("Infrastructure@2.15.0")
 import uk.gov.hmcts.contino.AppPipelineConfig
 import uk.gov.hmcts.contino.GithubAPI
 import uk.gov.hmcts.contino.AppPipelineDsl
@@ -109,6 +109,16 @@ def getCivilServiceImage() {
   return "latest"
 }
 
+// The civil-service ref whose ccd-definition/SOURCE_OF_TRUTH decides where the CCD definitions come from.
+// Absent: civil-ccd-definition at getCivilCcdDefinitionBranch(), as today. Present: civil-service at this ref.
+def getCivilServiceDefinitionRef() {
+  def civilServicePr = getCivilServicePr()
+  if (civilServicePr) {
+    return "pr-${civilServicePr}"
+  }
+  return "master"
+}
+
 def getCivilServiceCamundaRef() {
   def civilServicePr = getCivilServicePr()
   if (civilServicePr) {
@@ -137,7 +147,8 @@ def secrets = [
     secret('microservicekey-ccd-gw', 'CCD_API_GATEWAY_S2S_SECRET'),
     secret('microservicekey-ccd-data', 'CCD_DATA_STORE_S2S_SECRET'),
     secret('microservicekey-ccd-definition', 'CCD_DEFINITION_STORE_S2S_SECRET'),
-    secret('microservicekey-xui-webapp', 'XUI_S2S_SECRET')
+    secret('microservicekey-xui-webapp', 'XUI_S2S_SECRET'),
+    secret('microservicekey-camunda-bpm', 'S2S_SECRET_CAMUNDA_BPM')
   ],
   'ccd-${env}': [
     secret('ccd-api-gateway-oauth2-client-secret', 'CCD_API_GATEWAY_IDAM_CLIENT_SECRET'),
@@ -313,7 +324,7 @@ withPipeline(type, product, component) {
     loadVaultSecrets(secrets)
   }
   onMaster {
-    enablePactAs([AppPipelineDsl.PactRoles.CONSUMER])
+    enablePactAs([AppPipelineDsl.PactRoles.CONSUMER, AppPipelineDsl.PactRoles.CONSUMER_DEPLOY_CHECK])
     env.ENVIRONMENT="aat"
     env.NODE_OPTIONS= "--max-old-space-size=8192"
     env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
@@ -361,8 +372,8 @@ withPipeline(type, product, component) {
           ./bin/pull-latest-camunda-files.sh ${getCivilServiceCamundaRef()}
           ./bin/pull-latest-dmn-files.sh ${dmnBranch}
           ./bin/pull-latest-camunda-wa-files.sh ${waStandaloneBranch}
-          ./bin/import-ccd-definition.sh "-e *-prod.json,*HNL-nonprod.json,*-shuttered.json" ${getCivilCcdDefinitionBranch()}
-          ./bin/import-ga-ccd-definition.sh "-e *-prod.json" ${getCivilCcdDefinitionBranch()}
+          ./bin/import-ccd-definition.sh "-e *-prod.json,*HNL-nonprod.json,*-shuttered.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
+          ./bin/import-ga-ccd-definition.sh "-e *-prod.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
           ./bin/shared/add-org-roles-to-users.sh
       """
   }
@@ -445,8 +456,8 @@ withPipeline(type, product, component) {
       ./bin/pull-latest-camunda-files.sh ${camundaBranch}
       ./bin/pull-latest-dmn-files.sh ${dmnBranch}
       ./bin/pull-latest-camunda-wa-files.sh ${waStandaloneBranch}
-      ./bin/import-ccd-definition.sh "-e *-nonprod.json,*COS-nonprod.json,AuthorisationCaseType-shuttered.json" ${getCivilCcdDefinitionBranch()}
-      ./bin/import-ga-ccd-definition.sh "-e *-prod.json" ${getCivilCcdDefinitionBranch()}
+      ./bin/import-ccd-definition.sh "-e *-nonprod.json,*COS-nonprod.json,AuthorisationCaseType-shuttered.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
+      ./bin/import-ga-ccd-definition.sh "-e *-prod.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
     """
     setUrls("aat")
   }

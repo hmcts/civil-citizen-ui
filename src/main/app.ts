@@ -1,3 +1,6 @@
+import {assertUiPreviewServices} from 'modules/uiPreview/isolation';
+import {isUiPreviewEnabled} from 'common/utils/uiPreviewConfig';
+import {uiPreviewBoundary} from 'modules/uiPreview/boundary';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import {app} from './app-instance';
@@ -23,7 +26,13 @@ import {
   BASE_CLAIM_URL,
   BASE_CLAIMANT_RESPONSE_URL,
   BASE_GENERAL_APPLICATION_RESPONSE_URL,
-  BASE_GENERAL_APPLICATION_URL, BREATHING_SPACE_INFO_URL,
+  BASE_GENERAL_APPLICATION_URL,
+  BREATHING_SPACE_INFO_URL,
+  BREATHING_SPACE_ENTER_URL,
+  BREATHING_SPACE_START_DATE_URL,
+  BREATHING_SPACE_CANCEL_URL,
+  BREATHING_SPACE_CYA_URL,
+  BREATHING_SPACE_CONFIRMATION_URL,
   CLAIMANT_RESPONSE_CHECK_ANSWERS_URL, COSC_FINAL_PAYMENT_DATE_URL,
   CP_UPLOAD_DOCUMENTS_URL,
   CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL,
@@ -78,7 +87,12 @@ import {
   GA_WANT_TO_UPLOAD_DOCUMENTS_URL,
   HAS_ANYTHING_CHANGED_URL,
   INFORM_OTHER_PARTIES_URL,
-  IS_CASE_READY_URL, MEDIATION_PHONE_CONFIRMATION_URL, MEDIATION_UPLOAD_DOCUMENTS,
+  IS_CASE_READY_URL,
+  BREATHING_SPACE_LIFT_URL,
+  LIFT_BREATHING_SPACE_CONFIRMATION_URL,
+  CYA_LIFT_BREATHING_SPACE_URL,
+  MEDIATION_PHONE_CONFIRMATION_URL,
+  MEDIATION_UPLOAD_DOCUMENTS,
   ORDER_JUDGE_URL,
   PAYING_FOR_APPLICATION_URL, QM_CYA, QM_FOLLOW_UP_CYA, QM_FOLLOW_UP_MESSAGE,
   QM_FOLLOW_UP_URL,
@@ -142,6 +156,8 @@ const setDefaultHeaders: express.RequestHandler = (_req, res, next) => {
 };
 
 export {app};
+assertUiPreviewServices();
+app.use(uiPreviewBoundary);
 app.use(cookieParser());
 app.use(setLanguage);
 app.use(favicon(path.join(__dirname, 'public', 'assets', 'images', 'favicon.ico')) as any);
@@ -169,6 +185,18 @@ if(e2eTestMode){
   new DraftStoreClient(Logger.getLogger('draftStoreClient')).enableFor(app);
 }
 
+if (isUiPreviewEnabled()) {
+  // Reject startup/requests on seed failure instead of serving partial scenarios.
+  app.use(async (_req, _res, next) => {
+    try {
+      await app.locals.uiPreviewReady;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
+}
+
 logger.info('Adding configuration for session store');
 const sessionStore = e2eTestMode? getRedisStoreForSessione2e() : getRedisStoreForSession();
 
@@ -178,10 +206,13 @@ app.use(session({
   secret: 'local',
   resave: false,
   saveUninitialized: false,
+  // Keep the session as an idle/sliding session. The cookie is shared by all
+  // tabs; the latest request refreshes its expiry for the shared cookie.
   rolling: true,
   cookie: {
     secure: productionMode,
     maxAge: cookieMaxAge,
+    path: '/',
     sameSite: 'lax',
   },
 }) as any);
@@ -280,6 +311,13 @@ app.use([DQ_REQUEST_EXTRA_4WEEKS_URL,
   APPLICATION_TYPE_URL,
   GA_SUBMIT_OFFLINE,
   BREATHING_SPACE_INFO_URL,
+  BREATHING_SPACE_LIFT_URL,
+  CYA_LIFT_BREATHING_SPACE_URL,
+  BREATHING_SPACE_ENTER_URL,
+  BREATHING_SPACE_START_DATE_URL,
+  BREATHING_SPACE_CANCEL_URL,
+  BREATHING_SPACE_CYA_URL,
+  BREATHING_SPACE_CONFIRMATION_URL,
 ], trackHistory);
 
 app.use([
@@ -292,7 +330,10 @@ app.use([
   //GA
   DASHBOARD_CLAIMANT_URL,
   DEFENDANT_SUMMARY_URL,
+  BREATHING_SPACE_LIFT_URL,
+  CYA_LIFT_BREATHING_SPACE_URL,
   GA_VIEW_APPLICATION_URL,
+  LIFT_BREATHING_SPACE_CONFIRMATION_URL,
   APPLICATION_TYPE_URL,
   GA_AGREEMENT_FROM_OTHER_PARTY_URL,
   INFORM_OTHER_PARTIES_URL,
@@ -354,7 +395,8 @@ app.use([
 ], GaTrackHistory);
 
 const uploadRateLimitEnabled = config.get<boolean>('uploadRateLimit.enabled');
-if (uploadRateLimitEnabled) {
+// Local preview uses in-memory Redis without the limiter's Lua support; ordinary e2e and production retain the limiter.
+if (uploadRateLimitEnabled && !isUiPreviewEnabled()) {
   const maxRequests = config.get<number>('uploadRateLimit.maxRequests');
   const windowMs = config.get<number>('uploadRateLimit.windowSeconds') * 1000;
   app.use([
@@ -393,6 +435,10 @@ if (env !== 'test') {
   new CSRFToken().enableFor(app);
   app.use(checkServiceAvailability);
   app.use(restrictFormContentType);
+}
+if (isUiPreviewEnabled()) {
+  // Do not import/register the catalogue in ordinary e2e or production.
+  app.use(require('./routes/features/uiPreview/uiPreviewController').default);
 }
 app.use(routes);
 new ErrorHandler().enableFor(app);
