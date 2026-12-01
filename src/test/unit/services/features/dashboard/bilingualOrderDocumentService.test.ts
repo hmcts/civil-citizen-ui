@@ -148,6 +148,31 @@ describe('resolveOrderDocumentId (OCCC-827)', () => {
     expect(resolveLanguageVariantForOrderNotification(claim, true, 'en-order')).toBeUndefined();
   });
 
+  it('resolveLanguageVariantForOrderNotification falls back to a live final order when the notification has no document id yet', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+    ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order/binary') as any,
+    ];
+
+    expect(resolveLanguageVariantForOrderNotification(claim, true, 'awaiting-translation')).toBe('en-order');
+    expect(resolveLanguageVariantForOrderNotification(claim, true, undefined)).toBe('en-order');
+  });
+
+  it('resolveLanguageVariantForOrderNotification falls back to a live SDO when no final order exists', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+    ];
+
+    expect(resolveLanguageVariantForOrderNotification(claim, true, 'awaiting-translation')).toBe('en-sdo');
+  });
+
   it('returns bilingual hearing notice for BOTH preference', () => {
     const claim = new Claim();
     claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH_AND_ENGLISH;

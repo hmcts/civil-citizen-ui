@@ -123,15 +123,18 @@ export const resolveOrderDocumentId = (
   }
 
   const collection = claim.caseProgression?.finalOrderDocumentCollection;
-  if (!collection?.length) {
-    return undefined;
+  if (collection?.length) {
+    const match = [...collection]
+      .reverse()
+      .find((doc) => doc?.value?.documentType === documentType);
+    const fromFinalOrders = match?.value?.documentLink?.document_binary_url
+      ? documentIdExtractor(match.value.documentLink.document_binary_url)
+      : getSystemGeneratedCaseDocumentIdByType(collection, documentType);
+    if (fromFinalOrders) {
+      return fromFinalOrders;
+    }
   }
-  const match = [...collection]
-    .reverse()
-    .find((doc) => doc?.value?.documentType === documentType);
-  return match?.value?.documentLink?.document_binary_url
-    ? documentIdExtractor(match.value.documentLink.document_binary_url)
-    : getSystemGeneratedCaseDocumentIdByType(collection, documentType);
+  return getSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, documentType);
 };
 
 const SDO_DOCUMENT_TYPES = new Set<DocumentType>([
@@ -202,6 +205,10 @@ export const identifyOrderDocumentKind = (
 /**
  * Resolve the party's language variant for the specific order document a notification
  * refers to (SDO or final order). Does not substitute a different order on the case.
+ *
+ * When the notification has no concrete document id yet (e.g. baked
+ * `awaiting-translation`), falls back to the latest viewable final order then SDO
+ * so a document uploaded after the notification was created can still open (OCCC-827).
  */
 export const resolveLanguageVariantForOrderNotification = (
   claim: Claim,
@@ -210,8 +217,14 @@ export const resolveLanguageVariantForOrderNotification = (
   welshEnabled = true,
 ): string | undefined => {
   const kind = identifyOrderDocumentKind(claim, notificationDocumentRef);
-  if (!kind) {
+  if (kind) {
+    return resolveOrderDocumentId(claim, isClaimant, kind, welshEnabled);
+  }
+  const normalized = normalizeDocumentRef(notificationDocumentRef);
+  if (normalized) {
+    // Concrete id that we could not classify — do not guess another order.
     return undefined;
   }
-  return resolveOrderDocumentId(claim, isClaimant, kind, welshEnabled);
+  return resolveOrderDocumentId(claim, isClaimant, 'FINAL_ORDER', welshEnabled)
+    ?? resolveOrderDocumentId(claim, isClaimant, 'SDO', welshEnabled);
 };

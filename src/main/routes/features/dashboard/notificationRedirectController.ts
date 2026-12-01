@@ -94,7 +94,9 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
       redirectUrl = QM_VIEW_QUERY_URL.replace(':id', claimId);
       break;
     case 'VIEW_HEARING_NOTICE': {
-      // OCCC-827: EN / CY / bilingual by party language. OCCC-647: English missing → not available.
+      // OCCC-827: resolve live EN / CY / bilingual on each click (no baked document id).
+      // OCCC-647: awaiting-translation only while a hearing notice is in translation for Welsh/BOTH;
+      // English (or Welsh with no translation in progress) → document not available.
       const welshEnabled = await isWelshEnabledForMainCase();
       const hearingNoticeFallback = hearingNoticeFallbackDashboardUrl(claimId, claim, welshEnabled);
       const resolvedHearingId = resolveOrderDocumentId(claim, claim.isClaimant(), 'HEARING_NOTICE', welshEnabled);
@@ -103,9 +105,7 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
           ?? hearingNoticeFallback;
         break;
       }
-      redirectUrl = partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
-        ? `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`
-        : hearingNoticeFallback;
+      redirectUrl = hearingNoticeFallback;
       break;
     }
     case 'PAY_HEARING_FEE_URL':

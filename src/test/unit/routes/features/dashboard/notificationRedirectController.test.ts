@@ -174,6 +174,62 @@ describe('Notification redirect controller', () => {
     );
   });
 
+  it('should open a final order that appeared after an awaiting-translation OrderMade link was baked', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.caseProgression = {
+      finalOrderDocumentCollection: [{
+        id: '2',
+        value: {
+          documentType: DocumentType.JUDGE_FINAL_ORDER,
+          documentLink: {
+            document_binary_url: 'http://dm/documents/en-final-order/binary',
+            document_url: 'u',
+            document_filename: 'fo.pdf',
+          },
+        },
+      }],
+    } as any;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_FINAL_ORDER'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      CASE_DOCUMENT_VIEW_URL.replace(':id', claimId).replace(':documentId', 'en-final-order'),
+    );
+  });
+
+  it('should open an SDO that appeared after an awaiting-translation order link was baked when no final order exists', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.systemGeneratedCaseDocuments = [{
+      id: '1',
+      value: {
+        documentType: DocumentType.SDO_ORDER,
+        documentLink: {
+          document_binary_url: 'http://dm/documents/en-sdo-live/binary',
+          document_url: 'u',
+          document_filename: 'sdo.pdf',
+        },
+      },
+    }] as any;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_FINAL_ORDER'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      CASE_DOCUMENT_VIEW_URL.replace(':id', claimId).replace(':documentId', 'en-sdo-live'),
+    );
+  });
+
   it('should show awaiting-translation for a Welsh party when OrderMade has no document yet', async () => {
     (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim = buildClaim(CaseRole.CLAIMANT);
@@ -404,6 +460,34 @@ describe('Notification redirect controller', () => {
 
     expect(res.redirect).toHaveBeenCalledWith(
       `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorAwaitingTranslation`,
+    );
+  });
+
+  it('should show document-not-available for a Welsh party when no hearing notice exists and none is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.caseProgressionHearing = hearingWithDocuments(undefined);
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT, redirectParams('VIEW_HEARING_NOTICE'));
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorDocumentNotAvailable`,
+    );
+  });
+
+  it('should open a hearing notice that is available on click even if it was missing earlier', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.caseProgressionHearing = hearingWithDocuments(englishDocumentUrl, welshDocumentUrl);
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT, redirectParams('VIEW_HEARING_NOTICE'));
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      CASE_DOCUMENT_VIEW_URL.replace(':id', claimId).replace(':documentId', '456'),
     );
   });
 
