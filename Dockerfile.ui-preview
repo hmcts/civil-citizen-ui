@@ -3,8 +3,10 @@ FROM node:26.13.1-alpine AS build
 WORKDIR /app
 ENV YARN_ENABLE_SCRIPTS=0 YARN_ENABLE_TELEMETRY=0 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 PUPPETEER_SKIP_DOWNLOAD=1
 COPY . .
-RUN node .yarn/releases/yarn-4.18.1.cjs install --immutable --mode=skip-build \
-    && node .yarn/releases/yarn-4.18.1.cjs build:prod
+# Run the Yarn release pinned by yarnPath in .yarnrc.yml.
+RUN YARN="$(sed -n 's/^yarnPath:[[:space:]]*//p' .yarnrc.yml)" \
+    && node "$YARN" install --immutable --mode=skip-build \
+    && node "$YARN" build:prod
 FROM node:26.13.1-alpine
 WORKDIR /app
 COPY --from=build --chown=node:node /app /app
