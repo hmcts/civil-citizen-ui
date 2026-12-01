@@ -1,6 +1,7 @@
 @import 'node_modules/govuk-frontend/dist/govuk/index.import';
 @import './task-list';
 @import './citizen-ui-colours';
+@import './timeout-warning';
 
 // A table-layout legend can retain its text's intrinsic width even when the
 // visually-hidden utility sets width: 1px. Keep hidden legends out of page layout.
@@ -104,20 +105,14 @@
   }
 }
 
-.moj-add-another {
-  &__remove-button {
-    display: none;
-  }
-}
-
 .caseProgression {
-  .moj-add-another__item {
+  .cui-upload-rows__item {
     margin: 0;
     padding: 0;
     position: relative;
   }
 
-  .moj-add-another__remove-button {
+  .cui-upload-rows__remove-button {
     display: block;
     position: absolute;
     right: 0;
@@ -126,7 +121,7 @@
   }
 
   /* Hide remove button when only one row */
-  .moj-add-another__item:only-of-type .moj-add-another__remove-button {
+  .cui-upload-rows__item:only-of-type .cui-upload-rows__remove-button {
     display: none;
   }
 }
@@ -143,6 +138,10 @@
 
 .hide {
   display: none;
+}
+
+.claim-amount-exclusions {
+  background-color: govuk-colour('black', $variant: 'tint-95');
 }
 
 .mid-grey {

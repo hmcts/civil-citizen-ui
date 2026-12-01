@@ -1,6 +1,6 @@
-import {Response} from 'express';
+import {RequestHandler, Response} from 'express';
 import claimCheckAnswersController from '../../../../../main/routes/features/claim/checkAnswersController';
-import {CLAIM_CONFIRMATION_URL} from 'routes/urls';
+import {CLAIM_CONFIRMATION_URL, CLAIM_INCOMPLETE_SUBMISSION_URL} from 'routes/urls';
 import {AppRequest} from 'models/AppRequest';
 import {YesNo} from 'form/models/yesNo';
 import {Claim} from 'models/claim';
@@ -19,10 +19,12 @@ import {saveClaimFee} from 'services/features/claim/amount/claimFeesService';
 import {calculateInterestToDate} from 'common/utils/interestUtils';
 import {isCarmEnabledForCase, isDraftClaimDatabaseEnabled} from '../../../../../main/app/auth/launchdarkly/launchDarklyClient';
 import {CivilServiceClient} from 'client/civilServiceClient';
+import {CallbackError} from 'client/common/error/callbackError';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 import * as ccdTranslationService from 'services/translation/claim/ccdTranslation';
 import {app} from '../../../../../main/app-instance';
+import {checkYourAnswersClaimGuard} from 'routes/guards/checkYourAnswersGuard';
 import {
   deleteDraftClaimFromStore,
   getDraftClaimFromStore,
@@ -31,6 +33,7 @@ import {
 
 jest.mock('common/utils/claimRequestLocals', () => ({
   getStashedClaimOrFromStore: jest.fn(),
+  stashClaimOnRequest: jest.fn(),
 }));
 jest.mock('modules/draft-store/draftStoreManagerService');
 jest.mock('modules/draft-store/draftStoreService', () => ({
@@ -54,6 +57,10 @@ jest.mock('common/utils/interestUtils', () => ({
   calculateInterestToDate: jest.fn(),
 }));
 jest.mock('../../../../../main/app/auth/launchdarkly/launchDarklyClient');
+jest.mock('i18next', () => ({
+  t: (i: string) => i,
+  use: jest.fn(),
+}));
 
 describe('Claim - Check answers', () => {
   const getHandler = getRouteHandler(claimCheckAnswersController, 'get');
@@ -301,6 +308,28 @@ describe('Claim - Check answers', () => {
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(submittedClaim.id, CLAIM_CONFIRMATION_URL));
     });
 
+    it('should redirect to incomplete submission without submitting when the draft has no claim details', async () => {
+      const draftWithoutClaimDetails = buildClaim(YesNo.NO);
+      draftWithoutClaimDetails.claimDetails = undefined;
+      mockGetDraftClaim.mockResolvedValue({
+        claimResponse: {case_data: draftWithoutClaimDetails},
+        rawResponse: {draftId: 'draft-123'},
+        createdAt: '2026-08-01T10:00:00.000Z',
+      });
+      req.body = signedBody;
+      const postRoute = (claimCheckAnswersController as unknown as {
+        stack: Array<{route?: {methods: Record<string, boolean>; stack: Array<{handle: RequestHandler}>}}>;
+      }).stack.find((layer) => layer.route?.methods.post).route;
+      const [postGuard] = postRoute.stack.map((layer) => layer.handle);
+
+      await postGuard(req as AppRequest, res as unknown as Response, next);
+
+      expect(postGuard).toBe(checkYourAnswersClaimGuard);
+      expect(res.redirect).toHaveBeenCalledWith(CLAIM_INCOMPLETE_SUBMISSION_URL);
+      expect(next).not.toHaveBeenCalled();
+      expect(mockSubmitClaim).not.toHaveBeenCalled();
+    });
+
     it('should call next when submitting the claim fails', async () => {
       const error = new Error('error');
       mockGetDraftClaim.mockRejectedValue(error);
@@ -419,6 +448,114 @@ describe('Claim - Check answers', () => {
         expect(res.redirect).toHaveBeenCalledWith(confirmationUrl);
         expect(retryRes.redirect).toHaveBeenCalledWith(confirmationUrl);
       });
+    });
+
+    it('should re-render check answers with GDS errors when submitClaim throws CallbackError with field errors', async () => {
+      mockGetDraftClaim.mockResolvedValue({
+        claimResponse: {case_data: buildClaim(YesNo.YES)},
+        rawResponse: {draftId: 'draft-123'},
+        createdAt: '2026-08-01T10:00:00.000Z',
+      });
+      mockGetSummarySections.mockReturnValue({
+        sections: [{
+          title: 'Their details',
+          summaryList: {
+            rows: [{
+              key: {text: 'Email'},
+              value: {html: 'notanemail'},
+              ccdFieldId: 'respondent1.partyEmail',
+            }],
+          },
+        }],
+      });
+      mockSubmitClaim.mockRejectedValue(new CallbackError(
+        [],
+        [
+          {id: 'respondent1.partyEmail', message: 'notanemail is not a valid Email address'},
+          {id: 'unknown.field', message: 'Something else'},
+        ],
+      ));
+      req.body = signedBody;
+
+      await postHandler(req as AppRequest, res as unknown as Response, next);
+
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        form: expect.any(GenericForm),
+        unmappedCcdFieldErrors: [{
+          id: 'unknown.field',
+          message: 'Something else',
+          anchorId: 'ccd-field-unknown-field',
+        }],
+      }));
+      const form = (res.render as jest.Mock).mock.calls[0][1].form as GenericForm<unknown>;
+      expect(form.hasErrors()).toBe(true);
+      expect(form.errorFor('ccd-field-respondent1-partyEmail'))
+        .toBe('ERRORS.ENTER_VALID_ANSWER_BEFORE_SUBMITTING');
+      expect(form.getErrors().some(error => error.href === '#ccd-field-unknown-field')).toBe(true);
+      const summarySections = (res.render as jest.Mock).mock.calls[0][1].summarySections;
+      expect(summarySections.sections[0].summaryList.rows[0].value.html)
+        .toContain('id="ccd-field-respondent1-partyEmail"');
+      expect(summarySections.sections[0].summaryList.rows[0].value.html)
+        .toContain('govuk-error-message');
+      expect(summarySections.sections[0].summaryList.rows[0].value.html)
+        .toContain('ERRORS.ENTER_VALID_ANSWER_BEFORE_SUBMITTING');
+      expect(res.redirect).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('should call next when submitClaim throws CallbackError with only callbackErrors so the error page is used', async () => {
+      mockGetDraftClaim.mockResolvedValue({
+        claimResponse: {case_data: buildClaim(YesNo.YES)},
+        rawResponse: {draftId: 'draft-123'},
+        createdAt: '2026-08-01T10:00:00.000Z',
+      });
+      const callbackError = new CallbackError([
+        'There is a technical issue causing a delay. You do not need to do anything. Please come back later.',
+      ]);
+      mockSubmitClaim.mockRejectedValue(callbackError);
+      req.body = signedBody;
+
+      await postHandler(req as AppRequest, res as unknown as Response, next);
+
+      expect(next).toHaveBeenCalledWith(callbackError);
+      expect(res.render).not.toHaveBeenCalled();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('should call next when submitClaim throws mixed callbackErrors and field_errors so both show on the error page', async () => {
+      mockGetDraftClaim.mockResolvedValue({
+        claimResponse: {case_data: buildClaim(YesNo.YES)},
+        rawResponse: {draftId: 'draft-123'},
+        createdAt: '2026-08-01T10:00:00.000Z',
+      });
+      const mixedError = new CallbackError(
+        ['Business process must be finished before you can submit'],
+        [{id: 'respondent1.partyEmail', message: 'notanemail is not a valid Email address'}],
+      );
+      mockSubmitClaim.mockRejectedValue(mixedError);
+      req.body = signedBody;
+
+      await postHandler(req as AppRequest, res as unknown as Response, next);
+
+      expect(next).toHaveBeenCalledWith(mixedError);
+      expect(res.render).not.toHaveBeenCalled();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('should call next when submitClaim throws a non-CallbackError', async () => {
+      mockGetDraftClaim.mockResolvedValue({
+        claimResponse: {case_data: buildClaim(YesNo.YES)},
+        rawResponse: {draftId: 'draft-123'},
+        createdAt: '2026-08-01T10:00:00.000Z',
+      });
+      const error = new Error('unexpected submit failure');
+      mockSubmitClaim.mockRejectedValue(error);
+      req.body = signedBody;
+
+      await postHandler(req as AppRequest, res as unknown as Response, next);
+
+      expect(next).toHaveBeenCalledWith(error);
+      expect(res.redirect).not.toHaveBeenCalled();
     });
   });
 });

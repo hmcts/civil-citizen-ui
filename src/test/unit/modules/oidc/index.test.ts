@@ -11,7 +11,9 @@ import {
   CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID,
   CLAIMANT_TASK_LIST_URL,
   DASHBOARD_URL,
+  ENTER_CLAIM_NUMBER_URL,
   FIRST_CONTACT_SIGNPOSTING_URL,
+  RETURN_TO_CLAIM_URL,
   SIGN_IN_URL,
   SIGN_OUT_URL,
   TESTING_SUPPORT_URL,
@@ -127,7 +129,7 @@ describe('OIDC middleware', () => {
 
   describe('route handlers', () => {
     it('redirects sign-in to the IDAM authorise URL', async () => {
-      const {res} = await invoke(routeHandler('get', SIGN_IN_URL), {});
+      const {res} = await invoke(routeHandler('get', SIGN_IN_URL), {query: {}});
 
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('client_id='));
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('response_type=code'));
@@ -143,8 +145,31 @@ describe('OIDC middleware', () => {
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining(config.get<string>('services.idam.terminateSessionURL')));
     });
 
+    it('does not send an undefined ID token hint when signing out a partial session', async () => {
+      const session = createSession();
+      session.user = {id: userDetails.id, roles: [citizenRole]};
+
+      const {res} = await invoke(routeHandler('get', SIGN_OUT_URL), {session});
+      const redirect = res.redirect.mock.calls[0][0] as string;
+
+      expect(redirect).not.toContain('id_token_hint=undefined');
+      expect(redirect).toContain('post_logout_redirect_uri=');
+    });
+
     it('redirects the root path to the dashboard', async () => {
       const {res} = await invoke(routeHandler('get', '/'), {});
+
+      expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
+    });
+
+    it('redirects return to claim to the dashboard', async () => {
+      const {res} = await invoke(routeHandler('get', RETURN_TO_CLAIM_URL), {});
+
+      expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
+    });
+
+    it('redirects enter claim number to the dashboard', async () => {
+      const {res} = await invoke(routeHandler('get', ENTER_CLAIM_NUMBER_URL), {});
 
       expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
     });
