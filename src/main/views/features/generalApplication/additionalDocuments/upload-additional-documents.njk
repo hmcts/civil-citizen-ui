@@ -31,7 +31,10 @@
             id: idValue if uploadErrorMsg else 'selectedFile',
             errorText: t(uploadErrorMsg) if uploadErrorMsg,
             summaryRows: formattedSummary.summaryList.rows,
-            saveButtonAttributes: {'data-auto-upload-requires': 'typeOfDocument'}
+            saveButtonAttributes: {
+                'data-auto-upload-requires': 'typeOfDocument',
+                'data-auto-upload-requires-error': t('ERRORS.GENERAL_APPLICATION.TYPE_OF_DOC')
+            }
         }) %}
             {{ govukInput({
                label: {
