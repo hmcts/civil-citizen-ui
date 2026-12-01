@@ -2,11 +2,19 @@ import * as urls from '../../main/routes/urls';
 
 export const IGNORED_URLS = [
 
+  // Local-only catalogue: disabled in ordinary accessibility capture; no saved citizen-page view.
+  urls.UI_PREVIEW_URL,
+
   //*** No render views in CUI
   urls.POSTCODE_LOOKUP_URL,
   urls.SIGN_IN_URL,
   urls.SIGN_OUT_URL,
   urls.CALLBACK_URL,
+  // Session extension is a JSON endpoint, not an HTML page.
+  urls.SESSION_EXTEND_URL,
+  // The timeout page is rendered by the application and has no static mock
+  // fixture for the mock accessibility server.
+  urls.SESSION_TIMEOUT_URL,
   urls.RETURN_TO_CLAIM_URL,
   urls.ENTER_CLAIM_NUMBER_URL,
   urls.BASE_GENERAL_APPLICATION_URL,
