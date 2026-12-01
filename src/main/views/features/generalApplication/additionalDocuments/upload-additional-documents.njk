@@ -18,7 +18,7 @@
   {% endfor %}
   {% set errors = uploadErrors[0] %}
   {% set idValue = errors.fieldName or 'selectedFile' %}
-    {% if errors.text  and errors.fieldName and errors.fieldName !== 'typeOfDocument' %}
+    {% if errors.text and errors.fieldName !== 'typeOfDocument' %}
          {% set uploadErrorMsg = errors.text %}
      {% endif %}
     {{ headingWithCaption(t, 'PAGES.GENERAL_APPLICATION.ADDITIONAL_DOCUMENTS.ADDITIONAL_DOCUMENTS_CAPTION', 'PAGES.GENERAL_APPLICATION.ADDITIONAL_DOCUMENTS.UPLOAD_DOCUMENTS_TITLE') }}
