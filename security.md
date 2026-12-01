@@ -65,12 +65,14 @@ the approach, suppressions and accepted residual risks. It was last reviewed in 
 ### ZAP (DAST)
 
 - Nightly OWASP ZAP via `enableSecurityScan()` in `Jenkinsfile_nightly` against the deployed AAT `TEST_URL`
-- Frontend full scan (Node/`YarnBuilder` pipeline), not an OpenAPI API scan
+- **Passive** baseline by design (`.ci/security.sh` → `zap-baseline.py` and report:
+  `functional-output/passivescan.html`). This deliberately overrides the shared
+  library frontend default (`zap-full-scan.py` / active).
 - Config artefacts:
-  - `zap_hooks.py` — global passive-rule suppressions
+  - `zap_hooks.py` — global **passive**-rule suppressions
   - `audit.json` — per-URL / fingerprint ignores
 
-Unauthenticated ZAP mainly covers public and login-adjacent pages. Deep
+Unauthenticated passive ZAP mainly covers public and login-adjacent pages. Deep
 IDAM-protected journeys are out of scope for the initial baseline; authenticated
 scanning may be a follow-up.
 
@@ -78,10 +80,12 @@ scanning may be a follow-up.
 
 Targeted checks under `playwright/tests/api-security/` cover injection,
 response hardening (headers, CORS, error handling), payment-session access
-control, and platform endpoints (health, Express regression).
+control, and platform endpoints (health, Express regression). Playwright
+api-security covers those specific risks; ZAP remains the broad scanner for
+unanticipated findings with less first-run triage noise than an active scan.
 
 The suite runs on PR preview via `runPreviewSecurityDiagnostics()` in
-`Jenkinsfile_CNP`, and is also ran against AAT on a repeating
+`Jenkinsfile_CNP`, and is also run against AAT on a repeating
 schedule (nightly / master).
 
 ### Response hardening headers
@@ -123,6 +127,12 @@ false positives on a single URL.
 Per-URL ignores in audit.json cover specific endpoint + rule combinations that generate noise in an unauthenticated scan context. The file includes a _comment key pointing back to this document. Entries should be reviewed when endpoints are added or removed.
 
 None yet — populated after the first AAT ZAP run.
+
+### Nightly force-green behaviour
+
+`FORCE_GREEN_BUILD=true` skips ZAP (`enableSecurityScan`) and the Playwright
+api-security nightly hooks, matching the existing functional-test escape hatch.
+Use `SKIP_SECURITY_SCAN=true` to skip only ZAP while still running api-security.
 
 ### Accepted residual risks
 
