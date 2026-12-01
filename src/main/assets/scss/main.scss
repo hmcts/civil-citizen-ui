@@ -140,6 +140,10 @@
   display: none;
 }
 
+.claim-amount-exclusions {
+  background-color: govuk-colour('black', $variant: 'tint-95');
+}
+
 .mid-grey {
   color: govuk-colour('black', $variant: 'tint-25');
 }
@@ -563,4 +567,9 @@
   .remove-row[hidden] {
     display: none;
   }
+}
+
+// Synthetic catalogue descriptions include long scenario identifiers.
+.ui-preview-catalogue {
+  overflow-wrap: anywhere;
 }
