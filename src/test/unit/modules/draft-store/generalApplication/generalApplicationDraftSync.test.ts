@@ -241,7 +241,7 @@ describe('generalApplicationDraftSync', () => {
   });
 
   it('writes an in-progress application when the redis key belongs to the case', async () => {
-    const claim = {generalApplication: {applicationTypes: []}} as unknown as Claim;
+    const claim = {generalApplication: {applicationTypes: [{option: 'STAY_THE_CLAIM'}]}} as unknown as Claim;
 
     await syncGeneralApplicationDraft('other-key', claim);
     await inContext(() => syncGeneralApplicationDraft('1234567890123456', claim));
@@ -264,6 +264,14 @@ describe('generalApplicationDraftSync', () => {
   it('hydrates an application from the durable store and leaves an existing one in place', async () => {
     const existing = {generalApplication: {applicationTypes: [{option: 'KEEP'}]}} as unknown as Claim;
     await expect(inContext(() => hydrateGeneralApplicationDraft('1234567890123456', existing))).resolves.toBe(false);
+
+    const emptyShell = {generalApplication: {}} as Claim;
+    mockedGetCase.mockResolvedValueOnce({
+      application: draft({generalApplication: {applicationTypes: [{option: 'RESTORE'}]}}),
+      responses: [],
+    });
+    await expect(inContext(() => hydrateGeneralApplicationDraft('1234567890123456', emptyShell))).resolves.toBe(true);
+    expect(emptyShell.generalApplication?.applicationTypes).toEqual([{option: 'RESTORE'}]);
 
     const empty = {} as Claim;
     mockedGetCase.mockResolvedValueOnce({

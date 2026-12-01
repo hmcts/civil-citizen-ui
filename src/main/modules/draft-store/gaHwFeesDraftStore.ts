@@ -3,7 +3,7 @@ import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/la
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {TTLCategory} from './ttlConfig';
 import {writeWithTTL} from './redisWriteHelper';
-import {clearDurableHelpWithFees, loadHelpWithFeesDraft, syncHelpWithFeesDraft} from './generalApplication/generalApplicationDraftSync';
+import {applicationIdFromRedisKey, clearDurableHelpWithFees, loadHelpWithFeesDraft, syncHelpWithFeesDraft} from './generalApplication/generalApplicationDraftSync';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('draftStoreService');
@@ -16,7 +16,13 @@ export const saveDraftGAHWFDetails = async (redisKey: string, response: GaHelpWi
       await writeWithTTL(redisKey, response, TTLCategory.GA_JOURNEY);
       return;
     }
-    await syncHelpWithFeesDraft(response);
+    try {
+      await syncHelpWithFeesDraft(response, applicationIdFromRedisKey(redisKey));
+    } catch (syncError) {
+      logger.error('Help with fees database write failed, keeping the draft in Redis: ' + syncError);
+      await writeWithTTL(redisKey, response, TTLCategory.GA_JOURNEY);
+      throw syncError;
+    }
   } catch (err) {
     logger.error('issue on saving respondent response' + err);
     throw err;
@@ -28,7 +34,7 @@ export const getDraftGAHWFDetails = async (redisKey: string): Promise<GaHelpWith
   if (dataFromRedis) {
     return convertRedisDataToGaRespondentResponse(dataFromRedis);
   }
-  const durableHelpWithFees = await loadHelpWithFeesDraft();
+  const durableHelpWithFees = await loadHelpWithFeesDraft(applicationIdFromRedisKey(redisKey));
   if (durableHelpWithFees) {
     return durableHelpWithFees;
   }
@@ -51,6 +57,6 @@ export const deleteDraftGAHWFDetails = async (redisKey: string): Promise<void> =
   const existing = await app.locals.draftStoreClient.get(redisKey);
   await app.locals.draftStoreClient.del(redisKey);
   if (!existing) {
-    await clearDurableHelpWithFees();
+    await clearDurableHelpWithFees(applicationIdFromRedisKey(redisKey));
   }
 };

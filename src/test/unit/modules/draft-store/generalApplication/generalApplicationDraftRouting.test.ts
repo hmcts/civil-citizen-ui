@@ -73,7 +73,7 @@ describe('general application draft routing', () => {
   });
 
   it('keeps an application draft in Redis when Redis already has one', async () => {
-    redis.set(caseId, storedClaim(new GeneralApplication()));
+    redis.set(caseId, storedClaim(Object.assign(new GeneralApplication(), {applicationFee: {amount: 5}})));
     const claim = new Claim();
     claim.generalApplication = Object.assign(new GeneralApplication(), {applicationFee: {amount: 10}});
 
@@ -94,6 +94,48 @@ describe('general application draft routing', () => {
     expect(mockedSave).toHaveBeenCalledWith(req, caseId, undefined, {
       generalApplication: claim.generalApplication,
     });
+  });
+
+  it('keeps the application in Redis when the database write fails', async () => {
+    redis.set(caseId, storedClaim());
+    mockedSave.mockRejectedValueOnce(new Error('database unavailable'));
+    const claim = new Claim();
+    claim.generalApplication = Object.assign(new GeneralApplication(), {applicationFee: {amount: 20}});
+
+    await expect(inContext(() => saveDraftClaim(caseId, claim, true))).rejects.toThrow('database unavailable');
+
+    expect(savedClaim().generalApplication).toEqual(expect.objectContaining({applicationFee: {amount: 20}}));
+  });
+
+  it('does not copy an application into Redis when the save is outside the general application journey', async () => {
+    redis.set(caseId, storedClaim());
+    const claim = new Claim();
+    claim.generalApplication = Object.assign(new GeneralApplication(), {applicationFee: {amount: 20}});
+
+    await saveDraftClaim(caseId, claim, true);
+
+    expect(savedClaim().generalApplication).toBeUndefined();
+    expect(mockedSave).not.toHaveBeenCalled();
+  });
+
+  it('replaces an empty application in Redis with the database draft', async () => {
+    redis.set(caseId, storedClaim(new GeneralApplication()));
+    mockedGetCase.mockResolvedValue({
+      application: {
+        draftId: 'draft-1',
+        caseId,
+        payload: {generalApplication: {applicationFee: {amount: 30}}},
+        createdAt: '2026-11-01T00:00:00.000Z',
+        updatedAt: '2026-11-01T00:00:00.000Z',
+        expiresAt: '2027-05-01T00:00:00.000Z',
+      },
+      responses: [],
+    });
+
+    const claim = await inContext(() => getCaseDataFromStore(caseId, true));
+
+    expect(claim.generalApplication?.applicationFee).toEqual({amount: 30});
+    expect(draftStoreClient.set).not.toHaveBeenCalled();
   });
 
   it('keeps a new application draft in Redis when the flag is off', async () => {
@@ -228,6 +270,23 @@ describe('general application draft routing', () => {
 
     expect(redis.has(responseKey)).toBe(false);
     expect(mockedSave).toHaveBeenCalledWith(req, caseId, '9876543210987654', {
+      helpWithFees: expect.objectContaining({helpWithFeesRequested: 'yes'}),
+    });
+  });
+
+  it('writes help-with-fees when the route has no appId but the redis key contains one', async () => {
+    const responseKey = '9876543210987654user-1';
+    const helpWithFees = Object.assign(new GaHelpWithFees(), {helpWithFeesRequested: 'yes'});
+    const requestWithoutAppId = {
+      params: {id: caseId},
+      session: {user: {id: 'user-1', accessToken: 'token'}},
+    } as unknown as AppRequest;
+    mockedGetResponse.mockResolvedValue(null);
+
+    await generalApplicationRequestContext.run(requestWithoutAppId, () => saveDraftGAHWFDetails(responseKey, helpWithFees));
+
+    expect(redis.has(responseKey)).toBe(false);
+    expect(mockedSave).toHaveBeenCalledWith(requestWithoutAppId, caseId, '9876543210987654', {
       helpWithFees: expect.objectContaining({helpWithFeesRequested: 'yes'}),
     });
   });

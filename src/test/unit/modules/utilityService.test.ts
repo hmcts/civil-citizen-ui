@@ -131,6 +131,21 @@ describe('Utility service', () => {
       expect(syncCaseReferenceCookieMock).toHaveBeenCalledWith(request);
     });
 
+    it('loads a database general application when Redis only has an empty one', async () => {
+      const claim = new Claim();
+      claim.applicant1 = new Party();
+      claim.id = '1645882162449409';
+      claim.generalApplication = new GeneralApplication();
+      const application = new GeneralApplication(new ApplicationType(ApplicationTypeOption.STAY_THE_CLAIM));
+      getCaseDataFromStoreMock.mockResolvedValueOnce(claim);
+      (loadDurableGeneralApplication as jest.Mock).mockResolvedValueOnce(application);
+
+      const result = await getClaimById('1645882162449409', createRequest());
+
+      expect(result.generalApplication).toBe(application);
+      expect(loadDurableGeneralApplication).toHaveBeenCalledWith(expect.anything(), '1645882162449409');
+    });
+
     it('loads a database general application when Redis does not have one', async () => {
       const claim = new Claim();
       claim.applicant1 = new Party();
