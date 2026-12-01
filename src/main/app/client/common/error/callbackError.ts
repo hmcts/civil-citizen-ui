@@ -9,15 +9,23 @@ import {HTTPError} from '../../../../HttpError';
  *  - CCD field-type validation (e.g. invalid email, out-of-range date) arrives
  *    as a CaseValidationException with `details.field_errors[].message`.
  * Both carry user-actionable text we want to surface.
+ *
+ * CCD may also return `callbackWarnings` on the same body. Citizen submits
+ * always pass ignore-warning=true, so those warnings are not actionable here
+ * and are deliberately not carried on CallbackError (OCCC-677).
  */
 export interface CallbackErrorResponseBody {
   message?: string;
   error?: string;
   callbackErrors?: string[];
-  callbackWarnings?: string[];
   details?: {
     field_errors?: { id?: string; message?: string }[];
   };
+}
+
+export interface CcdFieldError {
+  id: string;
+  message: string;
 }
 
 /**
@@ -35,6 +43,21 @@ export function extractCallbackErrorMessages(body?: CallbackErrorResponseBody): 
   return [...callbackErrors, ...fieldErrors];
 }
 
+export function extractCallbackOnlyMessage(body?: CallbackErrorResponseBody): string[] {
+  return body?.callbackErrors ?? [];
+}
+
+export function extractCcdFieldErrors(body?: CallbackErrorResponseBody): CcdFieldError[] {
+  if (!body?.details?.field_errors?.length) {
+    return [];
+  }
+  return body.details.field_errors
+    .filter((fe): fe is {id: string; message: string} =>
+      typeof fe?.id === 'string' && fe.id.length > 0
+      && typeof fe?.message === 'string' && fe.message.length > 0)
+    .map(fe => ({id: fe.id, message: fe.message}));
+}
+
 /**
  * Raised when civil-service returns a 422 with callback errors for a citizen
  * event. Carries the user-actionable messages so they can be surfaced instead
@@ -42,13 +65,23 @@ export function extractCallbackErrorMessages(body?: CallbackErrorResponseBody): 
  */
 export class CallbackError extends HTTPError {
   callbackErrors: string[];
-  callbackWarnings: string[];
+  fieldErrors: CcdFieldError[];
 
-  constructor(callbackErrors: string[], callbackWarnings: string[] = []) {
-    super(callbackErrors?.[0] ?? 'Unprocessable Entity');
+  constructor(callbackErrors: string[], fieldErrors: CcdFieldError[] = []) {
+    super(callbackErrors?.[0] ?? fieldErrors?.[0]?.message ?? 'Unprocessable Entity');
     this.name = 'CallbackError';
     this.status = 422;
     this.callbackErrors = callbackErrors ?? [];
-    this.callbackWarnings = callbackWarnings ?? [];
+    this.fieldErrors = fieldErrors ?? [];
   }
+
+  hasFieldErrors(): boolean {
+    return this.fieldErrors.length > 0;
+  }
+}
+
+export function isCallbackFieldValidationError(error: unknown): error is CallbackError {
+  return error instanceof CallbackError
+  && error.hasFieldErrors()
+  && !(error.callbackErrors?.length);
 }
