@@ -520,6 +520,10 @@
   }
 }
 
+.js-enabled .js-auto-upload-button {
+  display: none;
+}
+
 .app-uploaded-file {
   @include govuk-typography-weight-bold;
 

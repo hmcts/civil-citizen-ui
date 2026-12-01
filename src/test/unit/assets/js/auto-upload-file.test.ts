@@ -93,7 +93,7 @@ describe('auto-upload-file', () => {
     chooseFiles('evidence.pdf');
 
     expect(submitted).toBe(0);
-    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(false);
+    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(true);
     expect(document.activeElement).toBe(document.getElementById('typeOfDocument'));
   });
 
@@ -112,7 +112,7 @@ describe('auto-upload-file', () => {
     chooseFiles('evidence.pdf');
 
     expect(submitted).toBe(0);
-    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(false);
+    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(true);
     const fieldProblem = document.getElementById('typeOfDocument-error');
     expect(fieldProblem.textContent).toBe('Gwall: You need to tell us what type of document you are uploading.');
     expect(fieldProblem.nextElementSibling).toBe(typeOfDocument());
@@ -164,6 +164,57 @@ describe('auto-upload-file', () => {
     typeIn('   ');
 
     expect(document.getElementById('typeOfDocument-error')).not.toBeNull();
+  });
+
+  function finishTyping(value: string) {
+    typeIn(value);
+    typeOfDocument().dispatchEvent(new dom.window.Event('change'));
+  }
+
+  it('uploads the chosen file once the required field is filled in', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    finishTyping('Witness statement');
+
+    expect(submitted).toBe(1);
+  });
+
+  it('does not upload when the required field is filled in before any file is chosen', () => {
+    setupDom(requiresTypeWithError);
+
+    finishTyping('Witness statement');
+
+    expect(submitted).toBe(0);
+  });
+
+  it('does not upload while the required field only has spaces', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    finishTyping('   ');
+
+    expect(submitted).toBe(0);
+  });
+
+  it('ignores another submit, such as Continue, while the upload is on its way', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+    finishTyping('Witness statement');
+
+    document.querySelector('form').dispatchEvent(new dom.window.Event('submit', {cancelable: true}));
+
+    expect(submitted).toBe(1);
+  });
+
+  it('allows submitting again when the page is shown from the back-forward cache', () => {
+    setupDom();
+    chooseFiles('evidence.pdf');
+
+    dom.window.dispatchEvent(new dom.window.Event('pageshow'));
+    document.querySelector('form').dispatchEvent(new dom.window.Event('submit', {cancelable: true}));
+
+    expect(submitted).toBe(2);
   });
 
   it('uploads straight away when the required field is filled in', () => {
