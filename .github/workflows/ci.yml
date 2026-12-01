@@ -34,7 +34,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Install dependencies
-        run: node .yarn/releases/yarn-4.18.1.cjs install --immutable
+        run: yarn install --immutable
       - name: Build assets required by unit fixtures
         run: yarn build
       - name: Unit tests and coverage
