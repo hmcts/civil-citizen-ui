@@ -43,6 +43,10 @@ const mapToCivilClaimResponse = (dbDraft: DraftClaimResponse): CivilClaimRespons
   return response;
 };
 
+/** civil-service may return 204 (preferred) or 404 (legacy) when no draft exists. */
+const hasNoDraft = (response: AxiosResponse<DraftClaimResponse>): boolean =>
+  response.status === 204 || !response.data;
+
 const ensureDraftResponseTtl = (claim: Claim): void => {
   claim.draftClaimCacheTtlDays = CIVIL_SERVICE_DRAFT_DEFENDANT_RESPONSE_RETENTION_DAYS;
 };
@@ -71,6 +75,9 @@ export const getDraftResponseForCaseFromDb = async (req: AppRequest, caseId: str
       `${draftResponsesUrl}/case/${encodeURIComponent(caseId)}`,
       {headers: getHeaders(req)},
     );
+    if (hasNoDraft(response)) {
+      return null;
+    }
 
     return {
       claimResponse: mapToCivilClaimResponse(response.data),
