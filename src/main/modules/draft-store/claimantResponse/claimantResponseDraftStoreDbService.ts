@@ -44,6 +44,10 @@ const mapToCivilClaimResponse = (dbDraft: DraftClaimResponse): CivilClaimRespons
   return response;
 };
 
+const hasNoDraft = (response: AxiosResponse<DraftClaimResponse>): boolean => {
+  return response.status === 204 || !response.data;
+};
+
 const ensureDraftResponseTtl = (claim: Claim): void => {
   claim.draftClaimCacheTtlDays = CIVIL_SERVICE_DRAFT_CLAIMANT_RESPONSE_RETENTION_DAYS;
 };
@@ -75,6 +79,9 @@ export const getDraftResponseForCaseFromDb = async (
       `${draftResponsesUrl}/case/${encodeURIComponent(caseId)}`,
       {headers: getHeaders(req)},
     );
+    if (hasNoDraft(response)) {
+      return null;
+    }
     return {
       claimResponse: mapToCivilClaimResponse(response.data),
       rawResponse: response.data,

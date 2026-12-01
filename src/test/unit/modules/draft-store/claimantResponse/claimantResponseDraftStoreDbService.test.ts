@@ -37,6 +37,12 @@ describe('claimantResponseDraftStoreDbService', () => {
     expect(CIVIL_SERVICE_DRAFT_CLAIMANT_RESPONSE_RETENTION_DAYS).toBe(30);
   });
 
+  it('returns null when the case draft lookup responds with 204', async () => {
+    mockedAxios.get.mockResolvedValueOnce({status: 204, data: ''});
+
+    await expect(getDraftResponseForCaseFromDb(mockReq, caseId)).resolves.toBeNull();
+  });
+
   it('returns null when the case draft is missing or expired', async () => {
     mockedAxios.isAxiosError.mockReturnValue(true);
     mockedAxios.get.mockRejectedValueOnce({isAxiosError: true, response: {status: 404}});
