@@ -65,7 +65,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
   partyPrefersTranslatedOrBilingualOrder,
   resolveOrderDocumentId,
-  resolveViewableOrderDocumentId,
+  resolveLanguageVariantForOrderNotification,
 } from 'services/features/dashboard/bilingualOrderDocumentService';
 import {isWelshEnabledForMainCase} from 'app/auth/launchdarkly/launchDarklyClient';
 
@@ -222,18 +222,28 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
     valuesMap.set('{PAY_HEARING_FEE_URL_REDIRECT}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
       .replace(':locationName', 'PAY_HEARING_FEE_URL')
       .replace(':notificationId', notificationId));
-    // OCCC-827: prefer live EN/CY/bilingual SDO or final order over a stale awaiting-translation
-    // param left on the OrderMade notification after CW upload.
-    const liveOrderDocumentId = resolveViewableOrderDocumentId(claim, claim.isClaimant(), welshEnabled);
+    // Preserve the notification's order document identity; resolve only that order's
+    // language variant (do not substitute FO for an SDO notification or vice versa).
     const documentId = getDocumentIdFromParams(notification);
     const hiddenDocumentId = getHiddenDocumentIdFromParams(notification);
+    const notificationDocumentRef = documentId?.length > 0
+      ? documentId
+      : (hiddenDocumentId?.length > 0 ? hiddenDocumentId : undefined);
+    const languageVariantId = resolveLanguageVariantForOrderNotification(
+      claim,
+      claim.isClaimant(),
+      notificationDocumentRef,
+      welshEnabled,
+    );
     let extractedDocumentId: string;
-    if (liveOrderDocumentId) {
-      extractedDocumentId = liveOrderDocumentId;
+    if (languageVariantId) {
+      extractedDocumentId = languageVariantId;
     } else if (hiddenDocumentId?.length > 0 && hiddenDocumentNowVisible(hiddenDocumentId, claim)) {
       extractedDocumentId = documentIdExtractor(hiddenDocumentId);
+    } else if (documentId?.length > 0) {
+      extractedDocumentId = documentIdExtractor(documentId) ?? 'awaiting-translation';
     } else {
-      extractedDocumentId = documentId?.length > 0 ? documentIdExtractor(documentId) : 'awaiting-translation';
+      extractedDocumentId = 'awaiting-translation';
     }
     valuesMap.set('{VIEW_FINAL_ORDER}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, claimId)
       .replace(':locationName', 'VIEW_FINAL_ORDER')

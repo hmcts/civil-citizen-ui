@@ -23,8 +23,8 @@ import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';
 import {Claim, PreTranslationDocumentType} from 'models/claim';
 import {
   partyPrefersTranslatedOrBilingualOrder,
+  resolveLanguageVariantForOrderNotification,
   resolveOrderDocumentId,
-  resolveViewableOrderDocumentId,
 } from 'services/features/dashboard/bilingualOrderDocumentService';
 import {isWelshEnabledForMainCase} from 'app/auth/launchdarkly/launchDarklyClient';
 
@@ -113,12 +113,17 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
       redirectUrl = getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), req);
       break;
     case 'VIEW_FINAL_ORDER': {
-      // OCCC-827: resolve live EN / CY / bilingual (SDO or FO) before honouring a baked
-      // awaiting-translation sentinel. OCCC-647: English parties with no document get
-      // "document not available yet", not the Welsh awaiting-translation banner.
+      // Preserve the notification's document identity (SDO vs final order) and resolve only
+      // that document's language variant. Do not substitute another order on the case.
+      // OCCC-647: English missing → not available; Welsh/BOTH → awaiting translation.
       const documentIdFromUrl = getRouteParam(req, 'documentId');
       const welshEnabled = await isWelshEnabledForMainCase();
-      const resolvedId = resolveViewableOrderDocumentId(claim, claim.isClaimant(), welshEnabled);
+      const resolvedId = resolveLanguageVariantForOrderNotification(
+        claim,
+        claim.isClaimant(),
+        documentIdFromUrl,
+        welshEnabled,
+      );
       if (resolvedId) {
         redirectUrl = buildSystemGeneratedCaseDocumentUrl(claimId, resolvedId, CASE_DOCUMENT_VIEW_URL)
           ?? CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', resolvedId);
@@ -130,7 +135,10 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
           : missingDocumentDashboardUrl(claimId, claim.isClaimant());
         break;
       }
-      redirectUrl = CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', documentIdFromUrl);
+      // Known document id but preferred language variant not available yet.
+      redirectUrl = partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+        ? `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`
+        : CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', documentIdFromUrl);
       break;
     }
     case 'VIEW_DECISION_RECONSIDERATION':

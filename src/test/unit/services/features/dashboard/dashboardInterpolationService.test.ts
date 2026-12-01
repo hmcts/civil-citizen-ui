@@ -295,6 +295,75 @@ describe('dashboardInterpolationService', () => {
     expect(textReplacedDynamic).toEqual(expected);
   });
 
+  it('should keep SDO identity on VIEW_FINAL_ORDER when a final order also exists', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [
+      {
+        id: 'sdo',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/en-sdo/binary',
+            document_filename: '',
+          },
+        },
+      },
+      {
+        id: 'sdo-cy',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_TRANSLATED_DOCUMENT,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/cy-sdo/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      {
+        id: 'fo',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.JUDGE_FINAL_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/en-final-order/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    const params: Map<string, object> = {
+      'orderDocument': 'http://dm-store:8080/documents/en-sdo/binary',
+    } as any;
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders('{VIEW_FINAL_ORDER}', dashboardValues);
+
+    expect(textReplacedDynamic).toEqual(
+      '/notification/1234/redirectDocument/VIEW_FINAL_ORDER/123/cy-sdo',
+    );
+  });
+
   it('should replace placeholders for view the evidence upload documents', async () => {
     const claim: Claim = new Claim();
     claim.id = '123';

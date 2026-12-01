@@ -134,15 +134,84 @@ export const resolveOrderDocumentId = (
     : getSystemGeneratedCaseDocumentIdByType(collection, documentType);
 };
 
+const SDO_DOCUMENT_TYPES = new Set<DocumentType>([
+  DocumentType.SDO_ORDER,
+  DocumentType.SDO_TRANSLATED_DOCUMENT,
+  DocumentType.SDO_BILINGUAL_DOCUMENT,
+]);
+
+const FINAL_ORDER_DOCUMENT_TYPES = new Set<DocumentType>([
+  DocumentType.JUDGE_FINAL_ORDER,
+  DocumentType.FINAL_ORDER_TRANSLATED_DOCUMENT,
+  DocumentType.FINAL_ORDER_BILINGUAL_DOCUMENT,
+]);
+
+const normalizeDocumentRef = (documentRef?: string): string | undefined => {
+  if (!documentRef || documentRef === 'awaiting-translation') {
+    return undefined;
+  }
+  return documentRef.includes('/binary')
+    ? documentIdExtractor(documentRef)
+    : documentRef;
+};
+
+const documentRefMatches = (binaryUrl: string | undefined, normalizedId: string): boolean => {
+  if (!binaryUrl) {
+    return false;
+  }
+  return documentIdExtractor(binaryUrl) === normalizedId || binaryUrl === normalizedId;
+};
+
 /**
- * OrderMade dashboard notifications use {VIEW_FINAL_ORDER} for both SDO and judge final orders.
- * Prefer a live final-order match, then fall back to SDO, so baked awaiting-translation links
- * still open the correct EN / CY / bilingual doc once it exists on the claim.
+ * Identify whether a notification document refers to an SDO or a judge final order
+ * by matching its id/url against claim collections (including pre-translation).
  */
-export const resolveViewableOrderDocumentId = (
+export const identifyOrderDocumentKind = (
+  claim: Claim,
+  notificationDocumentRef?: string,
+): OrderDocumentKind | undefined => {
+  const normalizedId = normalizeDocumentRef(notificationDocumentRef);
+  if (!normalizedId) {
+    return undefined;
+  }
+
+  const collections = [
+    claim.systemGeneratedCaseDocuments,
+    claim.caseProgression?.finalOrderDocumentCollection,
+    claim.preTranslationDocuments,
+  ];
+
+  for (const collection of collections) {
+    for (const element of collection ?? []) {
+      const type = element?.value?.documentType as DocumentType | undefined;
+      const binaryUrl = element?.value?.documentLink?.document_binary_url;
+      if (!type || !documentRefMatches(binaryUrl, normalizedId)) {
+        continue;
+      }
+      if (SDO_DOCUMENT_TYPES.has(type)) {
+        return 'SDO';
+      }
+      if (FINAL_ORDER_DOCUMENT_TYPES.has(type)) {
+        return 'FINAL_ORDER';
+      }
+    }
+  }
+  return undefined;
+};
+
+/**
+ * Resolve the party's language variant for the specific order document a notification
+ * refers to (SDO or final order). Does not substitute a different order on the case.
+ */
+export const resolveLanguageVariantForOrderNotification = (
   claim: Claim,
   isClaimant: boolean,
+  notificationDocumentRef?: string,
   welshEnabled = true,
-): string | undefined =>
-  resolveOrderDocumentId(claim, isClaimant, 'FINAL_ORDER', welshEnabled)
-  ?? resolveOrderDocumentId(claim, isClaimant, 'SDO', welshEnabled);
+): string | undefined => {
+  const kind = identifyOrderDocumentKind(claim, notificationDocumentRef);
+  if (!kind) {
+    return undefined;
+  }
+  return resolveOrderDocumentId(claim, isClaimant, kind, welshEnabled);
+};

@@ -3,8 +3,9 @@ import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePre
 import {DocumentType} from 'models/document/documentType';
 import {CaseProgression} from 'models/caseProgression/caseProgression';
 import {
+  identifyOrderDocumentKind,
+  resolveLanguageVariantForOrderNotification,
   resolveOrderDocumentId,
-  resolveViewableOrderDocumentId,
 } from 'services/features/dashboard/bilingualOrderDocumentService';
 
 const doc = (type: DocumentType, binaryUrl: string) => ({
@@ -84,14 +85,67 @@ describe('resolveOrderDocumentId (OCCC-827)', () => {
     expect(resolveOrderDocumentId(claim, true, 'SDO', false)).toBe('en-sdo');
   });
 
-  it('resolveViewableOrderDocumentId falls back to SDO when no final order exists', () => {
+  it('identifyOrderDocumentKind recognises SDO and final order refs', () => {
+    const claim = new Claim();
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+    ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order/binary') as any,
+    ];
+
+    expect(identifyOrderDocumentKind(claim, 'en-sdo')).toBe('SDO');
+    expect(identifyOrderDocumentKind(claim, 'http://dm/documents/en-order/binary')).toBe('FINAL_ORDER');
+    expect(identifyOrderDocumentKind(claim, 'awaiting-translation')).toBeUndefined();
+  });
+
+  it('resolveLanguageVariantForOrderNotification keeps SDO identity when a final order also exists', () => {
     const claim = new Claim();
     claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
     claim.systemGeneratedCaseDocuments = [
       doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
     ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order/binary') as any,
+    ];
 
-    expect(resolveViewableOrderDocumentId(claim, true)).toBe('en-sdo');
+    expect(resolveLanguageVariantForOrderNotification(claim, true, 'en-sdo')).toBe('en-sdo');
+  });
+
+  it('resolveLanguageVariantForOrderNotification returns Welsh SDO for an SDO notification', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+      doc(DocumentType.SDO_TRANSLATED_DOCUMENT, 'http://dm/documents/cy-sdo/binary') as any,
+    ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order/binary') as any,
+    ];
+
+    expect(resolveLanguageVariantForOrderNotification(
+      claim,
+      true,
+      'http://dm/documents/en-sdo/binary',
+    )).toBe('cy-sdo');
+  });
+
+  it('resolveLanguageVariantForOrderNotification does not open SDO when final-order translation is missing', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+      doc(DocumentType.SDO_TRANSLATED_DOCUMENT, 'http://dm/documents/cy-sdo/binary') as any,
+    ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order/binary') as any,
+    ];
+
+    expect(resolveLanguageVariantForOrderNotification(claim, true, 'en-order')).toBeUndefined();
   });
 
   it('returns bilingual hearing notice for BOTH preference', () => {
