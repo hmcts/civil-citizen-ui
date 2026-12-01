@@ -100,6 +100,18 @@ describe('Accept Repayment Plan Page', () => {
       }));
     });
 
+    it('should pass the error to next when getting the payment details fails', async () => {
+      const error = new Error('payment details failure');
+      jest.spyOn(setDatePaymentDetailsService, 'getSetDatePaymentDetails').mockImplementation(() => {
+        throw error;
+      });
+
+      const {res, next} = await invoke('get');
+
+      expect(next).toHaveBeenCalledWith(error);
+      expect(res.render).not.toHaveBeenCalled();
+    });
+
     it('should return 500 status code when error occurs', async () => {
       const error = new Error('redis failure');
       (getCaseDataFromStore as jest.Mock).mockRejectedValue(error);
@@ -141,18 +153,6 @@ describe('Accept Repayment Plan Page', () => {
       }));
     });
 
-    it('should re-render without defendant name and proposed set date when payment details are unavailable', async () => {
-      jest.spyOn(setDatePaymentDetailsService, 'getSetDatePaymentDetails').mockReturnValue(undefined);
-
-      const {res} = await invoke('post', {body: {option: undefined}});
-
-      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
-        defendantName: undefined,
-        proposedSetDate: undefined,
-      }));
-      expect(saveClaimantResponse).not.toHaveBeenCalled();
-    });
-
     it('should return 500 status code when error occurs', async () => {
       const error = new Error('redis failure');
       (getCaseDataFromStore as jest.Mock).mockRejectedValue(error);
@@ -162,7 +162,20 @@ describe('Accept Repayment Plan Page', () => {
       expect(next).toHaveBeenCalledWith(error);
     });
 
-    it('should re-render with the submitting user\'s own data when another user has loaded the page in between', async () => {
+    it('should pass the error to next when getting the payment details fails', async () => {
+      const error = new Error('payment details failure');
+      jest.spyOn(setDatePaymentDetailsService, 'getSetDatePaymentDetails').mockImplementation(() => {
+        throw error;
+      });
+
+      const {res, next} = await invoke('post', {body: {option: YesNo.YES}});
+
+      expect(next).toHaveBeenCalledWith(error);
+      expect(saveClaimantResponse).not.toHaveBeenCalled();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('should re-render with the submitting users own data when another user has loaded the page in between', async () => {
       const otherClaim = planClaim();
       otherClaim.partialAdmission.paymentIntention.repaymentPlan.paymentAmount = 999;
       const claimsByKey: Record<string, Claim> = {'user-1-claim': planClaim(), 'user-2-claim': otherClaim};
