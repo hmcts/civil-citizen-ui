@@ -3,6 +3,7 @@ const EligibilityCheck = require('../pages/eligibilityCheck');
 const EligibilityCheckOCMC = require('../pages/eligibilityCheckOCMC');
 const CreateClaim = require('../pages/createClaim');
 const CreateClaimOCMC = require('../pages/createClaimOCMC');
+const claimTaskLocators = require('../../../specClaimHelpers/claimTaskListLocators');
 
 const eligibilityCheck = new EligibilityCheck();
 const eligibilityCheckOCMC = new EligibilityCheckOCMC();
@@ -11,13 +12,7 @@ const createClaimOCMC = new CreateClaimOCMC();
 
 const paths = {
   links: {
-    resolving_this_dispute: '//a[normalize-space(.)="Resolving this dispute"]',
-    confirming_your_claim: '//a[normalize-space(.)="Completing your claim"]',
-    your_details: '//a[normalize-space(.)="Your details"]',
-    their_details: '//a[normalize-space(.)="Their details"]',
-    claim_amount : '//a[normalize-space(.)="Claim amount"]',
-    claim_details : '//a[normalize-space(.)="Claim details"]',
-    check_and_submit_your_claim : '//a[normalize-space(.)="Check and submit your claim"]',
+    ...claimTaskLocators,
     opt_out_button : '//button[@name=\'opt-out-button\']',
     pay_claim_fee : 'Pay claim fee',
   },
@@ -82,7 +77,7 @@ class CreateClaimSteps {
   }
 
   async CreateClaimCreationOCMC() {
-    await I.click(paths.links.resolving_this_dispute);
+    await I.click('Resolving this dispute');
     await createClaimOCMC.verifyTryToResolveTheDispute();
     await I.click('Completing your claim');
     await createClaimOCMC.verifyCompletingYourClaim();

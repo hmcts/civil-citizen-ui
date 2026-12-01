@@ -10,8 +10,8 @@
   ],
   "timezone": "Europe/London",
   "automergeSchedule": [
-    "after 7am and before 8am every weekday",
-    "after 6pm and before 8pm every weekday"
+    "after 7am and before 9am every weekday",
+    "after 5pm and before 8pm every weekday"
   ],
   "platformAutomerge": false,
   "ignoreTests": false,
@@ -21,8 +21,8 @@
     "prCreation": "immediate"
   },
   "schedule": [
-    "after 7am and before 8am every weekday",
-    "after 6pm and before 8pm every weekday"
+    "after 7am and before 9am every weekday",
+    "after 5pm and before 8pm every weekday"
   ],
   "rebaseWhen": "behind-base-branch",
   "automergeStrategy": "squash",
@@ -38,6 +38,16 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Hold the civil-service chart at 0.0.132. From 0.0.133 (civil-service #8641) the published chart contains only java, without the CCD, XUI and Camunda stack that preview and staging here deploy",
+      "matchManagers": [
+        "helmv3"
+      ],
+      "matchDepNames": [
+        "civil-service"
+      ],
+      "allowedVersions": "<=0.0.132"
+    },
     {
       "description": "Match the seven-day Yarn npm age gate for routine updates",
       "matchDatasources": [

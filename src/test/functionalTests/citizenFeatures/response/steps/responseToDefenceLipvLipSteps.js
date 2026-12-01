@@ -5,24 +5,7 @@ const mediationSteps = require('./lipDefendantResponseSteps');
 const ResponseSteps = require('./lipDefendantResponseSteps');
 
 const paths = {
-  links: {
-    view_defendants_response: '//a[contains(normalize-space(.), "View the defendant\'s response")]',
-    accept_or_reject: '//a[normalize-space(.)="Accept or reject the £500.00"]',
-    accept_or_reject_their_response: '//a[normalize-space(.)=\'Accept or reject their response\']',
-    accept_or_reject_the_payment_plan: '//a[contains(.,\'Accept or reject their repayment plan\')]',
-    accept_or_reject_the_plan: '//a[contains(.,\'Accept or reject\')]',
-    propose_an_alternative_repayment_plan: '//a[contains(.,\'Propose an alternative repayment plan\')]',
-    how_to_formalise_repayment: '//a[normalize-space(.)=\'Choose how to formalise repayment\']',
-    sign_a_settlements_agreement: '//a[.=\'Sign a settlement agreement\']',
-    request_a_CCJ: '//a[normalize-space(.)="Request a County Court Judgment"]',
-    check_and_submit_your_response : '//a[normalize-space(.)=\'Check and submit your response\']',
-    decide_whether_to_proceed : '//a[normalize-space(.)=\'Decide whether to proceed\']',
-    free_mediation: '//a[.=\'Free telephone mediation\']',
-    details_in_case_of_a_hearing : '//a[normalize-space(.)="Give us details in case there\'s a hearing"]',
-    have_you_been_paid: '//a[contains(text(), \'Have you been paid the\')]',
-    settle_the_claim_for: '//a[contains(text(), \'Settle the claim for\')]',
-    propose_alternative_plan: '//a[contains(text(), \'Propose an alternative repayment plan\')]',
-  },
+  links: require('../../../specClaimHelpers/claimantResponseTaskListLocators'),
 };
 
 class ResponseToDefenceLipVLipSteps {
@@ -58,7 +41,7 @@ class ResponseToDefenceLipVLipSteps {
     await this.verifyDashboardLoaded();
     await I.click(paths.links.accept_or_reject_the_plan);
     await responseToDefence.acceptOrRejectTheAmountDefendantAdmittedAndSettle(admittedAmount, 'reject');
-    if (fastTrack == 'fast') {
+    if (fastTrack === 'fast') {
       await this.verifyDQForFastTrack();
     } else {
       await mediationSteps.EnterTelephoneMediationDetails();
@@ -353,7 +336,6 @@ class ResponseToDefenceLipVLipSteps {
     await this.verifyDashboardLoaded();
     await I.click(paths.links.settle_the_claim_for);
     await responseToDefence.paymentNotInFullYesToSettle();
-    await this.verifyDashboardLoaded();
     await I.click(paths.links.check_and_submit_your_response);
     await responseToDefence.verifyCheckYourAnswersRejectAllSettleClaimNotInFull();
     await responseToDefence.verifyConfirmationScreenForRejectAllSettleClaimInFull(claimNumber);
@@ -396,7 +378,6 @@ class ResponseToDefenceLipVLipSteps {
     await this.verifyDashboardLoaded();
     await I.click(paths.links.settle_the_claim_for);
     await responseToDefence.paymentNotInFullYesToSettle();
-    await this.verifyDashboardLoaded();
     await I.click(paths.links.check_and_submit_your_response);
     await responseToDefence.verifyCheckYourAnswersPartAdmitAlreadyPaidSettleClaim();
     await responseToDefence.verifyConfirmationScreenForPartAdmitAlreadyPaidSettleClaim(claimNumber);
@@ -451,7 +432,6 @@ class ResponseToDefenceLipVLipSteps {
   }
 
   async verifyDQForSmallClaims(){
-    await this.verifyDashboardLoaded();
     await I.click(paths.links.details_in_case_of_a_hearing);
     await responseToDefence.verifyDeterminationWithoutHearingQuestions();
     await responseToDefence.verifyUsingAnExpertQuestion();
@@ -466,7 +446,6 @@ class ResponseToDefenceLipVLipSteps {
   }
 
   async verifyDQForFastTrack(){
-    await this.verifyDashboardLoaded();
     await I.click(paths.links.details_in_case_of_a_hearing);
     await responseToDefence.verifyTriedToSettle();
     await responseToDefence.verifyRequestExtra4Weeks();
@@ -498,8 +477,7 @@ class ResponseToDefenceLipVLipSteps {
     await ResponseSteps.ConfirmAltPhoneDetails();
     await ResponseSteps.ConfirmAltEmailDetails();
     await ResponseSteps.EnterUnavailableDates(claimRef);
-    await ResponseSteps.EnterDQForSmallClaims(claimRef, true, languageOption, true);
-    await this.verifyDashboardLoaded();
+    await ResponseSteps.EnterDQForSmallClaims(claimRef, true, languageOption);
     await I.click(paths.links.check_and_submit_your_response);
     await I.click('Submit Response');
     await responseToDefence.verifyConfirmationScreenForRejection(claimNumber);
