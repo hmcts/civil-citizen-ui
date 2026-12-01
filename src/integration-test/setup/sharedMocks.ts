@@ -7,6 +7,7 @@ export const launchDarklyClientMock = {
   isCarmEnabledForCase: jest.fn().mockResolvedValue(false),
   isMintiEnabledForCase: jest.fn().mockResolvedValue(false),
   isGaForLipsEnabled: jest.fn().mockResolvedValue(false),
+  isGaForLipsEnabledAndLocationWhiteListed: jest.fn().mockResolvedValue(false),
   isQueryManagementEnabled: jest.fn().mockResolvedValue(false),
   isWelshEnabledForMainCase: jest.fn().mockResolvedValue(false),
   isJudgmentBufferEnabled: jest.fn().mockResolvedValue(false),
@@ -34,6 +35,7 @@ export const civilServiceClientMock = {
   retrieveGaNotification: jest.fn(),
   submitDefendantResponseEvent: jest.fn(),
   submitClaimantResponseEvent: jest.fn(),
+  submitRequestForReconsideration: jest.fn(),
   calculateExtendedResponseDeadline: jest.fn(),
   submitEvent: jest.fn(),
   recordClick: jest.fn().mockResolvedValue(undefined),
@@ -64,6 +66,7 @@ export const draftStoreServiceMock = {
   createDraftClaimInStoreWithExpiryTime: jest.fn().mockResolvedValue(undefined),
   deleteDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
   updateFieldDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
+  updateJourneyClaim: jest.fn(),
   deleteFieldDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
 };
 

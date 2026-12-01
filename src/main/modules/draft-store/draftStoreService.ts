@@ -103,6 +103,36 @@ const createNewCivilClaimResponse = (claimId: string) => {
   return storedClaimResponse;
 };
 
+// Redis compares the raw envelope in the same operation as the write. JSON is
+// encoded in JS so that nested arrays and case identifiers keep their types.
+const replaceCachedClaim = `
+  if (redis.call('GET', KEYS[1]) or '') ~= ARGV[1] then return 0 end
+  if ARGV[4] == 'keep' and redis.call('PTTL', KEYS[1]) > 0 then
+    return redis.call('SET', KEYS[1], ARGV[2], 'KEEPTTL')
+  end
+  return redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3])
+`;
+
+/** Reread and reapply the update if another request changed this case. */
+export async function updateJourneyClaim<T extends Partial<Claim>>(
+  key: string, update: (current?: Partial<Claim>) => T | undefined, renewExpiry = false,
+): Promise<T | undefined> {
+  const redis = app.locals.draftStoreClient;
+  const ttl = getTTLDaysForCategory(TTLCategory.JOURNEY_CACHE) * 86400;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const raw = await redis.get(key);
+    const stored = convertRedisDataToCivilClaimResponse(raw);
+    const envelope = stored.case_data ? stored : createNewCivilClaimResponse(key);
+    const updated = update(envelope.case_data);
+    if (!updated) return;
+    envelope.case_data = updated;
+    if (await redis.eval(replaceCachedClaim, 1, key, raw ?? '', JSON.stringify(envelope), ttl, renewExpiry ? 'renew' : 'keep')) {
+      return updated;
+    }
+  }
+  throw new Error('Could not update the cached claim after concurrent changes');
+}
+
 const prepareDraftClaimExpiryData = async (
   claimId: string,
   claim: Claim,
@@ -193,11 +223,11 @@ export const deleteFieldDraftClaimFromStore = async (claimId: string, claim: Cla
 export const updateFieldDraftClaimFromStore = async (claimId: string, req: Request, propertyName: string, newValue: string): Promise<void> => {
   const claim = await getClaimById(claimId, req, true);
   const redisKey = generateRedisKey(<AppRequest>req);
-  const userId = (<AppRequest>req).session.user?.id;
-  claim[propertyName] = newValue;
-  logger.info(`updateFieldDraftClaimFromStore: userId: ${userId} redisKey: ${redisKey} propertyName: ${propertyName}`);
-  await saveDraftClaim(redisKey, claim, false, userId);
-
+  await updateJourneyClaim(redisKey, current => {
+    const cached = current ?? claim;
+    if (current && cached[propertyName] === newValue) return;
+    return Object.assign(cached, {[propertyName]: newValue});
+  });
 };
 
 export async function createDraftClaimInStoreWithExpiryTime(claimId: string) {

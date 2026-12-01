@@ -27,6 +27,7 @@
           {% endfor %}
           <form method="post" novalidate autocomplete="off">
             {{ csrfProtection(csrf) }}
+            <input type="hidden" name="reviewRevision" value="{{ reviewRevision }}">
      {{ addButton(t, 'SUBMIT', cancelUrl, {'aria-label': t('COMMON.BUTTONS.SUBMIT')}) }}
           </form>
 

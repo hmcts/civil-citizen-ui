@@ -68,6 +68,7 @@ import {roundOffTwoDecimals} from 'common/utils/dateUtils';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {assertHasData, assertNonEmpty} from 'client/common/error/eventSubmissionError';
 import {CallbackError, CallbackErrorResponseBody, extractCallbackErrorMessages} from 'client/common/error/callbackError';
+import {getReconsiderationRejectionReason, ReconsiderationRejection} from 'client/common/error/reconsiderationRejection';
 import {
   buildAuthenticatedConfig,
   buildAuthorizationOnlyConfig,
@@ -577,6 +578,9 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
+          if (event === CaseEvent.REQUEST_FOR_RECONSIDERATION && !body?.details?.field_errors?.length) {
+            throw new ReconsiderationRejection(getReconsiderationRejectionReason(body));
+          }
           const messages = extractCallbackErrorMessages(body);
           if (messages.length) {
             throw new CallbackError(messages, body?.callbackWarnings);
@@ -713,10 +717,8 @@ export class CivilServiceClient {
       () => this.client.get(userCaseRolesUrl.toString(), buildAuthorizationOnlyConfig(req)),
       'Error when getting user case roles',
     );
-    const responseRoles = response.data as string[];
-    return responseRoles
-      .map(role => Object.values(CaseRole).find(enumValue => enumValue === role))
-      .at(0);
+    const roles = (response.data as CaseRole[]).filter(role => Object.values(CaseRole).includes(role));
+    return roles.find(role => role !== CaseRole.CREATOR) ?? roles[0];
   }
 
   async getCalculatedDecisionOnClaimantProposedRepaymentPlan(claimId: RouteParam, req: AppRequest, claimantProposedPlan: CCDClaimantProposedPlan) :Promise<RepaymentDecisionType> {

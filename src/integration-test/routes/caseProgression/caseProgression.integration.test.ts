@@ -1,4 +1,9 @@
 import request from 'supertest';
+import Redis from 'ioredis';
+import {JSDOM} from 'jsdom';
+import {ReconsiderationRejection} from 'client/common/error/reconsiderationRejection';
+import {civilServiceClientMock} from '../../setup/sharedMocks';
+import {CaseState} from '../../../main/common/form/models/claimDetails';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
@@ -32,23 +37,16 @@ const buildClaim = (): Claim => {
   return claim;
 };
 
-const setDraftClaim = (claim: Claim) => {
-  app.locals.draftStoreClient = {
-    set: jest.fn(() => Promise.resolve({})),
-    get: jest.fn(() => Promise.resolve(JSON.stringify({id: claim.id, case_data: claim}))),
-    del: jest.fn(() => Promise.resolve({})),
-    ttl: jest.fn(() => Promise.resolve(-1)),
-    expireat: jest.fn(() => Promise.resolve({})),
-  };
-};
-
 describe('Integration: case progression trial arrangements, documents and reconsideration', () => {
   beforeAll(() => {
     jest.spyOn(draftStoreService, 'generateRedisKey').mockReturnValue('12345');
   });
 
-  beforeEach(() => {
-    setDraftClaim(buildClaim());
+  beforeEach(async () => {
+    const claim = buildClaim();
+    app.locals.draftStoreClient = new Redis();
+    await app.locals.draftStoreClient.set('12345', JSON.stringify({id: claim.id, case_data: claim}));
+    civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(claim);
   });
 
   it('asks whether the case is ready and continues when the claimant answers yes', async () => {
@@ -72,13 +70,53 @@ describe('Integration: case progression trial arrangements, documents and recons
     expect(response.text).toContain('Upload your documents');
   });
 
-  it('accepts a request to review an order and continues to check your answers', async () => {
+  it.each(['rejects', 'accepts'])('shows the outcome after CCD %s a checked review', async outcome => {
+    const claim = buildClaim();
+    claim.totalClaimAmount = 1000;
+    claim.ccdState = CaseState.CASE_PROGRESSION;
+    claim.caseProgression = {requestForReconsiderationDeadline: new Date(Date.now() + 86400000)};
+    await app.locals.draftStoreClient.set('12345', JSON.stringify({id: claim.id, case_data: claim}));
+    civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(claim);
     const page = await request(app).get(route(REQUEST_FOR_RECONSIDERATION_URL));
     expect(page.status).toBe(200);
     expect(page.text).toContain('How and why do you want the order changed?');
 
-    const postResponse = await request(app).post(route(REQUEST_FOR_RECONSIDERATION_URL)).send({textArea: 'The hearing date should move'});
+    const entry = new JSDOM(page.text);
+    const reviewAttempt = entry.window.document.querySelector<HTMLInputElement>('input[name="reviewAttempt"]').value;
+    entry.window.close();
+    const postResponse = await request(app).post(route(REQUEST_FOR_RECONSIDERATION_URL)).send({reviewAttempt, textArea: 'The hearing date should move'});
     expect(postResponse.status).toBe(302);
     expect(postResponse.header.location).toContain(route(REQUEST_FOR_RECONSIDERATION_CYA_URL));
+    const answers = await request(app).get(postResponse.header.location);
+    expect(answers.status).toBe(200);
+    expect(answers.text).toContain('The hearing date should move');
+    const document = new JSDOM(answers.text);
+    const revision = document.window.document.querySelector<HTMLInputElement>('input[name="reviewRevision"]').value;
+    document.window.close();
+    if (outcome === 'accepts') {
+      const submitted = Object.assign(new Claim(), claim, {
+        caseProgression: {...claim.caseProgression, requestForReconsiderationDocument: {documentLink: {document_url: '/documents/accepted-review'}}},
+      });
+      civilServiceClientMock.submitRequestForReconsideration.mockResolvedValueOnce(submitted);
+      const accepted = await request(app).post(postResponse.header.location).send({reviewRevision: revision});
+      expect(accepted.status).toBe(302);
+      const confirmed = await request(app).get(accepted.header.location);
+      expect(confirmed.status).toBe(200);
+      expect(confirmed.text).toContain(route('/case/:id/view-documents/accepted-review'));
+      const reopened = await request(app).get(route(REQUEST_FOR_RECONSIDERATION_URL));
+      expect(reopened.status).toBe(303);
+      expect(reopened.header.location).toBe(accepted.header.location);
+      return;
+    }
+    civilServiceClientMock.submitRequestForReconsideration.mockRejectedValueOnce(new ReconsiderationRejection('ineligible'));
+    const rejected = await request(app).post(postResponse.header.location).send({reviewRevision: revision});
+    expect(rejected.status).toBe(303);
+    const guidance = await request(app).get(rejected.header.location);
+    expect(guidance.status).toBe(200);
+    expect(guidance.text).toContain('Make an application to the court');
+    expect(guidance.text).not.toContain('name="reviewRevision"');
+    await app.locals.draftStoreClient.del('12345');
+    const saved = await app.locals.draftStoreClient.hget('review-submission:{12345}:requestForReviewClaimant', 'text');
+    expect(saved).toBe('The hearing date should move');
   });
 });

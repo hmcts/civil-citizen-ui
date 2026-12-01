@@ -11,7 +11,7 @@ import {
   VIEW_ORDERS_AND_NOTICES_URL,
 } from 'routes/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
-import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {getDashboardClaimById} from 'modules/utilityService';
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/applyHelpFeeSelectionService';
 import {checkWelshHearingNotice} from 'services/features/caseProgression/hearing/hearingService';
 import {Claim, PreTranslationDocumentType} from 'models/claim';
@@ -29,10 +29,7 @@ jest.mock('client/civilServiceClient', () => {
   };
   return {CivilServiceClient: jest.fn(() => methods)};
 });
-jest.mock('modules/draft-store/draftStoreService', () => ({
-  generateRedisKey: jest.fn(),
-  saveDraftClaim: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => ({getDashboardClaimById: jest.fn()}));
 jest.mock('services/features/caseProgression/hearingFee/applyHelpFeeSelectionService', () => ({
   getRedirectUrl: jest.fn(),
 }));
@@ -99,8 +96,6 @@ describe('Notification redirect controller', () => {
     jest.clearAllMocks();
     civilServiceMethods.recordClick.mockResolvedValue(undefined);
     civilServiceMethods.retrieveClaimDetails.mockResolvedValue(buildClaim());
-    (generateRedisKey as jest.Mock).mockReturnValue('redis-key');
-    (saveDraftClaim as jest.Mock).mockResolvedValue(undefined);
     (getRedirectUrl as jest.Mock).mockResolvedValue(paymentUrl);
     (checkWelshHearingNotice as jest.Mock).mockReturnValue(false);
   });
@@ -130,7 +125,7 @@ describe('Notification redirect controller', () => {
 
     const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT, redirectParams('PAY_HEARING_FEE_URL'));
 
-    expect(saveDraftClaim).toHaveBeenCalledWith('redis-key', claim, true, 'user-1');
+    expect(getDashboardClaimById).toHaveBeenCalledWith(claimId, expect.anything(), true);
     expect(getRedirectUrl).toHaveBeenCalledWith(claimId, expect.anything(), expect.anything());
     expect(res.redirect).toHaveBeenCalledWith(paymentUrl);
   });

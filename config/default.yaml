@@ -9,6 +9,8 @@ services:
   civilService:
     url: 'http://localhost:4000'
     microservice: 'civil_service'
+    # REQUEST_FOR_RECONSIDERATION PreConditionState(s) in CCD UserEvents-SDO.json.
+    reconsiderationStates: [CASE_PROGRESSION]
   postcodeLookup:
     ordnanceSurveyApiKey:
     ordnanceSurveyApiUrl: https://api.os.uk

@@ -4,26 +4,20 @@ import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {deleteFieldDraftClaimFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {discardReviewDraft} from 'services/features/caseProgression/requestForReconsideration/reviewSubmission';
+import {CivilServiceClient} from 'client/civilServiceClient';
 import cancelRequestForReconsiderationController from 'routes/features/caseProgression/requestForReconsideration/cancelRequestForReconsiderationController';
 import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
-jest.mock('modules/draft-store/draftStoreService', () => ({
-  generateRedisKey: jest.fn(() => 'redis-key'),
-  deleteFieldDraftClaimFromStore: jest.fn(),
-}));
+jest.mock('services/features/caseProgression/requestForReconsideration/reviewSubmission');
 
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
-
-const mockGetClaimById = getClaimById as jest.Mock;
-const mockDeleteField = deleteFieldDraftClaimFromStore as jest.Mock;
+const mockGetClaimById = jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails');
+const mockDeleteField = discardReviewDraft as jest.Mock;
 
 const claimId = '12345';
 const propertyName = 'caseProgression';
+const draftToken = 'fbf9aa20-ac8d-433c-bf10-a4882bf3d928';
 
 const claimWithRole = (caseRole: CaseRole): Claim => {
   const claim = new Claim();
@@ -44,16 +38,15 @@ describe('Cancel request for reconsideration', () => {
     const claim = claimWithRole(CaseRole.CLAIMANT);
     mockGetClaimById.mockResolvedValue(claim);
     const res = createMockResponse();
-    const req = {params: {id: claimId, propertyName}, session: {user: {id: 'user-1'}}} as unknown as AppRequest;
+    const req = {params: {id: claimId, propertyName}, query: {draftToken}, session: {user: {id: 'user-1'}}} as unknown as AppRequest;
 
     await getHandler(req, res as unknown as Response, jest.fn());
 
-    expect(mockDeleteField).toHaveBeenCalledWith('redis-key', claim, propertyName, 'user-1');
-    expect(generateRedisKey).toHaveBeenCalledWith(req);
+    expect(mockDeleteField).toHaveBeenCalledWith(req, 'requestForReviewClaimant', draftToken);
     expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL));
   });
 
-  it('redirects a defendant to the defendant summary', async () => {
+  it('exits a legacy cancel link without deleting a newer draft', async () => {
     mockGetClaimById.mockResolvedValue(claimWithRole(CaseRole.DEFENDANT));
     const res = createMockResponse();
 
@@ -63,11 +56,12 @@ describe('Cancel request for reconsideration', () => {
       jest.fn(),
     );
 
+    expect(mockDeleteField).not.toHaveBeenCalled();
     expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, DEFENDANT_SUMMARY_URL));
   });
 
   it('calls next when the claim cannot be loaded', async () => {
-    const error = new Error('redis failure');
+    const error = new Error('case service unavailable');
     mockGetClaimById.mockRejectedValue(error);
     const next = jest.fn();
 

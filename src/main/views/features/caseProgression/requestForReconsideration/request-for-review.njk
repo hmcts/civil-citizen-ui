@@ -9,8 +9,11 @@
     {{ itemContent(content,t) }}
   {% endfor %}
 
+  {% if form %}
   <form method="post" novalidate>
     {{ csrfProtection(csrf) }}
+    <input type="hidden" name="reviewAttempt" value="{{ reviewAttempt }}">
+    <input type="hidden" name="draftToken" value="{{ draftToken }}">
 
     {{ govukTextarea({
       name: "textArea",
@@ -33,5 +36,6 @@
       {{ itemContent(content,t) }}
     {% endfor %}
   </form>
+  {% endif %}
 
 {% endblock %}

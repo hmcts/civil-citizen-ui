@@ -19,6 +19,7 @@ import {QualifiedStatementOfTruth} from 'models/generalApplication/QualifiedStat
 
 export class GeneralApplication {
 
+  reconsiderationOrigin?: string;
   applicationTypes?: ApplicationType[];
   informOtherParties?: InformOtherParties;
   hearingSupport?: HearingSupport;
