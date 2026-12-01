@@ -64,6 +64,9 @@ const headers = (req: AppRequest) => {
 const isNotFound = (error: unknown): boolean =>
   axios.isAxiosError(error) && error.response?.status === 404;
 
+const hasNoDraft = (response: {status?: number; data?: unknown}): boolean =>
+  response.status === 204 || !response.data;
+
 const isConflict = (error: unknown): boolean =>
   axios.isAxiosError(error) && error.response?.status === 409;
 
@@ -76,6 +79,9 @@ export const getGeneralApplicationDraftsForCase = async (
       `${draftsUrl}/case/${encodeURIComponent(caseId)}`,
       {headers: headers(req)},
     );
+    if (hasNoDraft(response)) {
+      return {application: null, responses: []};
+    }
     return {
       application: response.data?.application ?? null,
       responses: response.data?.responses ?? [],
@@ -95,6 +101,9 @@ export const getGeneralApplicationResponseDraft = async (
       `${draftsUrl}/application/${encodeURIComponent(applicationId)}`,
       {headers: headers(req)},
     );
+    if (hasNoDraft(response)) {
+      return null;
+    }
     return response.data;
   } catch (error: unknown) {
     if (isNotFound(error)) {

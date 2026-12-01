@@ -58,6 +58,14 @@ describe('generalApplicationDraftDbService', () => {
     expect(result).toEqual({application: null, responses: []});
   });
 
+  it('returns empty drafts when the case lookup responds with 204', async () => {
+    mockedAxios.get.mockResolvedValueOnce({status: 204, data: ''});
+
+    const result = await getGeneralApplicationDraftsForCase(req, caseId);
+
+    expect(result).toEqual({application: null, responses: []});
+  });
+
   it('rethrows when the case lookup fails', async () => {
     mockedAxios.get.mockRejectedValueOnce(new Error('unavailable'));
 
@@ -66,6 +74,12 @@ describe('generalApplicationDraftDbService', () => {
 
   it('returns null when the response draft is missing', async () => {
     mockedAxios.get.mockRejectedValueOnce(axiosError(404));
+
+    await expect(getGeneralApplicationResponseDraft(req, applicationId)).resolves.toBeNull();
+  });
+
+  it('returns null when the response lookup responds with 204', async () => {
+    mockedAxios.get.mockResolvedValueOnce({status: 204, data: ''});
 
     await expect(getGeneralApplicationResponseDraft(req, applicationId)).resolves.toBeNull();
   });
