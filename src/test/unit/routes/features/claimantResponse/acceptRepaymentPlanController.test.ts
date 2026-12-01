@@ -24,6 +24,7 @@ jest.mock('modules/draft-store/draftStoreService');
 const viewPath = 'features/claimantResponse/accept-repayment-plan';
 const claimId = '12345';
 const taskListUrl = constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL);
+const welshFormattedDate = '1 Rhagfyr 2026';
 
 const planClaim = (): Claim => {
   const claim = new Claim();
@@ -86,8 +87,8 @@ describe('Accept Repayment Plan Page', () => {
       const {res} = await invoke('get', {query: {lang: 'cy'}, cookies: {lang: 'en'}});
 
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
-        proposedSetDate: '1 Rhagfyr 2026',
-        repaymentPlan: expect.objectContaining({firstRepaymentDate: '1 Rhagfyr 2026'}),
+        proposedSetDate: welshFormattedDate,
+        repaymentPlan: expect.objectContaining({firstRepaymentDate: welshFormattedDate}),
       }));
     });
 
@@ -95,7 +96,7 @@ describe('Accept Repayment Plan Page', () => {
       const {res} = await invoke('get', {cookies: {lang: 'cy'}});
 
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
-        proposedSetDate: '1 Rhagfyr 2026',
+        proposedSetDate: welshFormattedDate,
       }));
     });
 
@@ -135,8 +136,8 @@ describe('Accept Repayment Plan Page', () => {
       const {res} = await invoke('post', {body: {option: undefined}, query: {lang: 'cy'}, cookies: {lang: 'en'}});
 
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
-        proposedSetDate: '1 Rhagfyr 2026',
-        repaymentPlan: expect.objectContaining({firstRepaymentDate: '1 Rhagfyr 2026'}),
+        proposedSetDate: welshFormattedDate,
+        repaymentPlan: expect.objectContaining({firstRepaymentDate: welshFormattedDate}),
       }));
     });
 
