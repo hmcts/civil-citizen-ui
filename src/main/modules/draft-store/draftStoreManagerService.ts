@@ -19,9 +19,7 @@ import {
 } from './draftStoreService';
 import {getCachedDraft, deleteCachedDraft} from './draftClaimRedisCache';
 
-// Per-request memo of the active draft fetched from civil-service, so guards, controllers and services
-// handling the same HTTP request share one GET /dashboard/draft-claims/active call.
-// Keyed on the request object, so nothing is shared between requests.
+// Saves the active draft for the current request, so civil-service is called only once per page request.
 const activeDraftPerRequest = new WeakMap<object, Promise<DraftClaimResponse | null>>();
 
 const getActiveDraftOncePerRequest = async (req: AppRequest): Promise<DraftClaimResponse | null> => {
@@ -30,7 +28,7 @@ const getActiveDraftOncePerRequest = async (req: AppRequest): Promise<DraftClaim
     pending = getActiveDraftFromDraftStoreDb(req).then(dbResult => dbResult?.rawResponse ?? null);
     activeDraftPerRequest.set(req, pending);
     const fetched = pending;
-    // Don't remember a failed lookup, so a later call in the same request can try again.
+    // If the call fails, don't save it, so the next call can try again.
     fetched.catch(() => {
       if (activeDraftPerRequest.get(req) === fetched) {
         activeDraftPerRequest.delete(req);
@@ -42,7 +40,7 @@ const getActiveDraftOncePerRequest = async (req: AppRequest): Promise<DraftClaim
 };
 
 const rememberActiveDraft = (req: AppRequest, raw: DraftClaimResponse): void => {
-  // GET /active only returns drafts not yet linked to a case, so a draft with a caseId is no longer the active draft.
+  // A draft linked to a case is no longer active, so save it as no draft.
   activeDraftPerRequest.set(req, Promise.resolve(raw?.caseId ? null : structuredClone(raw)));
 };
 
