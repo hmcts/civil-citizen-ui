@@ -64,11 +64,16 @@
     "test:pact:tooling": "node --no-sparkplug ./node_modules/jest/bin/jest.js -c jest.pact-tooling.config.js --runInBand",
     "pact:validate": "node src/test/contract/check-artifacts.js",
     "pact:publish": "ts-node src/test/contract/publish/publish.ts",
-    "test:can-i-deploy:consumer": "node ./node_modules/@pact-foundation/pact-cli/bin/pact.js broker can-i-deploy --pacticipant civil_citizen_ui --version \"${PACT_CONSUMER_VERSION:-$(git rev-parse HEAD)}\" --broker-base-url \"${PACT_BROKER_URL:-https://pact-broker.platform.hmcts.net}\" --retry-while-unknown 6 --retry-interval 10",
+    "test:can-i-deploy:consumer": "bash src/test/contract/can-i-deploy.sh",
     "test:pact:run-and-publish": "yarn test:pact && yarn pact:validate && yarn pact:publish",
     "postinstall": "./bin/pull-latest-civil-shared.sh || true",
     "deps:check": "node ./bin/check-dependency-pins.mjs",
-    "deps:audit": "node ./bin/check-yarn-audit.mjs"
+    "deps:audit": "node ./bin/check-yarn-audit.mjs",
+    "start:ui-preview": "bash bin/ui-preview.sh up",
+    "start:ui-preview:down": "bash bin/ui-preview.sh down",
+    "start:ui-preview:logs": "bash bin/ui-preview.sh logs",
+    "start:ui-preview:reset": "bash bin/ui-preview.sh reset",
+    "ui-preview:validate": "node bin/ui-preview-mappings.cjs"
   },
   "dependencies": {
     "@dr.pogodin/csurf": "1.18.2",
@@ -248,7 +253,7 @@
     "deepmerge-ts": "8.0.2",
     "joi": "18.3.2",
     "underscore": "1.13.8",
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "7.1.0",
     "express": "5.3.0",
     "fast-uri": "4.2.3",
     "moment": "2.31.0",
