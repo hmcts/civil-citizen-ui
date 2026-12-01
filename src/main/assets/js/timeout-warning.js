@@ -43,7 +43,7 @@ function TimeoutWarning($module) {
   this.timeOutRedirectUrl = $module.getAttribute('data-url-redirect') || '/session-timeout';
   this.extendSessionUrl = $module.getAttribute('data-url-extend') || '/session/extend';
   this.sessionExpiresAt = Number($module.getAttribute('data-session-expires-at')) || 0;
-  const pageIdentity = $module.getAttribute('data-session-identity');
+  const pageIdentity = $module.dataset.sessionIdentity;
   this.sessionIdentity = sessionStartMilliseconds(pageIdentity);
   if (window.localStorage) {
     // A page from an earlier session can finish loading after the user signs in again.
@@ -77,7 +77,7 @@ function TimeoutWarning($module) {
 }
 
 TimeoutWarning.prototype.isCurrentSession = function () {
-  var storedIdentity = window.localStorage && sessionStartMilliseconds(window.localStorage.getItem(this.sessionIdentityKey));
+  var storedIdentity = sessionStartMilliseconds(window.localStorage?.getItem(this.sessionIdentityKey));
   return !window.localStorage || !this.sessionIdentity ||
     (storedIdentity > 0 && this.sessionIdentity >= storedIdentity);
 };
@@ -134,7 +134,7 @@ TimeoutWarning.prototype.handleStorageChange = function (event) {
   if (event.storageArea && event.newValue !== event.storageArea.getItem(event.key)) return;
   if (event.key === this.signOutKey && event.newValue) {
     // By the time this sign-out event arrives, another tab may have started a new session.
-    if (!window.localStorage.getItem(this.sessionIdentityKey)) this.redirect(true);
+    if (!window.localStorage.getItem(this.sessionIdentityKey)) void this.redirect(true);
     return;
   }
   if (!this.isCurrentSession()) return;
@@ -183,7 +183,7 @@ TimeoutWarning.prototype.resetIdleTime = function (renewImmediately) {
   // before the request reaches the server.
   if (renewImmediately) {
     this.debouncedRenewal.cancel();
-    this.renewAfterActivity();
+    void this.renewAfterActivity();
   } else {
     this.debouncedRenewal();
   }
@@ -196,9 +196,9 @@ TimeoutWarning.prototype.resetIdleTime = function (renewImmediately) {
 TimeoutWarning.prototype.renewAfterActivity = async function () {
   var renewIfDue = () => {
     if (this.isDialogOpen() || !this.isCurrentSession()) return;
-    var lastSuccess = window.localStorage && Number(window.localStorage.getItem(lastSuccessfulRenewalKey));
+    var lastSuccess = Number(window.localStorage?.getItem(lastSuccessfulRenewalKey)) || 0;
     var now = Date.now();
-    var elapsed = now - Math.max(this.lastRenewalAt, lastSuccess <= now ? lastSuccess || 0 : 0);
+    var elapsed = now - Math.max(this.lastRenewalAt, lastSuccess <= now ? lastSuccess : 0);
     if (elapsed >= 0 && elapsed < this.minimumRenewalInterval) return;
     return new Promise(resolve => this.extendTimeOnServer(resolve));
   };
@@ -212,9 +212,9 @@ TimeoutWarning.prototype.renewAfterActivity = async function () {
     this.activityRenewalPending = true;
     await locks.request('civil-citizen-renewal-' + this.sessionIdentity, renewIfDue);
   } catch (error) {
-    // Some browser contexts expose Web Locks but deny a lock request.
-    if (error.name === 'SecurityError') await renewIfDue();
-    else if (error.name !== 'AbortError' && error.name !== 'InvalidStateError') throw error;
+    // A cancelled request or an inactive document should wait for fresh activity.
+    // If the lock service is unavailable, the per-tab cooldown still applies.
+    if (error.name !== 'AbortError' && error.name !== 'InvalidStateError') await renewIfDue();
   } finally {
     this.activityRenewalPending = false;
   }
@@ -472,7 +472,7 @@ TimeoutWarning.prototype.checkIfShouldHaveTimedOut = function () {
   var hasServerExpiry = Boolean(this.sessionExpiresAt);
   var expirySeconds = hasServerExpiry ? (this.sessionExpiresAt - Date.now()) / 1000 : (this.idleMinutesBeforeTimeOut + this.minutesTimeOutModalVisible) * 60;
   if (expirySeconds <= 0 || (!this.sessionExpiresAt && seconds > expirySeconds)) {
-    this.redirect();
+    void this.redirect();
   } else if (expirySeconds <= this.minutesTimeOutModalVisible * 60 || (!hasServerExpiry && seconds > this.idleMinutesBeforeTimeOut * 60)) {
     this.openDialog();
   } else if (this.isDialogOpen()) {
@@ -483,7 +483,7 @@ TimeoutWarning.prototype.checkIfShouldHaveTimedOut = function () {
 
 TimeoutWarning.prototype.redirect = async function (signedOut) {
   if (this.redirectInFlight) return;
-  const sharedIdentity = () => window.localStorage && window.localStorage.getItem(this.sessionIdentityKey);
+  const sharedIdentity = () => window.localStorage?.getItem(this.sessionIdentityKey);
   const identity = sharedIdentity();
   if (!this.isCurrentSession() && !(signedOut === true && !identity)) {
     this.openDialog(false);
@@ -504,15 +504,7 @@ TimeoutWarning.prototype.redirect = async function (signedOut) {
     if (this.renewalInFlight && await new Promise(resolve => this.renewalCallbacks.push(resolve))) return;
     if (identity !== sharedIdentity() || Math.max(this.sessionExpiresAt, this.readSharedExpiry()) > previousExpiry) return;
     if (response.status === 409) {
-      if (!data || !Number.isFinite(data.expiresAt)) {
-        this.showRenewalError();
-      } else if (data.expiresAt > Date.now()) {
-        this.publishExpiry(data.expiresAt);
-        if (this.isDialogOpen()) this.completeRenewal();
-        else this.scheduleWarningFromExpiry();
-      } else {
-        this.redirectToTimeoutPage();
-      }
+      this.handleSessionExpiry(data?.expiresAt);
     } else if (response.status === 200) {
       window.location.replace(this.timeOutRedirectUrl);
     }
@@ -521,6 +513,20 @@ TimeoutWarning.prototype.redirect = async function (signedOut) {
   } finally {
     this.redirectInFlight = false;
   }
+};
+
+TimeoutWarning.prototype.handleSessionExpiry = function (expiresAt) {
+  if (!Number.isFinite(expiresAt)) {
+    this.showRenewalError();
+    return;
+  }
+  if (expiresAt <= Date.now()) {
+    this.redirectToTimeoutPage();
+    return;
+  }
+  this.publishExpiry(expiresAt);
+  if (this.isDialogOpen()) this.completeRenewal();
+  else this.scheduleWarningFromExpiry();
 };
 
 TimeoutWarning.prototype.redirectToTimeoutPage = function () {
@@ -532,7 +538,7 @@ TimeoutWarning.prototype.extendTimeOnServer = function (onSuccess) {
     if (onSuccess) this.renewalCallbacks.push(onSuccess);
     return;
   }
-  var csrfToken = this.$module.getAttribute('data-csrf-token');
+  var csrfToken = this.$module.dataset.csrfToken;
   if (!this.isCurrentSession() || !csrfToken) {
     if (onSuccess) onSuccess(null);
     return;
@@ -548,7 +554,7 @@ TimeoutWarning.prototype.extendTimeOnServer = function (onSuccess) {
     request.responseType = 'json';
     request.onloadend = () => {
       this.finishRenewal(request.status === 200 ? request.response : null);
-      if (request.status === 401 && this.isCurrentSession()) this.redirect();
+      if (request.status === 401 && this.isCurrentSession()) void this.redirect();
     };
     request.setRequestHeader('CSRF-Token', csrfToken);
     request.setRequestHeader('Accept', 'application/json');
@@ -560,7 +566,7 @@ TimeoutWarning.prototype.extendTimeOnServer = function (onSuccess) {
 
 TimeoutWarning.prototype.finishRenewal = function (response) {
   this.renewalInFlight = false;
-  if (this.isCurrentSession() && response && response.extended === true && Number.isFinite(response.expiresAt) && response.expiresAt > Date.now()) {
+  if (this.isCurrentSession() && response?.extended === true && Number.isFinite(response.expiresAt) && response.expiresAt > Date.now()) {
     if (window.localStorage) window.localStorage.setItem(lastSuccessfulRenewalKey, String(Date.now()));
     this.publishExpiry(Math.max(this.sessionExpiresAt, this.readSharedExpiry(), response.expiresAt));
     if (this.isDialogOpen()) this.completeRenewal();

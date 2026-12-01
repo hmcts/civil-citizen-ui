@@ -13,9 +13,9 @@ new CSRFToken().enableFor(app);
 
 // Passing the session explicitly lets tests simulate two requests that loaded
 // separate copies of the same session.
-function applyCsrf(method: string, path: string, session: {user?: object; csrfSecret?: string}, token?: string, sessionID = 'session-1') {
+function applyCsrf(method: string, path: string, session: {user?: object; csrfSecret?: string} | undefined, token?: string, sessionID = 'session-1') {
   const req = {method, path, url: path, session, sessionID, headers: {'csrf-token': token}};
-  const res = {locals: {user: session.user, csrf: undefined as string | undefined}};
+  const res = {locals: {user: session?.user, csrf: undefined as string | undefined}};
   return new Promise<typeof res.locals>((resolve, reject) => {
     app.router(req as unknown as Request, res as unknown as Response, (err?: unknown) => err ? reject(err) : resolve(res.locals));
   });
@@ -97,5 +97,13 @@ describe('session renewal CSRF token', () => {
     for (const path of [SESSION_EXTEND_URL, '/claim/check-answers']) {
       await expect(applyCsrf('POST', path, {user: {id: 'citizen'}})).rejects.toMatchObject({status: 403, code: 'EBADCSRFTOKEN'});
     }
+  });
+
+  it('leaves anonymous token validation and missing-session errors to the CSRF middleware', async () => {
+    const anonymous = {};
+    const {csrf} = await applyCsrf('GET', DASHBOARD_URL, anonymous);
+    expect(csrf).toBeTruthy();
+    await expect(applyCsrf('POST', '/claim/check-answers', anonymous, csrf)).resolves.toBeDefined();
+    await expect(applyCsrf('POST', SESSION_EXTEND_URL, undefined, csrf)).rejects.toThrow('misconfigured csrf');
   });
 });

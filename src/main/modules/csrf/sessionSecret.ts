@@ -1,4 +1,4 @@
-import {createHmac} from 'crypto';
+import {createHmac} from 'node:crypto';
 import type {AppRequest} from 'models/AppRequest';
 
 // Concurrent requests for the same session can reach different pods. Each pod

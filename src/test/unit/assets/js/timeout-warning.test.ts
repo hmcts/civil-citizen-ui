@@ -57,6 +57,16 @@ describe('TimeoutWarning', () => {
     return request;
   }
 
+  function dispatchStorage(key: string, newValue: string | null) {
+    window.dispatchEvent(new window.StorageEvent('storage', {key, newValue, storageArea: window.localStorage}));
+  }
+
+  // A same-document URL lets JSDOM perform the actual navigation.
+  function useTimeoutFragment() {
+    dialog.dataset.urlRedirect = '#session-timeout';
+    moduleInstance = new TimeoutWarning(dialog);
+  }
+
   beforeEach(() => {
     jest.useFakeTimers();
     const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', {
@@ -116,9 +126,12 @@ describe('TimeoutWarning', () => {
 
   it('initialises interaction listeners and records activity', () => {
     const addEventListener = jest.spyOn(window, 'addEventListener');
+    const checkExpiry = jest.spyOn(moduleInstance, 'checkIfShouldHaveTimedOut');
 
     moduleInstance.init();
+    window.dispatchEvent(new window.PageTransitionEvent('pageshow', {persisted: false}));
 
+    expect(checkExpiry).not.toHaveBeenCalled();
     expect(addEventListener).toHaveBeenCalledWith('load', expect.any(Function), {passive: true});
     expect(window.localStorage.getItem('timeUserLastInteractedWithPage')).not.toBeNull();
   });
@@ -189,7 +202,7 @@ describe('TimeoutWarning', () => {
     });
     Object.defineProperty(window.navigator, 'locks', {value: {request}});
     const {send} = mockRenewalResponse(200);
-    await Promise.all([moduleInstance.renewAfterActivity(), healthy.renewAfterActivity()]);
+    await Promise.all([moduleInstance.renewAfterActivity(), moduleInstance.renewAfterActivity(), healthy.renewAfterActivity()]);
     expect(request).toHaveBeenCalledTimes(2);
     expect(send).toHaveBeenCalledTimes(1);
   });
@@ -203,9 +216,38 @@ describe('TimeoutWarning', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['AbortError', 'InvalidStateError'])('waits for fresh activity after a %s from Web Locks', async name => {
+    const request = jest.fn().mockRejectedValueOnce(new window.DOMException('Lock cancelled', name))
+      .mockImplementation((_name, run) => run());
+    Object.defineProperty(window.navigator, 'locks', {value: {request}});
+    const {send} = mockRenewalResponse(200);
+    await moduleInstance.renewAfterActivity();
+    expect(send).not.toHaveBeenCalled();
+    await moduleInstance.renewAfterActivity();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('renews once when the shared success time is ahead of the local clock', async () => {
+    window.localStorage.setItem('civilCitizenLastSuccessfulRenewal', String(Date.now() + 60000));
+    const {send} = mockRenewalResponse(200);
+    await moduleInstance.renewAfterActivity();
+    await moduleInstance.renewAfterActivity();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the per-tab cooldown when local storage is unavailable', async () => {
+    Object.defineProperty(window, 'localStorage', {value: undefined});
+    const {send} = mockRenewalResponse(200);
+    await moduleInstance.renewAfterActivity();
+    await moduleInstance.renewAfterActivity();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(moduleInstance.sessionExpiresAt).toBeGreaterThan(Date.now());
+  });
+
   it('keeps the warning deadline on a page without a renewal token', () => {
     dialog.removeAttribute('data-csrf-token');
     const {send} = mockRenewalResponse(200);
+    moduleInstance.extendTimeOnServer();
     moduleInstance.sessionExpiresAt = Date.now() + 6 * 60000;
     moduleInstance.init();
     jest.advanceTimersByTime(60000);
@@ -217,12 +259,21 @@ describe('TimeoutWarning', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('skips renewal from a restored page after another tab signs in to a different session', () => {
+  it('skips renewal and timeout checks from a restored page after another tab signs in', async () => {
     const {send} = mockRenewalResponse(200);
     window.localStorage.setItem('civilCitizenSessionIdentity', '200');
     moduleInstance.init();
     window.dispatchEvent(new window.Event('change'));
+    window.localStorage.setItem('civilCitizenTimeoutWarning', 'warning');
+    dispatchStorage('civilCitizenTimeoutWarning', 'warning');
+    expect(dialog.open).toBe(false);
+    window.dispatchEvent(new window.Event('focus'));
+    await moduleInstance.redirect();
+    moduleInstance.redirectToTimeoutPage();
     expect(send).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector<HTMLElement>('.js-renewal-error')!.hidden).toBe(false);
     expect(window.localStorage.getItem('civilCitizenSessionIdentity')).toBe('200');
   });
 
@@ -394,9 +445,10 @@ describe('TimeoutWarning', () => {
     expect(dialog.querySelector('.govuk-timeout-warning__timer')?.textContent).toBe('You are about to be redirected');
   });
 
-  it('synchronises a future expiry when another tab renewed the session', async () => {
+  it.each([false, true])('synchronises a future expiry when the warning is open: %s', async open => {
     const expiresAt = Date.now() + 120000;
     const completeRenewal = jest.spyOn(moduleInstance, 'completeRenewal');
+    if (open) moduleInstance.openDialog();
     (global as unknown as {fetch: jest.Mock}).fetch = jest.fn().mockResolvedValue({
       status: 409,
       json: jest.fn().mockResolvedValue({expiresAt}),
@@ -405,11 +457,12 @@ describe('TimeoutWarning', () => {
     await moduleInstance.redirect();
 
     expect(moduleInstance.sessionExpiresAt).toBe(expiresAt);
-    expect(completeRenewal).not.toHaveBeenCalled();
+    expect(completeRenewal).toHaveBeenCalledTimes(open ? 1 : 0);
+    expect(dialog.open).toBe(false);
   });
 
   it('redirects when the server returns an elapsed expiry', async () => {
-    const redirectToTimeoutPage = jest.spyOn(moduleInstance, 'redirectToTimeoutPage').mockImplementation(() => undefined);
+    useTimeoutFragment();
     (global as unknown as {fetch: jest.Mock}).fetch = jest.fn().mockResolvedValue({
       status: 409,
       json: jest.fn().mockResolvedValue({expiresAt: Date.now() - 1000}),
@@ -417,7 +470,7 @@ describe('TimeoutWarning', () => {
 
     await moduleInstance.redirect();
 
-    expect(redirectToTimeoutPage).toHaveBeenCalled();
+    expect(window.location.hash).toBe('#session-timeout?loggedOut=1');
   });
 
   it('keeps the warning open when the live-session response has no readable expiry', async () => {
@@ -451,6 +504,30 @@ describe('TimeoutWarning', () => {
     await check;
     expect(global.fetch).not.toHaveBeenCalled();
     expect(dialog.open).toBe(false);
+  });
+
+  it('drops a queued expiry check if the session changes while renewal is pending', async () => {
+    const xhr = pendingRenewal();
+    moduleInstance.extendTimeOnServer();
+    const check = moduleInstance.redirect();
+    anotherTab(200);
+    xhr.onloadend();
+    await check;
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('waits for a renewal started during the expiry check before acting on its reply', async () => {
+    useTimeoutFragment();
+    global.fetch = jest.fn().mockResolvedValue({status: 200});
+    const check = moduleInstance.redirect();
+    const xhr = pendingRenewal();
+    moduleInstance.extendTimeOnServer();
+    await Promise.resolve();
+    expect(window.location.hash).toBe('');
+    xhr.response = {extended: true, expiresAt: Date.now() + 60000};
+    xhr.onloadend();
+    await check;
+    expect(window.location.hash).toBe('');
   });
 
   it('restores focus after closing the dialog', () => {
@@ -512,6 +589,34 @@ describe('TimeoutWarning', () => {
     expect(window.localStorage.getItem('civilCitizenSessionExpiresAt')).toBeNull();
     expect(window.localStorage.getItem('civilCitizenTimeoutWarning')).toBeNull();
     expect(window.localStorage.getItem('civilCitizenSignedOutAt')).not.toBeNull();
+  });
+
+  it('shows the current warning from another tab only once and ignores superseded events', () => {
+    moduleInstance.init();
+    const key = 'civilCitizenTimeoutWarning';
+    window.localStorage.setItem(key, 'current');
+    dispatchStorage(key, 'old');
+    expect(dialog.open).toBe(false);
+    dispatchStorage(key, 'current');
+    dispatchStorage(key, 'current');
+    expect(dialog.showModal).toHaveBeenCalledTimes(1);
+    window.localStorage.removeItem(key);
+    dispatchStorage(key, null);
+    expect(dialog.open).toBe(true);
+  });
+
+  it('follows a sign-out broadcast only when no newer sign-in is active', async () => {
+    useTimeoutFragment();
+    moduleInstance.init();
+    global.fetch = jest.fn().mockResolvedValue({status: 200});
+    const key = 'civilCitizenSignedOutAt';
+    window.localStorage.setItem(key, 'signed-out');
+    dispatchStorage(key, 'signed-out');
+    expect(global.fetch).not.toHaveBeenCalled();
+    window.localStorage.removeItem('civilCitizenSessionIdentity');
+    dispatchStorage(key, 'signed-out');
+    await Promise.resolve();
+    expect(window.location.hash).toBe('#session-timeout');
   });
 
   it('handles missing countdown elements and an already open dialog', () => {
@@ -656,5 +761,21 @@ describe('TimeoutWarning', () => {
     expect(setRequestHeader).toHaveBeenCalledWith('Accept', 'application/json');
     expect(setRequestHeader).toHaveBeenCalledWith('CSRF-Token', 'page-token');
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows another explicit attempt after the browser fails to send a request', () => {
+    // A page cached before the recovery message was added can still retry.
+    dialog.querySelector('.js-renewal-error')!.remove();
+    moduleInstance = new TimeoutWarning(dialog);
+    const xhr = pendingRenewal();
+    xhr.send.mockImplementationOnce(() => { throw new Error('Request unavailable'); });
+    moduleInstance.openDialog();
+    moduleInstance.closeDialog();
+    expect(dialog.open).toBe(true);
+    jest.advanceTimersByTime(60000);
+    const retry = mockRenewalResponse(200);
+    moduleInstance.closeDialog();
+    expect(retry.send).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toBe(false);
   });
 });
