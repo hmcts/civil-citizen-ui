@@ -3,6 +3,7 @@ import {GenericForm} from 'form/models/genericForm';
 import {UploadAdditionalDocument} from 'models/generalApplication/UploadAdditionalDocument';
 import {createUploadOneFileError} from 'common/utils/fileUploadUtils';
 import {JSDOM} from 'jsdom';
+import {getContinueWithoutDocumentsErrors} from 'services/features/generalApplication/additionalDocumentService';
 
 jest.mock('../../../main/modules/oidc');
 jest.mock('../../../main/modules/draft-store');
@@ -34,5 +35,17 @@ describe('GA upload additional documents page', () => {
     expect(page.querySelector('.govuk-error-summary')?.textContent).toContain('ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE');
     expect(page.querySelector('#selectedFile-error')?.textContent).toContain('ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE');
     expect(page.querySelector('#typeOfDocument-error')).toBeNull();
+  });
+
+  it('shows the type of document and upload errors next to their fields and in the summary, in page order', async () => {
+    const html = await renderPage(new GenericForm(new UploadAdditionalDocument(), getContinueWithoutDocumentsErrors('')));
+    const page = new JSDOM(html).window.document;
+
+    expect([...page.querySelectorAll('.govuk-error-summary__list li')].map((item) => item.textContent.trim())).toEqual([
+      'ERRORS.GENERAL_APPLICATION.TYPE_OF_DOC',
+      'ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE',
+    ]);
+    expect(page.querySelector('#typeOfDocument-error')?.textContent).toContain('ERRORS.GENERAL_APPLICATION.TYPE_OF_DOC');
+    expect(page.querySelector('#selectedFile-error')?.textContent).toContain('ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE');
   });
 });

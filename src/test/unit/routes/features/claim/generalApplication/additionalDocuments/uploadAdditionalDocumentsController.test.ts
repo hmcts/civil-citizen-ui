@@ -222,6 +222,42 @@ describe('uploadAdditionalDocumentsController', () => {
       expect(res.redirect).toHaveBeenCalledWith(currentUrl);
     });
 
+    const continueErrors = (): string[] => JSON.parse(req.session.fileUpload)
+      .map((error: {property: string; constraints: Record<string, string>}) => `${error.property}:${Object.values(error.constraints)[0]}`);
+
+    it('should ask for the type of document and a file when continue is used with neither', async () => {
+      claim.generalApplication.uploadAdditionalDocuments = [];
+      req.body = {typeOfDocument: '   '};
+
+      await postHandler(req as never, res as unknown as Response, next);
+
+      expect(continueErrors()).toEqual([
+        'typeOfDocument:ERRORS.GENERAL_APPLICATION.TYPE_OF_DOC',
+        ':ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE',
+      ]);
+    });
+
+    it('should only ask for a file when continue is used with a type of document but no documents', async () => {
+      claim.generalApplication.uploadAdditionalDocuments = [];
+      req.body = {typeOfDocument: 'Witness statement'};
+
+      await postHandler(req as never, res as unknown as Response, next);
+
+      expect(continueErrors()).toEqual([':ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE']);
+    });
+
+    it('should continue without a type of document once a document is uploaded', async () => {
+      documentOnClaim();
+      req.body = {typeOfDocument: ''};
+
+      await postHandler(req as never, res as unknown as Response, next);
+
+      expect(req.session.fileUpload).toBeUndefined();
+      expect(res.redirect).toHaveBeenCalledWith(
+        constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_ADDITIONAL_DOCUMENTS_CYA_URL),
+      );
+    });
+
     it('should call next when loading the claim fails', async () => {
       const error = new Error('redis failure');
       mockGetClaimById.mockRejectedValue(error);

@@ -104,6 +104,34 @@ describe('Additional Documents Service', () => {
       expect(req.session.fileUpload).toBeUndefined();
     });
 
+    it('should save the type of document without surrounding spaces', async () => {
+      const req = {
+        body: { typeOfDocument: '  Witness statement  ' },
+        session: { save: (cb: any) => cb() } as AppSession,
+      } as unknown as AppRequest;
+      (TypeOfDocumentSectionMapper.mapToFiles as jest.Mock).mockReturnValue([{ name: 'file' }]);
+      jest.spyOn(CivilServiceClient.prototype, 'uploadDocument').mockResolvedValue({documentName: 'Document1', documentLink: {document_url: 'http://dm/Document1'}} as CaseDocument);
+
+      await uploadSelectedFile(req, claim);
+
+      expect(claim.generalApplication.uploadAdditionalDocuments[0].typeOfDocument).toBe('Witness statement');
+    });
+
+    it('should not upload when the type of document only has spaces', async () => {
+      const req = {
+        body: { typeOfDocument: '   ' },
+        session: { save: (cb: any) => cb() } as AppSession,
+      } as unknown as AppRequest;
+      (TypeOfDocumentSectionMapper.mapToFiles as jest.Mock).mockReturnValue([{ name: 'file' }]);
+      const upload = jest.spyOn(CivilServiceClient.prototype, 'uploadDocument');
+
+      await uploadSelectedFile(req, claim);
+
+      expect(upload).not.toHaveBeenCalled();
+      expect(claim.generalApplication.uploadAdditionalDocuments).toHaveLength(0);
+      expect(JSON.parse(req.session.fileUpload).map((error: {property: string}) => error.property)).toContain('typeOfDocument');
+    });
+
     it('should set errors in session if validation fails', async () => {
       const req = {
         body: { typeOfDocument: 'Type1' },

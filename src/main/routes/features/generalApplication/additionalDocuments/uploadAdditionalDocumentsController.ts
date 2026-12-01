@@ -10,10 +10,9 @@ import { UploadAdditionalDocument } from 'common/models/generalApplication/Uploa
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';
 import { constructResponseUrlWithIdAndAppIdParams } from 'common/utils/urlFormatter';
 import { getCancelUrl } from 'services/features/generalApplication/generalApplicationService';
-import { getClaimDetailsById, getSummaryList, removeSelectedDocument, uploadSelectedFile } from 'services/features/generalApplication/additionalDocumentService';
+import { getClaimDetailsById, getContinueWithoutDocumentsErrors, getSummaryList, removeSelectedDocument, uploadSelectedFile } from 'services/features/generalApplication/additionalDocumentService';
 import {
   createMulterErrorMiddlewareForMultipleFiles,
-  createUploadOneFileError,
   getFileUploadErrorsForSource,
   FILE_UPLOAD_SOURCE,
 } from 'common/utils/fileUploadUtils';
@@ -76,7 +75,7 @@ uploadAdditionalDocumentsController.post(GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL, mul
       });
     }
     if (gaDetails.uploadAdditionalDocuments.length === 0) {
-      req.session.fileUpload = JSON.stringify(createUploadOneFileError());
+      req.session.fileUpload = JSON.stringify(getContinueWithoutDocumentsErrors(req.body.typeOfDocument));
       req.session.fileUploadSource = FILE_UPLOAD_SOURCE.GA_ADDITIONAL_DOCUMENTS;
       return req.session.save(() => {
         res.redirect(`${currentUrl}`);

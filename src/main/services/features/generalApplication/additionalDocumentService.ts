@@ -7,7 +7,7 @@ import { generateRedisKey, saveDraftClaim } from 'modules/draft-store/draftStore
 import { uploadEachSelectedFile } from './documentUpload/uploadEachSelectedFile';
 import { DeleteFileTarget, deleteRemovedGADocuments, isDeleteFileTargetFor, withDocumentId } from './documentUpload/deleteUploadedGADocuments';
 import { saveUploadErrorsToSession } from './uploadEvidenceDocumentService';
-import { FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
+import { createUploadOneFileError, FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
 import { t } from 'i18next';
 import { GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL } from 'routes/urls';
 import { getClaimById } from 'modules/utilityService';
@@ -56,7 +56,7 @@ export const removeSelectedDocument = async (req: AppRequest, redisKey: string, 
 export const uploadSelectedFile = async (req: AppRequest, claim: Claim) => {
   const createDocument = () => {
     const uploadedDocument = new UploadAdditionalDocument();
-    uploadedDocument.typeOfDocument = req.body.typeOfDocument;
+    uploadedDocument.typeOfDocument = req.body.typeOfDocument?.trim();
     return uploadedDocument;
   };
   const saveDocument = async (uploadedDocument: UploadAdditionalDocument) => {
@@ -65,6 +65,15 @@ export const uploadSelectedFile = async (req: AppRequest, claim: Claim) => {
   };
   const errors = await uploadEachSelectedFile(req, createDocument, saveDocument);
   saveUploadErrorsToSession(req, errors, FILE_UPLOAD_SOURCE.GA_ADDITIONAL_DOCUMENTS);
+};
+
+export const getContinueWithoutDocumentsErrors = (typeOfDocument?: string) => {
+  const typeOfDocumentErrors = typeOfDocument?.trim() ? [] : [{
+    property: 'typeOfDocument',
+    value: typeOfDocument ?? '',
+    constraints: {isNotEmpty: 'ERRORS.GENERAL_APPLICATION.TYPE_OF_DOC'},
+  }];
+  return [...typeOfDocumentErrors, ...createUploadOneFileError()];
 };
 
 export const getClaimDetailsById = async (req: AppRequest): Promise<Claim> => {
