@@ -135,12 +135,32 @@ function showFieldProblem(field, message, fileRules) {
 }
 
 function askForFieldBeforeSaving(saveButton, field, fileRules) {
-  saveButton.classList.remove(HIDDEN_CLASS);
   const message = saveButton.dataset.autoUploadRequiresError;
   if (message) {
     showFieldProblem(field, message, fileRules);
   } else {
     field.focus();
+  }
+}
+
+function stopLaterSubmits(form) {
+  if (!form || form.dataset.autoUploadGuarded) {
+    return;
+  }
+  form.dataset.autoUploadGuarded = 'true';
+  form.addEventListener('submit', (event) => {
+    if (form.dataset.autoUploadSubmitted) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  window.addEventListener('pageshow', () => delete form.dataset.autoUploadSubmitted);
+}
+
+function uploadNow(saveButton) {
+  saveButton.click();
+  if (saveButton.form) {
+    saveButton.form.dataset.autoUploadSubmitted = 'true';
   }
 }
 
@@ -160,10 +180,16 @@ function wireAutoUpload(saveButton) {
   if (fileRules.fileTypeError) {
     fileInput.setAttribute('accept', ALLOWED_EXTENSIONS.map((extension) => `.${extension}`).join(','));
   }
+  stopLaterSubmits(saveButton.form);
   const fieldRequiredBeforeUpload = fieldRequiredBeforeUploadFor(saveButton);
   fieldRequiredBeforeUpload?.addEventListener('input', () => {
     if (fieldRequiredBeforeUpload.value.trim()) {
       clearFieldProblem(fieldRequiredBeforeUpload);
+    }
+  });
+  fieldRequiredBeforeUpload?.addEventListener('change', () => {
+    if (fieldRequiredBeforeUpload.value.trim() && fileInput.files?.length > 0) {
+      uploadNow(saveButton);
     }
   });
 
@@ -182,7 +208,7 @@ function wireAutoUpload(saveButton) {
       askForFieldBeforeSaving(saveButton, fieldRequiredBeforeUpload, fileRules);
       return;
     }
-    saveButton.click();
+    uploadNow(saveButton);
   });
 }
 
