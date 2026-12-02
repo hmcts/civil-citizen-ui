@@ -60,7 +60,7 @@ All contributors and reporters are expected to act in good faith and in accordan
 ## Scan approach — civil-citizen-ui
 
 This section documents the security scan posture for civil-citizen-ui, including
-the approach, suppressions and accepted residual risks. It was last reviewed in November 2026.
+the approach, suppressions and accepted residual risks. It was last reviewed in December 2026 after the first passive AAT baseline against master.
 
 ### ZAP (DAST)
 
@@ -75,6 +75,21 @@ the approach, suppressions and accepted residual risks. It was last reviewed in 
 Unauthenticated passive ZAP mainly covers public and login-adjacent pages. Deep
 IDAM-protected journeys are out of scope for the initial baseline; authenticated
 scanning may be a follow-up.
+
+#### First AAT baseline (master, December 2026)
+
+Observed unauthenticated coverage on AAT was thin and expected: about five CUI
+endpoints (all GET, largely 302 → IDAM) plus a small set of IDAM login/authorize
+pages reached via redirects. Result: **0 High, 0 Medium, 1 Low, 2 Informational**.
+
+| Alert | Plugin | Risk | Owner | Decision |
+|-------|--------|------|-------|----------|
+| Cookie No HttpOnly Flag (`lang`) | 10010 | Low | CUI | **Fix** — do not suppress; set HttpOnly on the i18next `lang` cookie unless client JS must read it |
+| Non-Storable Content | 10049 | Informational | Mixed | **Accept** — CUI 302 redirects and IDAM `Cache-Control: no-store` are expected |
+| Session Management Response Identified (`Idam.UI`) | 10112 | Informational | Upstream (IDAM) | **Accept** — ZAP helper noise; nothing for CUI to fix |
+
+No rules were added to `zap_hooks.py` or `audit.json` from this run. Re-triage
+if new High/Medium appear, or if Low findings change after the `lang` fix.
 
 ### Playwright api-security
 
@@ -107,13 +122,20 @@ Civil-citizen-ui is a session-based citizen frontend and **does** set applicatio
   auth paths) — may be accepted as upstream ownership after review, then
   documented here and suppressed in `zap_hooks.py` / `audit.json`
 
-No cookie rules are globally suppressed until the first AAT ZAP run is triaged.
+**Open (first AAT run):** plugin **10010** on cookie `lang` (set by i18next language
+detection with `cookieSecure: true` but without HttpOnly). Prefer enabling
+HttpOnly in `src/main/modules/i18n` (and any `res.cookie('lang', …)` call sites)
+rather than suppressing. Confirm language toggle still works if any client script
+reads `document.cookie` for `lang`.
+
+No cookie rules are globally suppressed.
 
 ### ZAP scan rule suppressions (`zap_hooks.py`)
 
-None yet. `rules_to_ignore` is empty until the first AAT run. Add rule IDs only
-when the finding is noise for the whole app, with a one-line justification in
-this table:
+`rules_to_ignore` remains empty after first-run triage. Informational IDAM / cache
+alerts are accepted in prose below rather than suppressed, so genuine regressions
+stay visible. Add rule IDs only when a finding is confirmed noise for the whole
+app, with a one-line justification in this table:
 
 | Rule | Name | Justification |
 |------|------|---------------|
@@ -126,7 +148,7 @@ false positives on a single URL.
 
 Per-URL ignores in audit.json cover specific endpoint + rule combinations that generate noise in an unauthenticated scan context. The file includes a _comment key pointing back to this document. Entries should be reviewed when endpoints are added or removed.
 
-None yet — populated after the first AAT ZAP run.
+None yet as the first AAT run did not require per-URL ignores.
 
 ### Nightly force-green behaviour
 
@@ -136,11 +158,15 @@ Use `SKIP_SECURITY_SCAN=true` to skip only ZAP while still running api-security.
 
 ### Accepted residual risks
 
-- Unauthenticated ZAP does not exercise IDAM-protected citizen journeys
+- Unauthenticated ZAP does not exercise IDAM-protected citizen journeys, the
+  AAT baseline largely sees redirects (CUI 3xx) and a few IDAM pages
 - Playwright api-security only asserts scenarios covered by its specs; ZAP
   remains the broad scanner for unanticipated issues
-
-Further accepted risks will be recorded here after first-run triage.
+- **10049 Non-Storable Content** — expected for auth redirects and IDAM
+  `no-store` therefore not treated as a CUI defect
+- **10112 Session Management Response Identified** — IDAM cookies (`Idam.UI`,
+  `idam.request`), upstream informational alert, not a CUI vulnerability
+- ZAP insight log error/warn counters can be reviewed if they grow or accompany new alerts, not treated as findings by themselves
 
 ## Further Reading
 
