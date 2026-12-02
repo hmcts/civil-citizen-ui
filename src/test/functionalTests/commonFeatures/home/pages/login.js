@@ -29,11 +29,24 @@ class LoginPage {
       // The timeout warning stores the expiry in localStorage, which survives
       // cookie clearing and is shared by the whole Playwright context.
       await I.executeScript(() => {
-        window.localStorage.removeItem('civilCitizenSessionExpiresAt');
-        window.localStorage.removeItem('civilCitizenTimeoutWarning');
-        window.localStorage.removeItem('timeUserLastInteractedWithPage');
+        try {
+          window.localStorage.removeItem('civilCitizenSessionExpiresAt');
+          window.localStorage.removeItem('civilCitizenTimeoutWarning');
+          window.localStorage.removeItem('timeUserLastInteractedWithPage');
+        } catch (error) {
+          // Storage may be inaccessible on blank or restricted documents.
+          if (error.name !== 'SecurityError') throw error;
+          console.warn('Session localStorage is inaccessible');
+        }
       });
-      await I.amOnPage('/logout');
+      try {
+        // AAT IDAM returns 204 after ending the session. Playwright reports
+        // the cross-origin navigation as ERR_ABORTED even though logout has
+        // completed successfully.
+        await I.amOnPage('/logout');
+      } catch (error) {
+        if (!String(error).includes('ERR_ABORTED')) throw error;
+      }
       await I.wait(2);
     }
   }

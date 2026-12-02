@@ -145,6 +145,17 @@ describe('OIDC middleware', () => {
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining(config.get<string>('services.idam.terminateSessionURL')));
     });
 
+    it('does not send an undefined ID token hint when signing out a partial session', async () => {
+      const session = createSession();
+      session.user = {id: userDetails.id, roles: [citizenRole]};
+
+      const {res} = await invoke(routeHandler('get', SIGN_OUT_URL), {session});
+      const redirect = res.redirect.mock.calls[0][0] as string;
+
+      expect(redirect).not.toContain('id_token_hint=undefined');
+      expect(redirect).toContain('post_logout_redirect_uri=');
+    });
+
     it('redirects the root path to the dashboard', async () => {
       const {res} = await invoke(routeHandler('get', '/'), {});
 
@@ -364,6 +375,39 @@ describe('OIDC middleware', () => {
       expect(firstContact.next).toHaveBeenCalledWith();
       expect(eligibility.next).toHaveBeenCalledWith();
       expect(firstContact.res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('allows first contact when an anonymous session cookie exists', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: '/first-contact/claim-reference/',
+        cookies: {'citizen-ui-session': 'anonymous-session'},
+        session: createSession(),
+      });
+
+      expect(next).toHaveBeenCalledWith();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('redirects a protected page with an expired session cookie to timeout', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('redirects an anonymous dashboard request to sign in', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+      expect(next).not.toHaveBeenCalled();
     });
 
     it('stores the assign-claim URL and redirects an anonymous user to sign in', async () => {
