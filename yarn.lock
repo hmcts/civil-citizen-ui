@@ -6001,12 +6001,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"allure-commandline@npm:2.46.1":
-  version: 2.46.1
-  resolution: "allure-commandline@npm:2.46.1"
+"allure-commandline@npm:2.46.2":
+  version: 2.46.2
+  resolution: "allure-commandline@npm:2.46.2"
   bin:
     allure: bin/allure
-  checksum: 10/126a63a3d8c93389bedd1cad966133ccd9b82c3b4df4b5dd6a81067eb3a4ad44c2c24fd047b80189b7984a54756c71bb3573d2642908b8455ccae2397789db71
+  checksum: 10/93ea0fed59ccba8b638628aa2441f317823b1b087cb8b37963e43392a5d57efea4e0202c2ad5b32fa3e77c1b1f12039acdcf21f39ee5daecb5311cb4dff534f8
   languageName: node
   linkType: hard
 
@@ -7019,7 +7019,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": "npm:8.73.0"
     "@typescript-eslint/parser": "npm:8.73.0"
     allure-codeceptjs: "npm:3.15.0"
-    allure-commandline: "npm:2.46.1"
+    allure-commandline: "npm:2.46.2"
     allure-js-commons: "npm:3.15.0"
     allure-playwright: "npm:3.15.0"
     applicationinsights: "npm:3.17.0"
@@ -7621,14 +7621,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cross-spawn@npm:7.0.6":
-  version: 7.0.6
-  resolution: "cross-spawn@npm:7.0.6"
+"cross-spawn@npm:7.1.0":
+  version: 7.1.0
+  resolution: "cross-spawn@npm:7.1.0"
   dependencies:
     path-key: "npm:^3.1.0"
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
-  checksum: 10/0d52657d7ae36eb130999dffff1168ec348687b48dd38e2ff59992ed916c88d328cf1d07ff4a4a10bc78de5e1c23f04b306d569e42f7a2293915c081e4dfee86
+  checksum: 10/9a280f57b04820f42be1bc14092181e4e6395b2e5f980c97ca3ef45d149e35ddeaedc9ccca5febefc1730c51911ff231b03374852f9f022ed544448e240fc8c5
   languageName: node
   linkType: hard
 
