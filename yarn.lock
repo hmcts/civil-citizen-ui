@@ -6001,12 +6001,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"allure-commandline@npm:2.46.1":
-  version: 2.46.1
-  resolution: "allure-commandline@npm:2.46.1"
+"allure-commandline@npm:2.46.2":
+  version: 2.46.2
+  resolution: "allure-commandline@npm:2.46.2"
   bin:
     allure: bin/allure
-  checksum: 10/126a63a3d8c93389bedd1cad966133ccd9b82c3b4df4b5dd6a81067eb3a4ad44c2c24fd047b80189b7984a54756c71bb3573d2642908b8455ccae2397789db71
+  checksum: 10/93ea0fed59ccba8b638628aa2441f317823b1b087cb8b37963e43392a5d57efea4e0202c2ad5b32fa3e77c1b1f12039acdcf21f39ee5daecb5311cb4dff534f8
   languageName: node
   linkType: hard
 
@@ -7019,7 +7019,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": "npm:8.73.0"
     "@typescript-eslint/parser": "npm:8.73.0"
     allure-codeceptjs: "npm:3.15.0"
-    allure-commandline: "npm:2.46.1"
+    allure-commandline: "npm:2.46.2"
     allure-js-commons: "npm:3.15.0"
     allure-playwright: "npm:3.15.0"
     applicationinsights: "npm:3.17.0"
