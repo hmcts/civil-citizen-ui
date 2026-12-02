@@ -52,9 +52,8 @@ acceptRepaymentPlanController.get(CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL, (
     const claim: Claim = await getCaseDataFromStore(generateRedisKey(<AppRequest>req));
     const details = await getSetDatePaymentDetails(claim, lang);
     const isPayBySetDate = claim.isDefendantResponsePayBySetDate();
-    const repaymentPlan = buildRepaymentPlan(claim, lang);
     const displayHintTextForNoOption = claim.isBusiness();
-    renderView(new GenericForm(details.fullAdmitAcceptPayment), repaymentPlan, res, displayHintTextForNoOption, isPayBySetDate, details?.defendantName, details?.proposedSetDate, claim);
+    renderView(new GenericForm(details.fullAdmitAcceptPayment), buildRepaymentPlan(claim, lang), res, displayHintTextForNoOption, isPayBySetDate, details.defendantName, details.proposedSetDate, claim);
   } catch (error) {
     next(error);
   }
@@ -73,7 +72,7 @@ acceptRepaymentPlanController.post(CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL, 
     const isPayBySetDate = claim.isDefendantResponsePayBySetDate();
     form.validateSync();
     if (form.hasErrors()) {
-      renderView(form, buildRepaymentPlan(claim, lang), res, displayHintTextForNoOption, isPayBySetDate, details?.defendantName, details?.proposedSetDate, claim);
+      renderView(form, buildRepaymentPlan(claim, lang), res, displayHintTextForNoOption, isPayBySetDate, details.defendantName, details.proposedSetDate, claim);
     } else {
       await saveClaimantResponse(redisKey, form.model, propertyName);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
