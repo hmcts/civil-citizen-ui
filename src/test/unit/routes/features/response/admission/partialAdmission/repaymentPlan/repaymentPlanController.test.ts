@@ -229,7 +229,7 @@ describe('Repayment Plan', () => {
       await getHandler(req as Request, res as unknown as Response, next);
       const otherClaim = stubClaim();
       otherClaim.partialAdmission.howMuchDoYouOwe = new HowMuchDoYouOwe(expectedClaimAmount);
-      mockGetCaseData.mockResolvedValue(otherClaim);
+      mockGetResponseClaimById.mockResolvedValue(otherClaim);
       res = createMockResponse();
 
       await postHandler(req as Request, res as unknown as Response, next);
