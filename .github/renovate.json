@@ -114,6 +114,21 @@
       "automergeType": "pr"
     },
     {
+      "description": "Keep the node image in Dockerfile.ui-preview in the same PR as the .nvmrc, engines and workflow Node bumps: the preview launcher and its unit test require the image tag to match engines.node exactly, so updating them in separate PRs fails CI on both.",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchDepNames": [
+        "node"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "All non-major updates",
+      "groupSlug": "all-non-major"
+    },
+    {
       "matchPackageNames": [
         "@playwright/test",
         "playwright-core",
