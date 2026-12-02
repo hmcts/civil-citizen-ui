@@ -976,13 +976,14 @@ describe('View Application service', () => {
       application.case_data.hearingNoticeDocument = setMockHearingNoticeDocuments();
       application.case_data.requestForInformationDocument = setMockRequestForInformationDocument();
       application.case_data.parentClaimantIsApplicant = YesNoUpperCamelCase.YES;
-      jest.spyOn(GaServiceClient.prototype, 'getApplication').mockResolvedValueOnce(application);
+      const getApplicationSpy = jest.spyOn(GaServiceClient.prototype, 'getApplication');
 
       const claim = new Claim();
       claim.caseRole = CaseRole.CLAIMANT;
       (getClaimById as jest.Mock).mockResolvedValue(claim);
       //when
-      const result = await getResponseFromCourtSection(mockedAppRequest, '1', true, 'en');
+      const result = await getResponseFromCourtSection(mockedAppRequest, application, true, 'en');
+      expect(getApplicationSpy).not.toHaveBeenCalled();
 
       //then
       expect(result[0].rows[0].key.text).toEqual('PAGES.GENERAL_APPLICATION.VIEW_APPLICATION.DATE_RESPONSE');
@@ -999,13 +1000,14 @@ describe('View Application service', () => {
       application.case_data.parentClaimantIsApplicant = YesNoUpperCamelCase.NO;
       application.case_data.hearingNoticeDocument = setMockHearingNoticeDocuments();
       application.case_data.requestForInformationDocument = setMockRequestForInformationDocument();
-      jest.spyOn(GaServiceClient.prototype, 'getApplication').mockResolvedValueOnce(application);
+      const getApplicationSpy = jest.spyOn(GaServiceClient.prototype, 'getApplication');
 
       const claim = new Claim();
       claim.caseRole = CaseRole.DEFENDANT;
       (getClaimById as jest.Mock).mockResolvedValue(claim);
       //when'
-      const result = await getResponseFromCourtSection(mockedAppRequest, '1', true, 'en');
+      const result = await getResponseFromCourtSection(mockedAppRequest, application, true, 'en');
+      expect(getApplicationSpy).not.toHaveBeenCalled();
       //then
       expect(result[0].rows[0].key.text).toEqual('PAGES.GENERAL_APPLICATION.VIEW_APPLICATION.DATE_RESPONSE');
       expect(result[0].rows[0].value.html).toEqual('1 August 2024');

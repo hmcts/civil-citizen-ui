@@ -140,6 +140,13 @@ describe('General Application - View application', () => {
       expect(next).not.toHaveBeenCalled();
     });
 
+    it('should fetch the application once and reuse it for the court response section', async () => {
+      await getHandler(req as never, res as unknown as Response, next);
+
+      expect(generalApplicationService.getApplicationFromGAService).toHaveBeenCalledTimes(1);
+      expect(mockResponseFromCourt).toHaveBeenCalledWith(req, application, true, undefined);
+    });
+
     it('should use the application index from the service when the query index is missing', async () => {
       req.query = {};
 
