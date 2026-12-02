@@ -4,7 +4,7 @@
 !.yarnrc.yml
 !.yarn/
 !.yarn/releases/
-!.yarn/releases/yarn-4.18.1.cjs
+!.yarn/releases/yarn-*.cjs
 !.yarn/patches/
 !.yarn/patches/**
 !tsconfig.json
