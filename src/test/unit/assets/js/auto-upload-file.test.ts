@@ -44,6 +44,8 @@ describe('auto-upload-file', () => {
             <button class="js-auto-upload-button" name="action" value="uploadButton" ${saveButtonAttributes}>Save file</button>
           </div>
         </div>
+        <button id="deleteFile" name="action" value="deleteFile[0][doc-1]">Delete</button>
+        <button id="continue">Continue</button>
       </form>
     </main></body></html>`, {runScripts: 'dangerously'});
     document = dom.window.document;
@@ -350,5 +352,63 @@ describe('auto-upload-file', () => {
 
     expect(submitted).toBe(1);
     expect(fileInput().hasAttribute('accept')).toBe(false);
+  });
+
+  const clickButton = (id: string) => (document.getElementById(id) as HTMLButtonElement).click();
+  const summaryMessages = () => [...document.querySelectorAll('.govuk-error-summary__list a')]
+    .map((link) => [link.getAttribute('href'), link.textContent]);
+
+  it('stops Continue and asks for the required field when a file is chosen without it, keeping the file', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    clickButton('continue');
+
+    expect(submitted).toBe(0);
+    expect(fileInput().files).toHaveLength(1);
+    expect(document.getElementById('typeOfDocument-error').textContent).toContain('You need to tell us what type of document you are uploading.');
+    expect(summaryMessages()).toEqual([['#typeOfDocument', 'You need to tell us what type of document you are uploading.']]);
+  });
+
+  it('lets Continue through when no file is chosen, so the page can check it', () => {
+    setupDom(requiresTypeWithError);
+
+    clickButton('continue');
+
+    expect(submitted).toBe(1);
+  });
+
+  it('lets Delete through when a file is chosen without the required field', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    clickButton('deleteFile');
+
+    expect(submitted).toBe(1);
+  });
+
+  it('shows both the required field error and the file error when a rejected file is chosen without the required field', () => {
+    setupDom(requiresTypeWithError, fileRules);
+
+    chooseFiles('notes.foc');
+
+    expect(submitted).toBe(0);
+    expect(summaryMessages()).toEqual([
+      ['#typeOfDocument', 'You need to tell us what type of document you are uploading.'],
+      ['#selectedFile', 'Document must be Word, Excel, PowerPoint, PDF'],
+    ]);
+    expect(document.getElementById('typeOfDocument-error').textContent).toContain('You need to tell us what type of document you are uploading.');
+    expect(fileProblem().textContent).toContain('Document must be Word, Excel, PowerPoint, PDF');
+  });
+
+  it('shows only the file error when a rejected file is chosen after the required field is filled in', () => {
+    setupDom(requiresTypeWithError, fileRules);
+    typeIn('Witness statement');
+
+    chooseFileOfSize('scan.pdf', 100 * 1024 * 1024 + 1);
+
+    expect(submitted).toBe(0);
+    expect(summaryMessages()).toEqual([['#selectedFile', 'Document must be less than 100MB']]);
+    expect(document.getElementById('typeOfDocument-error')).toBeNull();
   });
 });
