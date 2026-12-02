@@ -27,6 +27,6 @@ export class FullNameValidator implements ValidatorConstraintInterface {
   }
 
   defaultMessage() {
-    return this.errorMessage.pop() ?? '';
+    return this.errorMessage.shift() ?? '';
   }
 }
