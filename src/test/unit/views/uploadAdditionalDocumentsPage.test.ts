@@ -48,4 +48,13 @@ describe('GA upload additional documents page', () => {
     expect(page.querySelector('#typeOfDocument-error')?.textContent).toContain('ERRORS.GENERAL_APPLICATION.TYPE_OF_DOC');
     expect(page.querySelector('#selectedFile-error')?.textContent).toContain('ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE');
   });
+
+  it('keeps the type of document the user entered', async () => {
+    const typedDocument = new UploadAdditionalDocument();
+    typedDocument.typeOfDocument = 'Witness statement';
+    const html = await renderPage(new GenericForm(typedDocument, createUploadOneFileError()));
+    const page = new JSDOM(html).window.document;
+
+    expect((page.getElementById('typeOfDocument') as HTMLInputElement).value).toBe('Witness statement');
+  });
 });

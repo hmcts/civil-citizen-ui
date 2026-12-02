@@ -213,17 +213,21 @@ describe('uploadAdditionalDocumentsController', () => {
       );
     });
 
-    it('should redirect back when continue is used with no documents', async () => {
+    const renderedForm = () => (res.render as jest.Mock).mock.calls[0][1].form;
+    const continueErrors = (): string[] => renderedForm().errors
+      .map((error: {property: string; constraints: Record<string, string>}) => `${error.property}:${Object.values(error.constraints)[0]}`);
+
+    it('should show the page again when continue is used with no documents', async () => {
       claim.generalApplication.uploadAdditionalDocuments = [];
 
       await postHandler(req as never, res as unknown as Response, next);
 
-      expect(req.session.fileUploadSource).toBe(FILE_UPLOAD_SOURCE.GA_ADDITIONAL_DOCUMENTS);
-      expect(res.redirect).toHaveBeenCalledWith(currentUrl);
+      expect(res.redirect).not.toHaveBeenCalled();
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        cancelUrl: '/case/12345/generalApplication/cancel',
+      }));
+      expect(req.session.fileUpload).toBeUndefined();
     });
-
-    const continueErrors = (): string[] => JSON.parse(req.session.fileUpload)
-      .map((error: {property: string; constraints: Record<string, string>}) => `${error.property}:${Object.values(error.constraints)[0]}`);
 
     it('should ask for the type of document and a file when continue is used with neither', async () => {
       claim.generalApplication.uploadAdditionalDocuments = [];
@@ -237,13 +241,14 @@ describe('uploadAdditionalDocumentsController', () => {
       ]);
     });
 
-    it('should only ask for a file when continue is used with a type of document but no documents', async () => {
+    it('should only ask for a file and keep the type of document when continue is used with no documents', async () => {
       claim.generalApplication.uploadAdditionalDocuments = [];
-      req.body = {typeOfDocument: 'Witness statement'};
+      req.body = {typeOfDocument: '  Witness statement '};
 
       await postHandler(req as never, res as unknown as Response, next);
 
       expect(continueErrors()).toEqual([':ERRORS.GENERAL_APPLICATION.UPLOAD_ONE_FILE']);
+      expect(renderedForm().model.typeOfDocument).toBe('Witness statement');
     });
 
     it('should continue without a type of document once a document is uploaded', async () => {
