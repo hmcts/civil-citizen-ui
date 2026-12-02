@@ -295,6 +295,80 @@ describe('dashboardInterpolationService', () => {
     expect(textReplacedDynamic).toEqual(expected);
   });
 
+  it('should keep awaiting-translation for Welsh when hidden English order is visible but preferred variant is missing', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [
+      {
+        id: 'id',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/hidden-doc-id/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    const params: Map<string, object> = {
+      'orderDocument': 'awaiting-translation',
+      'hiddenOrderDocument': 'http://dm-store:8080/documents/hidden-doc-id/binary',
+    } as any;
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders('{VIEW_FINAL_ORDER}', dashboardValues);
+
+    expect(textReplacedDynamic).toEqual(
+      '/notification/1234/redirectDocument/VIEW_FINAL_ORDER/123/awaiting-translation',
+    );
+  });
+
+  it('should keep awaiting-translation for BOTH when hidden English order is visible but bilingual stitch is missing', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH_AND_ENGLISH;
+    claim.systemGeneratedCaseDocuments = [
+      {
+        id: 'id',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/hidden-doc-id/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    const params: Map<string, object> = {
+      'orderDocument': 'awaiting-translation',
+      'hiddenOrderDocument': 'http://dm-store:8080/documents/hidden-doc-id/binary',
+    } as any;
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders('{VIEW_FINAL_ORDER}', dashboardValues);
+
+    expect(textReplacedDynamic).toEqual(
+      '/notification/1234/redirectDocument/VIEW_FINAL_ORDER/123/awaiting-translation',
+    );
+  });
+
   it('should keep SDO identity on VIEW_FINAL_ORDER when a final order also exists', async () => {
     (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim: Claim = new Claim();

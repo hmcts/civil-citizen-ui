@@ -63,6 +63,7 @@ import {getLng} from 'common/utils/languageToggleUtils';
 import {LinkFromValues} from 'models/generalApplication/applicationType';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
+  identifyOrderDocumentKind,
   partyPrefersTranslatedOrBilingualOrder,
   resolveOrderDocumentId,
   resolveLanguageVariantForOrderNotification,
@@ -232,17 +233,35 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
     const notificationDocumentRef = documentId?.length > 0
       ? documentId
       : (hiddenDocumentId?.length > 0 ? hiddenDocumentId : undefined);
-    const languageVariantId = resolveLanguageVariantForOrderNotification(
+    let languageVariantId = resolveLanguageVariantForOrderNotification(
       claim,
       claim.isClaimant(),
       notificationDocumentRef,
       welshEnabled,
     );
+    // When orderDocument is a sentinel/unusable id, also try the hidden English document's identity.
+    if (!languageVariantId
+      && hiddenDocumentId?.length > 0
+      && hiddenDocumentId !== notificationDocumentRef) {
+      languageVariantId = resolveLanguageVariantForOrderNotification(
+        claim,
+        claim.isClaimant(),
+        hiddenDocumentId,
+        welshEnabled,
+      );
+    }
     let extractedDocumentId: string;
     if (languageVariantId) {
       extractedDocumentId = languageVariantId;
     } else if (hiddenDocumentId?.length > 0 && hiddenDocumentNowVisible(hiddenDocumentId, claim)) {
-      extractedDocumentId = documentIdExtractor(hiddenDocumentId);
+      // Do not open the revealed English document for Welsh/BOTH when this order is
+      // identified but the preferred language/bilingual variant is still missing.
+      if (partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+        && identifyOrderDocumentKind(claim, hiddenDocumentId)) {
+        extractedDocumentId = 'awaiting-translation';
+      } else {
+        extractedDocumentId = documentIdExtractor(hiddenDocumentId);
+      }
     } else if (documentId?.length > 0) {
       extractedDocumentId = documentIdExtractor(documentId) ?? 'awaiting-translation';
     } else {
