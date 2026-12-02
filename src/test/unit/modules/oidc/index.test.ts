@@ -377,6 +377,39 @@ describe('OIDC middleware', () => {
       expect(firstContact.res.redirect).not.toHaveBeenCalled();
     });
 
+    it('allows first contact when an anonymous session cookie exists', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: '/first-contact/claim-reference/',
+        cookies: {'citizen-ui-session': 'anonymous-session'},
+        session: createSession(),
+      });
+
+      expect(next).toHaveBeenCalledWith();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('redirects a protected page with an expired session cookie to timeout', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('redirects an anonymous dashboard request to sign in', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+      expect(next).not.toHaveBeenCalled();
+    });
+
     it('stores the assign-claim URL and redirects an anonymous user to sign in', async () => {
       const session = createSession();
 
