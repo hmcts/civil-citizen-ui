@@ -47,7 +47,7 @@ function clearFileProblem(fileInput) {
   }
 }
 
-function showInErrorSummary(targetId, message, summaryTitle) {
+function showInErrorSummary(problems, summaryTitle) {
   let summary = document.querySelector('.govuk-error-summary');
   if (!summary) {
     summary = document.createElement('div');
@@ -58,17 +58,22 @@ function showInErrorSummary(targetId, message, summaryTitle) {
     const summaryArea = document.querySelector('main .govuk-grid-row') || document.querySelector('main') || document.body;
     summaryArea.prepend(summary);
   }
-  const link = document.createElement('a');
-  link.href = `#${targetId}`;
-  link.textContent = message;
-  const item = document.createElement('li');
-  item.append(link);
-  summary.querySelector('.govuk-error-summary__list').replaceChildren(item);
+  const items = problems.map(({targetId, message}) => {
+    const link = document.createElement('a');
+    link.href = `#${targetId}`;
+    link.textContent = message;
+    const item = document.createElement('li');
+    item.append(link);
+    return item;
+  });
+  summary.querySelector('.govuk-error-summary__list').replaceChildren(...items);
   summary.setAttribute('tabindex', '-1');
   summary.focus();
 }
 
-function showFileProblem(fileInput, message, fileRules) {
+const summaryTitleFrom = (fileRules) => fileRules.errorSummaryTitle || 'There was a problem';
+
+function markFileProblem(fileInput, message, fileRules) {
   const formGroup = formGroupOf(fileInput);
   formGroup.querySelectorAll('.govuk-error-message').forEach((oldError) => oldError.remove());
   const error = document.createElement('p');
@@ -91,7 +96,7 @@ function showFileProblem(fileInput, message, fileRules) {
   fileInput.dataset.clearingRejectedFiles = 'true';
   fileInput.dispatchEvent(new window.Event('change'));
   delete fileInput.dataset.clearingRejectedFiles;
-  showInErrorSummary(focusTarget.id, message, fileRules.errorSummaryTitle || 'There was a problem');
+  return {targetId: focusTarget.id, message};
 }
 
 const describedByIdsOf = (field) => (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
@@ -117,7 +122,7 @@ function clearFieldProblem(field) {
   }
 }
 
-function showFieldProblem(field, message, fileRules) {
+function markFieldProblem(field, message, fileRules) {
   const formGroup = formGroupOf(field);
   formGroup.querySelectorAll('.govuk-error-message').forEach((oldError) => oldError.remove());
   const error = document.createElement('p');
@@ -131,16 +136,41 @@ function showFieldProblem(field, message, fileRules) {
   formGroup.classList.add(FORM_GROUP_ERROR_CLASS);
   field.classList.add(FIELD_ERROR_CLASS);
   setDescribedBy(field, [...describedByIdsOf(field).filter((id) => id !== error.id), error.id]);
-  showInErrorSummary(field.id, message, fileRules.errorSummaryTitle || 'There was a problem');
+  return {targetId: field.id, message};
 }
 
-function askForFieldBeforeSaving(saveButton, field, fileRules) {
-  const message = saveButton.dataset.autoUploadRequiresError;
-  if (message) {
-    showFieldProblem(field, message, fileRules);
-  } else {
-    field.focus();
+const isBlank = (field) => !field.value.trim();
+
+function showProblems(saveButton, fileRules, {field, fileInput, fileProblem}) {
+  const fieldMessage = field ? saveButton.dataset.autoUploadRequiresError : null;
+  const problems = [];
+  if (fieldMessage) {
+    problems.push(markFieldProblem(field, fieldMessage, fileRules));
   }
+  if (fileProblem) {
+    problems.push(markFileProblem(fileInput, fileProblem, fileRules));
+  }
+  if (problems.length) {
+    showInErrorSummary(problems, summaryTitleFrom(fileRules));
+  } else {
+    field?.focus();
+  }
+}
+
+const isDeleteButton = (button) => button?.value?.startsWith('deleteFile');
+
+function askForFieldBeforeLeaving(form, saveButton, fileInput, field, fileRules) {
+  form?.addEventListener('submit', (event) => {
+    const submitter = event.submitter;
+    if (submitter === saveButton || isDeleteButton(submitter)) {
+      return;
+    }
+    if (fileInput.files?.length > 0 && isBlank(field)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      showProblems(saveButton, fileRules, {field});
+    }
+  }, true);
 }
 
 function stopLaterSubmits(form) {
@@ -182,13 +212,16 @@ function wireAutoUpload(saveButton) {
   }
   stopLaterSubmits(saveButton.form);
   const fieldRequiredBeforeUpload = fieldRequiredBeforeUploadFor(saveButton);
+  if (fieldRequiredBeforeUpload) {
+    askForFieldBeforeLeaving(saveButton.form, saveButton, fileInput, fieldRequiredBeforeUpload, fileRules);
+  }
   fieldRequiredBeforeUpload?.addEventListener('input', () => {
-    if (fieldRequiredBeforeUpload.value.trim()) {
+    if (!isBlank(fieldRequiredBeforeUpload)) {
       clearFieldProblem(fieldRequiredBeforeUpload);
     }
   });
   fieldRequiredBeforeUpload?.addEventListener('change', () => {
-    if (fieldRequiredBeforeUpload.value.trim() && fileInput.files?.length > 0) {
+    if (!isBlank(fieldRequiredBeforeUpload) && fileInput.files?.length > 0) {
       uploadNow(saveButton);
     }
   });
@@ -199,13 +232,10 @@ function wireAutoUpload(saveButton) {
       return;
     }
     clearFileProblem(fileInput);
-    const problem = fileProblemFor(fileInput.files, fileRules);
-    if (problem) {
-      showFileProblem(fileInput, problem, fileRules);
-      return;
-    }
-    if (fieldRequiredBeforeUpload && !fieldRequiredBeforeUpload.value.trim()) {
-      askForFieldBeforeSaving(saveButton, fieldRequiredBeforeUpload, fileRules);
+    const fileProblem = fileProblemFor(fileInput.files, fileRules);
+    const missingField = fieldRequiredBeforeUpload && isBlank(fieldRequiredBeforeUpload) ? fieldRequiredBeforeUpload : null;
+    if (fileProblem || missingField) {
+      showProblems(saveButton, fileRules, {field: missingField, fileInput, fileProblem});
       return;
     }
     uploadNow(saveButton);
