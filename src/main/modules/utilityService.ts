@@ -92,15 +92,15 @@ export const getClaimById = async (claimId: RouteParam, req: Request, useRedisKe
  */
 export const getClaimantResponseClaimById = async (claimId: RouteParam, req: Request, useRedisKey = false): Promise<Claim> => {
   const normalizedClaimId = normalizeRouteParam(claimId);
+  const claim = await getClaimById(claimId, req, useRedisKey);
   if (await isDraftClaimantResponseDatabaseEnabled() && /^\d+$/.test(normalizedClaimId)) {
     const draft = await getClaimantResponseDraft(<AppRequest>req, normalizedClaimId);
     if (draft) {
-      const claim = claimFromDraftResult(draft.rawResponse);
-      syncCaseReference(req, claim);
-      return claim;
+      claim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
     }
   }
-  return getClaimById(claimId, req, useRedisKey);
+  syncCaseReference(req, claim);
+  return claim;
 };
 
 /**

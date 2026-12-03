@@ -1,4 +1,10 @@
-import {getClaimBusinessProcess, getClaimById, getDashboardClaimById, refreshDraftStoreClaimFrom} from 'modules/utilityService';
+import {
+  getClaimBusinessProcess,
+  getClaimById,
+  getClaimantResponseClaimById,
+  getDashboardClaimById,
+  refreshDraftStoreClaimFrom,
+} from 'modules/utilityService';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {BusinessProcess} from 'models/businessProcess';
@@ -137,6 +143,38 @@ describe('Utility service', () => {
       expect(result).toBe(claim);
       expect(request.session.caseReference).toBeUndefined();
       expect(syncCaseReferenceCookieMock).toHaveBeenCalledWith(request);
+    });
+  });
+
+  describe('getClaimantResponseClaimById', () => {
+    const request = {
+      params: { id: '1645882162449409' },
+      session: { user: { id: 'user-123' } },
+    } as unknown as AppRequest;
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(false);
+    });
+
+    it('overlays the durable claimant response onto the journey cache claim when the flag is on', async () => {
+      const journeyClaim = new Claim();
+      journeyClaim.applicant1 = {} as Claim['applicant1'];
+      journeyClaim.submittedDate = new Date('2024-06-01');
+      const durableResponse = new ClaimantResponse();
+      durableResponse.intentionToProceed = { option: 'yes' } as ClaimantResponse['intentionToProceed'];
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(journeyClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue({
+        rawResponse: {payload: {claimantResponse: durableResponse}},
+      });
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(journeyClaim);
+
+      const result = await getClaimantResponseClaimById(request.params.id, request, true);
+
+      expect(result.submittedDate).toBe(journeyClaim.submittedDate);
+      expect(result.claimantResponse).toBe(durableResponse);
     });
   });
 
