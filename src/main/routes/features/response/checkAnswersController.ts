@@ -23,13 +23,6 @@ import {SpecificCourtLocation} from 'models/directionsQuestionnaire/hearing/spec
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {validateOtherWitnesses} from 'services/features/directionsQuestionnaire/otherWitnessesService';
 import {validateCourtOrders} from 'services/features/response/statementOfMeans/courtOrders/courtOrdersService';
-import {
-  CcdFieldError,
-  isCallbackFieldValidationError,
-} from 'client/common/error/callbackError';
-import {applyCcdFieldErrorsToCya} from 'common/utils/checkYourAnswer/ccdFieldErrorsOnCya';
-import {t} from 'i18next';
-import {getLng} from 'common/utils/languageToggleUtils';
 
 const checkAnswersViewPath = 'features/response/check-answers';
 const validator = new Validator();
@@ -38,30 +31,13 @@ const checkAnswersController = Router();
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('checkAnswersController');
 
-function renderView(
-  req: Request,
-  res: Response,
-  form: GenericForm<StatementOfTruthForm> | GenericForm<QualifiedStatementOfTruth>,
-  claim: Claim,
-  carmApplicable = false,
-  mintiApplicable = false,
-  fieldErrors: CcdFieldError[] = [],
-) {
+function renderView(req: Request, res: Response, form: GenericForm<StatementOfTruthForm> | GenericForm<QualifiedStatementOfTruth>, claim: Claim, carmApplicable = false, mintiApplicable = false) {
   const lang = req.query.lang ? req.query.lang : req.cookies.lang;
   const claimId = getRouteParam(req, 'id');
   const summarySections = getSummarySections(claimId, claim, lang, carmApplicable, mintiApplicable);
-  const lng = getLng(lang);
-  const unmappedCcdFieldErrors = applyCcdFieldErrorsToCya(
-    form,
-    summarySections?.sections,
-    fieldErrors,
-    t('ERRORS.ERROR', {lng}),
-    t('ERRORS.ENTER_VALID_ANSWER_BEFORE_SUBMITTING', {lng}),
-  );
   res.render(checkAnswersViewPath, {
     form,
     summarySections,
-    unmappedCcdFieldErrors,
   });
 }
 
@@ -86,8 +62,6 @@ checkAnswersController.post(RESPONSE_CHECK_ANSWERS_URL, (async (req: Request, re
     const isFullAmountRejected = (req.body.isFullAmountRejected === 'true');
     const redisKey = generateRedisKey(<AppRequest>req);
     const claim = await getCaseDataFromStore(redisKey);
-    const carmApplicable = await isCarmEnabledForCase(claim.submittedDate);
-    const mintiApplicable = await isMintiEnabledForCase(claim.submittedDate);
     const form = new GenericForm((req.body.type === SignatureType.QUALIFIED)
       ? new QualifiedStatementOfTruth(isFullAmountRejected, req.body.signed, req.body.directionsQuestionnaireSigned, req.body.signerName, req.body.signerRole)
       : new StatementOfTruthForm(isFullAmountRejected, req.body.type, req.body.signed, req.body.directionsQuestionnaireSigned));
@@ -104,23 +78,15 @@ checkAnswersController.post(RESPONSE_CHECK_ANSWERS_URL, (async (req: Request, re
     if (form.hasErrors()) {
       const claimId = getRouteParam(req, 'id');
       logger.info(`form has error -  ${claimId}`);
-      renderView(req, res, form, claim, carmApplicable, mintiApplicable);
+      renderView(req, res, form, claim);
       return;
-    }
-
-    logger.info('form has no error');
-    await saveStatementOfTruth(redisKey, form.model);
-    try {
+    } else {
+      logger.info('form has no error');
+      await saveStatementOfTruth(redisKey, form.model);
       await submitResponse(<AppRequest>req);
       await deleteDraftClaimFromStore(redisKey);
       const claimId = getRouteParam(req, 'id');
       res.redirect(constructResponseUrlWithIdParams(claimId, CONFIRMATION_URL));
-    } catch (error) {
-      if (isCallbackFieldValidationError(error)) {
-        renderView(req, res, form, claim, carmApplicable, mintiApplicable, error.fieldErrors);
-        return;
-      }
-      throw error;
     }
   } catch (error) {
     logger.error(`Error when posting check your answers -  ${error.message}`);
