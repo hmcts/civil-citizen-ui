@@ -126,6 +126,8 @@ export const getDashboardClaimById = async (claimId: RouteParam, req: Request, u
     if (draft) {
       latestClaim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
       draftResponseApplied = true;
+    } else {
+      latestClaim.claimantResponse = latestClaim.claimantResponse ?? cachedClaim.claimantResponse;
     }
   } else {
     latestClaim.claimantResponse = cachedClaim.claimantResponse ?? latestClaim.claimantResponse;

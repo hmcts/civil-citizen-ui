@@ -10,7 +10,12 @@ import {Claim} from 'models/claim';
 import {BusinessProcess} from 'models/businessProcess';
 import {AppRequest, AppSession} from 'models/AppRequest';
 import {Party} from 'models/party';
-import {getCaseDataFromStore, getDraftClaimFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {
+  generateRedisKey,
+  getCaseDataFromStore,
+  getDraftClaimFromStore,
+  saveDraftClaim,
+} from 'modules/draft-store/draftStoreService';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {ClaimantResponse} from 'models/claimantResponse';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';
@@ -154,6 +159,7 @@ describe('Utility service', () => {
 
     beforeEach(() => {
       jest.clearAllMocks();
+      (generateRedisKey as jest.Mock).mockReturnValue(`${request.params.id}user-123`);
       (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(false);
     });
 
@@ -169,7 +175,6 @@ describe('Utility service', () => {
       (getClaimantResponseDraft as jest.Mock).mockResolvedValue({
         rawResponse: {payload: {claimantResponse: durableResponse}},
       });
-      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(journeyClaim);
 
       const result = await getClaimantResponseClaimById(request.params.id, request, true);
 
@@ -186,6 +191,8 @@ describe('Utility service', () => {
 
     beforeEach(() => {
       jest.clearAllMocks();
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockReset();
+      (generateRedisKey as jest.Mock).mockReturnValue(`${request.params.id}user-123`);
       (getCaseDataFromStore as jest.Mock).mockResolvedValue(new Claim());
       (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(false);
     });
@@ -194,14 +201,15 @@ describe('Utility service', () => {
       const cachedClaim = new Claim();
       cachedClaim.applicant1 = {} as Claim['applicant1'];
       cachedClaim.claimantResponse = new ClaimantResponse();
-      const latestClaim = { id: '1645882162449409' } as Claim;
+      const latestClaim = new Claim();
+      latestClaim.id = '1645882162449409';
 
-      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
-      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(cachedClaim);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(latestClaim);
 
       const result = await getDashboardClaimById(request.params.id, request, true);
 
-      expect(result).toBe(latestClaim);
+      expect(result.id).toBe(latestClaim.id);
       expect(result.claimantResponse).toBe(cachedClaim.claimantResponse);
       expect(saveDraftClaim as jest.Mock).toHaveBeenCalled();
     });
@@ -249,12 +257,14 @@ describe('Utility service', () => {
       cachedClaim.applicant1 = {} as Claim['applicant1'];
       cachedClaim.claimantResponse = new ClaimantResponse();
       const ccdResponse = new ClaimantResponse();
-      const latestClaim = {id: '1645882162449409', claimantResponse: ccdResponse} as Claim;
+      const latestClaim = new Claim();
+      latestClaim.id = '1645882162449409';
+      latestClaim.claimantResponse = ccdResponse;
 
       (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
-      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(cachedClaim);
       (getClaimantResponseDraft as jest.Mock).mockResolvedValue(null);
-      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(latestClaim);
 
       const result = await getDashboardClaimById(request.params.id, request, true);
 
