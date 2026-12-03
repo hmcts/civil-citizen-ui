@@ -32,14 +32,20 @@ describe('auto-upload-file', () => {
         <div class="file-upload-slots" ${uploadSlotsAttributes}>
           <div class="row-container govuk-inset-text">
             <div class="govuk-form-group">
+              <label for="typeOfDocument">Type of document</label>
+              <div id="typeOfDocument-hint" class="govuk-hint">For example, contract</div>
+              <input type="text" id="typeOfDocument" name="typeOfDocument" aria-describedby="typeOfDocument-hint">
+            </div>
+            <div class="govuk-form-group">
               <label for="selectedFile">Upload a file</label>
               ${serverErrors.inline}
-              <input type="text" id="typeOfDocument" name="typeOfDocument">
               ${fileInputHtml}
             </div>
             <button class="js-auto-upload-button" name="action" value="uploadButton" ${saveButtonAttributes}>Save file</button>
           </div>
         </div>
+        <button id="deleteFile" name="action" value="deleteFile[0][doc-1]">Delete</button>
+        <button id="continue">Continue</button>
       </form>
     </main></body></html>`, {runScripts: 'dangerously'});
     document = dom.window.document;
@@ -89,8 +95,128 @@ describe('auto-upload-file', () => {
     chooseFiles('evidence.pdf');
 
     expect(submitted).toBe(0);
-    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(false);
+    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(true);
     expect(document.activeElement).toBe(document.getElementById('typeOfDocument'));
+  });
+
+  const requiresTypeWithError = 'data-auto-upload-requires="typeOfDocument" data-auto-upload-requires-error="You need to tell us what type of document you are uploading."';
+  const typeOfDocument = () => document.getElementById('typeOfDocument') as HTMLInputElement;
+  const typeOfDocumentFormGroup = () => typeOfDocument().closest('.govuk-form-group');
+
+  function typeIn(value: string) {
+    typeOfDocument().value = value;
+    typeOfDocument().dispatchEvent(new dom.window.Event('input'));
+  }
+
+  it('shows the required field error inline and in the error summary when a file is chosen first', () => {
+    setupDom(requiresTypeWithError, `${fileRules} data-error-prefix="Gwall" data-error-summary-title="Roedd problem"`);
+
+    chooseFiles('evidence.pdf');
+
+    expect(submitted).toBe(0);
+    expect(saveButton().classList.contains(HIDDEN_CLASS)).toBe(true);
+    const fieldProblem = document.getElementById('typeOfDocument-error');
+    expect(fieldProblem.textContent).toBe('Gwall: You need to tell us what type of document you are uploading.');
+    expect(fieldProblem.nextElementSibling).toBe(typeOfDocument());
+    expect(typeOfDocumentFormGroup().classList.contains('govuk-form-group--error')).toBe(true);
+    expect(typeOfDocument().classList.contains('govuk-input--error')).toBe(true);
+    expect(typeOfDocument().getAttribute('aria-describedby')).toBe('typeOfDocument-hint typeOfDocument-error');
+    const summary = document.querySelector('.govuk-error-summary');
+    expect(summary.querySelector('.govuk-error-summary__title').textContent).toBe('Roedd problem');
+    const link = summary.querySelector('.govuk-error-summary__list a');
+    expect(link.textContent).toBe('You need to tell us what type of document you are uploading.');
+    expect(link.getAttribute('href')).toBe('#typeOfDocument');
+    expect(document.activeElement).toBe(summary);
+  });
+
+  it('keeps the chosen file while asking for the required field', () => {
+    setupDom(requiresTypeWithError);
+
+    chooseFiles('evidence.pdf');
+
+    expect(fileInput().files).toHaveLength(1);
+  });
+
+  it('shows the required field error only once when files are chosen again', () => {
+    setupDom(requiresTypeWithError);
+
+    chooseFiles('evidence.pdf');
+    chooseFiles('evidence.pdf');
+
+    expect(typeOfDocumentFormGroup().querySelectorAll('.govuk-error-message')).toHaveLength(1);
+    expect(typeOfDocument().getAttribute('aria-describedby')).toBe('typeOfDocument-hint typeOfDocument-error');
+  });
+
+  it('removes the required field error once the field is filled in', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    typeIn('Witness statement');
+
+    expect(document.getElementById('typeOfDocument-error')).toBeNull();
+    expect(typeOfDocumentFormGroup().classList.contains('govuk-form-group--error')).toBe(false);
+    expect(typeOfDocument().classList.contains('govuk-input--error')).toBe(false);
+    expect(typeOfDocument().getAttribute('aria-describedby')).toBe('typeOfDocument-hint');
+  });
+
+  it('keeps the required field error while the field only has spaces', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    typeIn('   ');
+
+    expect(document.getElementById('typeOfDocument-error')).not.toBeNull();
+  });
+
+  function finishTyping(value: string) {
+    typeIn(value);
+    typeOfDocument().dispatchEvent(new dom.window.Event('change'));
+  }
+
+  it('uploads the chosen file once the required field is filled in', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    finishTyping('Witness statement');
+
+    expect(submitted).toBe(1);
+  });
+
+  it('does not upload when the required field is filled in before any file is chosen', () => {
+    setupDom(requiresTypeWithError);
+
+    finishTyping('Witness statement');
+
+    expect(submitted).toBe(0);
+  });
+
+  it('does not upload while the required field only has spaces', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    finishTyping('   ');
+
+    expect(submitted).toBe(0);
+  });
+
+  it('ignores another submit, such as Continue, while the upload is on its way', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+    finishTyping('Witness statement');
+
+    document.querySelector('form').dispatchEvent(new dom.window.Event('submit', {cancelable: true}));
+
+    expect(submitted).toBe(1);
+  });
+
+  it('allows submitting again when the page is shown from the back-forward cache', () => {
+    setupDom();
+    chooseFiles('evidence.pdf');
+
+    dom.window.dispatchEvent(new dom.window.Event('pageshow'));
+    document.querySelector('form').dispatchEvent(new dom.window.Event('submit', {cancelable: true}));
+
+    expect(submitted).toBe(2);
   });
 
   it('uploads straight away when the required field is filled in', () => {
@@ -226,5 +352,63 @@ describe('auto-upload-file', () => {
 
     expect(submitted).toBe(1);
     expect(fileInput().hasAttribute('accept')).toBe(false);
+  });
+
+  const clickButton = (id: string) => (document.getElementById(id) as HTMLButtonElement).click();
+  const summaryMessages = () => [...document.querySelectorAll('.govuk-error-summary__list a')]
+    .map((link) => [link.getAttribute('href'), link.textContent]);
+
+  it('stops Continue and asks for the required field when a file is chosen without it, keeping the file', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    clickButton('continue');
+
+    expect(submitted).toBe(0);
+    expect(fileInput().files).toHaveLength(1);
+    expect(document.getElementById('typeOfDocument-error').textContent).toContain('You need to tell us what type of document you are uploading.');
+    expect(summaryMessages()).toEqual([['#typeOfDocument', 'You need to tell us what type of document you are uploading.']]);
+  });
+
+  it('lets Continue through when no file is chosen, so the page can check it', () => {
+    setupDom(requiresTypeWithError);
+
+    clickButton('continue');
+
+    expect(submitted).toBe(1);
+  });
+
+  it('lets Delete through when a file is chosen without the required field', () => {
+    setupDom(requiresTypeWithError);
+    chooseFiles('evidence.pdf');
+
+    clickButton('deleteFile');
+
+    expect(submitted).toBe(1);
+  });
+
+  it('shows both the required field error and the file error when a rejected file is chosen without the required field', () => {
+    setupDom(requiresTypeWithError, fileRules);
+
+    chooseFiles('notes.foc');
+
+    expect(submitted).toBe(0);
+    expect(summaryMessages()).toEqual([
+      ['#typeOfDocument', 'You need to tell us what type of document you are uploading.'],
+      ['#selectedFile', 'Document must be Word, Excel, PowerPoint, PDF'],
+    ]);
+    expect(document.getElementById('typeOfDocument-error').textContent).toContain('You need to tell us what type of document you are uploading.');
+    expect(fileProblem().textContent).toContain('Document must be Word, Excel, PowerPoint, PDF');
+  });
+
+  it('shows only the file error when a rejected file is chosen after the required field is filled in', () => {
+    setupDom(requiresTypeWithError, fileRules);
+    typeIn('Witness statement');
+
+    chooseFileOfSize('scan.pdf', 100 * 1024 * 1024 + 1);
+
+    expect(submitted).toBe(0);
+    expect(summaryMessages()).toEqual([['#selectedFile', 'Document must be less than 100MB']]);
+    expect(document.getElementById('typeOfDocument-error')).toBeNull();
   });
 });
