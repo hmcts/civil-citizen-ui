@@ -39,14 +39,41 @@ class LoginPage {
           console.warn('Session localStorage is inaccessible');
         }
       });
-      try {
-        // AAT IDAM returns 204 after ending the session. Playwright reports
-        // the cross-origin navigation as ERR_ABORTED even though logout has
-        // completed successfully.
-        await I.amOnPage('/logout');
-      } catch (error) {
-        if (!String(error).includes('ERR_ABORTED')) throw error;
-      }
+      await I.usePlaywrightTo('complete citizen sign-out', async ({page}) => {
+        const logoutUrl = await page.locator('a[href="/logout"]')
+          .first().evaluate(element => element.href);
+        let endSessionStatus;
+
+        const trackEndSession = response => {
+          if (new URL(response.url()).pathname === '/o/endSession') {
+            endSessionStatus = response.status();
+          }
+        };
+
+        page.on('response', trackEndSession);
+
+        try {
+          await page.goto(logoutUrl, {waitUntil: 'domcontentloaded'});
+        } catch (error) {
+          const cookies = await page.context().cookies(logoutUrl);
+          const sessionCleared = !cookies.some(
+            cookie => cookie.name === 'citizen-ui-session',
+          );
+
+          console.log(
+            `Logout diagnostics: endSessionStatus=${endSessionStatus}, sessionCleared=${sessionCleared}`,
+          );
+
+          if (!String(error).includes('ERR_ABORTED') ||
+              endSessionStatus !== 204 || !sessionCleared) {
+            throw error;
+          }
+
+          console.log('IDAM logout completed with HTTP 204');
+        } finally {
+          page.off('response', trackEndSession);
+        }
+      });
       await I.wait(2);
     }
   }
