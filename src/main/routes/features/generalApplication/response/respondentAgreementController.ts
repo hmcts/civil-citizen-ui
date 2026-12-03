@@ -1,7 +1,8 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'common/models/AppRequest';
 import {GenericForm} from 'common/form/models/genericForm';
-import { generateRedisKey, generateRedisKeyForGA, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey, generateRedisKeyForGA } from 'modules/draft-store/draftStoreService';
+import {getStoredGeneralApplicationClaim} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   BACK_URL,
   GA_RESPONDENT_AGREEMENT_URL,
@@ -37,8 +38,8 @@ respondentAgreementController.get(GA_RESPONDENT_AGREEMENT_URL, async (req: AppRe
   const appId = getRouteParam(req, 'appId');
   const lang = req.query.lang || req.cookies.lang;
   const redisKey = generateRedisKey(req);
-  const claim = await getCaseDataFromStore(redisKey);
-  const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+  const claim = await getStoredGeneralApplicationClaim(<AppRequest>req, redisKey);
+  const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
   const respondentAgreement = gaResponse?.respondentAgreement || new RespondentAgreement();
   const form = new GenericForm(respondentAgreement);
 
@@ -57,12 +58,12 @@ respondentAgreementController.post(GA_RESPONDENT_AGREEMENT_URL, (async (req: App
     await form.validate();
     if (form.hasErrors()) {
       const redisKey = generateRedisKey(req);
-      const claim = await getCaseDataFromStore(redisKey);
-      const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+      const claim = await getStoredGeneralApplicationClaim(<AppRequest>req, redisKey);
+      const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
       const lang = req.query.lang || req.cookies.lang;
       return await renderView(claimId, claim, form, lang, appId, gaResponse, res);
     }
-    await saveRespondentAgreement(generateRedisKeyForGA(req), respondentAgreement);
+    await saveRespondentAgreement(<AppRequest>req, generateRedisKeyForGA(req), respondentAgreement);
     res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL));
   } catch (error) {
     next(error);

@@ -5,7 +5,7 @@ import {
 } from 'routes/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {
   getCancelUrl,
@@ -40,7 +40,7 @@ async function renderView(form: GenericForm<GenericYesNo>, claim: Claim, claimId
 claimApplicationCostController.get(GA_CLAIM_APPLICATION_COST_URL, claimApplicationCostGuard, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const form = new GenericForm(new GenericYesNo(claim.generalApplication?.applicationCosts));
     await renderView(form, claim, claimId, res);
   } catch (error) {
@@ -51,7 +51,7 @@ claimApplicationCostController.get(GA_CLAIM_APPLICATION_COST_URL, claimApplicati
 claimApplicationCostController.post(GA_CLAIM_APPLICATION_COST_URL, claimApplicationCostGuard, (async (req: AppRequest | Request, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(<AppRequest>req);
     const form = new GenericForm(new GenericYesNo(req.body.option, 'ERRORS.GENERAL_APPLICATION.CLAIM_APPLICATION_COSTS_YES_NO_SELECTION'));
     await form.validate();
@@ -59,7 +59,7 @@ claimApplicationCostController.post(GA_CLAIM_APPLICATION_COST_URL, claimApplicat
     if (form.hasErrors()) {
       await renderView(form, claim, claimId, res);
     } else {
-      await saveApplicationCosts(redisKey, req.body.option);
+      await saveApplicationCosts(<AppRequest>req, redisKey, req.body.option);
       res.redirect(getClaimApplicationCostNextUrl(req, claim));
     }
   } catch (error) {

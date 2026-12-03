@@ -1,7 +1,8 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'common/models/AppRequest';
 import {GenericForm} from 'common/form/models/genericForm';
-import {generateRedisKey, generateRedisKeyForGA, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey, generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
+import {getStoredGeneralApplicationClaim} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   CASE_DOCUMENT_VIEW_URL,
   GA_ACCEPT_DEFENDANT_OFFER_URL,
@@ -49,10 +50,10 @@ acceptDefendantOfferController.get(GA_ACCEPT_DEFENDANT_OFFER_URL, async (req: Ap
     const applicationId = getRouteParam(req, 'appId');
     const lang = req.query.lang || req.cookies.lang;
     const redisKey = generateRedisKey(req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await getStoredGeneralApplicationClaim(<AppRequest>req, redisKey);
     const applicationResponse: ApplicationResponse = await getApplicationFromGAService(req, applicationId);
     const n245Doc = getN245(applicationResponse, applicationId);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const acceptDefendantOffer = gaResponse?.acceptDefendantOffer || new AcceptDefendantOffer();
     const form = new GenericForm(acceptDefendantOffer);
     renderView(claimId, claim, form, lang, applicationId, gaResponse, res, n245Doc);
@@ -78,15 +79,15 @@ acceptDefendantOfferController.post(GA_ACCEPT_DEFENDANT_OFFER_URL, (async (req: 
     await form.validate();
     if (form.hasErrors()) {
       const redisKey = generateRedisKey(req);
-      const claim = await getCaseDataFromStore(redisKey);
-      const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+      const claim = await getStoredGeneralApplicationClaim(<AppRequest>req, redisKey);
+      const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
       const lang = req.query.lang || req.cookies.lang;
       const applicationId = getRouteParam(req, 'appId');
       const applicationResponse: ApplicationResponse = await getApplicationFromGAService(req, applicationId);
       const n245Doc = getN245(applicationResponse, applicationId);
       return await renderView(claimId, claim, form, lang, applicationId, gaResponse, res, n245Doc);
     }
-    await saveAcceptDefendantOffer(generateRedisKeyForGA(req), acceptDefendantOffer);
+    await saveAcceptDefendantOffer(<AppRequest>req, generateRedisKeyForGA(req), acceptDefendantOffer);
     const applicationId = getRouteParam(req, 'appId');
     res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, applicationId, GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL));
   } catch (error) {

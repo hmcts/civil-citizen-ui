@@ -10,9 +10,11 @@ import {GaResponse} from 'common/models/generalApplication/response/gaResponse';
 import {UploadGAFiles} from 'common/models/generalApplication/uploadGAFiles';
 import {GaHelpWithFees} from 'common/models/generalApplication/gaHelpWithFees';
 import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
-import {generalApplicationRequestContext} from 'modules/draft-store/generalApplication/generalApplicationRequestContext';
 import {saveGeneralApplicationDraft} from 'modules/draft-store/generalApplication/generalApplicationDraftDbService';
-import {saveDraftClaim, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {
+  getStoredGeneralApplicationClaim,
+  saveGeneralApplicationClaim,
+} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getDraftGARespondentResponse,
   saveDraftGARespondentResponse,
@@ -54,9 +56,6 @@ const req = {
   session: {user: {id: 'user-1', accessToken: 'token'}},
 } as unknown as AppRequest;
 
-const inContext = <T>(work: () => Promise<T>): Promise<T> =>
-  generalApplicationRequestContext.run(req, work);
-
 const storedClaim = (generalApplication?: GeneralApplication) => JSON.stringify({
   id: caseId,
   case_data: generalApplication ? {generalApplication} : {},
@@ -64,6 +63,18 @@ const storedClaim = (generalApplication?: GeneralApplication) => JSON.stringify(
 
 const savedClaim = (): Record<string, unknown> =>
   JSON.parse(draftStoreClient.set.mock.calls.at(-1)?.[1] as string).case_data;
+
+const databaseApplication = (amount: number) => ({
+  application: {
+    draftId: 'draft-1',
+    caseId,
+    payload: {generalApplication: {applicationFee: {amount}}},
+    createdAt: '2026-11-01T00:00:00.000Z',
+    updatedAt: '2026-11-01T00:00:00.000Z',
+    expiresAt: '2027-05-01T00:00:00.000Z',
+  },
+  responses: [],
+});
 
 describe('general application draft routing', () => {
   beforeEach(() => {
@@ -77,20 +88,20 @@ describe('general application draft routing', () => {
     const claim = new Claim();
     claim.generalApplication = Object.assign(new GeneralApplication(), {applicationFee: {amount: 10}});
 
-    await inContext(() => saveDraftClaim(caseId, claim, true));
+    await saveGeneralApplicationClaim(req, caseId, claim, true);
 
     expect(savedClaim().generalApplication).toEqual(expect.objectContaining({applicationFee: {amount: 10}}));
     expect(mockedSave).not.toHaveBeenCalled();
   });
 
-  it('writes a new application draft to the database and leaves it out of Redis', async () => {
+  it('writes a new application draft to the database and does not write Redis', async () => {
     redis.set(caseId, storedClaim());
     const claim = new Claim();
     claim.generalApplication = Object.assign(new GeneralApplication(), {applicationFee: {amount: 20}});
 
-    await inContext(() => saveDraftClaim(caseId, claim, true));
+    await saveGeneralApplicationClaim(req, caseId, claim, true);
 
-    expect(savedClaim().generalApplication).toBeUndefined();
+    expect(draftStoreClient.set).not.toHaveBeenCalled();
     expect(mockedSave).toHaveBeenCalledWith(req, caseId, undefined, {
       generalApplication: claim.generalApplication,
     });
@@ -102,37 +113,16 @@ describe('general application draft routing', () => {
     const claim = new Claim();
     claim.generalApplication = Object.assign(new GeneralApplication(), {applicationFee: {amount: 20}});
 
-    await expect(inContext(() => saveDraftClaim(caseId, claim, true))).rejects.toThrow('database unavailable');
+    await expect(saveGeneralApplicationClaim(req, caseId, claim, true)).rejects.toThrow('database unavailable');
 
     expect(savedClaim().generalApplication).toEqual(expect.objectContaining({applicationFee: {amount: 20}}));
   });
 
-  it('does not copy an application into Redis when the save is outside the general application journey', async () => {
-    redis.set(caseId, storedClaim());
-    const claim = new Claim();
-    claim.generalApplication = Object.assign(new GeneralApplication(), {applicationFee: {amount: 20}});
-
-    await saveDraftClaim(caseId, claim, true);
-
-    expect(savedClaim().generalApplication).toBeUndefined();
-    expect(mockedSave).not.toHaveBeenCalled();
-  });
-
   it('replaces an empty application in Redis with the database draft', async () => {
     redis.set(caseId, storedClaim(new GeneralApplication()));
-    mockedGetCase.mockResolvedValue({
-      application: {
-        draftId: 'draft-1',
-        caseId,
-        payload: {generalApplication: {applicationFee: {amount: 30}}},
-        createdAt: '2026-11-01T00:00:00.000Z',
-        updatedAt: '2026-11-01T00:00:00.000Z',
-        expiresAt: '2027-05-01T00:00:00.000Z',
-      },
-      responses: [],
-    });
+    mockedGetCase.mockResolvedValue(databaseApplication(30));
 
-    const claim = await inContext(() => getCaseDataFromStore(caseId, true));
+    const claim = await getStoredGeneralApplicationClaim(req, caseId);
 
     expect(claim.generalApplication?.applicationFee).toEqual({amount: 30});
     expect(draftStoreClient.set).not.toHaveBeenCalled();
@@ -144,7 +134,7 @@ describe('general application draft routing', () => {
     const claim = new Claim();
     claim.generalApplication = new GeneralApplication();
 
-    await inContext(() => saveDraftClaim(caseId, claim, true));
+    await saveGeneralApplicationClaim(req, caseId, claim, true);
 
     expect(savedClaim().generalApplication).toBeDefined();
     expect(mockedSave).not.toHaveBeenCalled();
@@ -152,19 +142,9 @@ describe('general application draft routing', () => {
 
   it('loads a database application into memory without copying it back to Redis', async () => {
     redis.set(caseId, storedClaim());
-    mockedGetCase.mockResolvedValue({
-      application: {
-        draftId: 'draft-1',
-        caseId,
-        payload: {generalApplication: {applicationFee: {amount: 30}}},
-        createdAt: '2026-11-01T00:00:00.000Z',
-        updatedAt: '2026-11-01T00:00:00.000Z',
-        expiresAt: '2027-05-01T00:00:00.000Z',
-      },
-      responses: [],
-    });
+    mockedGetCase.mockResolvedValue(databaseApplication(30));
 
-    const claim = await inContext(() => getCaseDataFromStore(caseId, true));
+    const claim = await getStoredGeneralApplicationClaim(req, caseId);
 
     expect(claim.generalApplication?.applicationFee).toEqual({amount: 30});
     expect(draftStoreClient.set).not.toHaveBeenCalled();
@@ -175,7 +155,7 @@ describe('general application draft routing', () => {
     redis.set(responseKey, JSON.stringify({agreeToOrder: 'yes'}));
     const response = Object.assign(new GaResponse(), {agreeToOrder: 'no', draftResponseCreatedAt: new Date()});
 
-    await inContext(() => saveDraftGARespondentResponse(responseKey, response));
+    await saveDraftGARespondentResponse(req, responseKey, response);
 
     expect(JSON.parse(redis.get(responseKey) as string).agreeToOrder).toBe('no');
     expect(mockedSave).not.toHaveBeenCalled();
@@ -185,7 +165,7 @@ describe('general application draft routing', () => {
     const responseKey = '9876543210987654user-1';
     const response = Object.assign(new GaResponse(), {agreeToOrder: 'yes'});
 
-    await inContext(() => saveDraftGARespondentResponse(responseKey, response));
+    await saveDraftGARespondentResponse(req, responseKey, response);
 
     expect(redis.has(responseKey)).toBe(false);
     expect(mockedSave).toHaveBeenCalledWith(req, caseId, '9876543210987654', expect.objectContaining({
@@ -205,7 +185,7 @@ describe('general application draft routing', () => {
       expiresAt: '2027-05-01T00:00:00.000Z',
     });
 
-    const loaded = await inContext(() => getDraftGARespondentResponse(responseKey));
+    const loaded = await getDraftGARespondentResponse(req, responseKey);
 
     expect(loaded.agreeToOrder).toBe('yes');
     expect(redis.has(responseKey)).toBe(false);
@@ -216,7 +196,7 @@ describe('general application draft routing', () => {
     redis.set(responseKey, JSON.stringify({agreeToOrder: 'yes'}));
     const documents = [new UploadGAFiles()];
 
-    await inContext(() => saveGADocumentsInDraftStore(responseKey, documents));
+    await saveGADocumentsInDraftStore(req, responseKey, documents);
 
     expect(redis.has(responseKey + 'DOCKEY')).toBe(true);
     expect(mockedSave).not.toHaveBeenCalled();
@@ -227,7 +207,7 @@ describe('general application draft routing', () => {
     const documents = [new UploadGAFiles()];
     mockedGetResponse.mockResolvedValue(null);
 
-    await inContext(() => saveGADocumentsInDraftStore(responseKey, documents));
+    await saveGADocumentsInDraftStore(req, responseKey, documents);
 
     expect(redis.has(responseKey + 'DOCKEY')).toBe(false);
     expect(mockedSave).toHaveBeenCalledWith(req, caseId, '9876543210987654', {documents});
@@ -246,7 +226,7 @@ describe('general application draft routing', () => {
       expiresAt: '2027-05-01T00:00:00.000Z',
     });
 
-    await expect(inContext(() => getGADocumentsFromDraftStore(responseKey))).resolves.toEqual(documents);
+    await expect(getGADocumentsFromDraftStore(req, responseKey)).resolves.toEqual(documents);
     expect(redis.has(responseKey + 'DOCKEY')).toBe(false);
   });
 
@@ -255,7 +235,7 @@ describe('general application draft routing', () => {
     redis.set(responseKey, JSON.stringify({helpWithFeesRequested: 'yes'}));
     const helpWithFees = Object.assign(new GaHelpWithFees(), {helpWithFeesRequested: 'no'});
 
-    await inContext(() => saveDraftGAHWFDetails(responseKey, helpWithFees));
+    await saveDraftGAHWFDetails(req, responseKey, helpWithFees);
 
     expect(JSON.parse(redis.get(responseKey) as string).helpWithFeesRequested).toBe('no');
     expect(mockedSave).not.toHaveBeenCalled();
@@ -266,7 +246,7 @@ describe('general application draft routing', () => {
     const helpWithFees = Object.assign(new GaHelpWithFees(), {helpWithFeesRequested: 'yes'});
     mockedGetResponse.mockResolvedValue(null);
 
-    await inContext(() => saveDraftGAHWFDetails(responseKey, helpWithFees));
+    await saveDraftGAHWFDetails(req, responseKey, helpWithFees);
 
     expect(redis.has(responseKey)).toBe(false);
     expect(mockedSave).toHaveBeenCalledWith(req, caseId, '9876543210987654', {
@@ -283,7 +263,7 @@ describe('general application draft routing', () => {
     } as unknown as AppRequest;
     mockedGetResponse.mockResolvedValue(null);
 
-    await generalApplicationRequestContext.run(requestWithoutAppId, () => saveDraftGAHWFDetails(responseKey, helpWithFees));
+    await saveDraftGAHWFDetails(requestWithoutAppId, responseKey, helpWithFees);
 
     expect(redis.has(responseKey)).toBe(false);
     expect(mockedSave).toHaveBeenCalledWith(requestWithoutAppId, caseId, '9876543210987654', {
@@ -303,7 +283,7 @@ describe('general application draft routing', () => {
       expiresAt: '2027-05-01T00:00:00.000Z',
     });
 
-    const loaded = await inContext(() => getDraftGAHWFDetails(responseKey));
+    const loaded = await getDraftGAHWFDetails(req, responseKey);
 
     expect(loaded.helpWithFeesRequested).toBe('yes');
     expect(redis.has(responseKey)).toBe(false);

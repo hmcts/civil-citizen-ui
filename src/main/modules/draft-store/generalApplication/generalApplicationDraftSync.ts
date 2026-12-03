@@ -1,4 +1,3 @@
-import {AsyncLocalStorage} from 'node:async_hooks';
 import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
 import {AppRequest} from 'common/models/AppRequest';
 import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';
@@ -7,7 +6,6 @@ import {GaResponse} from 'common/models/generalApplication/response/gaResponse';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {UploadGAFiles} from 'models/generalApplication/uploadGAFiles';
 import {Claim} from 'models/claim';
-import {generalApplicationRequestContext} from './generalApplicationRequestContext';
 import {
   deleteApplicationDraftForCase,
   deleteApplicationDraftsForUser,
@@ -22,12 +20,7 @@ import {
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('generalApplicationDraftSync');
 
-const skipDurableWrite = new AsyncLocalStorage<true>();
-
-export type GeneralApplicationSyncResult = 'saved' | 'outside-request' | 'not-saved';
-
-export const applicationIdFromRedisKey = (redisKey: string): string | undefined => {
-  const userId = generalApplicationRequestContext.getStore()?.session?.user?.id;
+export const applicationIdFromRedisKey = (redisKey: string, userId?: string): string | undefined => {
   if (!userId || !redisKey?.endsWith(userId) || redisKey.length <= userId.length) {
     return undefined;
   }
@@ -35,66 +28,26 @@ export const applicationIdFromRedisKey = (redisKey: string): string | undefined 
   return isUsablePathSegment(applicationId) ? applicationId : undefined;
 };
 
-export const withoutDurableWrite = <T>(work: () => Promise<T>): Promise<T> =>
-  skipDurableWrite.run(true, work);
-
-const writesAreSkipped = (): boolean => skipDurableWrite.getStore() === true;
-
 const databaseEnabled = async (): Promise<boolean> =>
   Boolean(await isGeneralApplicationDraftDatabaseEnabled());
 
-const requestFor = (redisKey: string): {req: AppRequest; caseId: string} | null => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req) {
-    return null;
-  }
-  const caseId = getRouteParam(req, 'id');
-  const userId = req.session?.user?.id ?? '';
-  if (!isUsablePathSegment(caseId)) {
-    return null;
-  }
-  if (redisKey !== caseId && redisKey !== `${caseId}${userId}`) {
-    return null;
-  }
-  return {req, caseId};
-};
+const resolveApplicationId = (req: AppRequest, applicationId?: string): string =>
+  isUsablePathSegment(applicationId) ? applicationId.trim() : getRouteParam(req, 'appId');
 
 export const syncGeneralApplicationDraft = async (
-  redisKey: string,
+  req: AppRequest,
+  caseId: string,
   claim: Claim,
-): Promise<GeneralApplicationSyncResult> => {
-  if (writesAreSkipped() || !hasStoredGeneralApplication(claim?.generalApplication) || !(await databaseEnabled())) {
-    return 'not-saved';
+): Promise<void> => {
+  if (!hasStoredGeneralApplication(claim?.generalApplication) || !(await databaseEnabled())) {
+    return;
   }
-  if (!generalApplicationRequestContext.getStore()) {
-    return 'outside-request';
+  if (!isUsablePathSegment(caseId)) {
+    throw new Error('General application draft was not saved because the case id is missing');
   }
-  const current = requestFor(redisKey);
-  if (!current) {
-    logger.error(`General application draft was not written to the database because the redis key does not match the case. redisKey: ${redisKey}`);
-    return 'not-saved';
-  }
-  await saveGeneralApplicationDraft(current.req, current.caseId, undefined, {
+  await saveGeneralApplicationDraft(req, caseId, undefined, {
     generalApplication: claim.generalApplication as unknown as Record<string, unknown>,
   });
-  return 'saved';
-};
-
-export const hydrateGeneralApplicationDraft = async (redisKey: string, claim: Claim): Promise<boolean> => {
-  if (hasStoredGeneralApplication(claim?.generalApplication)) {
-    return false;
-  }
-  const current = requestFor(redisKey);
-  if (!current || !(await databaseEnabled())) {
-    return false;
-  }
-  const drafts = await getGeneralApplicationDraftsForCase(current.req, current.caseId);
-  const stored = drafts.application?.payload?.generalApplication;
-  if (!hasStoredGeneralApplication(stored as Partial<GeneralApplication>)) {
-    return false;
-  }
-  claim.generalApplication = toGeneralApplication(stored as Partial<GeneralApplication>);
-  return true;
 };
 
 export const loadDurableGeneralApplication = async (
@@ -111,9 +64,6 @@ export const loadDurableGeneralApplication = async (
   }
   return toGeneralApplication(stored as Partial<GeneralApplication>);
 };
-
-const resolveApplicationId = (req: AppRequest, applicationId?: string): string =>
-  isUsablePathSegment(applicationId) ? applicationId.trim() : getRouteParam(req, 'appId');
 
 const upsertResponsePayload = async (
   req: AppRequest,
@@ -141,17 +91,12 @@ const upsertResponsePayload = async (
   await saveGeneralApplicationDraft(req, caseId, resolvedApplicationId, payload);
 };
 
-export const syncResponseDraft = async (response: GaResponse): Promise<void> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || writesAreSkipped()) {
-    return;
-  }
+export const syncResponseDraft = async (req: AppRequest, response: GaResponse): Promise<void> => {
   await upsertResponsePayload(req, {response: response as unknown as Record<string, unknown>});
 };
 
-export const loadResponseDraft = async (): Promise<GaResponse | null> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || !(await databaseEnabled())) {
+export const loadResponseDraft = async (req: AppRequest): Promise<GaResponse | null> => {
+  if (!(await databaseEnabled())) {
     return null;
   }
   const applicationId = getRouteParam(req, 'appId');
@@ -169,11 +114,7 @@ export const loadResponseDraft = async (): Promise<GaResponse | null> => {
   return response;
 };
 
-export const syncResponseDocuments = async (documents: UploadGAFiles[]): Promise<void> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || writesAreSkipped()) {
-    return;
-  }
+export const syncResponseDocuments = async (req: AppRequest, documents: UploadGAFiles[]): Promise<void> => {
   await upsertResponsePayload(req, {documents});
 };
 
@@ -193,11 +134,11 @@ const payloadHasContent = (payload: GeneralApplicationDraftPayload): boolean =>
   || (Array.isArray(payload.documents) && payload.documents.length > 0);
 
 const clearDurableResponseField = async (
+  req: AppRequest,
   field: 'documents' | 'helpWithFees',
   applicationId?: string,
 ): Promise<void> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || !(await databaseEnabled())) {
+  if (!(await databaseEnabled())) {
     return;
   }
   const caseId = getRouteParam(req, 'id');
@@ -217,14 +158,14 @@ const clearDurableResponseField = async (
   await updateGeneralApplicationDraft(req, existing.draftId, caseId, resolvedApplicationId, payload);
 };
 
-export const clearDurableResponseDocuments = (): Promise<void> => clearDurableResponseField('documents');
+export const clearDurableResponseDocuments = (req: AppRequest): Promise<void> =>
+  clearDurableResponseField(req, 'documents');
 
-export const clearDurableHelpWithFees = (applicationId?: string): Promise<void> =>
-  clearDurableResponseField('helpWithFees', applicationId);
+export const clearDurableHelpWithFees = (req: AppRequest, applicationId?: string): Promise<void> =>
+  clearDurableResponseField(req, 'helpWithFees', applicationId);
 
-export const loadResponseDocuments = async (): Promise<UploadGAFiles[] | null> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || !(await databaseEnabled())) {
+export const loadResponseDocuments = async (req: AppRequest): Promise<UploadGAFiles[] | null> => {
+  if (!(await databaseEnabled())) {
     return null;
   }
   const applicationId = getRouteParam(req, 'appId');
@@ -237,13 +178,10 @@ export const loadResponseDocuments = async (): Promise<UploadGAFiles[] | null> =
 };
 
 export const syncHelpWithFeesDraft = async (
+  req: AppRequest,
   helpWithFees: GaHelpWithFees,
   applicationId?: string,
 ): Promise<void> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || writesAreSkipped()) {
-    return;
-  }
   const resolvedApplicationId = resolveApplicationId(req, applicationId);
   if (!isUsablePathSegment(resolvedApplicationId)) {
     logger.error('Help with fees draft was not written to the database because the application id is missing');
@@ -252,9 +190,11 @@ export const syncHelpWithFeesDraft = async (
   await upsertResponsePayload(req, {helpWithFees: helpWithFees as unknown as Record<string, unknown>}, resolvedApplicationId);
 };
 
-export const loadHelpWithFeesDraft = async (applicationId?: string): Promise<GaHelpWithFees | null> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || !(await databaseEnabled())) {
+export const loadHelpWithFeesDraft = async (
+  req: AppRequest,
+  applicationId?: string,
+): Promise<GaHelpWithFees | null> => {
+  if (!(await databaseEnabled())) {
     return null;
   }
   const resolvedApplicationId = resolveApplicationId(req, applicationId);
@@ -268,9 +208,8 @@ export const loadHelpWithFeesDraft = async (applicationId?: string): Promise<GaH
   return Object.assign(new GaHelpWithFees(), draft.payload.helpWithFees);
 };
 
-export const deleteDurableResponseDraft = async (): Promise<void> => {
-  const req = generalApplicationRequestContext.getStore();
-  if (!req || !(await databaseEnabled())) {
+export const deleteDurableResponseDraft = async (req: AppRequest): Promise<void> => {
+  if (!(await databaseEnabled())) {
     return;
   }
   const applicationId = getRouteParam(req, 'appId');

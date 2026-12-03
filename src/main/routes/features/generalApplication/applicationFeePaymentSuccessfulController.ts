@@ -6,14 +6,14 @@ import {
   getApplicationFromGAService,
   getCancelUrl, shouldDisplaySyncWarning,
 } from 'services/features/generalApplication/generalApplicationService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 const applicationFeePaymentSuccessfulController: Router = Router();
 
 const paymentSuccessfulViewPath = 'features/generalApplication/payment-successful';
 
 async function renderView(res: Response, req: AppRequest, claimId: string, appId: string) {
-  const claim = await getClaimById(claimId, req, true);
+  const claim = await getClaimForGeneralApplication(claimId, req, true);
   const withoutFee = !appId;
   const applicationResponse = appId ? await getApplicationFromGAService(req, appId) : undefined;
   let calculatedAmountInPence = applicationResponse?.case_data?.generalAppPBADetails?.fee?.calculatedAmountInPence;

@@ -8,8 +8,6 @@ import {
   saveDraftClaim,
 } from 'modules/draft-store/draftStoreService';
 import {TTLCategory} from 'modules/draft-store/ttlConfig';
-import {hasStoredGeneralApplication} from 'common/models/generalApplication/GeneralApplication';
-import {loadDurableGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftSync';
 import {CivilServiceClient} from '../app/client/civilServiceClient';
 import {Claim} from 'common/models/claim';
 import {Request} from 'express';
@@ -58,12 +56,6 @@ export const getClaimById = async (claimId: RouteParam, req: Request, useRedisKe
   const redisKey = useRedisKey && normalizedClaimId !== userId ? generateRedisKey(<AppRequest>req) : normalizedClaimId;
   logger.info(`getClaimById: userId: ${userId} claimId: ${normalizedClaimId} redisKey: ${redisKey} useRedisKey: ${useRedisKey}`);
   let claim: Claim = await getCaseDataFromStore(redisKey, true);
-  if (!hasStoredGeneralApplication(claim.generalApplication)) {
-    const durableApplication = await loadDurableGeneralApplication(<AppRequest>req, normalizedClaimId);
-    if (durableApplication) {
-      claim.generalApplication = durableApplication;
-    }
-  }
 
   if (claim.isEmpty() && redisKey !== userId) {
     const inProgressApplication = claim.generalApplication;
@@ -92,12 +84,6 @@ export const getDashboardClaimById = async (claimId: RouteParam, req: Request, u
   const userId = (<AppRequest>req)?.session?.user?.id;
   const redisKey = useRedisKey && normalizedClaimId !== userId ? generateRedisKey(<AppRequest>req) : normalizedClaimId;
   const cachedClaim = await getClaimById(claimId, req, useRedisKey);
-  if (!hasStoredGeneralApplication(cachedClaim.generalApplication)) {
-    const durableApplication = await loadDurableGeneralApplication(<AppRequest>req, normalizedClaimId);
-    if (durableApplication) {
-      cachedClaim.generalApplication = durableApplication;
-    }
-  }
   const latestClaim = await civilServiceClient.retrieveClaimDetails(normalizedClaimId, <AppRequest>req);
 
   if (!latestClaim) {

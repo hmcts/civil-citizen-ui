@@ -11,7 +11,7 @@ import {
   getApplicationFromGAService,
   getCancelUrl,
 } from 'services/features/generalApplication/generalApplicationService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
 import {UploadGAFiles} from 'models/generalApplication/uploadGAFiles';
@@ -59,7 +59,7 @@ uploadDocumentsDirectionsOrderController.get(GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER
   try {
     const appId = getRouteParam(req, 'appId');
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKeyForGA(req);
     const uploadDocuments = new UploadGAFiles();
     let form = new GenericForm(uploadDocuments);
@@ -69,12 +69,12 @@ uploadDocumentsDirectionsOrderController.get(GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER
       form = new GenericForm(uploadDocuments, fileUploadErrors);
     }
     if (req.query?.id) {
-      await removeSelectedDocument(redisKey, Number(req.query.id) - 1);
+      await removeSelectedDocument(<AppRequest>req, redisKey, Number(req.query.id) - 1);
       const currentUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL);
       const redirectUrl = req.query?.lang ? `${currentUrl}?lang=${req.query.lang}` : currentUrl;
       return res.redirect(redirectUrl);
     }
-    await getSummaryList(formattedSummary, redisKey, claimId, appId);
+    await getSummaryList(<AppRequest>req, formattedSummary, redisKey, claimId, appId);
     await renderView(form, claim, claimId, appId, req, res, formattedSummary);
   } catch (error) {
     next(error);
@@ -85,7 +85,7 @@ uploadDocumentsDirectionsOrderController.post(GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDE
   try {
     const appId = getRouteParam(req, 'appId');
     const claimId = getRouteParam(req, 'id');
-    const uploadedDocuments = await getGADocumentsFromDraftStore(generateRedisKeyForGA(req));
+    const uploadedDocuments = await getGADocumentsFromDraftStore(<AppRequest>req, generateRedisKeyForGA(req));
     const currentUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL);
 
     if (handleMulterError(req, FILE_UPLOAD_SOURCE.GA_DIRECTIONS_ORDER)) {

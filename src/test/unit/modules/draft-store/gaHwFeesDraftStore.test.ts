@@ -17,6 +17,8 @@ app.locals.draftStoreClient = mockDraftStoreClient;
 const redisKey = 'test-key';
 const gaHelpWithFees = new GaHelpWithFees();
 
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}};
+
 describe('GA Hwf Store Service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -27,7 +29,7 @@ describe('GA Hwf Store Service', () => {
     it('should save the draft Hwf details with TTL', async () => {
       mockDraftStoreClient.set.mockResolvedValueOnce(null);
 
-      await saveDraftGAHWFDetails(redisKey, gaHelpWithFees);
+      await saveDraftGAHWFDetails(draftRequest, redisKey, gaHelpWithFees);
       const stringfyData = JSON.stringify(gaHelpWithFees);
       expect(mockDraftStoreClient.set).toHaveBeenCalledWith(redisKey, stringfyData, 'EX', expect.any(Number));
       expect(mockDraftStoreClient.expireat).not.toHaveBeenCalled();
@@ -41,7 +43,7 @@ describe('GA Hwf Store Service', () => {
       const dataFromRedis = JSON.stringify(mockGAHwF);
       mockDraftStoreClient.get.mockResolvedValueOnce(dataFromRedis);
 
-      const result = await getDraftGAHWFDetails(redisKey);
+      const result = await getDraftGAHWFDetails(draftRequest, redisKey);
 
       expect(mockDraftStoreClient.get).toHaveBeenCalledWith(redisKey);
       expect(result).toEqual(mockGAHwF);
@@ -50,7 +52,7 @@ describe('GA Hwf Store Service', () => {
     it('should delete the redis help with fees draft', async () => {
       mockDraftStoreClient.get.mockResolvedValueOnce('{"helpWithFeesRequested":"yes"}');
 
-      await deleteDraftGAHWFDetails(redisKey);
+      await deleteDraftGAHWFDetails(draftRequest, redisKey);
 
       expect(mockDraftStoreClient.del).toHaveBeenCalledWith(redisKey);
     });
@@ -58,7 +60,7 @@ describe('GA Hwf Store Service', () => {
     it('should return an empty GaResponse object if data is not available', async () => {
       mockDraftStoreClient.get.mockResolvedValueOnce(null);
 
-      const result = await getDraftGAHWFDetails(redisKey);
+      const result = await getDraftGAHWFDetails(draftRequest, redisKey);
 
       expect(mockDraftStoreClient.get).toHaveBeenCalledWith(redisKey);
       expect(result).toEqual(expect.any(GaHelpWithFees));

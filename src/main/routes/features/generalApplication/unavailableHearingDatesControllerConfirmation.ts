@@ -10,7 +10,7 @@ import {
   constructResponseUrlWithIdParams,
   constructUrlWithIndex,
 } from 'common/utils/urlFormatter';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getCancelUrl,
   getDynamicHeaderForMultipleApplications,
@@ -40,7 +40,7 @@ const renderView = async (claimId: string, claim: Claim, form: GenericForm<Gener
 gaUnavailabilityDatesConfirmationController.get(GA_UNAVAILABILITY_CONFIRMATION_URL, (async (req, res, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const index  = resolveApplicationIndex(req, claim);
     const form = new GenericForm(new GenericYesNo(claim.generalApplication?.hasUnavailableDatesHearing));
     await renderView(claimId, claim, form, res, req, index);
@@ -53,7 +53,7 @@ gaUnavailabilityDatesConfirmationController.post(GA_UNAVAILABILITY_CONFIRMATION_
   try {
     const claimId = getRouteParam(req, 'id');
     const optionSelected = req.body.option;
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const index  = resolveApplicationIndex(req, claim);
     const form = new GenericForm(new GenericYesNo(optionSelected, 'ERRORS.GENERAL_APPLICATION.ERROR_UNAVAILABLE_DATE_CONFIRMATION'));
     await form.validate();
@@ -67,7 +67,7 @@ gaUnavailabilityDatesConfirmationController.post(GA_UNAVAILABILITY_CONFIRMATION_
       } else {
         redirectUrl = constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, GA_UNAVAILABLE_HEARING_DATES_URL), index);
       }
-      await saveUnavailabilityDatesConfirmation(redisKey, optionSelected);
+      await saveUnavailabilityDatesConfirmation(<AppRequest>req, redisKey, optionSelected);
       res.redirect(redirectUrl);
     }
   } catch (error) {

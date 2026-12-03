@@ -6,7 +6,7 @@ import {
 import { GenericForm } from 'common/form/models/genericForm';
 import { AppRequest } from 'common/models/AppRequest';
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { RequestingReason } from 'models/generalApplication/requestingReason';
 import {
   getByIndex,
@@ -30,7 +30,7 @@ requestingReasonController.get(GA_REQUESTING_REASON_URL, (async (req: AppRequest
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const applicationIndex = queryParamNumber(req, 'index') ?? 0;
     const generalApplication = claim.generalApplication;
     const applicationTypeOption = getByIndexOrLast(generalApplication?.applicationTypes, applicationIndex)?.option;
@@ -57,7 +57,7 @@ requestingReasonController.post(GA_REQUESTING_REASON_URL, (async (req: AppReques
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(<AppRequest>req);
     const requestingReason = new RequestingReason(req.body.text);
     const applicationIndex = queryParamNumber(req, 'index') ?? 0;
@@ -76,7 +76,7 @@ requestingReasonController.post(GA_REQUESTING_REASON_URL, (async (req: AppReques
         contentList,
       });
     } else {
-      await saveRequestingReason(redisKey, requestingReason, applicationIndex);
+      await saveRequestingReason(<AppRequest>req, redisKey, requestingReason, applicationIndex);
       res.redirect(getRequestingReasonNextUrl(req, claim));
     }
   } catch (error) {

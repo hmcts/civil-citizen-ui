@@ -5,7 +5,7 @@ import {
   GA_ADD_ANOTHER_APPLICATION_URL,
   GA_WANT_TO_UPLOAD_DOCUMENTS_URL,
 } from 'routes/urls';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication, saveGeneralApplicationClaim} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getByIndexOrLast,
   getCancelUrl, removeAllOtherApplications,
@@ -18,7 +18,7 @@ import {
 } from 'common/models/generalApplication/applicationType';
 import {GenericForm} from 'common/form/models/genericForm';
 import {GenericYesNo} from 'common/form/models/genericYesNo';
-import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {YesNo} from 'form/models/yesNo';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
 import {getRouteParam} from 'common/utils/routeParamUtils';
@@ -28,7 +28,7 @@ const viewPath = 'features/generalApplication/add-another-application';
 
 const renderView = async (req: AppRequest, res: Response, form?: GenericForm<GenericYesNo>): Promise<void> => {
   const claimId = getRouteParam(req, 'id');
-  const claim = await getClaimById(claimId, req, true);
+  const claim = await getClaimForGeneralApplication(claimId, req, true);
   const applicationIndex = resolveApplicationIndex(req, claim);
   const backLinkUrl = BACK_URL;
   const cancelUrl = await getCancelUrl(claimId, claim);
@@ -61,20 +61,20 @@ addAnotherApplicationController.post(GA_ADD_ANOTHER_APPLICATION_URL, async (req:
     } else {
       const redisKey = generateRedisKey(req);
       const claimId = getRouteParam(req, 'id');
-      const claim = await getClaimById(claimId, req, true);
+      const claim = await getClaimForGeneralApplication(claimId, req, true);
 
       claim.generalApplication.addType = true;
       if (req.body.option === YesNo.YES) {
-        await saveDraftClaim(redisKey, claim);
+        await saveGeneralApplicationClaim(<AppRequest>req, redisKey, claim);
         const newApplicationIndex = claim.generalApplication.applicationTypes.length;
         res.redirect(constructResponseUrlWithIdParams(claimId, APPLICATION_TYPE_URL) + '?linkFrom=' + LinkFromValues.addAnotherApp + `&index=${newApplicationIndex}`);
       } else {
         let index = resolveApplicationIndex(req, claim);
         if (req.query['changeScreen'] === 'true'){
-          await removeAllOtherApplications(redisKey, claim);
+          await removeAllOtherApplications(<AppRequest>req, redisKey, claim);
           index = claim.generalApplication.applicationTypes.length - 1;
         } else {
-          await saveDraftClaim(redisKey, claim);
+          await saveGeneralApplicationClaim(<AppRequest>req, redisKey, claim);
         }
         res.redirect(constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, GA_WANT_TO_UPLOAD_DOCUMENTS_URL), index));
       }

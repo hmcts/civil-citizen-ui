@@ -30,9 +30,9 @@ payApplicationFeeConfirmationController.get(GA_APPLICATION_FEE_CONFIRMATION_URL,
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const isAdditionalFeeType = req.query.additionalFeeTypeFlag === 'true';
     const redisKey = generateRedisKeyForGA(<AppRequest>req);
-    const gaHwFDetails = await getDraftGAHWFDetails(redisKey);
+    const gaHwFDetails = await getDraftGAHWFDetails(<AppRequest>req, redisKey);
     const claimId = getRouteParam(req, 'id');
-    await deleteDraftGAHWFDetails(redisKey);
+    await deleteDraftGAHWFDetails(<AppRequest>req, redisKey);
     res.render(payFeeConfirmationScreenViewPath, {
       confirmationTitle : isAdditionalFeeType ? t('PAGES.GENERAL_APPLICATION.APPLY_HELP_WITH_FEE.CONFIRMATION_ADDITIONAL_TITLE', {lng}):t('PAGES.GENERAL_APPLICATION.APPLY_HELP_WITH_FEE.CONFIRMATION_TITLE', {lng}),
       referenceNumber: gaHwFDetails.helpFeeReferenceNumberForm?.referenceNumber,

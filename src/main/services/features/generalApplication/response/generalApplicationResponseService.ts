@@ -1,3 +1,4 @@
+import {AppRequest} from 'common/models/AppRequest';
 import {
   ApplicationTypeOption,
 } from 'common/models/generalApplication/applicationType';
@@ -36,14 +37,14 @@ import {QualifiedStatementOfTruth} from 'models/generalApplication/QualifiedStat
 const { Logger } = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('claimantResponseService');
 
-export const saveRespondentAgreeToOrder = async (redisKey: string, agreeToOrder: YesNo): Promise<void> => {
+export const saveRespondentAgreeToOrder = async (req: AppRequest, redisKey: string, agreeToOrder: YesNo): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     if (agreeToOrder === YesNo.YES) {
       gaResponse.respondentAgreement = undefined;
     }
     gaResponse.agreeToOrder = agreeToOrder;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -66,72 +67,72 @@ export function getHearingSupportCaption(lng: string): string {
   return t('PAGES.GENERAL_APPLICATION.HEARING_SUPPORT.TITLE', { lng: getLng(lng) });
 }
 
-export const saveRespondentHearingArrangement = async (redisKey: string, hearingArrangement: HearingArrangement): Promise<void> => {
+export const saveRespondentHearingArrangement = async (req: AppRequest, redisKey: string, hearingArrangement: HearingArrangement): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.hearingArrangement = hearingArrangement;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveRespondentHearingContactDetails = async (redisKey: string, hearingContactDetails: HearingContactDetails): Promise<void> => {
+export const saveRespondentHearingContactDetails = async (req: AppRequest, redisKey: string, hearingContactDetails: HearingContactDetails): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.hearingContactDetails = hearingContactDetails;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveRespondentHearingSupport = async (redisKey: string, hearingSupport: HearingSupport): Promise<void> => {
+export const saveRespondentHearingSupport = async (req: AppRequest, redisKey: string, hearingSupport: HearingSupport): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.hearingSupport = hearingSupport;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveRespondentUnavailableDates = async (redisKey: string, unavailableDates: UnavailableDatesGaHearing): Promise<void> => {
+export const saveRespondentUnavailableDates = async (req: AppRequest, redisKey: string, unavailableDates: UnavailableDatesGaHearing): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     while (unavailableDates?.items?.length > 0 && !unavailableDates.items[unavailableDates.items.length - 1].type) {
       unavailableDates?.items.pop();
     }
     gaResponse.unavailableDatesHearing = unavailableDates;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveResponseUnavailabilityDatesConfirmation = async (redisKey: string, hasUnavailableDatesHearing: YesNo): Promise<void> => {
+export const saveResponseUnavailabilityDatesConfirmation = async (req: AppRequest, redisKey: string, hasUnavailableDatesHearing: YesNo): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.hasUnavailableDatesHearing = hasUnavailableDatesHearing;
     if (hasUnavailableDatesHearing === YesNo.NO) {
       delete gaResponse.unavailableDatesHearing;
     }
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveRespondentStatementOfTruth = async (redisKey: string, statementOfTruth: StatementOfTruthForm | QualifiedStatementOfTruth): Promise<void> => {
+export const saveRespondentStatementOfTruth = async (req: AppRequest, redisKey: string, statementOfTruth: StatementOfTruthForm | QualifiedStatementOfTruth): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.statementOfTruth = statementOfTruth;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;

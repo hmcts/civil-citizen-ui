@@ -1,7 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {BACK_URL, GA_CHECK_ANSWERS_URL, PAYING_FOR_APPLICATION_URL} from 'routes/urls';
 import {AppRequest} from 'common/models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications} from 'services/features/generalApplication/generalApplicationService';
 import {convertToPoundsFilter} from 'common/utils/currencyFormat';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
@@ -16,7 +16,7 @@ payingForApplicationController.get(PAYING_FOR_APPLICATION_URL, (async (req: AppR
   try {
     const claimId = getRouteParam(req, 'id');
     const index  = queryParamNumber(req, 'index');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const cancelUrl = await getCancelUrl(claimId, claim);
     const headerTitle = getDynamicHeaderForMultipleApplications(claim);
     const gaFeeData = await gaApplicationFeeDetails(claim, req);

@@ -3,7 +3,11 @@ import { Claim } from 'common/models/claim';
 import { UploadAdditionalDocument } from 'common/models/generalApplication/UploadAdditionalDocument';
 import { SummaryRow, summaryRow, summaryRowWithTextValue } from 'common/models/summaryList/summaryList';
 import { SummarySection, summarySection } from 'common/models/summaryList/summarySections';
-import { generateRedisKey, saveDraftClaim } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
+import {
+  getClaimForGeneralApplication,
+  saveGeneralApplicationClaim,
+} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { TypeOfDocumentSectionMapper } from '../caseProgression/TypeOfDocumentSectionMapper';
 import { GenericForm } from 'common/form/models/genericForm';
 import { translateErrors } from './uploadEvidenceDocumentService';
@@ -12,7 +16,6 @@ import { t } from 'i18next';
 import config from 'config';
 import { CivilServiceClient } from 'client/civilServiceClient';
 import { GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL } from 'routes/urls';
-import { getClaimById } from 'modules/utilityService';
 import { toGeneralApplication } from 'common/models/generalApplication/GeneralApplication';
 import { PaymentSuccessfulSectionBuilder } from '../claim/paymentSuccessfulSectionBuilder';
 import { getLng } from 'common/utils/languageToggleUtils';
@@ -42,10 +45,10 @@ export const getSummaryList = (additionalDocumentsList: UploadAdditionalDocument
   return formattedSummary;
 };
 
-export const removeSelectedDocument = async (redisKey: string, claim: Claim, index: number, userId?: string): Promise<void> => {
+export const removeSelectedDocument = async (req: AppRequest, redisKey: string, claim: Claim, index: number, userId?: string): Promise<void> => {
   try {
     claim?.generalApplication?.uploadAdditionalDocuments?.splice(index, 1);
-    await saveDraftClaim(redisKey, claim, false, userId);
+    await saveGeneralApplicationClaim(req, redisKey, claim, false, userId);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -64,7 +67,7 @@ export const uploadSelectedFile = async (req: AppRequest, claim: Claim) => {
   if (!form.hasErrors()) {
     uploadedDocument.caseDocument = await civilServiceClientForDocRetrieve.uploadDocument(req, fileUpload);
     uploadAdditionalDocuments.push(uploadedDocument);
-    await saveDraftClaim(generateRedisKey(req), claim, false, req.session.user?.id);
+    await saveGeneralApplicationClaim(req, generateRedisKey(req), claim, false, req.session.user?.id);
   } else {
     const errors = translateErrors(form.getAllErrors(), t);
     req.session.fileUpload = JSON.stringify(errors);
@@ -74,7 +77,7 @@ export const uploadSelectedFile = async (req: AppRequest, claim: Claim) => {
 
 export const getClaimDetailsById = async (req: AppRequest): Promise<Claim> => {
   try {
-    const claim = await getClaimById(req.params.id, req, true);
+    const claim = await getClaimForGeneralApplication(req.params.id, req, true);
     const gaApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication = gaApplication;
     return claim;

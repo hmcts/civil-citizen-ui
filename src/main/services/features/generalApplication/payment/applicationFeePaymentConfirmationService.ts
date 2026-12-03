@@ -10,7 +10,7 @@ import {getGaFeePaymentStatus} from '../applicationFee/generalApplicationFeePaym
 import {ApplicationResponse} from 'models/generalApplication/applicationResponse';
 import {getApplicationFromGAService} from 'services/features/generalApplication/generalApplicationService';
 import {Claim} from 'models/claim';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {displayToEnumKey} from 'services/translation/convertToCUI/cuiTranslation';
 import {isUsablePathSegment} from 'common/utils/routeParamUtils';
 
@@ -23,7 +23,7 @@ const paymentCancelledByUser = 'Payment was cancelled by the user';
 export const getRedirectUrl = async (claimId: string, applicationId: string, req: AppRequest): Promise<string> => {
   try {
     const applicationResponse: ApplicationResponse = await getApplicationFromGAService(req, applicationId);
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const claim: Claim = await getClaimForGeneralApplication(claimId, req, true);
     const paymentReference = claim.generalApplication?.applicationFeePaymentDetails?.paymentReference;
     const isAdditionalFee = !!applicationResponse.case_data.generalAppPBADetails?.additionalPaymentServiceRef;
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;

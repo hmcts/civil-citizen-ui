@@ -21,7 +21,7 @@ import {
   getApplicationFromGAService, hasRespondentResponded,
   toggleViewApplicationBuilderBasedOnUserAndApplicant,
 } from 'services/features/generalApplication/generalApplicationService';
-import { getClaimById } from 'modules/utilityService';
+import { getClaimForGeneralApplication } from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { formatDateToFullDate } from 'common/utils/dateUtils';
 import {
   DocumentInformation,
@@ -194,7 +194,7 @@ export const getPreResponseSummaryCardSections = (applicationResponse: Applicati
 };
 
 export const getApplicationSections = async (req: AppRequest, applicationResponse: ApplicationResponse, lang?: string): Promise<ViewApplicationSummaries> => {
-  const claim = await getClaimById(req.params.id, req, true);
+  const claim = await getClaimForGeneralApplication(req.params.id, req, true);
   return toggleViewApplicationBuilderBasedOnUserAndApplicant(claim, applicationResponse)
     ? { summaryRows: buildApplicationSections(applicationResponse, lang),
       responseSummaries: buildResponseSummaries(applicationResponse.case_data, lang) }

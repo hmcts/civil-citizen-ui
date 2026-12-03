@@ -6,7 +6,7 @@ import {
   GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL, GA_VIEW_APPLICATION_URL,
 } from 'routes/urls';
 import {AppRequest} from 'common/models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {constructResponseUrlWithIdParams, constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {
   getApplicationFromGAService,
@@ -23,7 +23,7 @@ additionalFeeController.get(GA_PAY_ADDITIONAL_FEE_URL, (async (req: AppRequest, 
   try {
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const applicationResponse: ApplicationResponse = await getApplicationFromGAService(req, appId);
     const alreadyPaidPounds = convertToPoundsFilter(applicationResponse?.case_data?.applicationFeeAmountInPence);
     const additionalFeePounds = convertToPoundsFilter(applicationResponse?.case_data?.generalAppPBADetails?.fee?.calculatedAmountInPence);

@@ -1,6 +1,6 @@
 import {NextFunction, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {APPLICATION_TYPE_URL} from 'routes/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRouteParam} from 'common/utils/routeParamUtils';
@@ -24,7 +24,7 @@ export const duplicateApplicationTypeErrorUrl = (claimId: string, applicationTyp
 export const applicationTypeGuard = async (req: AppRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
 
     const applicationTypes = claim.generalApplication?.applicationTypes || [];
     if (!applicationTypes.length) {

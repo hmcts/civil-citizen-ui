@@ -10,7 +10,7 @@ import {
   ApplicationTypeOption, ApplicationTypeOptionSelection,
   getApplicationTypeOptionByTypeAndDescription,
 } from 'common/models/generalApplication/applicationType';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {Claim} from 'models/claim';
 import { getApplicationCostsContent } from 'services/features/generalApplication/applicationCostsService';
 import { gaApplicationFeeDetails } from 'services/features/generalApplication/feeDetailsService';
@@ -37,7 +37,7 @@ async function renderView(claim: Claim, req: AppRequest, res: Response): Promise
 applicationCostsController.get(GA_APPLICATION_COSTS_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     await renderView(claim, req, res);
   } catch (error) {
     next(error);

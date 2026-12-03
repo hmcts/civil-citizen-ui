@@ -9,7 +9,7 @@ import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdPara
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {Claim} from 'models/claim';
 import {getRedirectUrl} from 'services/features/generalApplication/fee/helpWithFeeService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication, saveGeneralApplicationCaseCache} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {t} from 'i18next';
 import {AppRequest} from 'models/AppRequest';
 import {getHelpApplicationFeeSelectionPageContents, getButtonsContents}
@@ -19,7 +19,6 @@ import {
 } from 'services/features/generalApplication/generalApplicationService';
 import {getDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
 import {generateRedisKey, generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
-import {saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const applyHelpWithApplicationFeeViewPath  = 'features/generalApplication/applicationFee/help-with-application-fee';
@@ -29,14 +28,14 @@ const hwfPropertyName = 'applyHelpWithFees';
 async function renderView(res: Response, req: AppRequest | Request, form: GenericForm<GenericYesNo>, claimId: string, lng: string) {
   let paymentSyncError = false;
   if (!form) {
-    const gaHwFDetails = await getDraftGAHWFDetails(generateRedisKeyForGA(<AppRequest>req));
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const gaHwFDetails = await getDraftGAHWFDetails(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
+    const claim: Claim = await getClaimForGeneralApplication(claimId, req, true);
     form = new GenericForm(new GenericYesNo(gaHwFDetails?.applyHelpWithFees?.option, t('ERRORS.GENERAL_APPLICATION.PAY_APPLICATION_FEE', { lng })));
     if (claim.paymentSyncError) {
       paymentSyncError = true;
       claim.paymentSyncError = undefined;
       const appRequest = req as AppRequest;
-      await saveDraftClaim(generateRedisKey(appRequest), claim, true, appRequest.session.user?.id);
+      await saveGeneralApplicationCaseCache(<AppRequest>req, generateRedisKey(appRequest), claim, true, appRequest.session.user?.id);
     }
   }
   let backLinkUrl;

@@ -25,7 +25,7 @@ const applyHelpWithFeesViewPath  = 'features/generalApplication/applicationFee/h
 const hwfPropertyName = 'helpWithFeesRequested';
 
 async function renderView(res: Response, req: AppRequest | Request, form: GenericForm<GenericYesNo>, claimId: string, feeTypeFlag: boolean, lang: string) {
-  const gaHwFDetails = await getDraftGAHWFDetails(generateRedisKeyForGA(<AppRequest>req));
+  const gaHwFDetails = await getDraftGAHWFDetails(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
   const cancelUrl = constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL);
   let backLinkUrl: string;
 
@@ -68,7 +68,7 @@ helpWithApplicationFeeContinueController.post(GA_APPLY_HELP_WITH_FEES, (async (r
     if (form.hasErrors()) {
       await renderView(res, req, form, claimId, false, lng);
     } else {
-      await saveHelpWithFeesDetails(generateRedisKeyForGA(<AppRequest>req), req.body.option, hwfPropertyName);
+      await saveHelpWithFeesDetails(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req), req.body.option, hwfPropertyName);
       res.redirect(getRedirectUrl(claimId, form.model, isAdditionalFeeType, genAppId));
     }
   } catch (error) {

@@ -28,7 +28,7 @@ const helpWithApplicationFeeReferenceController: Router = Router();
 const hwfPropertyName = 'helpFeeReferenceNumberForm';
 
 async function renderView(res: Response, req: AppRequest | Request, form: GenericForm<ApplyHelpFeesReferenceForm>, claimId: string, redirectUrl: string, feeTypeFlag: boolean) {
-  const gaHwFDetails = await getDraftGAHWFDetails(generateRedisKeyForGA(<AppRequest>req));
+  const gaHwFDetails = await getDraftGAHWFDetails(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
   if (!form.hasErrors()) {
     form = new GenericForm(gaHwFDetails?.helpFeeReferenceNumberForm);
   }
@@ -70,7 +70,7 @@ helpWithApplicationFeeReferenceController.post(GA_APPLY_HELP_WITH_FEE_REFERENCE,
       await renderView(res, req, form, claimId, redirectUrl, isAdditionalFeeType);
     } else {
       const redisKey = generateRedisKeyForGA(<AppRequest>req);
-      await saveHelpWithFeesDetails(redisKey, new ApplyHelpFeesReferenceForm(req.body.option, req.body.referenceNumber), hwfPropertyName);
+      await saveHelpWithFeesDetails(<AppRequest>req, redisKey, new ApplyHelpFeesReferenceForm(req.body.option, req.body.referenceNumber), hwfPropertyName);
 
       if (form.model.option === YesNo.YES) {
         await saveAndTriggerNotifyGaHwfEvent(<AppRequest>req, form.model);

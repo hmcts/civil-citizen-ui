@@ -1,5 +1,6 @@
 import {app} from '../../app-instance';
 import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
+import {AppRequest} from 'common/models/AppRequest';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {TTLCategory} from './ttlConfig';
 import {writeWithTTL} from './redisWriteHelper';
@@ -8,7 +9,7 @@ import {applicationIdFromRedisKey, clearDurableHelpWithFees, loadHelpWithFeesDra
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('draftStoreService');
 
-export const saveDraftGAHWFDetails = async (redisKey: string, response: GaHelpWithFees) => {
+export const saveDraftGAHWFDetails = async (req: AppRequest, redisKey: string, response: GaHelpWithFees) => {
   try {
     const existing = await app.locals.draftStoreClient.get(redisKey);
     const databaseEnabled = await isGeneralApplicationDraftDatabaseEnabled();
@@ -17,7 +18,7 @@ export const saveDraftGAHWFDetails = async (redisKey: string, response: GaHelpWi
       return;
     }
     try {
-      await syncHelpWithFeesDraft(response, applicationIdFromRedisKey(redisKey));
+      await syncHelpWithFeesDraft(req, response, applicationIdFromRedisKey(redisKey, req.session?.user?.id));
     } catch (syncError) {
       logger.error('Help with fees database write failed, keeping the draft in Redis: ' + syncError);
       await writeWithTTL(redisKey, response, TTLCategory.GA_JOURNEY);
@@ -29,12 +30,12 @@ export const saveDraftGAHWFDetails = async (redisKey: string, response: GaHelpWi
   }
 };
 
-export const getDraftGAHWFDetails = async (redisKey: string): Promise<GaHelpWithFees> => {
+export const getDraftGAHWFDetails = async (req: AppRequest, redisKey: string): Promise<GaHelpWithFees> => {
   const dataFromRedis = await app.locals.draftStoreClient.get(redisKey);
   if (dataFromRedis) {
     return convertRedisDataToGaRespondentResponse(dataFromRedis);
   }
-  const durableHelpWithFees = await loadHelpWithFeesDraft(applicationIdFromRedisKey(redisKey));
+  const durableHelpWithFees = await loadHelpWithFeesDraft(req, applicationIdFromRedisKey(redisKey, req.session?.user?.id));
   if (durableHelpWithFees) {
     return durableHelpWithFees;
   }
@@ -53,10 +54,10 @@ const convertRedisDataToGaRespondentResponse = (data: string) => {
   return Object.assign(new GaHelpWithFees(), jsonData);
 };
 
-export const deleteDraftGAHWFDetails = async (redisKey: string): Promise<void> => {
+export const deleteDraftGAHWFDetails = async (req: AppRequest, redisKey: string): Promise<void> => {
   const existing = await app.locals.draftStoreClient.get(redisKey);
   await app.locals.draftStoreClient.del(redisKey);
   if (!existing) {
-    await clearDurableHelpWithFees(applicationIdFromRedisKey(redisKey));
+    await clearDurableHelpWithFees(req, applicationIdFromRedisKey(redisKey, req.session?.user?.id));
   }
 };

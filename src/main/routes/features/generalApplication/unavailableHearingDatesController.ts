@@ -8,7 +8,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications, saveUnavailableDates} from 'services/features/generalApplication/generalApplicationService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {t} from 'i18next';
 import {Claim} from 'models/claim';
 import {
@@ -36,7 +36,7 @@ unavailableHearingDatesController.get(GA_UNAVAILABLE_HEARING_DATES_URL, (async (
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const index  = queryParamNumber(req, 'index') ?? (claim.generalApplication?.applicationTypes?.length - 1 || 0);
     const unavailableDates = claim.generalApplication?.unavailableDatesHearing;
     const form = new GenericForm(unavailableDates);
@@ -52,7 +52,7 @@ unavailableHearingDatesController.post(GA_UNAVAILABLE_HEARING_DATES_URL, (async 
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const action = req.body.action;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(<AppRequest>req);
     const index  = queryParamNumber(req, 'index') ?? (claim.generalApplication?.applicationTypes?.length - 1 || 0);
     const unavailableDatesForHearing = getUnavailableDatesForHearingForm(req.body);
@@ -70,7 +70,7 @@ unavailableHearingDatesController.post(GA_UNAVAILABLE_HEARING_DATES_URL, (async 
       if (form.hasErrors()) {
         await renderView(claimId, claim, form, res, cancelUrl, lng, index);
       } else {
-        await saveUnavailableDates(redisKey, claim, unavailableDatesForHearing);
+        await saveUnavailableDates(<AppRequest>req, redisKey, claim, unavailableDatesForHearing);
 
         res.redirect(constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, GA_HEARING_SUPPORT_URL), index));
       }

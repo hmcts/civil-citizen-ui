@@ -11,12 +11,6 @@ import {Request} from 'express';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {TTLCategory, getTTLDaysForCategory, reconstructCreationDateFromRemainingTtl} from './ttlConfig';
 import {writeWithTTL} from './redisWriteHelper';
-import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
-import {hasStoredGeneralApplication} from 'common/models/generalApplication/GeneralApplication';
-import {
-  hydrateGeneralApplicationDraft,
-  syncGeneralApplicationDraft,
-} from './generalApplication/generalApplicationDraftSync';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('draftStoreService');
@@ -68,9 +62,6 @@ export const getCaseDataFromStore = async (claimId: string, doNotThrowError = fa
   const civilClaimResponse = await getDraftClaimFromStore(claimId, doNotThrowError);
   const claim: Claim = new Claim();
   Object.assign(claim, civilClaimResponse?.case_data);
-  if (!hasStoredGeneralApplication(claim.generalApplication)) {
-    await hydrateGeneralApplicationDraft(claimId, claim);
-  }
   return claim;
 };
 
@@ -100,38 +91,10 @@ export const saveDraftClaim = async (
     storedClaimResponse = createNewCivilClaimResponse(claimId);
   }
   const prefetchedTTL = await prepareDraftClaimExpiryData(claimId, claim, storedClaimResponse, isNewDraftClaim, ttlCategory);
-  const storedApplication = (storedClaimResponse.case_data as Claim | undefined)?.generalApplication;
-  const databaseDraft = hasStoredGeneralApplication(claim?.generalApplication)
-    && !hasStoredGeneralApplication(storedApplication)
-    && await isGeneralApplicationDraftDatabaseEnabled();
-  let claimForRedis = claim;
-  if (databaseDraft) {
-    try {
-      const synced = await syncGeneralApplicationDraft(claimId, claim);
-      // A save outside the general application pages leaves the database row unchanged and out of Redis.
-      if (synced === 'saved' || synced === 'outside-request') {
-        claimForRedis = claimWithoutGeneralApplication(claim);
-      }
-    } catch (error) {
-      logger.error(`General application draft was kept in Redis because the database write failed for ${claimId}: ${(error as Error).message}`);
-      claimForRedis = claim;
-      storedClaimResponse.case_data = claimForRedis as any;
-      const metadata = buildTTLMetadata(ttlCategory, claimForRedis, isNewDraftClaim);
-      await writeWithTTL(claimId, storedClaimResponse, ttlCategory, metadata, prefetchedTTL);
-      throw error;
-    }
-  }
-  storedClaimResponse.case_data = claimForRedis as any;
+  storedClaimResponse.case_data = claim as any;
 
-  const metadata = buildTTLMetadata(ttlCategory, claimForRedis, isNewDraftClaim);
+  const metadata = buildTTLMetadata(ttlCategory, claim, isNewDraftClaim);
   await writeWithTTL(claimId, storedClaimResponse, ttlCategory, metadata, prefetchedTTL);
-};
-
-const claimWithoutGeneralApplication = (claim: Claim): Claim => {
-  const claimForRedis = new Claim();
-  Object.assign(claimForRedis, claim);
-  delete claimForRedis.generalApplication;
-  return claimForRedis;
 };
 
 const createNewCivilClaimResponse = (claimId: string) => {

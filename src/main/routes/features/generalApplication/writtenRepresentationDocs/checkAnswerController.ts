@@ -15,7 +15,7 @@ import { GaServiceClient } from 'client/gaServiceClient';
 import config from 'config';
 import { getGADocumentsFromDraftStore } from 'modules/draft-store/draftGADocumentService';
 import { generateRedisKeyForGA } from 'modules/draft-store/draftStoreService';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { translateCUItoCCD } from 'services/features/generalApplication/documentUpload/uploadDocumentsService';
 import { buildSummarySection } from 'services/features/generalApplication/writtenRepresentation/writtenRepresentationDocsService';
 import {
@@ -34,10 +34,10 @@ gaWrittenRepresentationCheckAnswersController.get(GA_UPLOAD_WRITTEN_REPRESENTATI
     const claimId = getRouteParam(req, 'id');
     const claimIdPrettified = caseNumberPrettify(claimId);
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const cancelUrl = await getCancelUrl(claimId, claim);
-    const additionalDocuments = await getGADocumentsFromDraftStore(generateRedisKeyForGA(req));
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const additionalDocuments = await getGADocumentsFromDraftStore(<AppRequest>req, generateRedisKeyForGA(req));
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const additionalText = gaResponse.writtenRepText;
     const backLinkUrl = BACK_URL;
     const summaryRows = buildSummarySection(additionalText, additionalDocuments, claimId, appId, lng);
@@ -51,9 +51,9 @@ gaWrittenRepresentationCheckAnswersController.post(GA_UPLOAD_WRITTEN_REPRESENTAT
   try {
     const appId = getRouteParam(req, 'appId');
     const claimId = getRouteParam(req, 'id');
-    const uploadedDocumentList = await getGADocumentsFromDraftStore(generateRedisKeyForGA(req));
+    const uploadedDocumentList = await getGADocumentsFromDraftStore(<AppRequest>req, generateRedisKeyForGA(req));
     const uploadedDocument = translateCUItoCCD(uploadedDocumentList);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const writtenRepText = gaResponse.writtenRepText;
     const generalApplication = {
       generalAppWrittenRepUpload: uploadedDocument,

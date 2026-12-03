@@ -7,7 +7,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import { GenericYesNo } from 'common/form/models/genericYesNo';
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getAgreementFromOtherPartiesNextUrl,
   getCancelUrl,
@@ -27,7 +27,7 @@ const viewPath = 'features/generalApplication/agreement-from-other-party';
 agreementFromOtherPartyController.get(GA_AGREEMENT_FROM_OTHER_PARTY_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     //const applicationIndex = queryParamNumber(req, 'index') || claim.generalApplication.applicationTypes.length - 1;
     const backLinkUrl = BACK_URL;
     const cancelUrl = await getCancelUrl(claimId, claim);
@@ -49,7 +49,7 @@ agreementFromOtherPartyController.post(GA_AGREEMENT_FROM_OTHER_PARTY_URL, (async
   try {
     const claimId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const backLinkUrl = BACK_URL;
     const cancelUrl = await getCancelUrl(claimId, claim);
     const applicationTypeOption = getLast(claim.generalApplication?.applicationTypes)?.option;
@@ -63,7 +63,7 @@ agreementFromOtherPartyController.post(GA_AGREEMENT_FROM_OTHER_PARTY_URL, (async
     if (form.hasErrors()) {
       res.render(viewPath, { form, applicationType,cancelUrl, backLinkUrl });
     } else {
-      await saveAgreementFromOtherParty(redisKey, claim, req.body.option);
+      await saveAgreementFromOtherParty(<AppRequest>req, redisKey, claim, req.body.option);
       res.redirect(getAgreementFromOtherPartiesNextUrl(req, claim));
     }
   } catch (error) {

@@ -10,7 +10,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {
   getRespondToApplicationCaption,
@@ -29,8 +29,8 @@ const viewPath = 'features/generalApplication/agree-to-order';
 respondentAgreeToOrderController.get(GA_AGREE_TO_ORDER_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(<AppRequest>req));
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
     const cancelUrl = await getCancelUrl(claimId, claim);
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
     const caption: string = getRespondToApplicationCaption(gaResponse.generalApplicationType, lang);
@@ -54,7 +54,7 @@ respondentAgreeToOrderController.post(GA_AGREE_TO_ORDER_URL, (async (req: AppReq
     const redisKey = generateRedisKeyForGA(<AppRequest>req);
     const claimId = getRouteParam(req, 'id');
     const applicationId = getRouteParam(req, 'appId');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const cancelUrl = await getCancelUrl(claimId, claim);
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
 
@@ -64,11 +64,11 @@ respondentAgreeToOrderController.post(GA_AGREE_TO_ORDER_URL, (async (req: AppReq
     form.validateSync();
 
     if (form.hasErrors()) {
-      const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(<AppRequest>req));
+      const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
       const caption: string = getRespondToApplicationCaption(gaResponse.generalApplicationType, lang);
       res.render(viewPath, {form, caption, cancelUrl, backLinkUrl});
     } else {
-      await saveRespondentAgreeToOrder(redisKey, req.body.option);
+      await saveRespondentAgreeToOrder(<AppRequest>req, redisKey, req.body.option);
       res.redirect(getRedirectUrl(claimId, applicationId, req.body.option));
     }
   } catch (error) {

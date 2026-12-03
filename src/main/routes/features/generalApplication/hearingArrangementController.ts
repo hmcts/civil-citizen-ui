@@ -8,7 +8,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications, resolveApplicationIndex, saveHearingArrangement } from 'services/features/generalApplication/generalApplicationService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {Claim} from 'models/claim';
 import {HearingArrangement} from 'models/generalApplication/hearingArrangement';
 import {getListOfCourtLocations} from 'services/features/directionsQuestionnaire/hearing/specificCourtLocationService';
@@ -29,7 +29,7 @@ async function renderView(claimId: string, claim: Claim, form: GenericForm<Heari
 hearingArrangementController.get(GA_HEARING_ARRANGEMENT_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const hearingArrangement = claim.generalApplication?.hearingArrangement || new HearingArrangement();
     const form = new GenericForm(hearingArrangement);
     await renderView(claimId, claim, form, req, res);
@@ -41,7 +41,7 @@ hearingArrangementController.get(GA_HEARING_ARRANGEMENT_URL, (async (req: AppReq
 hearingArrangementController.post(GA_HEARING_ARRANGEMENT_URL, (async (req: AppRequest | Request, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(<AppRequest>req);
     const hearingArrangement: HearingArrangement = new HearingArrangement(req.body.option, req.body.reasonForPreferredHearingType, req.body.courtLocation);
     const form = new GenericForm(hearingArrangement);
@@ -49,7 +49,7 @@ hearingArrangementController.post(GA_HEARING_ARRANGEMENT_URL, (async (req: AppRe
     if (form.hasErrors()) {
       await renderView(claimId, claim, form, req, res);
     } else {
-      await saveHearingArrangement(redisKey, hearingArrangement);
+      await saveHearingArrangement(<AppRequest>req, redisKey, hearingArrangement);
       const index  = resolveApplicationIndex(req, claim);
       res.redirect(constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, GA_HEARING_CONTACT_DETAILS_URL), index));
     }

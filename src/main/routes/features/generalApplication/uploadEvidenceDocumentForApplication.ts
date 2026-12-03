@@ -12,9 +12,9 @@ import {
   getDynamicHeaderForMultipleApplications,
   isConfirmYouPaidCCJAppType,
 } from 'services/features/generalApplication/generalApplicationService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication, getStoredGeneralApplicationClaim} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {UploadGAFiles} from 'models/generalApplication/uploadGAFiles';
 import {
   getSummaryList,
@@ -56,7 +56,7 @@ uploadEvidenceDocumentsForApplicationController.get([GA_UPLOAD_DOCUMENTS_URL, GA
   try {
     const claimId = getRouteParam(req, 'id');
     const index  = queryParamNumber(req, 'index');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(req);
     const uploadDocuments = new UploadGAFiles();
     let form = new GenericForm(uploadDocuments);
@@ -70,13 +70,13 @@ uploadEvidenceDocumentsForApplicationController.get([GA_UPLOAD_DOCUMENTS_URL, GA
       form = new GenericForm(uploadDocuments, fileUploadErrors);
     }
     if (req.query?.id) {
-      await removeSelectedDocument(redisKey, Number(req.query.id) - 1);
+      await removeSelectedDocument(<AppRequest>req, redisKey, Number(req.query.id) - 1);
       const currentPage = isConfirmYouPaidCCJAppType(claim) ? GA_UPLOAD_DOCUMENTS_COSC_URL : GA_UPLOAD_DOCUMENTS_URL;
       const baseUrl = constructResponseUrlWithIdParams(claimId, currentPage);
       const redirectUrl = req.query?.lang ? `${baseUrl}?lang=${req.query.lang}` : baseUrl;
       return res.redirect(redirectUrl);
     }
-    await getSummaryList(formattedSummary, redisKey, claimId);
+    await getSummaryList(<AppRequest>req, formattedSummary, redisKey, claimId);
     await renderView(form, claim, claimId, res, formattedSummary, index);
   } catch (error) {
     next(error);
@@ -88,7 +88,7 @@ uploadEvidenceDocumentsForApplicationController.post([GA_UPLOAD_DOCUMENTS_URL, G
     const claimId = getRouteParam(req, 'id');
     const index  = queryParamNumber(req, 'index');
     const redisKey = generateRedisKey(req);
-    const claim: Claim = await getCaseDataFromStore(redisKey);
+    const claim: Claim = await getStoredGeneralApplicationClaim(<AppRequest>req, redisKey);
     const isConfirmPaidCCJAppType = isConfirmYouPaidCCJAppType(claim);
     const currentPage = isConfirmPaidCCJAppType ? GA_UPLOAD_DOCUMENTS_COSC_URL : GA_UPLOAD_DOCUMENTS_URL;
     const currentUrl = constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, currentPage), index);

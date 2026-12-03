@@ -37,6 +37,8 @@ const uploadDocuments = [
   },
 ];
 
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}};
+
 describe('draftGADocumentService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -44,7 +46,7 @@ describe('draftGADocumentService', () => {
   });
 
   it('should save GA documents with TTL', async () => {
-    await saveGADocumentsInDraftStore(redisKey, uploadDocuments);
+    await saveGADocumentsInDraftStore(draftRequest, redisKey, uploadDocuments);
 
     expect(mockDraftStoreClient.ttl).toHaveBeenCalledWith(redisKey + 'DOCKEY');
     expect(mockDraftStoreClient.set).toHaveBeenCalledWith(redisKey + 'DOCKEY', JSON.stringify(uploadDocuments), 'EX', expect.any(Number));
@@ -54,14 +56,14 @@ describe('draftGADocumentService', () => {
   it('should retrieve GA documents from draft store', async () => {
     mockDraftStoreClient.get.mockResolvedValueOnce(JSON.stringify(uploadDocuments));
 
-    const result = await getGADocumentsFromDraftStore(redisKey);
+    const result = await getGADocumentsFromDraftStore(draftRequest, redisKey);
 
     expect(mockDraftStoreClient.get).toHaveBeenCalledWith(redisKey + 'DOCKEY');
     expect(result).toEqual(uploadDocuments);
   });
 
   it('should delete GA documents from draft store successfully', async () => {
-    await deleteGADocumentsFromDraftStore(redisKey);
+    await deleteGADocumentsFromDraftStore(draftRequest, redisKey);
     expect(mockDraftStoreClient.del).toHaveBeenCalledWith(redisKey + 'DOCKEY');
   });
 });

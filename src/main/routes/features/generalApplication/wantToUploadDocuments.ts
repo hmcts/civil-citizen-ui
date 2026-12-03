@@ -15,7 +15,7 @@ import {
   resolveApplicationIndex,
   saveIfPartyWantsToUploadDoc,
 } from 'services/features/generalApplication/generalApplicationService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
 import {YesNo} from 'form/models/yesNo';
@@ -39,7 +39,7 @@ async function renderView(form: GenericForm<GenericYesNo>, claim: Claim, claimId
 wantToUploadDocumentsController.get(GA_WANT_TO_UPLOAD_DOCUMENTS_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const index  = resolveApplicationIndex(req, claim);
     const form = new GenericForm(new GenericYesNo(claim.generalApplication?.wantToUploadDocuments));
     await renderView(form, claim, claimId, res, index);
@@ -52,7 +52,7 @@ wantToUploadDocumentsController.post(GA_WANT_TO_UPLOAD_DOCUMENTS_URL, (async (re
   try {
     const claimId = getRouteParam(req, 'id');
 
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const index  = resolveApplicationIndex(req, claim);
     const redisKey = generateRedisKey(req);
     const form = new GenericForm(new GenericYesNo(req.body.option, 'ERRORS.GENERAL_APPLICATION.WANT_TO_UPLOAD_DOCUMENTS_YES_NO_SELECTION'));
@@ -65,10 +65,10 @@ wantToUploadDocumentsController.post(GA_WANT_TO_UPLOAD_DOCUMENTS_URL, (async (re
       if (req.body.option == YesNo.YES) {
         redirectUrl = constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, GA_UPLOAD_DOCUMENTS_URL), index);
       } else if (req.body.option == YesNo.NO) {
-        await removeAllUploadedDocuments(redisKey, claim);
+        await removeAllUploadedDocuments(<AppRequest>req, redisKey, claim);
         redirectUrl = constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, GA_HEARING_ARRANGEMENTS_GUIDANCE_URL), index);
       }
-      await saveIfPartyWantsToUploadDoc(redisKey, req.body.option);
+      await saveIfPartyWantsToUploadDoc(<AppRequest>req, redisKey, req.body.option);
       res.redirect(redirectUrl);
     }
   } catch (error) {

@@ -38,20 +38,20 @@ export const uploadSelectedFile = async (req: AppRequest, fileUploadSource?: str
 export const saveDocuments = async (req: AppRequest, uploadDocument: UploadGAFiles): Promise<void> => {
   try {
     const redisKey = generateRedisKeyForGA(req);
-    const uploadDocuments = await getGADocumentsFromDraftStore(redisKey);
+    const uploadDocuments = await getGADocumentsFromDraftStore(req, redisKey);
     uploadDocuments.push(uploadDocument);
-    await saveGADocumentsInDraftStore(redisKey, uploadDocuments);
+    await saveGADocumentsInDraftStore(req, redisKey, uploadDocuments);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const removeSelectedDocument = async (redisKey: string, index: number) : Promise<void> => {
+export const removeSelectedDocument = async (req: AppRequest, redisKey: string, index: number) : Promise<void> => {
   try {
-    const uploadedDocuments = await getGADocumentsFromDraftStore(redisKey);
+    const uploadedDocuments = await getGADocumentsFromDraftStore(req, redisKey);
     uploadedDocuments.splice(index, 1);
-    await saveGADocumentsInDraftStore(redisKey, uploadedDocuments);
+    await saveGADocumentsInDraftStore(req, redisKey, uploadedDocuments);
   } catch(error) {
     logger.error(error);
     throw error;

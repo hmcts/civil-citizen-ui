@@ -4,7 +4,7 @@ import {
   translateCoScApplicationToCCD,
   translateDraftApplicationToCCD,
 } from 'services/translation/generalApplication/ccdTranslation';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import { Claim } from 'common/models/claim';
 import {YesNo} from 'form/models/yesNo';
@@ -37,7 +37,7 @@ const logSubmitApplicationError = (err: unknown, claimId: RouteParam, eventName:
 export const submitApplication = async (req: AppRequest): Promise<Claim> => {
   const claimId = req.params.id;
   try {
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     assertValidApplicationTypes(claim.generalApplication?.applicationTypes);
     const ccdApplication = translateDraftApplicationToCCD(claim.generalApplication);
     const submittedClaim = await civilServiceClient.submitInitiateGeneralApplicationEvent(claimId, ccdApplication, req);
@@ -52,7 +52,7 @@ export const submitApplication = async (req: AppRequest): Promise<Claim> => {
 export const submitCoScApplication = async (req: AppRequest): Promise<Claim> => {
   const claimId = req.params.id;
   try {
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     assertValidApplicationTypes(claim.generalApplication?.applicationTypes);
     //dummuy value for cosc app
     claim.generalApplication.agreementFromOtherParty = YesNo.NO;

@@ -4,7 +4,7 @@ import { AppRequest } from 'common/models/AppRequest';
 import { GA_APPLICATION_RESPONSE_SUMMARY_URL } from 'routes/urls';
 import { getCancelUrl } from 'services/features/generalApplication/generalApplicationService';
 import { GaServiceClient } from 'client/gaServiceClient';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { buildRespondentApplicationSummaryRow, isApplicationVisibleToRespondent } from 'services/features/generalApplication/response/generalApplicationResponseService';
 import {Claim} from 'models/claim';
 import {CivilServiceClient} from 'client/civilServiceClient';
@@ -22,7 +22,7 @@ applicationSummaryController.get(GA_APPLICATION_RESPONSE_SUMMARY_URL, async (req
   try {
     const lng = req.query.lang || req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const ccdClaim: Claim = await civilServiceClient.retrieveClaimDetails(claimId, req);
     const applications = await generalApplicationServiceClient.getApplicationsByCaseId(claimId, req);
 

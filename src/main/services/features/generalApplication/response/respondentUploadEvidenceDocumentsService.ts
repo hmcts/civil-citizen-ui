@@ -19,8 +19,8 @@ const logger = Logger.getLogger('claimantResponseService');
 const civilServiceApiBaseUrl = config.get<string>('services.civilService.url');
 const civilServiceClientForDocRetrieve: CivilServiceClient = new CivilServiceClient(civilServiceApiBaseUrl, true);
 
-export const getSummaryList = async (formattedSummary: SummarySection, redisKey: string, claimId: string, appId: string): Promise<void> => {
-  const gaResponse = await getDraftGARespondentResponse(redisKey);
+export const getSummaryList = async (req: AppRequest, formattedSummary: SummarySection, redisKey: string, claimId: string, appId: string): Promise<void> => {
+  const gaResponse = await getDraftGARespondentResponse(req, redisKey);
   let index = 0;
   gaResponse?.uploadEvidenceDocuments?.forEach((uploadDocument: UploadGAFiles) => {
     index= index+ 1;
@@ -29,23 +29,23 @@ export const getSummaryList = async (formattedSummary: SummarySection, redisKey:
   return undefined;
 };
 
-export const saveDocumentsToUploaded = async (redisKey: string, uploadDocument: UploadGAFiles): Promise<void> => {
+export const saveDocumentsToUploaded = async (req: AppRequest, redisKey: string, uploadDocument: UploadGAFiles): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
     gaResponse.uploadEvidenceDocuments.push(uploadDocument);
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const removeDocumentFromRedis = async (redisKey: string, index: number) : Promise<void> => {
+export const removeDocumentFromRedis = async (req: AppRequest, redisKey: string, index: number) : Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse?.uploadEvidenceDocuments?.splice(index, 1);
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch(error) {
     logger.error(error);
     throw error;
@@ -63,8 +63,8 @@ export const uploadSelectedFile = async (req: AppRequest, summarySection: Summar
     delete uploadDocument.fileUpload; // release file memory
     if (!form.hasErrors()) {
       uploadDocument.caseDocument = await civilServiceClientForDocRetrieve.uploadDocument(<AppRequest>req, fileUpload);
-      await saveDocumentsToUploaded(redisKey, uploadDocument);
-      await getSummaryList(summarySection, redisKey, claimId, appId);
+      await saveDocumentsToUploaded(req, redisKey, uploadDocument);
+      await getSummaryList(req, summarySection, redisKey, claimId, appId);
     } else {
       const errors = translateErrors(form.getAllErrors(), t);
       req.session.fileUpload = JSON.stringify(errors);
