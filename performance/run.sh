@@ -2,6 +2,9 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
+# set KUBE_CONTEXT=<context> to use a kubectl context other than the current one (e.g. cft-preview-00-aks)
+export KUBE_CONTEXT="${KUBE_CONTEXT:-}"
+kubectl() { command kubectl ${KUBE_CONTEXT:+--context "$KUBE_CONTEXT"} "$@"; }
 REPO="$(cd "$HERE/.." && pwd)"
 
 usage() {
@@ -98,7 +101,8 @@ if [ "$ENV_KIND" = preview ] && [ -n "$PR" ]; then
 else
   SERVER_METRICS=false
 fi
-[ -z "$DB_NAME" ] && SERVER_METRICS=false
+# a suite without a database (DB_NAME empty) is watched on service pod CPU and memory only
+[ -z "$DB_NAME" ] && DB_POD=""
 
 db_sql() {
   [ -z "$DB_POD" ] && return 1

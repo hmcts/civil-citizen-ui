@@ -1,6 +1,8 @@
 #!/bin/bash
 set -u
 
+kubectl() { command kubectl ${KUBE_CONTEXT:+--context "$KUBE_CONTEXT"} "$@"; }
+
 OUT=$1
 NAMESPACE=$2
 SERVICE_POD=$3
@@ -20,8 +22,12 @@ STATS_SQL="select coalesce(sum(numbackends) filter (where datname='$DB_NAME'),0)
 while true; do
   timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   service=$(usage "$SERVICE_POD")
-  db=$(usage "$DB_POD")
-  stats=$(kubectl exec -n "$NAMESPACE" "$DB_POD" -c "$DB_CONTAINER" -- sh -c "PGPASSWORD=\"\$(cat \"\$POSTGRES_POSTGRES_PASSWORD_FILE\")\" psql -h 127.0.0.1 -U postgres -d postgres -AtF, -c \"$STATS_SQL\"" 2>/dev/null)
+  if [ -z "$DB_NAME" ] || [ -z "$DB_POD" ]; then
+    db="" stats=""
+  else
+    db=$(usage "$DB_POD")
+    stats=$(kubectl exec -n "$NAMESPACE" "$DB_POD" -c "$DB_CONTAINER" -- sh -c "PGPASSWORD=\"\$(cat \"\$POSTGRES_POSTGRES_PASSWORD_FILE\")\" psql -h 127.0.0.1 -U postgres -d postgres -AtF, -c \"$STATS_SQL\"" 2>/dev/null)
+  fi
   echo "$timestamp,${service:-,},${db:-,},${stats:-,,,,}" >> "$OUT"
   sleep "$INTERVAL"
 done
