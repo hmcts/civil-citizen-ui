@@ -61,6 +61,7 @@ type SessionDouble = {
   user?: {id: string; roles?: string[]; idToken?: string};
   issuedAt?: number;
   assignClaimURL?: string;
+  firstContact?: AppRequest['session']['firstContact'];
   claimIssueTasklist?: boolean;
   paymentConfirmationContext?: {claimId: string; feeType: FeeType};
   reload: (callback: (err?: Error) => void) => void;
@@ -377,6 +378,39 @@ describe('OIDC middleware', () => {
       expect(firstContact.res.redirect).not.toHaveBeenCalled();
     });
 
+    it('allows first contact when an anonymous session cookie exists', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: '/first-contact/claim-reference/',
+        cookies: {'citizen-ui-session': 'anonymous-session'},
+        session: createSession(),
+      });
+
+      expect(next).toHaveBeenCalledWith();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('redirects a protected page with an expired session cookie to timeout', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('redirects an anonymous dashboard request to sign in', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+      expect(next).not.toHaveBeenCalled();
+    });
+
     it('stores the assign-claim URL and redirects an anonymous user to sign in', async () => {
       const session = createSession();
 
@@ -384,6 +418,66 @@ describe('OIDC middleware', () => {
 
       expect(session.assignClaimURL).toBe(ASSIGN_CLAIM_URL);
       expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+    });
+
+    it('redirects a verified anonymous first-contact session to sign in for claim assignment', async () => {
+      const session = createSession();
+      session.firstContact = {
+        claimId: paymentClaimId,
+        pin: 'encrypted-pin',
+      };
+
+      const {res, next} = await invoke(authGate, {
+        method: 'GET',
+        path: ASSIGN_CLAIM_URL,
+        originalUrl: ASSIGN_CLAIM_URL,
+        cookies: {'citizen-ui-session': 'anonymous-session'},
+        session,
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+      expect(session.assignClaimURL).toBe(ASSIGN_CLAIM_URL);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      undefined,
+      {},
+      {claimId: paymentClaimId},
+      {pin: 'encrypted-pin'},
+    ])('redirects incomplete first-contact sessions to timeout (%j)', async firstContact => {
+      const session = {...createSession(), firstContact};
+
+      const {res, next} = await invoke(authGate, {
+        method: 'GET',
+        path: ASSIGN_CLAIM_URL,
+        originalUrl: ASSIGN_CLAIM_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session,
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(session.assignClaimURL).toBeUndefined();
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('does not exempt other protected pages with first-contact data', async () => {
+      const session = createSession();
+      session.firstContact = {
+        claimId: paymentClaimId,
+        pin: 'encrypted-pin',
+      };
+
+      const {res, next} = await invoke(authGate, {
+        method: 'GET',
+        path: DASHBOARD_URL,
+        originalUrl: DASHBOARD_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session,
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(next).not.toHaveBeenCalled();
     });
 
     it('stores the task-list flag and redirects an anonymous user to sign in', async () => {
