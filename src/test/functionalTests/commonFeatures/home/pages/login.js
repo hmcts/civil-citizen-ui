@@ -29,9 +29,15 @@ class LoginPage {
       // The timeout warning stores the expiry in localStorage, which survives
       // cookie clearing and is shared by the whole Playwright context.
       await I.executeScript(() => {
-        window.localStorage.removeItem('civilCitizenSessionExpiresAt');
-        window.localStorage.removeItem('civilCitizenTimeoutWarning');
-        window.localStorage.removeItem('timeUserLastInteractedWithPage');
+        try {
+          window.localStorage.removeItem('civilCitizenSessionExpiresAt');
+          window.localStorage.removeItem('civilCitizenTimeoutWarning');
+          window.localStorage.removeItem('timeUserLastInteractedWithPage');
+        } catch (error) {
+          // Storage may be inaccessible on blank or restricted documents.
+          if (error.name !== 'SecurityError') throw error;
+          console.warn('Session localStorage is inaccessible');
+        }
       });
       try {
         // AAT IDAM returns 204 after ending the session. Playwright reports
