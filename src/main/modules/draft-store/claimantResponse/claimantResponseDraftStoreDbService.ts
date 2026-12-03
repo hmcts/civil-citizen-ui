@@ -13,8 +13,15 @@ const draftResponsesUrl = `${civilServiceApiBaseUrl}/dashboard/draft-claimant-re
 
 export const CIVIL_SERVICE_DRAFT_CLAIMANT_RESPONSE_RETENTION_DAYS = 30;
 
-const getErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  if (typeof error === 'string' || typeof error === 'number' || typeof error === 'boolean') {
+    return `${error}`;
+  }
+  return 'Unknown error';
+};
 
 const getHeaders = (req: AppRequest) => {
   const token = req?.session?.user?.accessToken;
@@ -30,7 +37,7 @@ const getHeaders = (req: AppRequest) => {
 const safeDraftId = /^[A-Za-z0-9_-]+$/;
 
 const draftResponseUrl = (draftId: string): string => {
-  const match = draftId.match(safeDraftId);
+  const match = safeDraftId.exec(draftId);
   if (!match) {
     throw new Error('[claimantResponseDraftStoreDbService] invalid draftId');
   }

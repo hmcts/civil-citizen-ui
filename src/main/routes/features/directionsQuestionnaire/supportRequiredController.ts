@@ -38,7 +38,7 @@ supportRequiredController.get(SUPPORT_REQUIRED_URL, async (req, res, next) => {
     const carmApplicable = await isCarmEnabledForCase(claim.submittedDate) && claim.isSmallClaimsTrackDQ;
     const supportRequiredList = await getSupportRequired(redisKey, req as unknown as AppRequest);
     const form = new GenericForm(supportRequiredList);
-    renderView(form, redisKey, lang, res, carmApplicable, req as unknown as AppRequest);
+    await renderView(form, redisKey, lang, res, carmApplicable, req as unknown as AppRequest);
   } catch (error) {
     next(error);
   }
@@ -55,7 +55,7 @@ supportRequiredController.post(SUPPORT_REQUIRED_URL, async (req, res, next) => {
     form.validateSync();
     if (form.hasErrors()) {
       const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-      renderView(form, redisKey, lang, res, carmApplicable, req as unknown as AppRequest);
+      await renderView(form, redisKey, lang, res, carmApplicable, req as unknown as AppRequest);
     } else {
       await saveDirectionQuestionnaire(redisKey, form.model, dqPropertyName, dqParentName, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_COURT_LOCATION_URL));
