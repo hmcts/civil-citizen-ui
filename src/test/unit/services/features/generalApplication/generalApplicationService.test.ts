@@ -101,7 +101,7 @@ jest.mock('../../../../../main/app/client/civilServiceClient');
 
 const mockGetCaseData = draftStoreService.getCaseDataFromStore as jest.Mock;
 const mockGetGaHwFDetails = getDraftGAHWFDetails as jest.Mock;
-const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}};
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
 
 describe('General Application service', () => {
   beforeEach(() => {

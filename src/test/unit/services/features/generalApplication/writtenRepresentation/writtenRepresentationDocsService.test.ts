@@ -8,6 +8,7 @@ import * as draftService from 'modules/draft-store/draftStoreService';
 import * as draftServiceGA from 'modules/draft-store/draftGADocumentService';
 import { getSummaryList, buildSummarySection } from 'services/features/generalApplication/writtenRepresentation/writtenRepresentationDocsService';
 import { GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL } from 'routes/urls';
+import {AppRequest} from 'models/AppRequest';
 import { constructResponseUrlWithIdAndAppIdParams } from 'common/utils/urlFormatter';
 import * as generalApplicationResponseStoreService from 'services/features/generalApplication/response/generalApplicationResponseStoreService';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';
@@ -75,7 +76,7 @@ describe('Upload Evidence Document service', () => {
           summaryRows: [],
         });
       //When
-      await getSummaryList(formattedSummary, 'redis-key', constructResponseUrlWithIdAndAppIdParams('123', '1', GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL));
+      await getSummaryList({} as AppRequest, formattedSummary, 'redis-key', constructResponseUrlWithIdAndAppIdParams('123', '1', GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL));
       //Then
       expect(formattedSummary.summaryList.rows[0].key.text).toEqual('Additional information1');
       expect(formattedSummary.summaryList.rows[0].actions.items[0].href).toEqual('/case/123/general-application/1/upload-written-representation-docs?id=1');

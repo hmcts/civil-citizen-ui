@@ -8,6 +8,7 @@ import {
 } from 'modules/draft-store/draftGADocumentService';
 import {CaseDocument} from 'models/document/caseDocument';
 import {FileUpload} from 'models/caseProgression/fileUpload';
+import {AppRequest} from 'models/AppRequest';
 
 const mockDraftStoreClient = {
   set: jest.fn(),
@@ -37,7 +38,7 @@ const uploadDocuments = [
   },
 ];
 
-const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}};
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
 
 describe('draftGADocumentService', () => {
   beforeEach(() => {

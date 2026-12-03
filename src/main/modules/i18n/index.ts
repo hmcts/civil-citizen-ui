@@ -15,6 +15,7 @@ const options = {
     lookupCookie: 'lang',
     caches: ['cookie'],
     cookieSecure: true,
+    cookieHttpOnly: true,
   },
   fallbackLng: 'en',
   supportedLngs: ['en', 'cy'],

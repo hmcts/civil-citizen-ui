@@ -291,6 +291,14 @@ export class OidcMiddleware {
           }
         }
 
+        // A verified PIN in Post journey has an anonymous session before sign-in.
+        const isFirstContactClaimAssignment =
+          req.method === 'GET' &&
+          req.path === ASSIGN_CLAIM_URL &&
+          !appReq.session?.user &&
+          !!appReq.session?.firstContact?.claimId &&
+          !!appReq.session?.firstContact?.pin;
+
         // A session cookie with no authenticated session means the session
         // expired or was signed out in another tab. Show the timeout page so
         // form submissions do not silently send the user back to the
@@ -300,6 +308,9 @@ export class OidcMiddleware {
         // timeout page before the logout handler can clear the IDAM session.
         if (
           req.cookies?.['citizen-ui-session'] &&
+          // First-contact journeys can have valid anonymous sessions.
+          !requestIsForPinAndPost(req) &&
+          !isFirstContactClaimAssignment &&
           !isSessionTimeoutPage(req.originalUrl) &&
           !req.originalUrl.startsWith(SIGN_OUT_URL)
         ) {

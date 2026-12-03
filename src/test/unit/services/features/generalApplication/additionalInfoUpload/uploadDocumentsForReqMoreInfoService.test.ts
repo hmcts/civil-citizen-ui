@@ -9,6 +9,7 @@ import {
 import {FileUpload} from 'models/caseProgression/fileUpload';
 import * as draftService from 'modules/draft-store/draftStoreService';
 import * as draftServiceGA from 'modules/draft-store/draftGADocumentService';
+import {AppRequest} from 'models/AppRequest';
 import * as generalApplicationResponseStoreService from 'services/features/generalApplication/response/generalApplicationResponseStoreService';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';
 
@@ -76,7 +77,7 @@ describe('Upload Evidence Document service', () => {
           summaryRows: [],
         });
       //When
-      await getSummaryList(formattedSummary, 'redis-key', '123', '1');
+      await getSummaryList({} as AppRequest, formattedSummary, 'redis-key', '123', '1');
       //Then
       expect(formattedSummary.summaryList.rows[0].key.text).toEqual('Additional information1');
       expect(formattedSummary.summaryList.rows[0].actions.items[0].href).toEqual('/case/123/general-application/1/upload-documents-for-addln-info?id=1');

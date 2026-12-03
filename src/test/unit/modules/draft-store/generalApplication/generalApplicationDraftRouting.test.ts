@@ -10,7 +10,7 @@ import {GaResponse} from 'common/models/generalApplication/response/gaResponse';
 import {UploadGAFiles} from 'common/models/generalApplication/uploadGAFiles';
 import {GaHelpWithFees} from 'common/models/generalApplication/gaHelpWithFees';
 import {isGeneralApplicationDraftDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
-import {saveGeneralApplicationDraft} from 'modules/draft-store/generalApplication/generalApplicationDraftDbService';
+import {GeneralApplicationDraft, saveGeneralApplicationDraft} from 'modules/draft-store/generalApplication/generalApplicationDraftDbService';
 import {
   getStoredGeneralApplicationClaim,
   saveGeneralApplicationClaim,
@@ -73,7 +73,7 @@ const databaseApplication = (amount: number) => ({
     updatedAt: '2026-11-01T00:00:00.000Z',
     expiresAt: '2027-05-01T00:00:00.000Z',
   },
-  responses: [],
+  responses: [] as GeneralApplicationDraft[],
 });
 
 describe('general application draft routing', () => {

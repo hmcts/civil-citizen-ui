@@ -10,6 +10,7 @@ import {
 } from '../../../main/modules/draft-store/gaHwFeesDraftStore';
 import {UploadGAFiles} from '../../../main/common/models/generalApplication/uploadGAFiles';
 import {GaHelpWithFees} from '../../../main/common/models/generalApplication/gaHelpWithFees';
+import {AppRequest} from '../../../main/common/models/AppRequest';
 
 /**
  * Faithful in-memory Redis-like store so the test exercises the real GA_JOURNEY
@@ -67,7 +68,7 @@ beforeEach(() => {
   app.locals.draftStoreClient = store;
 });
 
-const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}};
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
 
 describe('Integration: GA draft-store TTL handling', () => {
   describe('GA documents', () => {

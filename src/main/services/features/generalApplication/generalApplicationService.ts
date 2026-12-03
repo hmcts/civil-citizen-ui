@@ -210,7 +210,7 @@ export const saveAcceptDefendantOffer = async (req: AppRequest, redisKey: string
 
 export const saveOrderJudge = async (req: AppRequest, claimId: string, orderJudge: OrderJudge, index: number): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     const orderJudges = claim.generalApplication?.orderJudges || [];
     updateByIndexOrAppend(orderJudges, orderJudge, index);
@@ -223,7 +223,7 @@ export const saveOrderJudge = async (req: AppRequest, claimId: string, orderJudg
 
 export const saveHearingSupport = async (req: AppRequest, claimId: string, hearingSupport: HearingSupport): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hearingSupport = hearingSupport;
     await saveGeneralApplicationClaim(req, claimId, claim);
@@ -249,7 +249,7 @@ export const saveAgreementFromOtherParty = async (req: AppRequest, claimId: stri
 
 export const saveApplicationCosts = async (req: AppRequest, claimId: string, applicationCosts: YesNo): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.applicationCosts = applicationCosts;
     await saveGeneralApplicationClaim(req, claimId, claim);
@@ -261,7 +261,7 @@ export const saveApplicationCosts = async (req: AppRequest, claimId: string, app
 
 export const saveIfPartyWantsToUploadDoc = async (req: AppRequest, redisKey: string, wantToSaveDoc: YesNo): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, redisKey, true);
+    const claim = await getStoredGeneralApplicationClaim(req, redisKey);
     if (!claim.generalApplication) {
       throw new Error('General application draft not found');
     }
@@ -317,7 +317,7 @@ export const saveUnavailableDates = async (req: AppRequest, claimId: string, cla
 
 export const saveRequestingReason = async (req: AppRequest, claimId: string, requestingReason: RequestingReason, index?: number): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     updateByIndexOrAppend(claim.generalApplication?.requestingReasons, requestingReason, index);
     await saveGeneralApplicationClaim(req, claimId, claim);
@@ -340,7 +340,7 @@ export const saveN245Form = async (req: AppRequest, redisKey: string, claim: Cla
 
 export const saveHearingArrangement = async (req: AppRequest, claimId: string, hearingArrangement: HearingArrangement): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hearingArrangement = hearingArrangement;
     await saveGeneralApplicationClaim(req, claimId, claim);
@@ -352,7 +352,7 @@ export const saveHearingArrangement = async (req: AppRequest, claimId: string, h
 
 export const saveHearingContactDetails = async (req: AppRequest, claimId: string, hearingContactDetails: HearingContactDetails): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hearingContactDetails = hearingContactDetails;
     await saveGeneralApplicationClaim(req, claimId, claim);
@@ -364,7 +364,7 @@ export const saveHearingContactDetails = async (req: AppRequest, claimId: string
 
 export const saveStatementOfTruth = async (req: AppRequest, claimId: string, statementOfTruth: StatementOfTruthForm): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.statementOfTruth = statementOfTruth;
     await saveGeneralApplicationClaim(req, claimId, claim);
@@ -780,7 +780,7 @@ const resetClaimDataForChangedApplicationType = (claim: Claim, index?: number): 
 
 export const saveUnavailabilityDatesConfirmation = async (req: AppRequest, claimId: string, hasUnavailableDatesHearing: YesNo): Promise<void> => {
   try {
-    const claim = await getStoredGeneralApplicationClaim(req, claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hasUnavailableDatesHearing = hasUnavailableDatesHearing;
     if (hasUnavailableDatesHearing === YesNo.NO) {

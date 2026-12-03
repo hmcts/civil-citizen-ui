@@ -7,13 +7,14 @@ import {GA_PROVIDE_MORE_INFORMATION_URL, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_U
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {escapeHtml} from 'common/utils/escapeHtml';
 import {AppRequest} from 'models/AppRequest';
+import {withDocumentId} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
 
 export const getSummaryList = async (req: AppRequest, formattedSummary: SummarySection, redisKey: string, url: string): Promise<void> => {
   const uploadedDocuments = await getGADocumentsFromDraftStore(req, redisKey);
   let index = 0;
   uploadedDocuments.forEach((uploadDocument: UploadGAFiles) => {
     index = index + 1;
-    formattedSummary.summaryList.rows.push(summaryRow(uploadDocument.caseDocument.documentName, '', `${url}?id=${index}`, 'Remove document'));
+    formattedSummary.summaryList.rows.push(withDocumentId(summaryRow(uploadDocument.caseDocument.documentName, '', `${url}?id=${index}`, 'Remove document'), uploadDocument));
   });
 };
 

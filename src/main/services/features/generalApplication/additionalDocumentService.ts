@@ -8,13 +8,11 @@ import {
   getClaimForGeneralApplication,
   saveGeneralApplicationClaim,
 } from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
-import { TypeOfDocumentSectionMapper } from '../caseProgression/TypeOfDocumentSectionMapper';
-import { GenericForm } from 'common/form/models/genericForm';
-import { translateErrors } from './uploadEvidenceDocumentService';
-import { FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
+import { uploadEachSelectedFile } from './documentUpload/uploadEachSelectedFile';
+import { DeleteFileTarget, deleteRemovedGADocuments, isDeleteFileTargetFor, withDocumentId } from './documentUpload/deleteUploadedGADocuments';
+import { saveUploadErrorsToSession } from './uploadEvidenceDocumentService';
+import { createUploadOneFileError, FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
 import { t } from 'i18next';
-import config from 'config';
-import { CivilServiceClient } from 'client/civilServiceClient';
 import { GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL } from 'routes/urls';
 import { toGeneralApplication } from 'common/models/generalApplication/GeneralApplication';
 import { PaymentSuccessfulSectionBuilder } from '../claim/paymentSuccessfulSectionBuilder';
@@ -26,8 +24,6 @@ import {ApplicationState} from 'models/generalApplication/applicationSummary';
 const { v4: uuIdv4 } = require('uuid');
 const { Logger } = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('additionalDocumentService');
-const civilServiceApiBaseUrl = config.get<string>('services.civilService.url');
-const civilServiceClientForDocRetrieve: CivilServiceClient = new CivilServiceClient(civilServiceApiBaseUrl, true);
 
 export const getSummaryList = (additionalDocumentsList: UploadAdditionalDocument[], claimId: string, gaId: string, lng: any): SummarySection => {
   let index = 0;
@@ -40,15 +36,20 @@ export const getSummaryList = (additionalDocumentsList: UploadAdditionalDocument
   additionalDocumentsList.forEach((uploadDocument: UploadAdditionalDocument) => {
     index = index + 1;
     formattedSummary.summaryList.rows.push(summaryRowWithTextValue(toc, uploadDocument.typeOfDocument));
-    formattedSummary.summaryList.rows.push(summaryRowWithTextValue(uploadDocument.caseDocument.documentName, '', `${constructResponseUrlWithIdAndAppIdParams(claimId, gaId, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL)}?indexId=${index}`, 'Remove document'));
+    formattedSummary.summaryList.rows.push(withDocumentId(summaryRowWithTextValue(uploadDocument.caseDocument.documentName, '', `${constructResponseUrlWithIdAndAppIdParams(claimId, gaId, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL)}?indexId=${index}`, 'Remove document'), uploadDocument));
   });
   return formattedSummary;
 };
 
-export const removeSelectedDocument = async (req: AppRequest, redisKey: string, claim: Claim, index: number, userId?: string): Promise<void> => {
+export const removeSelectedDocument = async (req: AppRequest, redisKey: string, claim: Claim, target: DeleteFileTarget, userId?: string): Promise<void> => {
   try {
-    claim?.generalApplication?.uploadAdditionalDocuments?.splice(index, 1);
+    const uploadedDocuments = claim?.generalApplication?.uploadAdditionalDocuments;
+    if (!isDeleteFileTargetFor(uploadedDocuments?.[target.index], target)) {
+      return;
+    }
+    const removedDocuments = uploadedDocuments.splice(target.index, 1);
     await saveGeneralApplicationClaim(req, redisKey, claim, false, userId);
+    await deleteRemovedGADocuments(req, removedDocuments, uploadedDocuments, 'additionalDocumentService');
   } catch (error) {
     logger.error(error);
     throw error;
@@ -56,23 +57,26 @@ export const removeSelectedDocument = async (req: AppRequest, redisKey: string, 
 };
 
 export const uploadSelectedFile = async (req: AppRequest, claim: Claim) => {
-  const uploadedDocument = new UploadAdditionalDocument();
-  const fileUpload = TypeOfDocumentSectionMapper.mapToSingleFile(req);
-  uploadedDocument.fileUpload = fileUpload;
-  uploadedDocument.typeOfDocument = req.body.typeOfDocument;
-  const form = new GenericForm(uploadedDocument);
-  const uploadAdditionalDocuments = claim.generalApplication.uploadAdditionalDocuments;
-  form.validateSync();
-  delete uploadedDocument.fileUpload; //release file memory
-  if (!form.hasErrors()) {
-    uploadedDocument.caseDocument = await civilServiceClientForDocRetrieve.uploadDocument(req, fileUpload);
-    uploadAdditionalDocuments.push(uploadedDocument);
+  const createDocument = () => {
+    const uploadedDocument = new UploadAdditionalDocument();
+    uploadedDocument.typeOfDocument = req.body.typeOfDocument?.trim();
+    return uploadedDocument;
+  };
+  const saveDocument = async (uploadedDocument: UploadAdditionalDocument) => {
+    claim.generalApplication.uploadAdditionalDocuments.push(uploadedDocument);
     await saveGeneralApplicationClaim(req, generateRedisKey(req), claim, false, req.session.user?.id);
-  } else {
-    const errors = translateErrors(form.getAllErrors(), t);
-    req.session.fileUpload = JSON.stringify(errors);
-    req.session.fileUploadSource = FILE_UPLOAD_SOURCE.GA_ADDITIONAL_DOCUMENTS;
-  }
+  };
+  const errors = await uploadEachSelectedFile(req, createDocument, saveDocument);
+  saveUploadErrorsToSession(req, errors, FILE_UPLOAD_SOURCE.GA_ADDITIONAL_DOCUMENTS);
+};
+
+export const getContinueWithoutDocumentsErrors = (typeOfDocument?: string) => {
+  const typeOfDocumentErrors = typeOfDocument?.trim() ? [] : [{
+    property: 'typeOfDocument',
+    value: typeOfDocument ?? '',
+    constraints: {isNotEmpty: 'ERRORS.GENERAL_APPLICATION.TYPE_OF_DOC'},
+  }];
+  return [...typeOfDocumentErrors, ...createUploadOneFileError()];
 };
 
 export const getClaimDetailsById = async (req: AppRequest): Promise<Claim> => {

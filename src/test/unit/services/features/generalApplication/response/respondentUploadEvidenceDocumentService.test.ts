@@ -8,9 +8,15 @@ import {CaseDocument} from 'models/document/caseDocument';
 import {summarySection} from 'models/summaryList/summarySections';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';
 import {UploadGAFiles} from 'models/generalApplication/uploadGAFiles';
+import {AppRequest} from 'models/AppRequest';
+import {deleteRemovedGADocuments} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
 
 import * as draftStoreService from 'services/features/generalApplication/response/generalApplicationResponseStoreService';
 jest.mock('../../../../../../main/app/auth/launchdarkly/launchDarklyClient');
+jest.mock('services/features/generalApplication/documentUpload/deleteUploadedGADocuments', () => ({
+  ...jest.requireActual('services/features/generalApplication/documentUpload/deleteUploadedGADocuments'),
+  deleteRemovedGADocuments: jest.fn(),
+}));
 jest.mock('../../../../../../main/services/features/generalApplication/response/generalApplicationResponseStoreService', () => ({
   saveDraftGARespondentResponse: jest.fn(),
   getDraftGARespondentResponse: jest.fn(),
@@ -48,10 +54,30 @@ describe('Upload Respondent Evidence Document service', () => {
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
 
       //When
-      await removeDocumentFromRedis('123',0);
+      const req = {} as AppRequest;
+      await removeDocumentFromRedis(req, '123', {index: 0, documentId: 'test'});
       //Then
       expect(spy).toHaveBeenCalled();
       expect(gaResponse.uploadEvidenceDocuments.length).toEqual(1);
+      expect(deleteRemovedGADocuments).toHaveBeenCalledWith(req, [expect.objectContaining({caseDocument: mockCaseDocument})],
+        gaResponse.uploadEvidenceDocuments, 'respondentUploadEvidenceDocumentsService');
+    });
+
+    it('should not remove anything when the document at the index has changed', async () => {
+      const gaResponse = new GaResponse();
+      const uploadDocument = new UploadGAFiles();
+      uploadDocument.caseDocument = mockCaseDocument;
+      gaResponse.uploadEvidenceDocuments.push(uploadDocument);
+      jest.spyOn(draftStoreService, 'getDraftGARespondentResponse').mockResolvedValue(gaResponse);
+      const save = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
+      save.mockClear();
+      (deleteRemovedGADocuments as jest.Mock).mockClear();
+
+      await removeDocumentFromRedis({} as AppRequest, '123', {index: 0, documentId: 'another-document'});
+
+      expect(gaResponse.uploadEvidenceDocuments).toHaveLength(1);
+      expect(save).not.toHaveBeenCalled();
+      expect(deleteRemovedGADocuments).not.toHaveBeenCalled();
     });
   });
   describe('Get SummaryList', () => {
@@ -73,7 +99,7 @@ describe('Upload Respondent Evidence Document service', () => {
           summaryRows: [],
         });
       //When
-      await getSummaryList(formattedSummary, '123', '1', '345');
+      await getSummaryList({} as AppRequest, formattedSummary, '123', '1', '345');
       //Then
       expect(formattedSummary.summaryList.rows[0].key.text).toEqual('test.text');
       expect(formattedSummary.summaryList.rows[0].actions.items[0].href).toEqual('/case/1/response/general-application/345/upload-documents?id=1');
@@ -92,7 +118,7 @@ describe('Upload Respondent Evidence Document service', () => {
       uploadDocument.caseDocument = mockCaseDocument;
       uploadDocument.fileUpload = file;
       //When
-      await saveDocumentsToUploaded('123', uploadDocument);
+      await saveDocumentsToUploaded({} as AppRequest, '123', uploadDocument);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -104,7 +130,7 @@ describe('Upload Respondent Evidence Document service', () => {
       });
 
       //Then
-      await expect(saveDocumentsToUploaded('123', undefined)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveDocumentsToUploaded({} as AppRequest, '123', undefined)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 });

@@ -1,5 +1,6 @@
 import { app } from '../../../../../../main/app';
 import { GaResponse } from 'common/models/generalApplication/response/gaResponse';
+import {AppRequest} from 'common/models/AppRequest';
 import { saveDraftGARespondentResponse, getDraftGARespondentResponse } from 'services/features/generalApplication/response/generalApplicationResponseStoreService';// import { saveDraftGARespondentResponse, getDraftGARespondentResponse } from './path/to/draftStoreService';
 
 const mockDraftStoreClient = {
@@ -14,7 +15,7 @@ const redisKey = 'test-key';
 const response = new GaResponse();
 response.draftResponseCreatedAt = new Date();
 
-const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}};
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
 
 describe('draftStoreService', () => {
   beforeEach(() => {

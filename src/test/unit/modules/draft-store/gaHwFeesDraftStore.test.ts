@@ -4,6 +4,7 @@ import {app} from '../../../../main/app-instance';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {deleteDraftGAHWFDetails, getDraftGAHWFDetails, saveDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
 import {YesNo} from 'form/models/yesNo';
+import {AppRequest} from 'models/AppRequest';
 
 const mockDraftStoreClient = {
   set: jest.fn(),
@@ -17,7 +18,7 @@ app.locals.draftStoreClient = mockDraftStoreClient;
 const redisKey = 'test-key';
 const gaHelpWithFees = new GaHelpWithFees();
 
-const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}};
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
 
 describe('GA Hwf Store Service', () => {
   beforeEach(() => {
