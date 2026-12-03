@@ -39,6 +39,32 @@ The script only works on PR previews. It refuses AAT and prod contexts, and it p
    scheduler-testing/scheduler.sh calendar reset --pr 1234
    ```
 
+## Example run
+
+On PR #8366, Thursday 3 December 2026. The rule says the run on a Thursday releases requests made up to the Monday before (the third working day back is Tuesday). Make Wednesday a holiday and the cut-off should move back to Sunday.
+
+```
+$ scheduler-testing/scheduler.sh stub up
+$ scheduler-testing/scheduler.sh run JudgementBuffer --pr 8366
+run-scheduler/JudgementBuffer status: 202, body: success
+$ scheduler-testing/scheduler.sh logs --pr 8366 --since 3m
+... query with runDate 2026-12-03, cutoffDate 2026-11-30, joDJCreatedDate before 2026-12-01T00:00
+... Scheduled task completed: JudgementBuffer, totalCases: 0
+
+$ scheduler-testing/scheduler.sh calendar use example-wed-holiday --pr 8366
+$ scheduler-testing/scheduler.sh run JudgementBuffer --pr 8366
+$ scheduler-testing/scheduler.sh logs --pr 8366 --since 3m
+... query with runDate 2026-12-03, cutoffDate 2026-11-29, joDJCreatedDate before 2026-11-30T00:00
+... Scheduled task completed: JudgementBuffer, totalCases: 0
+
+$ scheduler-testing/scheduler.sh calendar reset --pr 8366
+$ scheduler-testing/scheduler.sh stub down
+```
+
+The cut-off moved from 30 to 29 November, as expected. No cases were due on this preview, so `totalCases` is 0. With seeded cases, check each one either side of the cut-off.
+
+The stub loads each mapping more than once because of how Kubernetes mounts a ConfigMap. The responses are the same, so you can ignore the duplicate count in `/__admin/mappings`.
+
 ## Switch the calendar through Helm
 
 `calendar use` changes the civil-service deployment by hand. It is quick, but it restarts the pod, the next deploy undoes it, and someone has to remember to reset it. If you can wait for a rebuild, do it through the chart instead, so it is visible in the PR and Jenkins deploys it like any other setting. The preview already runs its own WireMock.
