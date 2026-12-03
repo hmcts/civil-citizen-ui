@@ -43,7 +43,7 @@ repaymentPlanInstalmentsController.post(CCJ_REPAYMENT_PLAN_INSTALMENTS_URL, asyn
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await readClaimantResponseClaim(req, redisKey);
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
     const totalClaimAmount = claim.totalClaimAmount;
     const form = new GenericForm(new RepaymentPlanInstalments(
       req.body.amount,
@@ -59,7 +59,7 @@ repaymentPlanInstalmentsController.post(CCJ_REPAYMENT_PLAN_INSTALMENTS_URL, asyn
       const claimantResponsePropertyName = 'repaymentPlanInstalments';
       const parentPropertyName = 'ccjRequest';
       const userId = (<AppRequest>req).session.user?.id;
-      await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName, parentPropertyName, userId, req);
+      await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName, parentPropertyName, userId, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CCJ_CHECK_AND_SEND_URL));
     }
   } catch (error) {

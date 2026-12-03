@@ -31,8 +31,8 @@ function renderView(form: GenericForm<PaymentOption>, res: Response): void {
 claimantSuggestedPaymentOptionController.get(CLAIMANT_RESPONSE_PAYMENT_OPTION_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await readClaimantResponseClaim(req, redisKey, true);
-    const updatedClaim = await clearClaimantSuggestion(redisKey, claim, req);
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey, true);
+    const updatedClaim = await clearClaimantSuggestion(redisKey, claim, req as unknown as AppRequest);
     renderView(new GenericForm(new PaymentOption(updatedClaim.getSuggestedPaymentIntentionOptionFromClaimant())), res);
   } catch (error) {
     next(error);
@@ -52,7 +52,7 @@ claimantSuggestedPaymentOptionController.post(CLAIMANT_RESPONSE_PAYMENT_OPTION_U
       }
       renderView(form, res);
     } else {
-      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model.paymentType, crPropertyName, crParentName, req);
+      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model.paymentType, crPropertyName, crParentName, req as unknown as AppRequest);
       let redirectUrl: string;
       switch (form.model.paymentType) {
         case PaymentOptionType.IMMEDIATELY:

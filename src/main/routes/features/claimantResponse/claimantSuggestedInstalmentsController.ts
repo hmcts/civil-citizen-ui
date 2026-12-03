@@ -55,7 +55,7 @@ claimantSuggestedInstalmentsController.post(CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,
         const claim: Claim = await getClaimantResponseClaimById(claimId, req, true);
         renderView(form, res, req, claim);
       } else {
-        await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model, crPropertyName, crParentName, req);
+        await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model, crPropertyName, crParentName, req as unknown as AppRequest);
         const redirectUrl = await getDecisionOnClaimantProposedPlan(<AppRequest> req, claimId);
         res.redirect(constructResponseUrlWithIdParams(claimId, redirectUrl));
       }

@@ -67,7 +67,7 @@ acceptRepaymentPlanController.post(CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL, 
     const redisKey = generateRedisKey(<AppRequest>req);
     const propertyName = 'fullAdmitSetDateAcceptPayment';
     const form: GenericForm<GenericYesNo> = new GenericForm(new GenericYesNo(req.body.option, 'ERRORS.VALID_YES_NO_SELECTION_VARIATION1'));
-    const claim: Claim = await readClaimantResponseClaim(req, redisKey);
+    const claim: Claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
     const details = await getSetDatePaymentDetails(claim, lang);
     const displayHintTextForNoOption = claim.isBusiness();
     const isPayBySetDate = claim.isDefendantResponsePayBySetDate();
@@ -75,7 +75,7 @@ acceptRepaymentPlanController.post(CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL, 
     if (form.hasErrors()) {
       renderView(form, buildRepaymentPlan(claim, lang), res, displayHintTextForNoOption, isPayBySetDate, details.defendantName, details.proposedSetDate, claim);
     } else {
-      await saveClaimantResponse(redisKey, form.model, propertyName, undefined, req);
+      await saveClaimantResponse(redisKey, form.model, propertyName, undefined, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

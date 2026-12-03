@@ -43,7 +43,7 @@ settleClaimController.post(CLAIMANT_RESPONSE_SETTLE_CLAIM_URL, async (req: Reque
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim: Claim = await readClaimantResponseClaim(req, redisKey);
+    const claim: Claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
     const form = new GenericForm(new GenericYesNo(req.body.option, 'ERRORS.SETTLE_CLAIM_REQUIRED'));
     form.validateSync();
     if (form.hasErrors()) {
@@ -56,8 +56,8 @@ settleClaimController.post(CLAIMANT_RESPONSE_SETTLE_CLAIM_URL, async (req: Reque
       renderView(form, res, paidAmountValue, claim.hasPaidInFull(), formatValues);
     } else {
       claim.isFullDefence() && claim.hasPaidInFull() ?
-        await saveClaimantResponse(redisKey, form.model, claimantResponseFulladmitStatesPaid, undefined, req) :
-        await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName, undefined, req);
+        await saveClaimantResponse(redisKey, form.model, claimantResponseFulladmitStatesPaid, undefined, req as unknown as AppRequest) :
+        await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName, undefined, req as unknown as AppRequest);
       const redirectionLink = form.model.option === YesNo.YES ? CLAIMANT_RESPONSE_TASK_LIST_URL : CLAIMANT_RESPONSE_REJECTION_REASON_URL;
       res.redirect(constructResponseUrlWithIdParams(claimId, redirectionLink));
     }

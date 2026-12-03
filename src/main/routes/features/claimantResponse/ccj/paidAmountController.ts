@@ -26,7 +26,7 @@ function renderView(form: GenericForm<PaidAmount>, res: Response): void {
 paidAmountController.get([CCJ_PAID_AMOUNT_URL, CCJ_EXTENDED_PAID_AMOUNT_URL], async (req, res, next: NextFunction) => {
   try {
     await getClaimantResponseClaimById(req.params.id, req, true);
-    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest), req);
+    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest), req as unknown as AppRequest);
     const paidAmount = claimantResponse.ccjRequest?.paidAmount ?
       claimantResponse.ccjRequest.paidAmount : new PaidAmount();
     renderView(new GenericForm(paidAmount), res);
@@ -39,7 +39,7 @@ paidAmountController.post([CCJ_PAID_AMOUNT_URL, CCJ_EXTENDED_PAID_AMOUNT_URL], a
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await readClaimantResponseClaim(req, redisKey);
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
     const claimedAmount: number = claim.hasClaimantSettleTheClaimForDefendantPartlyPaidAmount() ? claim.partialAdmissionPaymentAmount() : claim.totalClaimAmount;
     const paidAmount = new GenericForm(new PaidAmount(req.body.option, (Number(req.body.amount)), claimedAmount));
     let redirectURL: string = CCJ_PAID_AMOUNT_SUMMARY_URL;
@@ -51,7 +51,7 @@ paidAmountController.post([CCJ_PAID_AMOUNT_URL, CCJ_EXTENDED_PAID_AMOUNT_URL], a
       renderView(paidAmount, res);
     } else {
       const userId = (<AppRequest>req).session.user?.id;
-      await saveClaimantResponse(redisKey, paidAmount.model, crPropertyName, crParentName, userId, req);
+      await saveClaimantResponse(redisKey, paidAmount.model, crPropertyName, crParentName, userId, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, redirectURL));
     }
   } catch (error) {

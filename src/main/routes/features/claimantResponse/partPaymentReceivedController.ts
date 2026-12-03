@@ -30,7 +30,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response, paidAmount: 
 
 partPaymentReceivedController.get(CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, async (req, res, next: NextFunction) => {
   try {
-    const claim: Claim = await readClaimantResponseClaim(req, generateRedisKey(req as unknown as AppRequest));
+    const claim: Claim = await readClaimantResponseClaim(req as unknown as AppRequest, generateRedisKey(req as unknown as AppRequest));
     const claimantResponse = claim?.claimantResponse ? claim.claimantResponse : new ClaimantResponse();
     renderView(new GenericForm(claimantResponse.hasDefendantPaidYou), res, claim.getPaidAmount());
   } catch (error) {
@@ -46,10 +46,10 @@ partPaymentReceivedController.post(CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, 
     genericYesNoForm.validateSync();
 
     if (genericYesNoForm.hasErrors()) {
-      const claim: Claim = await readClaimantResponseClaim(req, redisKey);
+      const claim: Claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
       renderView(genericYesNoForm, res, claim.getPaidAmount());
     } else {
-      await saveClaimantResponse(redisKey, genericYesNoForm.model, claimantResponsePropertyName, undefined, req);
+      await saveClaimantResponse(redisKey, genericYesNoForm.model, claimantResponsePropertyName, undefined, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

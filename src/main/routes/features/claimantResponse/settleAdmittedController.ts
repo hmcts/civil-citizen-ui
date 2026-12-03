@@ -36,7 +36,7 @@ settleAdmittedController.get(CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL, async 
   try {
     const claimId = req.params.id;
     const claim = await getClaimantResponseClaimById(claimId, req, true);
-    const claimantResponse = await getClaimantResponse(generateRedisKey(<AppRequest>req), req);
+    const claimantResponse = await getClaimantResponse(generateRedisKey(<AppRequest>req), req as unknown as AppRequest);
     const form = claim.isFullDefence() ? new GenericForm(claimantResponse?.hasFullDefenceStatesPaidClaimSettled) : new GenericForm(claimantResponse?.hasPartAdmittedBeenAccepted);
     await renderView(form,claim, res);
   } catch (error) {
@@ -55,8 +55,8 @@ settleAdmittedController.post(CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL, async
       await renderView(form,claim, res);
     } else {
       claim.isFullDefence() ?
-        await saveClaimantResponse(redisKey, form.model, 'hasFullDefenceStatesPaidClaimSettled', undefined, req) :
-        await saveClaimantResponse(redisKey, form.model, 'hasPartAdmittedBeenAccepted', undefined, req);
+        await saveClaimantResponse(redisKey, form.model, 'hasFullDefenceStatesPaidClaimSettled', undefined, req as unknown as AppRequest) :
+        await saveClaimantResponse(redisKey, form.model, 'hasPartAdmittedBeenAccepted', undefined, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

@@ -59,7 +59,7 @@ ccjCheckAnswersController.post(CCJ_CHECK_AND_SEND_URL, async (req: AppRequest | 
       await renderView(req, res, form, claim);
       return;
     } else {
-      await saveStatementOfTruth(redisKey, form.model, req);
+      await saveStatementOfTruth(redisKey, form.model, req as unknown as AppRequest);
       const judgmentBufferEnabled = await isJudgmentBufferEnabled();
       await submitClaimantResponse(<AppRequest>req, judgmentBufferEnabled);
       await deleteDraftClaimFromStore(redisKey);

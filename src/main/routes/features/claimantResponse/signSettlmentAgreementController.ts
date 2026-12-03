@@ -25,8 +25,8 @@ function renderView(form: GenericForm<SignSettlmentAgreement>, res: Response, da
 signSettlementAgreementController.get(CLAIMANT_SIGN_SETTLEMENT_AGREEMENT, SignSettlmentAgreementGuard.apply(CLAIMANT_RESPONSE_TASK_LIST_URL), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await readClaimantResponseClaim(req, redisKey);
-    const claimantResponse = await getClaimantResponse(redisKey, req);
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
+    const claimantResponse = await getClaimantResponse(redisKey, req as unknown as AppRequest);
     renderView(new GenericForm(claimantResponse.signSettlementAgreement), res, getPaymentText(claim, req));
   } catch (error) {
     next(error);
@@ -41,10 +41,10 @@ signSettlementAgreementController.post(CLAIMANT_SIGN_SETTLEMENT_AGREEMENT, async
     signSettlementAgreement.validateSync();
 
     if (signSettlementAgreement.hasErrors()) {
-      const claim = await readClaimantResponseClaim(req, redisKey);
+      const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
       renderView(signSettlementAgreement, res, getPaymentText(claim, req));
     } else {
-      await saveClaimantResponse(redisKey, signSettlementAgreement.model.signed, crPropertyName, crParentName, req);
+      await saveClaimantResponse(redisKey, signSettlementAgreement.model.signed, crPropertyName, crParentName, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

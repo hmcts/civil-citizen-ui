@@ -74,7 +74,7 @@ reviewDefendantsResponseController.get(CLAIMANT_RESPONSE_REVIEW_DEFENDANTS_RESPO
 reviewDefendantsResponseController.post(CLAIMANT_RESPONSE_REVIEW_DEFENDANTS_RESPONSE_URL, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const claimId = req.params.id;
-    await saveClaimantResponse(generateRedisKey(<AppRequest>req), true, crPropertyName, undefined, req);
+    await saveClaimantResponse(generateRedisKey(<AppRequest>req), true, crPropertyName, undefined, req as unknown as AppRequest);
     const claim: Claim = await getClaimantResponseClaimById(claimId, req, true);
     if (claim?.responseStatus === ClaimResponseStatus.PA_NOT_PAID_PAY_BY_DATE) {
       renderHowTheyWantPay(req, res, claim);
