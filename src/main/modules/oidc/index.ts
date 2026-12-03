@@ -38,6 +38,7 @@ import {
 } from 'modules/draft-store/paymentSessionStoreService';
 import {FeeType} from 'form/models/helpWithFees/feeType';
 import {recordCallbackDiagnostics} from './callbackDiagnostics';
+import {ensureSessionCsrfSecret} from 'modules/csrf/sessionSecret';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('IDAMlogs');
@@ -205,6 +206,8 @@ export class OidcMiddleware {
         }
         req.session.user = getUserDetails(responseData);
         req.session.issuedAt = getSessionIssueTime(responseData);
+        req.session.authenticatedAt = Date.now();
+        ensureSessionCsrfSecret(req);
 
         // A saved journey must not send a non-citizen back through sign-in.
         if (!req.session.user.roles?.includes(citizenRole)) {
@@ -289,6 +292,12 @@ export class OidcMiddleware {
           if (appReq.session.user.roles?.includes(citizenRole)) {
             return next();
           }
+        }
+
+        // If the session has expired, return 401 with a JSON body even when
+        // the browser still sends the old session cookie.
+        if (req.method === 'POST' && req.path === SESSION_EXTEND_URL) {
+          return res.status(401).json({extended: false});
         }
 
         // A session cookie with no authenticated session means the session

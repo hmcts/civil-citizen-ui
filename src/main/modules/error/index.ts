@@ -7,7 +7,7 @@ const logger = Logger.getLogger('errorHandler');
 import {HTTPError} from '../../HttpError';
 import {CallbackError} from 'client/common/error/callbackError';
 import {AppRequest} from 'models/AppRequest';
-import {SIGN_IN_URL} from 'routes/urls';
+import {SESSION_EXTEND_URL, SIGN_IN_URL} from 'routes/urls';
 import {isAppInsightsExceptionTracked} from 'modules/appinsights/trackedException';
 
 const env = process.env.NODE_ENV || 'development';
@@ -54,7 +54,7 @@ export class ErrorHandler {
     });
 
     // error handler
-    app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    app.use((err: Error & {code?: string}, req: express.Request, res: express.Response, _next: express.NextFunction) => {
       const errorMessage = err.message || 'Internal Server Error';
       const status = (err as HTTPError)?.status || 500;
       const appReq = req as AppRequest;
@@ -64,6 +64,10 @@ export class ErrorHandler {
         logger.error(`Error after response headers were sent for ${req.method} ${req.originalUrl}: ${err.stack || errorMessage}`);
         res.destroy();
         return;
+      }
+      if (req.method === 'POST' && req.path === SESSION_EXTEND_URL && status === 403 && err.code === 'EBADCSRFTOKEN') {
+        logger.warn('CSRF token rejected on session renewal');
+        return res.status(403).json({extended: false});
       }
       if (isCivilServiceUnauthorized(err) && appReq.session?.user && reauthenticate(appReq, res, _next)) {
         return;

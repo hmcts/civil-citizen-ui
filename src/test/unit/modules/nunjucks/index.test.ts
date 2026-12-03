@@ -38,6 +38,7 @@ describe('Nunjucks configuration', () => {
     expect(res.locals.pagePath).toBe('/test');
     expect(res.locals.user).toEqual({id: 'user-id'});
     expect(res.locals.sessionTimeout).toEqual(expect.objectContaining({
+      sessionIdentity: '',
       idleMinutesBeforeWarning: expect.any(Number),
       minutesModalVisible: expect.any(Number),
       totalSeconds: expect.any(Number),
@@ -65,14 +66,17 @@ describe('Nunjucks configuration', () => {
     ]);
   });
 
-  it('uses the session cookie expiry when it is available', () => {
+  it.each([
+    [{authenticatedAt: 2000001, issuedAt: 2000}, 2000001],
+    [{issuedAt: 2000}, 2000],
+  ])('renders the cookie expiry and sign-in identity for %j', (session, sessionIdentity) => {
     const app = {set: jest.fn(), use: jest.fn()};
     new Nunjucks(false).enableFor(app as never);
     const middleware = app.use.mock.calls[0][0] as Middleware;
     const expiry = new Date(Date.now() + 60000);
-    const req = {path: '/test', cookies: {}, session: {user: {id: 'user-id'}, cookie: {expires: expiry}}} as never;
-    const res: {locals: Record<string, unknown>} = {locals: {lang: 'en'}};
+    const req = {path: '/test', cookies: {lang: 'en'}, session: {...session, user: {id: 'user-id'}, cookie: {expires: expiry}}} as never;
+    const res: {locals: Record<string, unknown>} = {locals: {}};
     middleware(req, res, jest.fn());
-    expect((res.locals.sessionTimeout as {expiresAt: number}).expiresAt).toBe(expiry.getTime());
+    expect(res.locals.sessionTimeout).toMatchObject({expiresAt: expiry.getTime(), sessionIdentity});
   });
 });
