@@ -52,7 +52,7 @@ export const buildTheirDetailsSection = (claim: Claim, claimId: string, lang: st
   primaryAddressRow.ccdFieldId = 'respondent1.primaryAddress.AddressLine2';
   const correspondenceAddressRow = summaryRowHtml(t('PAGES.CHECK_YOUR_ANSWER.CORRESPONDENCE_ADDRESS', {lng}), claim.respondent1?.partyDetails?.correspondenceAddress ? addressToHtml(claim.respondent1?.partyDetails.correspondenceAddress) : escapeHtml(t('PAGES.CHECK_YOUR_ANSWER.SAME_ADDRESS', {lng})), theirDetailsHref, changeLabel(lng), title);
   correspondenceAddressRow.ccdFieldId = 'respondent1AdditionalLipPartyDetails.correspondenceAddress.AddressLine2';
-  yourDetailsSection.summaryList.rows.push(...[primaryAddressRow, correspondenceAddressRow]);
+  yourDetailsSection.summaryList.rows.push(primaryAddressRow, correspondenceAddressRow);
   if (!claim.isBusiness() && claim.respondent1?.dateOfBirth?.date) {
     const yourDOBHref = DOB_URL.replace(':id', claimId);
     yourDetailsSection.summaryList.rows.push(summaryRow(t('PAGES.CHECK_YOUR_ANSWER.DOB', {lng}), formatDateToFullDate(claim.respondent1.dateOfBirth.date, lng), yourDOBHref, changeLabel(lng), title));
