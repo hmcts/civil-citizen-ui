@@ -300,6 +300,8 @@ export class OidcMiddleware {
         // timeout page before the logout handler can clear the IDAM session.
         if (
           req.cookies?.['citizen-ui-session'] &&
+          // First-contact journeys can have valid anonymous sessions.
+          !requestIsForPinAndPost(req) &&
           !isSessionTimeoutPage(req.originalUrl) &&
           !req.originalUrl.startsWith(SIGN_OUT_URL)
         ) {
