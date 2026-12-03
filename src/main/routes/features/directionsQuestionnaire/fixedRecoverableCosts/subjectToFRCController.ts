@@ -37,7 +37,7 @@ subjectToFRCController.get(SUBJECT_TO_FRC_URL, (async (req, res, next: NextFunct
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const subjectToFRC = directionQuestionnaire.fixedRecoverableCosts?.subjectToFrc ?
       new GenericYesNo(directionQuestionnaire.fixedRecoverableCosts?.subjectToFrc?.option) : new GenericYesNo();
     renderView(new GenericForm(subjectToFRC), claimId , res, lang);
@@ -59,7 +59,7 @@ subjectToFRCController.post(SUBJECT_TO_FRC_URL, (async (req: Request, res: Respo
         generateRedisKey(<AppRequest>req),
         subjectToFRCForm.model,
         'subjectToFrc',
-        'fixedRecoverableCosts');
+        'fixedRecoverableCosts', req as AppRequest);
       const redirectUrl = req.body.option === YesNo.YES ? FRC_BAND_AGREED_URL : WHY_NOT_SUBJECT_TO_FRC_URL;
       res.redirect(constructResponseUrlWithIdParams(claimId, redirectUrl));
     }

@@ -28,7 +28,7 @@ const logger = Logger.getLogger('specificCourtController');
 
 specificCourtController.get(DQ_COURT_LOCATION_URL, (async (req: Request, res: Response, next: NextFunction) =>{
   try{
-    const form = new GenericForm<SpecificCourtLocation>(await getSpecificCourtLocationForm(generateRedisKey(<AppRequest>req)));
+    const form = new GenericForm<SpecificCourtLocation>(await getSpecificCourtLocationForm(generateRedisKey(<AppRequest>req), <AppRequest>req));
     await renderView(form, req, res);
   }catch(error){
     logger.error(`Error when GET : specific court hearing - ${error.message}`);
@@ -44,7 +44,7 @@ specificCourtController.get(DQ_COURT_LOCATION_URL, (async (req: Request, res: Re
         logger.info(`form has errors: ${form.hasErrors()}`);
         await renderView(form, req, res);
       }else {
-        await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName);
+        await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName, req as AppRequest);
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_WELSH_LANGUAGE_URL));
       }
     }catch(error){

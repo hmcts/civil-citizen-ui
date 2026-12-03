@@ -12,7 +12,7 @@ const logger = Logger.getLogger('otherWitnessesService');
 
 export const getOtherWitnesses = async (req: Request): Promise<OtherWitnesses> => {
   try{
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), <AppRequest>req);
     if (directionQuestionnaire?.witnesses?.otherWitnesses) {
       return directionQuestionnaire?.witnesses?.otherWitnesses;
     }

@@ -2,8 +2,8 @@ import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {AppRequest} from 'common/models/AppRequest';
 import {Claim} from 'common/models/claim';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
-import {deleteClaimantResponseDraft} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {deleteClaimantResponseDraft, readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {
   translateClaimantResponseToCCD,
@@ -21,7 +21,7 @@ const civilServiceClient: CivilServiceClient = new CivilServiceClient(civilServi
 
 export const submitClaimantResponse = async (req: AppRequest): Promise<Claim> => {
   try {
-    const claim = await getCaseDataFromStore(generateRedisKey(req as unknown as AppRequest));
+    const claim = await readClaimantResponseClaim(req, generateRedisKey(req as unknown as AppRequest));
     const paymentIntention = claim.getPaymentIntention();
     const partAdminPayImmediate = claim.respondent1 !== undefined && claim.respondent1?.responseType === ResponseType.PART_ADMISSION && paymentIntention?.paymentOption === PaymentOptionType.IMMEDIATELY && claim.claimantResponse?.isClaimantAcceptedPaymentPlan;
     let respondToClaimAdmitPartLRspec = undefined;

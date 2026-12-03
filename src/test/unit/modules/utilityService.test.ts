@@ -201,6 +201,9 @@ describe('Utility service', () => {
 
       expect(result.claimantResponse).toBe(durableResponse);
       expect(result.generalApplication).toBe(cachedClaim.generalApplication);
+      const savedClaim = (saveDraftClaim as jest.Mock).mock.calls.at(-1)[1] as Claim;
+      expect(savedClaim.claimantResponse).toBeUndefined();
+      expect(savedClaim.generalApplication).toBe(cachedClaim.generalApplication);
     });
 
     it('does not overlay an expired or missing claimant response draft', async () => {

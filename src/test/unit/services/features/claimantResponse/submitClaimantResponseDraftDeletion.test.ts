@@ -14,6 +14,10 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
 
 jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
   deleteClaimantResponseDraft: jest.fn(),
+  readClaimantResponseClaim: jest.fn((_req: unknown, redisKey: string) => {
+    const {getCaseDataFromStore} = require('modules/draft-store/draftStoreService');
+    return getCaseDataFromStore(redisKey);
+  }),
 }));
 
 jest.mock('services/translation/claimantResponse/claimantResponseCCDTranslation', () => ({

@@ -32,7 +32,7 @@ function renderView(form: GenericForm<DisclosureOfElectronicDocumentsIssues>, re
 
 disclosureOfElectronicDocumentsIssues.get(DQ_MULTITRACK_DISCLOSURE_OF_ELECTRONIC_DOCUMENTS_ISSUES_URL, (async (req, res, next: NextFunction) => {
   try {
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const issues = directionQuestionnaire.hearing?.disclosureOfElectronicDocumentsIssues ?
       new DisclosureOfElectronicDocumentsIssues(directionQuestionnaire.hearing.disclosureOfElectronicDocumentsIssues) : new DisclosureOfElectronicDocumentsIssues();
     renderView(new GenericForm(issues), res);
@@ -44,7 +44,7 @@ disclosureOfElectronicDocumentsIssues.get(DQ_MULTITRACK_DISCLOSURE_OF_ELECTRONIC
 disclosureOfElectronicDocumentsIssues.post(DQ_MULTITRACK_DISCLOSURE_OF_ELECTRONIC_DOCUMENTS_ISSUES_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
     const claimId = req.params.id;
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const disclosureOfElectronicDocumentsIssuesForm = new GenericForm(new DisclosureOfElectronicDocumentsIssues(req.body.disclosureOfElectronicDocumentsIssues));
     disclosureOfElectronicDocumentsIssuesForm.validateSync();
     if (disclosureOfElectronicDocumentsIssuesForm.hasErrors()) {
@@ -54,7 +54,7 @@ disclosureOfElectronicDocumentsIssues.post(DQ_MULTITRACK_DISCLOSURE_OF_ELECTRONI
         generateRedisKey(<AppRequest>req),
         disclosureOfElectronicDocumentsIssuesForm.model.disclosureOfElectronicDocumentsIssues,
         'disclosureOfElectronicDocumentsIssues',
-        'hearing');
+        'hearing', req as AppRequest);
       if (directionQuestionnaire.hearing?.disclosureOfDocuments?.documentsTypeChosen?.includes(TypeOfDisclosureDocument.NON_ELECTRONIC)) {
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_MULTITRACK_DISCLOSURE_NON_ELECTRONIC_DOCUMENTS_URL));
       } else {

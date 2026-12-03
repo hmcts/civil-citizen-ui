@@ -29,7 +29,7 @@ function renderView(form: GenericForm<SupportRequiredList|UnavailableDates>, res
 
 unavailableDatesForHearingController.get(DQ_AVAILABILITY_DATES_FOR_HEARING_URL, (async (req, res, next) => {
   try {
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const unavailableDatesForHearing = directionQuestionnaire.hearing?.unavailableDatesForHearing ?? new UnavailableDates();
     const form = new GenericForm(unavailableDatesForHearing);
     renderView(form, res);
@@ -49,7 +49,7 @@ unavailableDatesForHearingController.post(DQ_AVAILABILITY_DATES_FOR_HEARING_URL,
       logger.info(`Form has errors: ${form.hasErrors()}`);
       renderView(form, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName, req as AppRequest);
       const numberOfUnavailableDays = getNumberOfUnavailableDays(form.model);
       if(numberOfUnavailableDays <= UNAVAILABLE_DAYS_LIMIT) {
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_PHONE_OR_VIDEO_HEARING_URL));

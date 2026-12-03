@@ -15,6 +15,10 @@ jest.mock('../../../../../../main/modules/draft-store');
 jest.mock('../../../../../../main/modules/draft-store/draftStoreService');
 jest.mock('../../../../../../main/modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
   deleteClaimantResponseDraft: jest.fn(),
+  readClaimantResponseClaim: jest.fn((_req: unknown, redisKey: string) => {
+    const {getCaseDataFromStore} = require('../../../../../../main/modules/draft-store/draftStoreService');
+    return getCaseDataFromStore(redisKey);
+  }),
 }));
 jest.mock('../../../../../../main/services/translation/claimantResponse/ccdTranslation');
 jest.mock('../../../../../../main/services/translation/claimantResponse/ccdRequestJudgementTranslation');

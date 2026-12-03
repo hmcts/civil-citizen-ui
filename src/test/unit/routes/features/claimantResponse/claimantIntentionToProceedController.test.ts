@@ -81,14 +81,14 @@ describe('Claimant intention to proceed Controller', () => {
     it('should redirect to the claimant response task-list if option yes is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.YES}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, YesNo.YES, 'option', 'intentionToProceed');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, YesNo.YES, 'option', 'intentionToProceed', expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 
     it('should redirect to the claimant response task-list page if option no is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.NO}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, YesNo.NO, 'option', 'intentionToProceed');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, YesNo.NO, 'option', 'intentionToProceed', expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 

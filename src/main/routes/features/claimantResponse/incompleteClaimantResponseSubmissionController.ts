@@ -5,7 +5,7 @@ import {
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';
 import { outstandingClaimantResponseTasks } from 'services/features/claimantResponse/claimantResponseTasklistService/claimantResponseTasklistService';
-import { getClaimById } from 'modules/utilityService';
+import { getClaimantResponseClaimById } from 'modules/utilityService';
 import { Claim } from 'common/models/claim';
 import {isMintiEnabledForCase, isCarmEnabledForCase} from '../../../app/auth/launchdarkly/launchDarklyClient';
 
@@ -17,7 +17,7 @@ incompleteClaimantResponseSubmissionController.get(CLAIMANT_RESPONSE_INCOMPLETE_
     const claimId = req.params.id;
     const userId = (<AppRequest>req).session?.user?.id;
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const claim: Claim = await getClaimantResponseClaimById(claimId, req, true);
     const carmApplicable = await isCarmEnabledForCase(claim.submittedDate);
     const mintiApplicable = await isMintiEnabledForCase(claim.submittedDate);
     const taskLists = outstandingClaimantResponseTasks(claim, userId, lang, carmApplicable, mintiApplicable);

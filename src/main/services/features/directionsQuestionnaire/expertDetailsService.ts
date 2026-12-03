@@ -1,4 +1,6 @@
+import {AppRequest} from 'common/models/AppRequest';
 import {getCaseDataFromStore} from '../../../modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {ExpertDetails} from '../../../common/models/directionsQuestionnaire/experts/expertDetails';
 import {ExpertDetailsList} from '../../../common/models/directionsQuestionnaire/experts/expertDetailsList';
 import {toNumber} from 'lodash';
@@ -6,9 +8,9 @@ import {toNumber} from 'lodash';
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('supportRequiredService');
 
-export const getExpertDetails = async (claimId: string): Promise<ExpertDetailsList> => {
+export const getExpertDetails = async (claimId: string, req?: AppRequest): Promise<ExpertDetailsList> => {
   try {
-    const case_data = await getCaseDataFromStore(claimId);
+    const case_data = req ? await readClaimantResponseClaim(req, claimId) : await getCaseDataFromStore(claimId);
     if (case_data.isClaimantIntentionPending()) {
       return case_data.claimantResponse?.directionQuestionnaire?.experts?.expertDetailsList
         ? case_data.claimantResponse.directionQuestionnaire.experts.expertDetailsList

@@ -1,9 +1,10 @@
+import {persistClaimantResponseClaim, readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, Response, Router} from 'express';
 import {
   CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL,
   CLAIMANT_RESPONSE_TASK_LIST_URL,
 } from 'routes/urls';
-import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';
 import {getJudgmentAmountSummary} from 'services/features/claimantResponse/ccj/judgmentAmountSummaryService';
@@ -35,7 +36,7 @@ judgmentAmountSummaryExtendedController.get(
     (async () => {
       try {
         const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-        const claim = await getCaseDataFromStore(generateRedisKey(req));
+        const claim = await readClaimantResponseClaim(req, generateRedisKey(req));
 
         if (!claim.claimFee?.calculatedAmountInPence) {
           logger.error('Claim fee is not set for claim id: ' + claim.id + '');
@@ -54,12 +55,11 @@ judgmentAmountSummaryExtendedController.get(
 
 judgmentAmountSummaryExtendedController.post(CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL, async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
-    const claim = await getCaseDataFromStore(generateRedisKey(req));
+    const claim = await readClaimantResponseClaim(req, generateRedisKey(req));
     claim.claimantResponse.chooseHowToProceed = new ChooseHowToProceed(ChooseHowProceed.REQUEST_A_CCJ);
     const userId = req.session.user?.id;
-    const claimId = claim.id;
-    logger.info(`Saving claimant response: userId: ${userId} claimId: ${claimId}`);
-    await saveDraftClaim(claimId, claim, true, userId);
+    logger.info(`Saving claimant response: userId: ${userId} claimId: ${req.params.id}`);
+    await persistClaimantResponseClaim(req, generateRedisKey(req), claim, true, userId);
     res.redirect(constructResponseUrlWithIdParams(req.params.id, CLAIMANT_RESPONSE_TASK_LIST_URL));
   } catch (error) {
     next(error);

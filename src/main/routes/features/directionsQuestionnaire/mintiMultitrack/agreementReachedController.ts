@@ -43,7 +43,7 @@ agreementReachedController.get(DQ_MULTITRACK_AGREEMENT_REACHED_URL, (async (req,
   try {
     const claimId = getRouteParam(req, 'id');
 
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const hasAnAgreementBeenReachedForm = directionQuestionnaire.hearing?.hasAnAgreementBeenReached ?
       new HasAnAgreementBeenReached(directionQuestionnaire.hearing.hasAnAgreementBeenReached) : new HasAnAgreementBeenReached();
     renderView(new GenericForm(hasAnAgreementBeenReachedForm), claimId,  res);
@@ -55,7 +55,7 @@ agreementReachedController.get(DQ_MULTITRACK_AGREEMENT_REACHED_URL, (async (req,
 agreementReachedController.post(DQ_MULTITRACK_AGREEMENT_REACHED_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const hasAnAgreementBeenReachedForm = new GenericForm(new HasAnAgreementBeenReached(req.body.hasAnAgreementBeenReached));
     hasAnAgreementBeenReachedForm.validateSync();
     if (hasAnAgreementBeenReachedForm.hasErrors()) {
@@ -65,7 +65,7 @@ agreementReachedController.post(DQ_MULTITRACK_AGREEMENT_REACHED_URL, (async (req
         generateRedisKey(<AppRequest>req),
         hasAnAgreementBeenReachedForm.model.hasAnAgreementBeenReached,
         'hasAnAgreementBeenReached',
-        'hearing');
+        'hearing', req as AppRequest);
       if (hasAnAgreementBeenReachedForm.model.hasAnAgreementBeenReached !== HasAnAgreementBeenReachedOptions.YES) {
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_MULTITRACK_DISCLOSURE_OF_ELECTRONIC_DOCUMENTS_ISSUES_URL));
       } else if (directionQuestionnaire.hearing?.disclosureOfDocuments?.documentsTypeChosen?.includes(TypeOfDisclosureDocument.NON_ELECTRONIC)) {

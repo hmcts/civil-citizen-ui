@@ -20,8 +20,6 @@ import {setLanguage} from 'modules/i18n/languageService';
 import {isServiceShuttered, updateE2EKey} from './app/auth/launchdarkly/launchDarklyClient';
 import {getRedisStoreForSession} from 'modules/utilityService';
 import {setCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
-import {bindRequestContext} from 'common/utils/requestContext';
-import type {AppRequest} from 'models/AppRequest';
 import {
   APPLICATION_TYPE_URL,
   ASSIGN_FRC_BAND_URL,
@@ -438,9 +436,6 @@ if (env !== 'test') {
   app.use(checkServiceAvailability);
   app.use(restrictFormContentType);
 }
-app.use((req, _res, next) => {
-  bindRequestContext(req as AppRequest, () => next());
-});
 if (isUiPreviewEnabled()) {
   // Do not import/register the catalogue in ordinary e2e or production.
   app.use(require('./routes/features/uiPreview/uiPreviewController').default);

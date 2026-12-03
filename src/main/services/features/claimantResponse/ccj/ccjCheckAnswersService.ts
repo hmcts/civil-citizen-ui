@@ -7,7 +7,12 @@ import { SignatureType } from 'common/models/signatureType';
 import {QualifiedStatementOfTruth} from 'form/models/statementOfTruth/qualifiedStatementOfTruth';
 import {StatementOfTruthForm} from 'form/models/statementOfTruth/statementOfTruthForm';
 import {isCounterpartyIndividual} from 'common/utils/taskList/tasks/taskListHelpers';
-import {getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {AppRequest} from 'common/models/AppRequest';
+import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {ClaimantResponse} from 'models/claimantResponse';
 
 const {Logger} = require('@hmcts/nodejs-logging');
@@ -42,14 +47,14 @@ export const getSignatureType = (claim: Claim): SignatureType => {
   return isCounterpartyIndividual(claim.applicant1) ? SignatureType.BASIC : SignatureType.QUALIFIED;
 };
 
-export const saveStatementOfTruth = async (redisKey: string, claimantStatementOfTruth: StatementOfTruthForm) => {
+export const saveStatementOfTruth = async (redisKey: string, claimantStatementOfTruth: StatementOfTruthForm, req?: AppRequest) => {
   try {
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = req ? await readClaimantResponseClaim(req, redisKey) : await getCaseDataFromStore(redisKey);
     if (!claim.claimantResponse) {
       claim.claimantResponse = new ClaimantResponse();
     }
     claim.claimantResponse.ccjRequest.statementOfTruth = claimantStatementOfTruth;
-    await saveDraftClaim(redisKey, claim, true);
+    await persistClaimantResponseClaim(req, redisKey, claim, true);
   } catch (error) {
     logger.error(error);
     throw error;

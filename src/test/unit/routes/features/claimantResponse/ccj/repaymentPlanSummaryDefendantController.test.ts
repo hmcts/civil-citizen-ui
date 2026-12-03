@@ -14,9 +14,13 @@ import {TransactionSchedule} from 'form/models/statementOfMeans/expensesAndIncom
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+  };
+});
 
 const viewPath = 'features/claimantResponse/ccj/repayment-plan-summary';
 const claimId = '12345';

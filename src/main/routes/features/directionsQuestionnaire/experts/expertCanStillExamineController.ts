@@ -29,7 +29,7 @@ function renderView(form: GenericForm<ExpertCanStillExamine>, res: Response): vo
 
 expertCanStillExamineController.get(DQ_EXPERT_CAN_STILL_EXAMINE_URL, (async (req, res, next: NextFunction) => {
   try {
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const expertCanStillExamine = directionQuestionnaire.experts?.expertCanStillExamine ?
       directionQuestionnaire.experts.expertCanStillExamine : new ExpertCanStillExamine();
 
@@ -50,7 +50,7 @@ expertCanStillExamineController.post(DQ_EXPERT_CAN_STILL_EXAMINE_URL, (async (re
     if (expertCanStillExamine.hasErrors()) {
       renderView(expertCanStillExamine, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), expertCanStillExamine.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), expertCanStillExamine.model, dqPropertyName, dqParentName, req as AppRequest);
       if (req.body.option === YesNo.YES) {
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_EXPERT_DETAILS_URL));
       } else {

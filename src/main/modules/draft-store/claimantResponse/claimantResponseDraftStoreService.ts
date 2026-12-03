@@ -1,26 +1,16 @@
-import config from 'config';
 import {isDraftClaimantResponseDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
-import {CivilServiceClient} from 'client/civilServiceClient';
 import {AppRequest} from 'common/models/AppRequest';
 import {DraftClaimManagerResult, DraftClaimResponse} from 'common/models/draft/draftClaim';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {Claim} from 'models/claim';
 import {CCDClaim, CivilClaimResponse} from 'models/civilClaimResponse';
-import {TTLCategory} from '../ttlConfig';
-import {getDraftClaimFromStore, readRedisCaseData, saveDraftClaim} from '../draftStoreService';
+import {getCaseDataFromStore, getDraftClaimFromStore, saveDraftClaim} from '../draftStoreService';
 import {
   createOrLoadDraftResponseInDraftStoreDb,
   deleteDraftResponseFromDb,
   getDraftResponseForCaseFromDb,
   updateDraftResponseInDb,
 } from './claimantResponseDraftStoreDbService';
-import {deleteCachedDraft, getCachedDraft, setCachedDraft} from './claimantResponseDraftRedisCache';
-
-const {Logger} = require('@hmcts/nodejs-logging');
-const logger = Logger.getLogger('claimantResponseDraftStoreService');
-
-const civilServiceApiBaseUrl = config.get<string>('services.civilService.url');
-const civilServiceClient: CivilServiceClient = new CivilServiceClient(civilServiceApiBaseUrl);
 
 const claimFromPayload = (payload: Record<string, unknown> | undefined): Claim =>
   Object.assign(new Claim(), payload ?? {});
@@ -41,10 +31,21 @@ const buildManagerResult = (raw: DraftClaimResponse, isNew?: boolean): DraftClai
   };
 };
 
-const isClaimantResponseState = (claim: Claim): boolean =>
-  claim.isClaimantIntentionPending() || claim.isAllFinalOrdersIssued();
+const buildManagerResultFromRedis = (stored: CivilClaimResponse): DraftClaimManagerResult => {
+  const caseData = stored.case_data as unknown as Claim | undefined;
+  const createdAt = caseData?.draftClaimCreatedAt
+    ? new Date(caseData.draftClaimCreatedAt).toISOString()
+    : '';
+  return buildManagerResult({
+    draftId: stored.id,
+    payload: (stored.case_data ?? {}) as unknown as Record<string, unknown>,
+    createdAt,
+    updatedAt: '',
+    expiresAt: '',
+  });
+};
 
-const hasClaimantResponseProgress = (claim: Claim): boolean => {
+const hasClaimantResponseProgress = (claim: Claim | undefined): boolean => {
   const response = claim?.claimantResponse as unknown as Record<string, unknown> | undefined;
   if (!response) {
     return false;
@@ -66,20 +67,16 @@ const requireUserId = (req: AppRequest): string => {
   return userId;
 };
 
-const rememberDraft = async (userId: string, caseId: string, raw: DraftClaimResponse): Promise<void> => {
-  await setCachedDraft(userId, caseId, raw);
+const requireCaseId = (caseId: string): void => {
+  if (!/^\d+$/.test(caseId)) {
+    throw new Error('[claimantResponseDraftStoreService] invalid caseId');
+  }
 };
 
-const loadClaimFromCcd = async (req: AppRequest, caseId: string): Promise<Claim> => {
-  const claim = await civilServiceClient.retrieveClaimDetails(caseId, req);
-  if (!claim) {
-    throw new Error('[claimantResponseDraftStoreService] case not found');
-  }
-  return withCaseId(claim, caseId);
-};
+const journeyRedisKey = (caseId: string, userId: string): string => `${caseId}${userId}`;
 
 const readJourneyClaim = async (caseId: string, userId: string): Promise<Claim | undefined> => {
-  const stored = await getDraftClaimFromStore(`${caseId}${userId}`, true);
+  const stored = await getDraftClaimFromStore(journeyRedisKey(caseId, userId), true);
   if (!stored?.case_data) {
     return undefined;
   }
@@ -87,71 +84,61 @@ const readJourneyClaim = async (caseId: string, userId: string): Promise<Claim |
 };
 
 /**
- * A populated claim is saved as-is. The first create of an empty working claim
- * uses Redis when that copy already has claimant-response progress, and CCD otherwise.
+ * The claim being saved already includes the answer just entered. Redis is used
+ * only when that claim has no claimant-response progress and the journey cache does.
  */
-const claimToSeed = async (req: AppRequest, userId: string, caseId: string, incoming: Claim): Promise<Claim> => {
-  if (!incoming.isEmpty()) {
-    return withCaseId(incoming, caseId);
+const claimToSeed = async (req: AppRequest, caseId: string, incoming: Claim): Promise<Claim> => {
+  const redisClaim = await readJourneyClaim(caseId, requireUserId(req));
+  if (redisClaim && hasClaimantResponseProgress(redisClaim) && !hasClaimantResponseProgress(incoming)) {
+    return withCaseId(redisClaim, caseId);
   }
-  const redisClaim = await readJourneyClaim(caseId, userId);
-  if (redisClaim && hasClaimantResponseProgress(redisClaim)) {
-    const seeded = withCaseId(redisClaim, caseId);
-    if (incoming.claimantResponse) {
-      seeded.claimantResponse = incoming.claimantResponse;
-    }
-    return seeded;
-  }
-  const seeded = await loadClaimFromCcd(req, caseId);
-  if (incoming.claimantResponse) {
-    seeded.claimantResponse = incoming.claimantResponse;
-  }
-  return seeded;
+  return withCaseId(incoming, caseId);
 };
 
 export const getClaimantResponseDraft = async (
   req: AppRequest,
   caseId: string,
 ): Promise<DraftClaimManagerResult | null> => {
-  if (!/^\d+$/.test(caseId)) {
-    throw new Error('[claimantResponseDraftStoreService] invalid caseId');
-  }
+  requireCaseId(caseId);
   const userId = requireUserId(req);
-  const cached = await getCachedDraft(userId, caseId);
-  if (cached) {
-    return buildManagerResult(cached);
+  if (!(await isDraftClaimantResponseDatabaseEnabled())) {
+    const stored = await getDraftClaimFromStore(journeyRedisKey(caseId, userId), true);
+    if (!stored?.case_data) {
+      return null;
+    }
+    return buildManagerResultFromRedis(stored);
   }
   const dbResult = await getDraftResponseForCaseFromDb(req, caseId);
-  if (!dbResult) {
-    return null;
-  }
-  await rememberDraft(userId, caseId, dbResult.rawResponse);
-  return buildManagerResult(dbResult.rawResponse);
+  return dbResult ? buildManagerResult(dbResult.rawResponse) : null;
 };
 
-export const saveDurableClaimantResponse = async (
+export const saveClaimantResponseDraft = async (
   req: AppRequest,
   caseId: string,
   claim: Claim,
 ): Promise<DraftClaimManagerResult> => {
-  if (!/^\d+$/.test(caseId)) {
-    throw new Error('[claimantResponseDraftStoreService] invalid caseId');
-  }
+  requireCaseId(caseId);
   const userId = requireUserId(req);
-  const existing = await getClaimantResponseDraft(req, caseId);
-  const claimToSave = existing ? withCaseId(claim, caseId) : await claimToSeed(req, userId, caseId, claim);
+  if (!(await isDraftClaimantResponseDatabaseEnabled())) {
+    const redisKey = journeyRedisKey(caseId, userId);
+    await saveDraftClaim(redisKey, withCaseId(claim, caseId), true, userId);
+    const stored = await getDraftClaimFromStore(redisKey, true);
+    return buildManagerResultFromRedis(stored);
+  }
+
+  const claimToSave = withCaseId(claim, caseId);
+  const existing = await getDraftResponseForCaseFromDb(req, caseId);
   if (existing) {
     const updated = await updateDraftResponseInDb(req, existing.rawResponse.draftId, claimToSave);
-    await rememberDraft(userId, caseId, updated.rawResponse);
     return buildManagerResult(updated.rawResponse, false);
   }
-  const created = await createOrLoadDraftResponseInDraftStoreDb(req, claimToSave);
+
+  const seed = await claimToSeed(req, caseId, claimToSave);
+  const created = await createOrLoadDraftResponseInDraftStoreDb(req, seed);
   if (!created.isNew) {
-    const updated = await updateDraftResponseInDb(req, created.rawResponse.draftId, claimToSave);
-    await rememberDraft(userId, caseId, updated.rawResponse);
+    const updated = await updateDraftResponseInDb(req, created.rawResponse.draftId, seed);
     return buildManagerResult(updated.rawResponse, false);
   }
-  await rememberDraft(userId, caseId, created.rawResponse);
   return buildManagerResult(created.rawResponse, true);
 };
 
@@ -159,86 +146,61 @@ export const deleteClaimantResponseDraft = async (req: AppRequest, caseId: strin
   if (!(await isDraftClaimantResponseDatabaseEnabled())) {
     return;
   }
-  if (!/^\d+$/.test(caseId)) {
-    throw new Error('[claimantResponseDraftStoreService] invalid caseId');
-  }
-  const userId = requireUserId(req);
+  requireCaseId(caseId);
+  requireUserId(req);
   const existing = await getDraftResponseForCaseFromDb(req, caseId);
   if (existing) {
     await deleteDraftResponseFromDb(req, existing.rawResponse.draftId);
   }
-  await deleteCachedDraft(userId, caseId);
-  await clearJourneyClaimantResponse(caseId, userId);
 };
 
-const clearJourneyClaimantResponse = async (caseId: string, userId: string): Promise<void> => {
-  const redisKey = `${caseId}${userId}`;
-  try {
-    const stored = await getDraftClaimFromStore(redisKey, true);
-    if (!stored?.case_data?.claimantResponse) {
-      return;
-    }
-    const claim = claimFromPayload(stored.case_data as unknown as Record<string, unknown>);
-    delete claim.claimantResponse;
-    await saveDraftClaim(redisKey, claim, true, userId, TTLCategory.JOURNEY_CACHE);
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    logger.warn(`[claimantResponseDraftStoreService] failed to clear journey claimant response for case ${caseId}: ${message}`);
-  }
-};
+const isClaimantResponseJourney = (claim: Claim | undefined): boolean =>
+  !!claim && !claim.isEmpty() && (claim.isClaimantIntentionPending() || claim.isAllFinalOrdersIssued());
 
-/**
- * Returns the durable claim when this request is a claimant-response journey.
- * Returns null when the caller should keep using Redis.
- */
-export const readDurableClaimantResponse = async (
+export const readClaimantResponseClaim = async (
   req: AppRequest,
   redisKey: string,
-): Promise<Claim | null> => {
+  doNotThrow = false,
+): Promise<Claim> => {
   const caseId = getRouteParam(req, 'id');
-  if (!/^\d+$/.test(caseId)) {
-    return null;
-  }
-  const redisClaim = await readRedisCaseData(redisKey, true);
-  const claimantJourney = !redisClaim.isEmpty() && isClaimantResponseState(redisClaim);
-  if (!redisClaim.isEmpty() && !claimantJourney) {
-    return null;
-  }
-
-  const draft = await getClaimantResponseDraft(req, caseId);
-  if (draft) {
-    return claimFromDraftResult(draft.rawResponse);
-  }
-  if (!claimantJourney) {
-    return null;
-  }
-
-  const claimWithoutDraftResponse = Object.assign(new Claim(), redisClaim);
-  delete claimWithoutDraftResponse.claimantResponse;
-  return claimWithoutDraftResponse;
-};
-
-export const saveClaimantResponseDraftIfApplicable = async (
-  req: AppRequest,
-  claim: Claim,
-  ttlCategory: TTLCategory,
-): Promise<boolean> => {
-  if (ttlCategory === TTLCategory.JOURNEY_CACHE) {
-    return false;
-  }
-  if (!isClaimantResponseState(claim)) {
-    return false;
-  }
-  const caseId = getRouteParam(req, 'id');
-  if (!/^\d+$/.test(caseId)) {
-    return false;
-  }
-  if (!hasClaimantResponseProgress(claim)) {
-    const existing = await getClaimantResponseDraft(req, caseId);
-    if (!existing) {
-      return false;
+  if (await isDraftClaimantResponseDatabaseEnabled() && /^\d+$/.test(caseId)) {
+    const draft = await getClaimantResponseDraft(req, caseId);
+    if (draft) {
+      const draftClaim = claimFromDraftResult(draft.rawResponse);
+      const redisClaim = await getCaseDataFromStore(redisKey, true);
+      const redisIsAnotherJourney = !redisClaim.isEmpty() && !isClaimantResponseJourney(redisClaim);
+      if (!redisIsAnotherJourney) {
+        return draftClaim;
+      }
     }
   }
-  await saveDurableClaimantResponse(req, caseId, claim);
-  return true;
+  return getCaseDataFromStore(redisKey, doNotThrow);
+};
+
+export const persistClaimantResponseClaim = async (
+  req: AppRequest | undefined,
+  redisKey: string,
+  claim: Claim,
+  doNotThrow = false,
+  userId?: string,
+): Promise<void> => {
+  const caseId = req ? getRouteParam(req, 'id') : '';
+  if (
+    req
+    && isClaimantResponseJourney(claim)
+    && await isDraftClaimantResponseDatabaseEnabled()
+    && /^\d+$/.test(caseId)
+  ) {
+    await saveClaimantResponseDraft(req, caseId, claim);
+    return;
+  }
+  if (userId) {
+    await saveDraftClaim(redisKey, claim, doNotThrow, userId);
+    return;
+  }
+  if (doNotThrow) {
+    await saveDraftClaim(redisKey, claim, true);
+    return;
+  }
+  await saveDraftClaim(redisKey, claim);
 };

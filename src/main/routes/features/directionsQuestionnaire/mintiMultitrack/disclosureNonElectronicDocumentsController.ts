@@ -36,7 +36,7 @@ function renderView(disclosureNonElectronicDocument: GenericForm<DisclosureNonEl
 
 multiTrackDisclosureNonElectronicDocuments.get(DQ_MULTITRACK_DISCLOSURE_NON_ELECTRONIC_DOCUMENTS_URL, (async (req, res, next: NextFunction) => {
   try {
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const disclosureNonElectronicDocument = directionQuestionnaire.hearing?.disclosureNonElectronicDocument ?
       new DisclosureNonElectronicDocument(directionQuestionnaire.hearing.disclosureNonElectronicDocument) : new DisclosureNonElectronicDocument();
     renderView(new GenericForm(disclosureNonElectronicDocument) , res);
@@ -57,7 +57,7 @@ multiTrackDisclosureNonElectronicDocuments.post(DQ_MULTITRACK_DISCLOSURE_NON_ELE
         generateRedisKey(<AppRequest>req),
         disclosureNonElectronicDocumentForm.model.disclosureNonElectronicDocuments,
         'disclosureNonElectronicDocument',
-        'hearing');
+        'hearing', req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL));
     }
 

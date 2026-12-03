@@ -32,7 +32,7 @@ function renderView(form: GenericForm<DeterminationWithoutHearing>, res: Respons
 determinationWithoutHearingController
   .get(DETERMINATION_WITHOUT_HEARING_URL, (async (req, res, next) => {
     try {
-      const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+      const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
       const determinationWithoutHearing = directionQuestionnaire?.hearing?.determinationWithoutHearing ?
         directionQuestionnaire.hearing.determinationWithoutHearing : new DeterminationWithoutHearing();
 
@@ -55,7 +55,7 @@ determinationWithoutHearingController
         logger.info(`determination without hearing har error - ${determinationWithoutHearing.hasErrors()}`);
         renderView(determinationWithoutHearing, res);
       } else {
-        await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), determinationWithoutHearing.model, dqPropertyName, dqParentName);
+        await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), determinationWithoutHearing.model, dqPropertyName, dqParentName, req as AppRequest);
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_EXPERT_SMALL_CLAIMS_URL));
       }
     } catch (error) {

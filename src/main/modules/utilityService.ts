@@ -45,6 +45,15 @@ const syncCaseReference = (req: Request, claim?: Claim): void => {
   syncCaseReferenceCookie(appRequest);
 };
 
+const journeyCacheWithoutDraftResponse = (claim: Claim, stripResponse: boolean): Claim => {
+  if (!stripResponse) {
+    return claim;
+  }
+  const cached = Object.assign(new Claim(), claim);
+  delete cached.claimantResponse;
+  return cached;
+};
+
 /**
  * Gets the claim from draft store and if not existing, then gets it from ccd.
  * @param claimId
@@ -78,6 +87,23 @@ export const getClaimById = async (claimId: RouteParam, req: Request, useRedisKe
 };
 
 /**
+ * Claimant-response pages use the database draft when one exists.
+ * A read with no draft does not create one, and falls through to the journey cache or CCD.
+ */
+export const getClaimantResponseClaimById = async (claimId: RouteParam, req: Request, useRedisKey = false): Promise<Claim> => {
+  const normalizedClaimId = normalizeRouteParam(claimId);
+  if (await isDraftClaimantResponseDatabaseEnabled() && /^\d+$/.test(normalizedClaimId)) {
+    const draft = await getClaimantResponseDraft(<AppRequest>req, normalizedClaimId);
+    if (draft) {
+      const claim = claimFromDraftResult(draft.rawResponse);
+      syncCaseReference(req, claim);
+      return claim;
+    }
+  }
+  return getClaimById(claimId, req, useRedisKey);
+};
+
+/**
  * Loads claim for dashboard: cache-aware read via getClaimById, then syncs latest civil-service
  * state (request-scoped memoisation avoids duplicate calls when cache was cold). Preserves
  * in-progress claimantResponse and generalApplication from Redis without deleting the draft entry first.
@@ -94,15 +120,23 @@ export const getDashboardClaimById = async (claimId: RouteParam, req: Request, u
   }
 
   latestClaim.generalApplication = cachedClaim.generalApplication ?? latestClaim.generalApplication;
+  let draftResponseApplied = false;
   if (await isDraftClaimantResponseDatabaseEnabled() && /^\d+$/.test(normalizedClaimId)) {
     const draft = await getClaimantResponseDraft(<AppRequest>req, normalizedClaimId);
-    latestClaim.claimantResponse = draft
-      ? claimFromDraftResult(draft.rawResponse).claimantResponse
-      : latestClaim.claimantResponse;
+    if (draft) {
+      latestClaim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
+      draftResponseApplied = true;
+    }
   } else {
     latestClaim.claimantResponse = cachedClaim.claimantResponse ?? latestClaim.claimantResponse;
   }
-  await saveDraftClaim(redisKey, latestClaim, true, userId, TTLCategory.JOURNEY_CACHE);
+  await saveDraftClaim(
+    redisKey,
+    journeyCacheWithoutDraftResponse(latestClaim, draftResponseApplied),
+    true,
+    userId,
+    TTLCategory.JOURNEY_CACHE,
+  );
   syncCaseReference(req, latestClaim);
   return latestClaim;
 };
@@ -116,17 +150,25 @@ export const refreshDraftStoreClaimFrom = async (req: Request, useRedisKey = fal
   if (claim) {
     logger.info(`Refreshing claim from draft store: userId: ${userId} redisKey: ${redisKey} claimId: ${claimId}`);
     claim.generalApplication = oldClaim?.case_data?.generalApplication;
+    let draftResponseApplied = false;
     if (await isDraftClaimantResponseDatabaseEnabled() && /^\d+$/.test(claimId)) {
       const draft = await getClaimantResponseDraft(<AppRequest>req, claimId);
       if (draft) {
         claim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
+        draftResponseApplied = true;
       }
     } else {
       claim.claimantResponse = oldClaim?.case_data?.claimantResponse;
     }
     logger.info(`Setting claimant response: userId: ${userId} redisKey: ${redisKey}`);
     await deleteDraftClaimFromStore(redisKey);
-    await saveDraftClaim(redisKey, claim, true, userId, TTLCategory.JOURNEY_CACHE);
+    await saveDraftClaim(
+      redisKey,
+      journeyCacheWithoutDraftResponse(claim, draftResponseApplied),
+      true,
+      userId,
+      TTLCategory.JOURNEY_CACHE,
+    );
   } else {
     logger.error(`No claim found in draft store for : userId: ${userId} redisKey: ${redisKey} claimId: ${claimId}`);
     throw new Error('Case not found...');

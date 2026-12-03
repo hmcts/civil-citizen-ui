@@ -2,7 +2,7 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import { CCJ_REPAYMENT_PLAN_DEFENDANT_URL } from 'routes/urls';
 import { AppRequest } from 'models/AppRequest';
 import { RepaymentPlanSummary } from 'common/form/models/admission/repaymentPlanSummary';
-import { getClaimById } from 'modules/utilityService';
+import { getClaimantResponseClaimById } from 'modules/utilityService';
 import { PaymentOptionType } from 'common/form/models/admission/paymentOption/paymentOptionType';
 import { t } from 'i18next';
 import {getRepaymentInfo} from 'services/features/claimantResponse/ccj/repaymentPlanSummaryService';
@@ -25,7 +25,7 @@ repaymentPlanSummaryDefendantController.get(CCJ_REPAYMENT_PLAN_DEFENDANT_URL, (a
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = req.params.id;
-    const claim = await getClaimById(claimId, req,true);
+    const claim = await getClaimantResponseClaimById(claimId, req,true);
     const pageTitle = t('PAGES.REPAYMENT_PLAN_SUMMARY.CLAIMANTS_REPAYMENT_PLAN', {lng: lang});
     const paymentInfo = getRepaymentInfo(claim,lang);
     const amount = getAmount(claim);
