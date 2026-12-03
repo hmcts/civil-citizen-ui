@@ -92,7 +92,7 @@ describe('Mediation Unavailability Next Three Months Confirmation Controller', (
     it('should redirect to defendant response task-list when NO option is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.NO}});
 
-      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, true, 'hasAvailabilityMediationFinished');
+      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, true, 'hasAvailabilityMediationFinished', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 
@@ -109,7 +109,7 @@ describe('Mediation Unavailability Next Three Months Confirmation Controller', (
     it('should redirect Mediation Unavailability dates page when Yes is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.YES}});
 
-      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, false, 'hasAvailabilityMediationFinished');
+      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, false, 'hasAvailabilityMediationFinished', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, MEDIATION_UNAVAILABLE_SELECT_DATES_URL));
     });
 

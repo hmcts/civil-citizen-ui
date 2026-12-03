@@ -4,13 +4,29 @@ import {YesNo} from '../../../../../../main/common/form/models/yesNo';
 import {
   getMediation,
   saveMediation,
+  saveMediationCarm,
 } from '../../../../../../main/services/features/response/mediation/mediationService';
 import {Mediation} from '../../../../../../main/common/models/mediation/mediation';
 import {TestMessages} from '../../../../../utils/errorMessageTestConstants';
 import {CaseState} from '../../../../../../main/common/form/models/claimDetails';
 import {ClaimantResponse} from '../../../../../../main/common/models/claimantResponse';
-
+import {AppRequest} from '../../../../../../main/common/models/AppRequest';
+import {Party} from '../../../../../../main/common/models/party';
+import {isDraftClaimantResponseDatabaseEnabled} from '../../../../../../main/app/auth/launchdarkly/launchDarklyClient';
+import {
+  getDraftResponseForCaseFromDb,
+  updateDraftResponseInDb,
+} from '../../../../../../main/modules/draft-store/claimantResponse/claimantResponseDraftStoreDbService';
 jest.mock('../../../../../../main/modules/draft-store/draftStoreService');
+jest.mock('../../../../../../main/app/auth/launchdarkly/launchDarklyClient', () => ({
+  isDraftClaimantResponseDatabaseEnabled: jest.fn(),
+}));
+jest.mock('../../../../../../main/modules/draft-store/claimantResponse/claimantResponseDraftStoreDbService', () => ({
+  getDraftResponseForCaseFromDb: jest.fn(),
+  updateDraftResponseInDb: jest.fn(),
+  createOrLoadDraftResponseInDraftStoreDb: jest.fn(),
+  deleteDraftResponseFromDb: jest.fn(),
+}));
 
 const claimId = '123';
 const mediationPhoneNumber = '6000000';
@@ -159,6 +175,35 @@ describe('Mediation service', () => {
       });
       //Then
       await expect(saveMediation(claimId, {option: YesNo.NO}, 'mediationDisagreement')).rejects.toThrow(TestMessages.REDIS_FAILURE);
+    });
+
+    it('writes claimant mediation onto the database draft when the flag is on', async () => {
+      const claim = new Claim();
+      claim.applicant1 = new Party();
+      claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
+      claim.claimantResponse = new ClaimantResponse();
+      const raw = {
+        draftId: 'draft-1',
+        payload: claim as unknown as Record<string, unknown>,
+        createdAt: '',
+        updatedAt: '',
+        expiresAt: '',
+      };
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getDraftResponseForCaseFromDb as jest.Mock).mockResolvedValue({rawResponse: raw});
+      (updateDraftResponseInDb as jest.Mock).mockResolvedValue({rawResponse: raw});
+      (draftStoreService.getCaseDataFromStore as jest.Mock).mockResolvedValue(claim);
+      (draftStoreService.saveDraftClaim as jest.Mock).mockClear();
+      (updateDraftResponseInDb as jest.Mock).mockClear();
+      const req = {
+        params: {id: '1645882162449409'},
+        session: {user: {id: 'user-1'}},
+      } as unknown as AppRequest;
+
+      await saveMediationCarm('1645882162449409user-1', true, 'hasTelephoneMeditationAccessed', req);
+
+      expect(updateDraftResponseInDb).toHaveBeenCalled();
+      expect(draftStoreService.saveDraftClaim).not.toHaveBeenCalled();
     });
   });
 });

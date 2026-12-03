@@ -33,7 +33,7 @@ const isTelephoneNumberSaved = (telephoneNumber: string, req: Request) => {
 mediationIndividualPhoneController.get(CAN_WE_USE_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation: Mediation = await getMediation(redisKey);
+    const mediation: Mediation = await getMediation(redisKey, <AppRequest>req);
     await renderView(getGenericForm(mediation.canWeUse), res, redisKey);
   } catch (error) {
     next(error);
@@ -54,9 +54,9 @@ mediationIndividualPhoneController.post(CAN_WE_USE_URL,
           mediationIndividualPhoneForm.model.mediationPhoneNumber = undefined;
         }
         if (claim.mediation?.mediationDisagreement) {
-          await saveMediation(redisKey, new GenericYesNo(), 'mediationDisagreement');
+          await saveMediation(redisKey, new GenericYesNo(), 'mediationDisagreement', <AppRequest>req);
         }
-        await saveMediation(redisKey, mediationIndividualPhoneForm.model, 'canWeUse');
+        await saveMediation(redisKey, mediationIndividualPhoneForm.model, 'canWeUse', <AppRequest>req);
         res.redirect(constructResponseUrlWithIdParams(req.params.id, claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL));
       }
     } catch (error) {

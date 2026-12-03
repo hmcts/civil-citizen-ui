@@ -29,7 +29,7 @@ const renderView = (form: GenericForm<AlternativeEmailAddress>, res: Response, r
 alternativeEmailAddressMediationController.get(MEDIATION_ALTERNATIVE_EMAIL_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(redisKey, <AppRequest>req);
     const form = new GenericForm(mediation.alternativeMediationEmail);
     renderView(form, res, req);
   } catch (error) {
@@ -47,7 +47,7 @@ alternativeEmailAddressMediationController.post(MEDIATION_ALTERNATIVE_EMAIL_URL,
     } else {
       const redisKey = generateRedisKey(<AppRequest>req);
       const claimId = req.params.id;
-      await saveMediationCarm(redisKey, form.model, MEDIATION_PROPERTY_NAME);
+      await saveMediationCarm(redisKey, form.model, MEDIATION_PROPERTY_NAME, <AppRequest>req);
       res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_NEXT_3_MONTHS_URL));
     }
   } catch (error) {

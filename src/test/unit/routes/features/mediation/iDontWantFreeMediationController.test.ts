@@ -107,6 +107,7 @@ describe('I dont want free meditation', () => {
           otherReason: 'Other reason',
         }),
         'noMediationReason',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
@@ -123,6 +124,7 @@ describe('I dont want free meditation', () => {
           otherReason: '',
         }),
         'noMediationReason',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });

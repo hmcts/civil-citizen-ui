@@ -136,7 +136,7 @@ describe('Repayment Plan', () => {
     it('should redirect with valid input', async () => {
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960001'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(MediationIndividualPhoneNumber), 'canWeUse');
+      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(MediationIndividualPhoneNumber), 'canWeUse', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 
@@ -151,7 +151,7 @@ describe('Repayment Plan', () => {
 
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960001'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(GenericYesNo), 'mediationDisagreement');
+      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(GenericYesNo), 'mediationDisagreement', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     });
 
@@ -162,6 +162,7 @@ describe('Repayment Plan', () => {
         redisKey,
         expect.objectContaining({option: YesNo.YES, mediationPhoneNumber: undefined}),
         'canWeUse',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
@@ -184,6 +185,7 @@ describe('Repayment Plan', () => {
         redisKey,
         expect.objectContaining({option: YesNo.NO, mediationPhoneNumber: '01632960002'}),
         'canWeUse',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });

@@ -27,7 +27,7 @@ mediationDisagreementController.get(MEDIATION_DISAGREEMENT_URL, (async (req, res
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
     const claim: Claim = await getCaseDataFromStore(redisKey);
-    const mediation = await getMediation(redisKey);
+    const mediation = await getMediation(redisKey, <AppRequest>req);
     const freeMediationForm = new GenericForm(new GenericYesNo(mediation.mediationDisagreement?.option));
     renderView(freeMediationForm, res, claim.ccdState);
   } catch (error) {
@@ -46,9 +46,9 @@ mediationDisagreementController.post(MEDIATION_DISAGREEMENT_URL, (async (req, re
     if (mediationDisagreementForm.hasErrors()) {
       renderView(mediationDisagreementForm, res, claim.ccdState);
     } else {
-      await saveMediation(redisKey, mediationDisagreement, 'mediationDisagreement');
+      await saveMediation(redisKey, mediationDisagreement, 'mediationDisagreement', <AppRequest>req);
       if (claim.mediation?.canWeUse || claim.claimantResponse?.mediation?.canWeUse) {
-        await saveMediation(redisKey, undefined, 'canWeUse');
+        await saveMediation(redisKey, undefined, 'canWeUse', <AppRequest>req);
       }
       if (req.body.option === YesNo.NO) {
         res.redirect(constructResponseUrlWithIdParams(req.params.id, DONT_WANT_FREE_MEDIATION_URL));

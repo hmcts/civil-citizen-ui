@@ -44,13 +44,13 @@ companyTelephoneNumberController.post(CAN_WE_USE_COMPANY_URL, (async (req, res, 
   const form = new GenericForm(companyTelephoneNumber);
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediation(redisKey);
+    const mediation = await getMediation(redisKey, <AppRequest>req);
     await form.validate();
     if (form.hasErrors()) {
       renderForm(form, res, contactPerson);
     } else {
       if (mediation?.mediationDisagreement) {
-        await saveMediation(redisKey, new GenericYesNo(), 'mediationDisagreement');
+        await saveMediation(redisKey, new GenericYesNo(), 'mediationDisagreement', <AppRequest>req);
       }
       await saveCompanyTelephoneNumberData(redisKey, form.model);
       const claim: Claim = await getCaseDataFromStore(redisKey);

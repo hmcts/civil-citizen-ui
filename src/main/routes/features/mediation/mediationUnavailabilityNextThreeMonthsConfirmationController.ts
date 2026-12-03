@@ -35,7 +35,7 @@ const renderView = (form: GenericForm<GenericYesNo>, res: Response, req: Request
 mediationUnavailabilityNextThreeMonthsConfirmationController.get(MEDIATION_NEXT_3_MONTHS_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(redisKey, <AppRequest>req);
     const form = new GenericForm(new GenericYesNo(mediation.hasUnavailabilityNextThreeMonths?.option));
     renderView(form, res, req);
   } catch (error) {
@@ -56,12 +56,12 @@ mediationUnavailabilityNextThreeMonthsConfirmationController.post(MEDIATION_NEXT
       const claim = await getCaseDataFromStore(redisKey);
       const isClaimantResponse = claim.isClaimantIntentionPending();
       const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
-      await saveMediationCarm(redisKey, form.model, 'hasUnavailabilityNextThreeMonths');
+      await saveMediationCarm(redisKey, form.model, 'hasUnavailabilityNextThreeMonths', <AppRequest>req);
       if (optionSelected === YesNo.NO){
-        await saveMediationCarm(redisKey, true, 'hasAvailabilityMediationFinished');
+        await saveMediationCarm(redisKey, true, 'hasAvailabilityMediationFinished', <AppRequest>req);
         res.redirect(constructResponseUrlWithIdParams(claimId, url));
       } else {
-        await saveMediationCarm(redisKey, false, 'hasAvailabilityMediationFinished');
+        await saveMediationCarm(redisKey, false, 'hasAvailabilityMediationFinished', <AppRequest>req);
         res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_UNAVAILABLE_SELECT_DATES_URL));
       }
     }
