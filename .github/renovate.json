@@ -321,6 +321,13 @@
         "@opentelemetry/api"
       ],
       "allowedVersions": "<1.10.0"
+    },
+    {
+      "description": "Held at 7.x (#8635). cross-spawn is forced through resolutions onto every package that uses it (execa, eslint, nyc, ...), and those load it with require(). Version 8 is ESM-only and needs Node >=22.13, so they would likely break.",
+      "matchPackageNames": [
+        "cross-spawn"
+      ],
+      "allowedVersions": "<8.0.0"
     }
   ],
   "rangeStrategy": "pin"
