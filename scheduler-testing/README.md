@@ -2,6 +2,10 @@
 
 This folder lets you test a civil-service scheduler or a date rule on a PR preview. You set exact dates on a case, optionally swap the bank holiday calendar for a fake one, trigger the scheduler by hand, and read what it decided. We built it for DTSCCI-7209, where the JudgementBuffer scheduler entered default judgments a day early because it counted hours, not working days.
 
+## When to use it
+
+Use this to check a scheduler change on a real environment before you sign it off, with evidence. It is not a regression suite. Date rules should be covered by fixed-clock unit and integration tests in civil-service, run against the approved rule for every weekday and bank holiday (PR #8751 is a good example: `SearchDateTimeCalculatorTest` and `JudgementBufferCutoffIT`). A testing-support hook to run a scheduler "as if today is X" has been requested from the developers. When it exists, most of the date-setting here becomes one call.
+
 ## Before you start
 
 - On the VPN, with `kubectl` using the preview cluster. The script uses context `cft-preview-00-aks` and namespace `civil`. Change the context with `KUBE_CONTEXT`.
@@ -34,6 +38,21 @@ The script only works on PR previews. It refuses AAT and prod contexts, and it p
    ```
    scheduler-testing/scheduler.sh calendar reset --pr 1234
    ```
+
+## Switch the calendar through Helm
+
+`calendar use` changes the civil-service deployment by hand. It is quick, but it restarts the pod, the next deploy undoes it, and someone has to remember to reset it. If you can wait for a rebuild, do it through the chart instead, so it is visible in the PR and Jenkins deploys it like any other setting. The preview already runs its own WireMock.
+
+1. Build the mappings: `node scheduler-testing/bank-holidays-stub/build-mappings.js`.
+2. Copy the profile you need from `mappings.json` into `charts/civil-citizen-ui/wiremock/mappings/`, for example as `bank-holidays-example-wed-holiday.json`.
+3. In `charts/civil-citizen-ui/values.preview.template.yaml`, under `civil-service.java.environment`, add:
+   ```
+   BANKHOLIDAYS_API_URL: http://${SERVICE_NAME}-wiremock/example-wed-holiday
+   ```
+4. Push. Jenkins redeploys the preview with the fake calendar. Check with `scheduler.sh calendar show --pr <N>`.
+5. Before the PR is merged, remove both changes and push again. They must never reach master.
+
+Use `calendar use` when you need to switch several times in one session. Use Helm when one fake calendar is enough, or when other people share the preview.
 
 ## Rules we learned the hard way
 
