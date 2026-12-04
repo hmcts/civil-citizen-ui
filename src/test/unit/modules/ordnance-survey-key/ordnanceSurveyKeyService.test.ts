@@ -333,6 +333,7 @@ describe('postcode lookup cache', () => {
   beforeEach(() => {
     jest.spyOn(Logger.getLogger('ordnanceSurveyKeyService'), 'error').mockImplementation();
     jest.spyOn(Logger.getLogger('ordnanceSurveyKeyService'), 'warn').mockImplementation();
+    jest.spyOn(logger, 'info');
     enableCacheConfig();
   });
 
@@ -357,6 +358,8 @@ describe('postcode lookup cache', () => {
     );
     expect(store.get('postcode:SW1A1AA')?.ttl).toBe(cacheTtlSeconds);
     expect(client.get).toHaveBeenCalledWith('postcode:SW1A1AA');
+    expect(logger.info).toHaveBeenCalledTimes(1);
+    expect(logger.info).toHaveBeenCalledWith('Postcode lookup retrieved from cache for postcode:SW1A1AA');
   });
 
   it('caches an empty address list for the shorter TTL', async () => {
@@ -370,6 +373,8 @@ describe('postcode lookup cache', () => {
     expect(second.addresses).toEqual([]);
     expect(axios.get).toHaveBeenCalledTimes(1);
     expect(store.get('postcode:ZZ999ZZ')?.ttl).toBe(300);
+    expect(logger.info).toHaveBeenCalledTimes(1);
+    expect(logger.info).toHaveBeenCalledWith('Postcode lookup retrieved from cache for postcode:ZZ999ZZ');
   });
 
   it('does not cache a failed Ordnance Survey response', async () => {
@@ -383,6 +388,7 @@ describe('postcode lookup cache', () => {
     await expect(lookupByPostcodeAndDataSet('SW1A 1AA')).rejects.toEqual(axiosError);
     expect(client.set).not.toHaveBeenCalled();
     expect(store.size).toBe(0);
+    expect(logger.info).not.toHaveBeenCalled();
   });
 
   it('calls Ordnance Survey when the cache cannot be read', async () => {

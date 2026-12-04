@@ -225,6 +225,7 @@ export async function lookupByPostcodeAndDataSet(postCode: string): Promise<Addr
   if (cacheKey) {
     const cached = await readCachedPostcode(cacheKey);
     if (cached) {
+      logger.info(`Postcode lookup retrieved from cache for ${cacheKey}`);
       return cached;
     }
   }
