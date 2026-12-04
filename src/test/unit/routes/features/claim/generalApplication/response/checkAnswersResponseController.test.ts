@@ -128,7 +128,7 @@ describe('General application - response - check your answers', () => {
       await postHandler(req as never, res as unknown as Response, next);
 
       expect(gaResponse.statementOfTruth).toEqual(expect.objectContaining({signed: true, name: 'Mr Applicant'}));
-      expect(mockSaveDraft).toHaveBeenCalledWith('ga-12345', gaResponse);
+      expect(mockSaveDraft).toHaveBeenCalledWith(req, 'ga-12345', gaResponse);
       expect(mockSubmit).toHaveBeenCalled();
       expect(res.redirect).toHaveBeenCalledWith(
         constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONSE_CONFIRMATION_URL),

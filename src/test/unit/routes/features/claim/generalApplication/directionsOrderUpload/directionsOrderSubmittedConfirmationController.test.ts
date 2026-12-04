@@ -46,7 +46,7 @@ describe('General Application - directions order submitted confirmation', () => 
     await getHandler(req as never, res as unknown as Response, next);
 
     expect(mockGetClaimById).toHaveBeenCalledWith(claimId, expect.anything(), true);
-    expect(deleteGADocumentsFromDraftStore).toHaveBeenCalledWith('ga-redis-key');
+    expect(deleteGADocumentsFromDraftStore).toHaveBeenCalledWith(req, 'ga-redis-key');
     expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
       confirmationTitle: 'PAGES.GENERAL_APPLICATION.UPLOAD_DIRECTIONS_ORDER_DOCUMENTS.CONFIRMATION_PAGE_TITLE',
     }));

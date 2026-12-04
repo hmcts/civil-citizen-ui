@@ -14,7 +14,7 @@ import {
 } from 'services/features/generalApplication/response/generalApplicationResponseStoreService';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
 import { getCancelUrl } from 'services/features/generalApplication/generalApplicationService';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const respondentHearingPreferenceController = Router();
@@ -23,12 +23,12 @@ respondentHearingPreferenceController.get(GA_RESPONDENT_HEARING_PREFERENCE_URL, 
   try {
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(<AppRequest>req));
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
     const applicationType: string = getRespondToApplicationCaption(gaResponse.generalApplicationType, lang);
     const continueLinkUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONSE_HEARING_ARRANGEMENT_URL);
     const backLinkUrl = BACK_URL;
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const cancelUrl = await getCancelUrl(claimId, claim);
 
     res.render(viewPath, {applicationType, backLinkUrl, continueLinkUrl, cancelUrl});

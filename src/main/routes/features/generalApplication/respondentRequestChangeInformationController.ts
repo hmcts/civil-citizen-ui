@@ -7,7 +7,7 @@ import {
   GA_RESPONSE_VIEW_APPLICATION_URL,
 } from 'routes/urls';
 import {AppRequest} from 'common/models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {getRouteParam} from 'common/utils/routeParamUtils';
@@ -21,7 +21,7 @@ respondentRequestChangeInformationController.get(GA_RESPONDENT_INFORMATION_URL, 
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const cancelUrl = await getCancelUrl(claimId, claim);
     const contentList = getUploadFormContent(lng, claimId, appId);
     res.render(viewPath, {

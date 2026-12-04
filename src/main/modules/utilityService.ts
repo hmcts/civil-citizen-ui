@@ -58,9 +58,11 @@ export const getClaimById = async (claimId: RouteParam, req: Request, useRedisKe
   let claim: Claim = await getCaseDataFromStore(redisKey, true);
 
   if (claim.isEmpty() && redisKey !== userId) {
+    const inProgressApplication = claim.generalApplication;
     logger.info(`Claim not found in draft store, fetching from civil service: claimId: ${normalizedClaimId}`);
     claim = await civilServiceClient.retrieveClaimDetails(normalizedClaimId, <AppRequest>req);
     if (claim) {
+      claim.generalApplication = claim.generalApplication ?? inProgressApplication;
       logger.info(`Claim found in civil service, saving to draft store: claimId: ${normalizedClaimId}`);
       await saveDraftClaim(redisKey, claim, true, userId, TTLCategory.JOURNEY_CACHE);
     } else {

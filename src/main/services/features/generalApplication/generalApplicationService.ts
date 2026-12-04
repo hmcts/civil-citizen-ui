@@ -2,9 +2,14 @@ import {
   deleteFieldDraftClaimFromStore,
   findClaimIdsbyUserId,
   getCaseDataFromStore,
-  saveDraftClaim,
 } from 'modules/draft-store/draftStoreService';
+import {
+  getClaimForGeneralApplication,
+  getStoredGeneralApplicationClaim,
+  saveGeneralApplicationClaim,
+} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {toGeneralApplication} from 'common/models/generalApplication/GeneralApplication';
+import {deleteDurableApplicationDraftsForUser} from 'modules/draft-store/generalApplication/generalApplicationDraftSync';
 import {
   assertValidApplicationTypes,
   ApplicationType,
@@ -61,7 +66,6 @@ import {
 } from 'services/features/generalApplication/applicationFee/generalApplicationFeePaymentService';
 import {ApplyHelpFeesReferenceForm} from 'form/models/caseProgression/hearingFee/applyHelpFeesReferenceForm';
 import {toCCDYesNo} from 'services/translation/response/convertToCCDYesNo';
-import {getClaimById} from 'modules/utilityService';
 import {getDraftGAHWFDetails, saveDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
 import {
   hideGAAppAsRespondentForClaimant,
@@ -100,19 +104,19 @@ export const addChangeScreenToUrlIfPresent = (url: string, req: AppRequest | Req
     ? `${url}${url.includes('?') ? '&' : '?'}${CHANGE_SCREEN_QUERY_PARAM}=true`
     : url;
 
-export const startApplicationTypeChangeFromCya = async (claimId: string, claim: Claim, index?: number): Promise<void> => {
+export const startApplicationTypeChangeFromCya = async (req: AppRequest, claimId: string, claim: Claim, index?: number): Promise<void> => {
   try {
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.applicationTypeChangeInProgress = true;
     claim.generalApplication.applicationTypeChangeIndex = index;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveApplicationType = async (
+export const saveApplicationType = async (req: AppRequest, 
   claimId: string,
   claim: Claim,
   applicationType: ApplicationType,
@@ -131,52 +135,52 @@ export const saveApplicationType = async (
     }
     delete claim.generalApplication.applicationTypeChangeInProgress;
     delete claim.generalApplication.applicationTypeChangeIndex;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const removeAllOtherApplications = async (claimId: string, claim: Claim): Promise<void> => {
+export const removeAllOtherApplications = async (req: AppRequest, claimId: string, claim: Claim): Promise<void> => {
   try {
     claim.generalApplication.applicationTypes = [claim.generalApplication.applicationTypes[0]];
     claim.generalApplication.orderJudges = [claim.generalApplication.orderJudges[0]];
     claim.generalApplication.requestingReasons = [claim.generalApplication.requestingReasons[0]];
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveInformOtherParties = async (redisKey: string, informOtherParties: InformOtherParties): Promise<void> => {
+export const saveInformOtherParties = async (req: AppRequest, redisKey: string, informOtherParties: InformOtherParties): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await getStoredGeneralApplicationClaim(req, redisKey);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.informOtherParties = informOtherParties;
-    await saveDraftClaim(redisKey, claim);
+    await saveGeneralApplicationClaim(req, redisKey, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveRespondentAgreement = async (redisKey: string, respondentAgreement: RespondentAgreement): Promise<void> => {
+export const saveRespondentAgreement = async (req: AppRequest, redisKey: string, respondentAgreement: RespondentAgreement): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.respondentAgreement = respondentAgreement;
 
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveAcceptDefendantOffer = async (redisKey: string, acceptDefendantOffer: AcceptDefendantOffer): Promise<void> => {
+export const saveAcceptDefendantOffer = async (req: AppRequest, redisKey: string, acceptDefendantOffer: AcceptDefendantOffer): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     if (acceptDefendantOffer.option === YesNo.YES) {
       delete acceptDefendantOffer.type;
       delete acceptDefendantOffer.amountPerMonth;
@@ -197,72 +201,72 @@ export const saveAcceptDefendantOffer = async (redisKey: string, acceptDefendant
       }
     }
     gaResponse.acceptDefendantOffer = Object.assign(new AcceptDefendantOffer(), acceptDefendantOffer);
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveOrderJudge = async (claimId: string, orderJudge: OrderJudge, index: number): Promise<void> => {
+export const saveOrderJudge = async (req: AppRequest, claimId: string, orderJudge: OrderJudge, index: number): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     const orderJudges = claim.generalApplication?.orderJudges || [];
     updateByIndexOrAppend(orderJudges, orderJudge, index);
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveHearingSupport = async (claimId: string, hearingSupport: HearingSupport): Promise<void> => {
+export const saveHearingSupport = async (req: AppRequest, claimId: string, hearingSupport: HearingSupport): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hearingSupport = hearingSupport;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveAgreementFromOtherParty = async (claimId: string, claim: Claim, agreementFromOtherParty: YesNo): Promise<void> => {
+export const saveAgreementFromOtherParty = async (req: AppRequest, claimId: string, claim: Claim, agreementFromOtherParty: YesNo): Promise<void> => {
   try {
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.agreementFromOtherParty = agreementFromOtherParty;
     if (agreementFromOtherParty === YesNo.YES && claim.generalApplication.informOtherParties?.option) {
       claim.generalApplication.informOtherParties = undefined;
     }
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveApplicationCosts = async (claimId: string, applicationCosts: YesNo): Promise<void> => {
+export const saveApplicationCosts = async (req: AppRequest, claimId: string, applicationCosts: YesNo): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.applicationCosts = applicationCosts;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveIfPartyWantsToUploadDoc = async (redisKey: string, wantToSaveDoc: YesNo): Promise<void> => {
+export const saveIfPartyWantsToUploadDoc = async (req: AppRequest, redisKey: string, wantToSaveDoc: YesNo): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(redisKey, true);
+    const claim = await getStoredGeneralApplicationClaim(req, redisKey);
     if (!claim.generalApplication) {
       throw new Error('General application draft not found');
     }
     claim.generalApplication.wantToUploadDocuments = wantToSaveDoc;
-    await saveDraftClaim(redisKey, claim);
+    await saveGeneralApplicationClaim(req, redisKey, claim);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -297,73 +301,73 @@ export function validateNoConsentOption(req: AppRequest, errors: ValidationError
   }
 }
 
-export const saveUnavailableDates = async (claimId: string, claim: Claim, unavailableDates: UnavailableDatesGaHearing): Promise<void> => {
+export const saveUnavailableDates = async (req: AppRequest, claimId: string, claim: Claim, unavailableDates: UnavailableDatesGaHearing): Promise<void> => {
   try {
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     while (unavailableDates?.items?.length > 0 && !unavailableDates.items[unavailableDates.items.length - 1].type) {
       unavailableDates?.items.pop();
     }
     claim.generalApplication.unavailableDatesHearing = unavailableDates;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveRequestingReason = async (claimId: string, requestingReason: RequestingReason, index?: number): Promise<void> => {
+export const saveRequestingReason = async (req: AppRequest, claimId: string, requestingReason: RequestingReason, index?: number): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     updateByIndexOrAppend(claim.generalApplication?.requestingReasons, requestingReason, index);
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveN245Form = async (redisKey: string, claim: Claim, fileDetails: UploadGAFiles): Promise<void> => {
+export const saveN245Form = async (req: AppRequest, redisKey: string, claim: Claim, fileDetails: UploadGAFiles): Promise<void> => {
   try {
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.uploadN245Form = fileDetails;
-    await saveDraftClaim(redisKey, claim);
+    await saveGeneralApplicationClaim(req, redisKey, claim);
   }catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveHearingArrangement = async (claimId: string, hearingArrangement: HearingArrangement): Promise<void> => {
+export const saveHearingArrangement = async (req: AppRequest, claimId: string, hearingArrangement: HearingArrangement): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hearingArrangement = hearingArrangement;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveHearingContactDetails = async (claimId: string, hearingContactDetails: HearingContactDetails): Promise<void> => {
+export const saveHearingContactDetails = async (req: AppRequest, claimId: string, hearingContactDetails: HearingContactDetails): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hearingContactDetails = hearingContactDetails;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveStatementOfTruth = async (claimId: string, statementOfTruth: StatementOfTruthForm): Promise<void> => {
+export const saveStatementOfTruth = async (req: AppRequest, claimId: string, statementOfTruth: StatementOfTruthForm): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.statementOfTruth = statementOfTruth;
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -492,11 +496,11 @@ export const additionalApplicationErrorMessages: Partial<{ [key in ApplicationTy
   [ApplicationTypeOption.VARY_PAYMENT_TERMS_OF_JUDGMENT]: 'ERRORS.GENERAL_APPLICATION.ADDITIONAL_APPLICATION_ASK_VARY_JUDGMENT',
 };
 
-export const saveHelpWithFeesDetails = async (gaRedisKey: string, value: any, hwfPropertyName: keyof GaHelpWithFees): Promise<void> => {
+export const saveHelpWithFeesDetails = async (req: AppRequest, gaRedisKey: string, value: any, hwfPropertyName: keyof GaHelpWithFees): Promise<void> => {
   try {
-    const gaHwFDetails = await getDraftGAHWFDetails(gaRedisKey);
+    const gaHwFDetails = await getDraftGAHWFDetails(req, gaRedisKey);
     gaHwFDetails[hwfPropertyName] = value;
-    await saveDraftGAHWFDetails(gaRedisKey, gaHwFDetails);
+    await saveDraftGAHWFDetails(req, gaRedisKey, gaHwFDetails);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -585,35 +589,35 @@ export const getApplicationFromGAService = async (req: AppRequest, applicationId
   return await generalApplicationClient.getApplication(req, applicationId);
 };
 
-export const saveRespondentWantToUploadDoc = async (redisKey: string, wantToUploadDocuments: YesNo): Promise<void> => {
+export const saveRespondentWantToUploadDoc = async (req: AppRequest, redisKey: string, wantToUploadDocuments: YesNo): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.wantToUploadDocuments = wantToUploadDocuments;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveAdditionalText = async (redisKey: string, additionalText: string, wantToUploadAddlDocuments: YesNo): Promise<void> => {
+export const saveAdditionalText = async (req: AppRequest, redisKey: string, additionalText: string, wantToUploadAddlDocuments: YesNo): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.wantToUploadAddlDocuments = wantToUploadAddlDocuments;
     gaResponse.additionalText = additionalText;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-export const saveWrittenRepText = async (redisKey: string, writtenRepText: string, wantToUploadAddlDocuments: YesNo): Promise<void> => {
+export const saveWrittenRepText = async (req: AppRequest, redisKey: string, writtenRepText: string, wantToUploadAddlDocuments: YesNo): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     gaResponse.wantToUploadAddlDocuments = wantToUploadAddlDocuments;
     gaResponse.writtenRepText = writtenRepText;
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -623,7 +627,7 @@ export const saveWrittenRepText = async (redisKey: string, writtenRepText: strin
 export const getClaimDetailsById = async (req: AppRequest): Promise<Claim> => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const gaApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication = gaApplication;
     return claim;
@@ -671,13 +675,16 @@ export const hasRespondentResponded = (application: ApplicationResponse) : boole
   return (responses?.length > 0) && !!responses[0].value;
 };
 
-export const deleteGAFromClaimsByUserId = async (userId: string) : Promise<void> => {
+export const deleteGAFromClaimsByUserId = async (userId: string, req?: AppRequest) : Promise<void> => {
   if (!userId) return;
   const claimsIds = await findClaimIdsbyUserId(userId);
   claimsIds?.forEach(async (claimId: string) => {
     const claim = await getCaseDataFromStore(claimId);
     await deleteFieldDraftClaimFromStore(claimId, claim, 'generalApplication', userId);
   });
+  if (req) {
+    await deleteDurableApplicationDraftsForUser(req);
+  }
 };
 
 export const getViewApplicationUrl = (claimId: string, claim: Claim, application: ApplicationResponse, index: number ) : string => {
@@ -685,12 +692,12 @@ export const getViewApplicationUrl = (claimId: string, claim: Claim, application
   return `${constructResponseUrlWithIdAndAppIdParams(claimId, application.id, viewApplicationUrl)}?index=${index + 1}`;
 };
 
-export const saveApplicationTypesToGaResponse = async (isAllowedToRespond: boolean, gaRedisKey: string, applicationTypes: ApplicationTypeOption[], generalAppUrgencyRequirement: GeneralAppUrgencyRequirement): Promise<void> => {
+export const saveApplicationTypesToGaResponse = async (req: AppRequest, isAllowedToRespond: boolean, gaRedisKey: string, applicationTypes: ApplicationTypeOption[], generalAppUrgencyRequirement: GeneralAppUrgencyRequirement): Promise<void> => {
   if (isAllowedToRespond) {
-    const gaResponse = await getDraftGARespondentResponse(gaRedisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, gaRedisKey);
     gaResponse.generalAppUrgencyRequirement = generalAppUrgencyRequirement;
     gaResponse.generalApplicationType = applicationTypes;
-    await saveDraftGARespondentResponse(gaRedisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, gaRedisKey, gaResponse);
   }
 };
 
@@ -771,15 +778,15 @@ const resetClaimDataForChangedApplicationType = (claim: Claim, index?: number): 
   }
 };
 
-export const saveUnavailabilityDatesConfirmation = async (claimId: string, hasUnavailableDatesHearing: YesNo): Promise<void> => {
+export const saveUnavailabilityDatesConfirmation = async (req: AppRequest, claimId: string, hasUnavailableDatesHearing: YesNo): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await getStoredGeneralApplicationClaim(req, claimId);
     claim.generalApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication.hasUnavailableDatesHearing = hasUnavailableDatesHearing;
     if (hasUnavailableDatesHearing === YesNo.NO) {
       delete claim.generalApplication.unavailableDatesHearing;
     }
-    await saveDraftClaim(claimId, claim);
+    await saveGeneralApplicationClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;

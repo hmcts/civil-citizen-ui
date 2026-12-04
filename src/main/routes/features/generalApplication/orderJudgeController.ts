@@ -19,7 +19,7 @@ import {
   saveOrderJudge,
 } from 'services/features/generalApplication/generalApplicationService';
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { OrderJudge } from 'common/models/generalApplication/orderJudge';
 import { buildPageContent } from 'services/features/generalApplication/orderJudgePageBuilder';
 import { GeneralApplication } from 'common/models/generalApplication/GeneralApplication';
@@ -34,7 +34,7 @@ orderJudgeController.get(ORDER_JUDGE_URL, (async (req: AppRequest, res: Response
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const cancelUrl = await getCancelUrl(claimId, claim);
     const { applicationTypes, orderJudges } = claim.generalApplication || new GeneralApplication();
     const applicationTypeIndex = queryParamNumber(req, 'index');
@@ -61,7 +61,7 @@ orderJudgeController.post(ORDER_JUDGE_URL, (async (req: AppRequest, res: Respons
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const cancelUrl = await getCancelUrl(claimId, claim);
     const redisKey = generateRedisKey(<AppRequest>req);
     const orderJudge = Object.assign(new OrderJudge(), req.body);
@@ -83,7 +83,7 @@ orderJudgeController.post(ORDER_JUDGE_URL, (async (req: AppRequest, res: Respons
         hintText,
       });
     } else {
-      await saveOrderJudge(redisKey, orderJudge, index);
+      await saveOrderJudge(<AppRequest>req, redisKey, orderJudge, index);
       const redirectUrl = constructResponseUrlWithIdParams(claimId, GA_REQUESTING_REASON_URL)
         + (index >= 0 ? `?index=${index}` : '');
       res.redirect(addChangeScreenToUrlIfPresent(redirectUrl, req));

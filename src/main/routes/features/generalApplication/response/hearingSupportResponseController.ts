@@ -8,7 +8,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {HearingSupport} from 'models/generalApplication/hearingSupport';
 import {Claim} from 'models/claim';
 import {
@@ -42,8 +42,8 @@ async function renderView(gaResponse: GaResponse, claim: Claim, form: GenericFor
 hearingSupportResponseController.get(GA_RESPONSE_HEARING_SUPPORT_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const hearingSupport = gaResponse?.hearingSupport || new HearingSupport([]);
     const form = new GenericForm(hearingSupport);
     await renderView(gaResponse, claim, form, req, res);
@@ -55,17 +55,17 @@ hearingSupportResponseController.get(GA_RESPONSE_HEARING_SUPPORT_URL, (async (re
 hearingSupportResponseController.post(GA_RESPONSE_HEARING_SUPPORT_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const hearingSupport: HearingSupport = new HearingSupport(HearingSupport.convertToArray(req.body.requiredSupport),
       req.body.signLanguageContent, req.body.languageContent, req.body.otherContent);
 
     const form = new GenericForm(hearingSupport);
     await form.validate();
     if (form.hasErrors()) {
-      const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+      const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
       await renderView(gaResponse, claim, form, req, res);
     } else {
-      await saveRespondentHearingSupport(generateRedisKeyForGA(req), hearingSupport);
+      await saveRespondentHearingSupport(<AppRequest>req, generateRedisKeyForGA(req), hearingSupport);
       const appId = getRouteParam(req, 'appId');
       res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONSE_CHECK_ANSWERS_URL));
     }

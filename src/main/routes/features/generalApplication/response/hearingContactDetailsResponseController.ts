@@ -8,7 +8,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {Claim} from 'models/claim';
 import {HearingContactDetails} from 'models/generalApplication/hearingContactDetails';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
@@ -37,8 +37,8 @@ async function renderView(claim: Claim, form: GenericForm<HearingContactDetails>
 hearingContactDetailsResponseController.get(GA_RESPONSE_HEARING_CONTACT_DETAILS_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const hearingContactDetails = gaResponse?.hearingContactDetails || new HearingContactDetails();
     const form = new GenericForm(hearingContactDetails);
     await renderView(claim, form, gaResponse, req, res);
@@ -50,15 +50,15 @@ hearingContactDetailsResponseController.get(GA_RESPONSE_HEARING_CONTACT_DETAILS_
 hearingContactDetailsResponseController.post(GA_RESPONSE_HEARING_CONTACT_DETAILS_URL, (async (req: AppRequest | Request, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const hearingContactDetails: HearingContactDetails = new HearingContactDetails(req.body.telephoneNumber, req.body.emailAddress);
     const form = new GenericForm(hearingContactDetails);
     await form.validate();
     if (form.hasErrors()) {
-      const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(<AppRequest>req));
+      const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
       await renderView(claim, form, gaResponse, req, res);
     } else {
-      await saveRespondentHearingContactDetails(generateRedisKeyForGA(<AppRequest>req), hearingContactDetails);
+      await saveRespondentHearingContactDetails(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req), hearingContactDetails);
       const appId = getRouteParam(req, 'appId');
       res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UNAVAILABILITY_RESPONSE_CONFIRMATION_URL));
     }

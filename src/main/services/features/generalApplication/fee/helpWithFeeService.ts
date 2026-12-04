@@ -10,7 +10,12 @@ import {GenericYesNo} from 'form/models/genericYesNo';
 import {Claim} from 'models/claim';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import config from 'config';
-import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {
+  getClaimForGeneralApplication,
+  saveGeneralApplicationCaseCache,
+  saveGeneralApplicationClaim,
+} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getGaFeePaymentRedirectInformation, getGaFeePaymentStatus,
 } from 'services/features/generalApplication/applicationFee/generalApplicationFeePaymentService';
@@ -20,7 +25,6 @@ import {
 } from 'services/features/generalApplication/generalApplicationService';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {getDraftGAHWFDetails, saveDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
-import {getClaimById} from 'modules/utilityService';
 import {toGeneralApplication} from 'models/generalApplication/GeneralApplication';
 import {convertToPoundsFilter} from 'common/utils/currencyFormat';
 import {saveUserId} from 'modules/draft-store/paymentSessionStoreService';
@@ -38,7 +42,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
   try {
     let redirectUrl;
     let generalApplicationId: string;
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const claim: Claim = await getClaimForGeneralApplication(claimId, req, true);
     if (req.query?.id) {
       const ccdClaim: Claim = await civilServiceClient.retrieveClaimDetails(claimId, <AppRequest>req);
       const ccdGeneralApplications = ccdClaim.generalApplications;
@@ -46,7 +50,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
       generalApplicationId = ga?.value?.caseLink?.CaseReference;
       if (!generalApplicationId) {
         claim.paymentSyncError = true;
-        await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
+        await saveGeneralApplicationCaseCache(req, generateRedisKey(req), claim, true, req.session.user?.id);
         return req.originalUrl;
       }
     } else {
@@ -61,7 +65,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
         claim.generalApplication = toGeneralApplication(claim.generalApplication);
         claim.generalApplication.applicationFeePaymentDetails = paymentRedirectInformation;
       }
-      await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
+      await saveGeneralApplicationClaim(req, generateRedisKey(req), claim, true, req.session.user?.id);
       await saveUserId(claimId, FeeType.GENERALAPPLICATION, req.session.user.id);
       try {
         const paymentReference = claim.generalApplication.applicationFeePaymentDetails?.paymentReference;
@@ -80,7 +84,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
               redirectUrl = req.originalUrl;
             } else {
               claim.generalApplication.applicationFeePaymentDetails = paymentRedirectInformation;
-              await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
+              await saveGeneralApplicationClaim(req, generateRedisKey(req), claim, true, req.session.user?.id);
               redirectUrl = paymentRedirectInformation?.nextUrl;
             }
           } else {
@@ -92,7 +96,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
         redirectUrl = paymentRedirectInformation?.nextUrl;
       }
     } else {
-      const gaHwFDetails = await getDraftGAHWFDetails(generalApplicationId + req.session.user?.id);
+      const gaHwFDetails = await getDraftGAHWFDetails(req, generalApplicationId + req.session.user?.id);
       if (req.query.appFee) {
         gaHwFDetails.applicationFee = <string>req.query.appFee;
       }
@@ -103,7 +107,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
         const additionalFeePounds = convertToPoundsFilter(applicationResponse?.case_data?.generalAppPBADetails?.fee?.calculatedAmountInPence);
         gaHwFDetails.additionalFee = additionalFeePounds.toString();
       }
-      await saveDraftGAHWFDetails(generalApplicationId + req.session.user?.id, gaHwFDetails);
+      await saveDraftGAHWFDetails(req, generalApplicationId + req.session.user?.id, gaHwFDetails);
       redirectUrl =  constructResponseUrlWithIdAndAppIdParams(claimId, generalApplicationId, GA_APPLY_HELP_WITH_FEES + '?additionalFeeTypeFlag='+ isAdditionalFee);
     }
     return redirectUrl;
@@ -111,7 +115,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
   catch (error) {
     logger.error(error);
     const reqClaimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(reqClaimId, req, true);
+    const claim = await getClaimForGeneralApplication(reqClaimId, req, true);
     let generalApplicationId: string;
     if (req.query?.id) {
       const ccdClaim: Claim = await civilServiceClient.retrieveClaimDetails(claimId, <AppRequest>req);
@@ -122,7 +126,7 @@ export const getRedirectUrl = async (claimId: string, applyHelpWithFees: Generic
       generalApplicationId = getRouteParam(req, 'appId');
     }
     claim.paymentSyncError = true;
-    await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
+    await saveGeneralApplicationCaseCache(req, generateRedisKey(req), claim, true, req.session.user?.id);
     return constructResponseUrlWithIdAndAppIdParams(claimId, generalApplicationId, GA_APPLY_HELP_WITH_FEE_SELECTION);
   }
 };

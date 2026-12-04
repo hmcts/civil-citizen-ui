@@ -1,7 +1,10 @@
-import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {
+  getClaimForGeneralApplication,
+  saveGeneralApplicationClaim,
+} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {CertificateOfSatisfactionOrCancellation} from 'models/generalApplication/CertificateOfSatisfactionOrCancellation';
 import {Request} from 'express';
-import {getClaimById} from 'modules/utilityService';
 import {AppRequest} from 'models/AppRequest';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';
 import {Claim} from 'models/claim';
@@ -11,7 +14,7 @@ const logger = Logger.getLogger('certificateOfSatisfactionOrCancellationService'
 export const getCertificateOfSatisfactionOrCancellation = async (req: Request): Promise<CertificateOfSatisfactionOrCancellation> => {
   try {
     const claimId = req.params.id;
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req as AppRequest, true);
     if (!claim.generalApplication?.certificateOfSatisfactionOrCancellation) return new CertificateOfSatisfactionOrCancellation();
     return claim.generalApplication.certificateOfSatisfactionOrCancellation;
   } catch (error) {
@@ -24,7 +27,7 @@ export const saveCertificateOfSatisfactionOrCancellation = async (req: Request, 
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req as AppRequest, true);
     if (!claim.generalApplication) {
       claim.generalApplication = new GeneralApplication();
     }
@@ -34,7 +37,7 @@ export const saveCertificateOfSatisfactionOrCancellation = async (req: Request, 
     const resetClaim = resetPaymentEvidenceData(claim, propertyName);
     resetClaim.generalApplication.certificateOfSatisfactionOrCancellation[propertyName] = value;
 
-    await saveDraftClaim(redisKey, resetClaim);
+    await saveGeneralApplicationClaim(req as AppRequest, redisKey, resetClaim);
   } catch (error) {
     logger.error(error);
     throw error;

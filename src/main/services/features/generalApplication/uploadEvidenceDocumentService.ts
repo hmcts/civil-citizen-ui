@@ -1,5 +1,9 @@
 import {SummarySection} from 'models/summaryList/summarySections';
-import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {
+  getStoredGeneralApplicationClaim,
+  saveGeneralApplicationClaim,
+} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {UploadGAFiles} from 'models/generalApplication/uploadGAFiles';
 import {summaryRow} from 'models/summaryList/summaryList';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
@@ -16,8 +20,8 @@ import {DeleteFileTarget, deleteRemovedGADocuments, isDeleteFileTargetFor, withD
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('claimantResponseService');
 
-export const getSummaryList = async (formattedSummary: SummarySection, redisKey: string, claimId: string): Promise<void> => {
-  const claim = await getCaseDataFromStore(redisKey);
+export const getSummaryList = async (req: AppRequest, formattedSummary: SummarySection, redisKey: string, claimId: string): Promise<void> => {
+  const claim = await getStoredGeneralApplicationClaim(req, redisKey);
   const isConfirmPaidCCJAppType = isConfirmYouPaidCCJAppType(claim);
   const currentPage = isConfirmPaidCCJAppType ? GA_UPLOAD_DOCUMENTS_COSC_URL : GA_UPLOAD_DOCUMENTS_URL;
   let index = 0;
@@ -27,11 +31,11 @@ export const getSummaryList = async (formattedSummary: SummarySection, redisKey:
   });
 };
 
-export const saveDocumentsToUploaded = async (redisKey: string, uploadDocument: UploadGAFiles): Promise<void> => {
+export const saveDocumentsToUploaded = async (req: AppRequest, redisKey: string, uploadDocument: UploadGAFiles): Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(redisKey, true);
+    const claim = await getStoredGeneralApplicationClaim(req, redisKey);
     claim?.generalApplication?.uploadEvidenceForApplication.push(uploadDocument);
-    await saveDraftClaim(redisKey, claim);
+    await saveGeneralApplicationClaim(req, redisKey, claim);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -40,13 +44,13 @@ export const saveDocumentsToUploaded = async (redisKey: string, uploadDocument: 
 
 export const removeSelectedDocument = async (req: AppRequest, redisKey: string, target: DeleteFileTarget) : Promise<void> => {
   try {
-    const claim = await getCaseDataFromStore(redisKey, true);
+    const claim = await getStoredGeneralApplicationClaim(req, redisKey);
     const uploadedDocuments = claim?.generalApplication?.uploadEvidenceForApplication;
     if (!isDeleteFileTargetFor(uploadedDocuments?.[target.index], target)) {
       return;
     }
     const removedDocuments = uploadedDocuments.splice(target.index, 1);
-    await saveDraftClaim(redisKey, claim);
+    await saveGeneralApplicationClaim(req, redisKey, claim);
     await deleteRemovedGADocuments(req, removedDocuments, uploadedDocuments, 'uploadEvidenceDocumentService');
   } catch(error) {
     logger.error(error);
@@ -54,12 +58,12 @@ export const removeSelectedDocument = async (req: AppRequest, redisKey: string, 
   }
 };
 
-export const removeAllUploadedDocuments = async (redisKey: string, claim: Claim) : Promise<void> => {
+export const removeAllUploadedDocuments = async (req: AppRequest, redisKey: string, claim: Claim) : Promise<void> => {
   try {
     if(claim?.generalApplication?.uploadEvidenceForApplication) {
       claim.generalApplication.uploadEvidenceForApplication = [];
     }
-    await saveDraftClaim(redisKey, claim);
+    await saveGeneralApplicationClaim(req, redisKey, claim);
   } catch(error) {
     logger.error(error);
     throw error;
@@ -69,8 +73,8 @@ export const removeAllUploadedDocuments = async (redisKey: string, claim: Claim)
 export const uploadSelectedFile = async (req: AppRequest, summarySection: SummarySection, claimId: string): Promise<void> => {
   try {
     const redisKey = generateRedisKey(req);
-    const errors = await uploadEachSelectedFile(req, () => new UploadGAFiles(), (uploadDocument) => saveDocumentsToUploaded(redisKey, uploadDocument));
-    await getSummaryList(summarySection, redisKey, claimId);
+    const errors = await uploadEachSelectedFile(req, () => new UploadGAFiles(), (uploadDocument) => saveDocumentsToUploaded(req, redisKey, uploadDocument));
+    await getSummaryList(req, summarySection, redisKey, claimId);
     saveUploadErrorsToSession(req, errors, FILE_UPLOAD_SOURCE.GA_UPLOAD_EVIDENCE);
   } catch(error) {
     logger.error(error);

@@ -9,7 +9,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications, saveStatementOfTruth} from 'services/features/generalApplication/generalApplicationService';
 import {deleteDraftClaimFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {Claim} from 'models/claim';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {getSummaryCardSections, getSummarySections} from 'services/features/generalApplication/checkAnswers/checkAnswersService';
@@ -42,7 +42,7 @@ async function renderView(claimId: string, claim: Claim, form: GenericForm<State
 gaCheckAnswersController.get(GA_CHECK_ANSWERS_URL, checkYourAnswersGAGuard, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const statementOfTruthForm = claim.generalApplication?.statementOfTruth || new StatementOfTruthForm();
     const form = new GenericForm(statementOfTruthForm);
     await renderView(claimId, claim, form, req, res);
@@ -54,7 +54,7 @@ gaCheckAnswersController.get(GA_CHECK_ANSWERS_URL, checkYourAnswersGAGuard, (asy
 gaCheckAnswersController.post(GA_CHECK_ANSWERS_URL, checkYourAnswersGAGuard, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(<AppRequest>req);
     let statementOfTruth: StatementOfTruthForm | QualifiedStatementOfTruth;
     if ((claim.isClaimant() && claim.isClaimantBusiness()) || (claim.isDefendant() && claim.isBusiness())) {
@@ -69,14 +69,14 @@ gaCheckAnswersController.post(GA_CHECK_ANSWERS_URL, checkYourAnswersGAGuard, (as
     if (form.hasErrors()) {
       await renderView(claimId, claim, form, req, res);
       return;
-    } else {
-      await saveStatementOfTruth(redisKey, statementOfTruth);
-      const claimResponse = await submitApplication(req);
-      const genApps = claimResponse.generalApplications;
-      const genAppId = genApps ? genApps[genApps.length - 1].id : undefined;
-      await deleteDraftClaimFromStore(redisKey);
-      res.redirect(getRedirectUrl(claimId, claim, applicationFee,genAppId));
     }
+
+    await saveStatementOfTruth(<AppRequest>req, redisKey, statementOfTruth);
+    const claimResponse = await submitApplication(req);
+    const genApps = claimResponse.generalApplications;
+    const genAppId = genApps ? genApps[genApps.length - 1].id : undefined;
+    await deleteDraftClaimFromStore(redisKey);
+    res.redirect(getRedirectUrl(claimId, claim, applicationFee,genAppId));
   } catch (error) {
     next(error);
     return;

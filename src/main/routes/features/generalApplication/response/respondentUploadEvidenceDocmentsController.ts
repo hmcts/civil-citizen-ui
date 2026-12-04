@@ -8,7 +8,7 @@ import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Claim} from 'models/claim';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
 import {
@@ -40,7 +40,7 @@ const multerMiddleware = createMulterErrorMiddlewareForMultipleFiles('selectedFi
 
 async function renderView(req: AppRequest, form: GenericForm<UploadGAFiles>, claim: Claim, claimId: string, res: Response, appId: string, formattedSummary: SummarySection): Promise<void> {
   const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-  const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(<AppRequest>req));
+  const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
   const applicationType: string = getRespondToApplicationCaption(gaResponse.generalApplicationType, lang);
   const cancelUrl = await getCancelUrl(claimId, claim);
   const currentUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONDENT_UPLOAD_DOCUMENT_URL);
@@ -59,7 +59,7 @@ respondentUploadEvidenceDocumentsController.get(GA_RESPONDENT_UPLOAD_DOCUMENT_UR
   try {
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKeyForGA = generateRedisKeyForGA(req);
     const uploadEvidenceDocuments = new UploadGAFiles();
     let form = new GenericForm(uploadEvidenceDocuments);
@@ -72,7 +72,7 @@ respondentUploadEvidenceDocumentsController.get(GA_RESPONDENT_UPLOAD_DOCUMENT_UR
     if (fileUploadErrors?.length) {
       form = new GenericForm(uploadEvidenceDocuments, fileUploadErrors);
     }
-    await getSummaryList(formattedSummary, redisKeyForGA, claimId, appId);
+    await getSummaryList(req, formattedSummary, redisKeyForGA, claimId, appId);
     await renderView(req, form, claim, claimId, res, appId, formattedSummary);
   } catch (error) {
     next(error);
@@ -84,7 +84,7 @@ respondentUploadEvidenceDocumentsController.post(GA_RESPONDENT_UPLOAD_DOCUMENT_U
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
     const redisKeyForGA = generateRedisKeyForGA(req);
-    const gaResponse = await getDraftGARespondentResponse(redisKeyForGA);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, redisKeyForGA);
     const currentUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONDENT_UPLOAD_DOCUMENT_URL);
 
     const formattedSummary = summarySection(

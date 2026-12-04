@@ -21,9 +21,9 @@ export const uploadSelectedFile = async (req: AppRequest, fileUploadSource?: str
 export const saveDocuments = async (req: AppRequest, uploadDocument: UploadGAFiles): Promise<void> => {
   try {
     const redisKey = generateRedisKeyForGA(req);
-    const uploadDocuments = await getGADocumentsFromDraftStore(redisKey);
+    const uploadDocuments = await getGADocumentsFromDraftStore(req, redisKey);
     uploadDocuments.push(uploadDocument);
-    await saveGADocumentsInDraftStore(redisKey, uploadDocuments);
+    await saveGADocumentsInDraftStore(req, redisKey, uploadDocuments);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -32,12 +32,12 @@ export const saveDocuments = async (req: AppRequest, uploadDocument: UploadGAFil
 
 export const removeSelectedDocument = async (req: AppRequest, redisKey: string, target: DeleteFileTarget) : Promise<void> => {
   try {
-    const uploadedDocuments = await getGADocumentsFromDraftStore(redisKey);
+    const uploadedDocuments = await getGADocumentsFromDraftStore(req, redisKey);
     if (!isDeleteFileTargetFor(uploadedDocuments?.[target.index], target)) {
       return;
     }
     const removedDocuments = uploadedDocuments.splice(target.index, 1);
-    await saveGADocumentsInDraftStore(redisKey, uploadedDocuments);
+    await saveGADocumentsInDraftStore(req, redisKey, uploadedDocuments);
     await deleteRemovedGADocuments(req, removedDocuments, uploadedDocuments, 'uploadDocumentsService');
   } catch(error) {
     logger.error(error);

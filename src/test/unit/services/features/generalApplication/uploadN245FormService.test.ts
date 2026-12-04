@@ -9,7 +9,9 @@ import { UploadGAFiles } from 'common/models/generalApplication/uploadGAFiles';
 jest.mock('../../../../../main/modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
   saveDraftClaim: jest.fn(),
+  getDraftClaimFromStore: jest.fn(),
 }));
+jest.mock('../../../../../main/app/auth/launchdarkly/launchDarklyClient');
 jest.mock('../../../../../main/services/features/generalApplication/response/generalApplicationResponseStoreService', () => ({
   saveDraftGARespondentResponse: jest.fn(),
   getDraftGARespondentResponse: jest.fn(),

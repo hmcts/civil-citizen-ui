@@ -19,7 +19,7 @@ const hwfPropertyName = 'applyAdditionalHelpWithFees';
 async function renderView(res: Response, req: AppRequest | Request, form: GenericForm<GenericYesNo>, claimId: string, redirectUrl: string, lng: string) {
   const appId = getRouteParam(req, 'appId');
   if (!form) {
-    const gaHwFDetails = await getDraftGAHWFDetails(generateRedisKeyForGA(<AppRequest>req));
+    const gaHwFDetails = await getDraftGAHWFDetails(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
     form = new GenericForm(new GenericYesNo(gaHwFDetails?.applyAdditionalHelpWithFees?.option, t('ERRORS.GENERAL_APPLICATION.PAY_APPLICATION_FEE', { lng })));
   }
   const backLinkUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_PAY_ADDITIONAL_FEE_URL);

@@ -3,7 +3,7 @@ import {
   GENERAL_APPLICATION_CONFIRM_URL,
 } from 'routes/urls';
 import {t} from 'i18next';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getGeneralApplicationConfirmationContent,
 } from 'services/features/generalApplication/submitGeneralApplicationConfirmationContent';
@@ -19,7 +19,7 @@ submitGeneralApplicationConfirmationController.get(GENERAL_APPLICATION_CONFIRM_U
     const applicationFee = Number(req.query.appFee);
     const claimId = getRouteParam(req, 'id');
     const genAppId = req.query.id as string;
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     res.render(submitGeneralApplicationConfirmationViewPath, {
       confirmationTitle : t('PAGES.GENERAL_APPLICATION.CONFIRMATION_PAGE.TITLE', {lng}),
       confirmationContent: await getGeneralApplicationConfirmationContent(claimId, genAppId, claim, lng,applicationFee),

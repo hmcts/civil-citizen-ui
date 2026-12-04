@@ -14,6 +14,7 @@ import {ApplicationResponse} from 'models/generalApplication/applicationResponse
 import {documentIdExtractor} from 'common/utils/stringUtils';
 import {getGADocumentsFromDraftStore} from 'modules/draft-store/draftGADocumentService';
 import {escapeHtml} from 'common/utils/escapeHtml';
+import {AppRequest} from 'models/AppRequest';
 import {withDocumentId} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
 
 export const getDirectionOrderDocumentUrl = (claimId: string, applicationResponse: ApplicationResponse): string => {
@@ -23,8 +24,8 @@ export const getDirectionOrderDocumentUrl = (claimId: string, applicationRespons
   return CASE_DOCUMENT_VIEW_URL.replace(':id', claimId).replace(':documentId', documentId);
 };
 
-export const getSummaryList = async (formattedSummary: SummarySection, redisKey: string, claimId: string, gaId: string): Promise<void> => {
-  const uploadedDocuments = await getGADocumentsFromDraftStore(redisKey);
+export const getSummaryList = async (req: AppRequest, formattedSummary: SummarySection, redisKey: string, claimId: string, gaId: string): Promise<void> => {
+  const uploadedDocuments = await getGADocumentsFromDraftStore(req, redisKey);
   let index = 0;
   uploadedDocuments?.forEach((uploadDocument: UploadGAFiles) => {
     index= index+ 1;
