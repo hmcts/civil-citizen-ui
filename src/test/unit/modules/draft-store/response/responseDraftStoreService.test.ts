@@ -18,6 +18,8 @@ import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';
 import {CivilClaimResponse} from 'models/civilClaimResponse';
 import {DraftClaimResponse} from 'models/draft/draftClaim';
+import {ResponseType} from 'form/models/responseType';
+import {Party} from 'models/party';
 
 jest.mock('modules/draft-store/response/responseDraftStoreDbService');
 jest.mock('modules/draft-store/draftStoreService');
@@ -35,7 +37,8 @@ describe('responseDraftStoreService Unit Tests', () => {
   const mockUserId = 'user1';
   const mockCaseId = '1790252856529614';
   const mockDraftId = 'draft-123';
-  const redisKey = `${mockCaseId}${mockUserId}`;
+  const redisKey = `draft-response:${mockUserId}:${mockCaseId}`;
+  const journeyCacheKey = `${mockCaseId}${mockUserId}`;
 
   const mockRawResponse: DraftClaimResponse = {
     draftId: mockDraftId,
@@ -49,6 +52,20 @@ describe('responseDraftStoreService Unit Tests', () => {
   const redisStored = Object.assign(new CivilClaimResponse(), {
     id: redisKey,
     case_data: {claimAmount: 500, draftClaimCreatedAt: new Date('2026-08-01T10:00:00.000Z')},
+  });
+
+  const legacyRedisWithProgress = Object.assign(new CivilClaimResponse(), {
+    id: journeyCacheKey,
+    case_data: {
+      claimAmount: 500,
+      draftClaimCreatedAt: new Date('2026-08-01T10:00:00.000Z'),
+      respondent1: Object.assign(new Party(), {responseType: ResponseType.FULL_DEFENCE}),
+    },
+  });
+
+  const legacyJourneyCacheOnly = Object.assign(new CivilClaimResponse(), {
+    id: journeyCacheKey,
+    case_data: {claimAmount: 500, totalClaimAmount: 1500},
   });
 
   beforeEach(() => {
@@ -126,6 +143,49 @@ describe('responseDraftStoreService Unit Tests', () => {
       expect(result?.expiresAt).toBe(mockRawResponse.expiresAt);
     });
 
+    it('should migrate a legacy redis draft with response progress onto the dedicated key', async () => {
+      (draftStoreService.getDraftClaimFromStore as jest.Mock)
+        .mockResolvedValueOnce(new CivilClaimResponse())
+        .mockResolvedValueOnce(legacyRedisWithProgress)
+        .mockResolvedValueOnce(Object.assign(new CivilClaimResponse(), {
+          id: redisKey,
+          case_data: legacyRedisWithProgress.case_data,
+        }));
+      (draftStoreService.saveDraftClaim as jest.Mock).mockResolvedValueOnce(undefined);
+
+      const result = await getResponseDraft(mockReq, mockCaseId);
+
+      expect(draftStoreService.getDraftClaimFromStore).toHaveBeenCalledWith(redisKey, true);
+      expect(draftStoreService.getDraftClaimFromStore).toHaveBeenCalledWith(journeyCacheKey, true);
+      expect(draftStoreService.saveDraftClaim).toHaveBeenCalledWith(
+        redisKey,
+        expect.objectContaining({
+          id: mockCaseId,
+          respondent1: expect.objectContaining({responseType: ResponseType.FULL_DEFENCE}),
+        }),
+        true,
+        mockUserId,
+      );
+      expect(mockGetDraftForCaseFromDb).not.toHaveBeenCalled();
+      expect(result?.rawResponse.payload).toEqual(expect.objectContaining({claimAmount: 500}));
+    });
+
+    it('should ignore legacy journey cache without response progress and load from db', async () => {
+      (draftStoreService.getDraftClaimFromStore as jest.Mock)
+        .mockResolvedValueOnce(new CivilClaimResponse())
+        .mockResolvedValueOnce(legacyJourneyCacheOnly);
+      mockGetDraftForCaseFromDb.mockResolvedValueOnce({
+        claimResponse: new CivilClaimResponse(),
+        rawResponse: mockRawResponse,
+      });
+
+      const result = await getResponseDraft(mockReq, mockCaseId);
+
+      expect(draftStoreService.saveDraftClaim).not.toHaveBeenCalled();
+      expect(mockGetDraftForCaseFromDb).toHaveBeenCalledWith(mockReq, mockCaseId);
+      expect(result?.claimResponse.id).toBe(mockDraftId);
+    });
+
     it('should return null when flag is on and no redis or db draft exists', async () => {
       mockGetDraftForCaseFromDb.mockResolvedValueOnce(null);
 
@@ -173,6 +233,28 @@ describe('responseDraftStoreService Unit Tests', () => {
         true,
         mockUserId,
       );
+      expect(mockGetDraftForCaseFromDb).not.toHaveBeenCalled();
+      expect(mockCreateOrLoadDraftInDb).not.toHaveBeenCalled();
+      expect(result.isNew).toBe(false);
+    });
+
+    it('should continue on redis after migrating a legacy draft with response progress', async () => {
+      const mockClaim = Object.assign(new Claim(), {claimAmount: 900});
+      (draftStoreService.getDraftClaimFromStore as jest.Mock)
+        .mockResolvedValueOnce(new CivilClaimResponse())
+        .mockResolvedValueOnce(legacyRedisWithProgress)
+        .mockResolvedValueOnce(Object.assign(new CivilClaimResponse(), {
+          id: redisKey,
+          case_data: legacyRedisWithProgress.case_data,
+        }))
+        .mockResolvedValueOnce(Object.assign(new CivilClaimResponse(), {
+          id: redisKey,
+          case_data: {...mockClaim, id: mockCaseId},
+        }));
+      (draftStoreService.saveDraftClaim as jest.Mock).mockResolvedValue(undefined);
+
+      const result = await createOrLoadResponse(mockReq, mockCaseId, mockClaim);
+
       expect(mockGetDraftForCaseFromDb).not.toHaveBeenCalled();
       expect(mockCreateOrLoadDraftInDb).not.toHaveBeenCalled();
       expect(result.isNew).toBe(false);
@@ -258,6 +340,7 @@ describe('responseDraftStoreService Unit Tests', () => {
       mockIsDraftDefendantResponseDatabaseEnabled.mockResolvedValue(false);
       const mockClaim = Object.assign(new Claim(), {claimAmount: 700});
       (draftStoreService.getDraftClaimFromStore as jest.Mock)
+        .mockResolvedValueOnce(new CivilClaimResponse())
         .mockResolvedValueOnce(new CivilClaimResponse())
         .mockResolvedValueOnce(Object.assign(new CivilClaimResponse(), {
           id: redisKey,
