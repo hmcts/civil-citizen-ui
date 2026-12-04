@@ -152,7 +152,12 @@ export const getResponseClaimById = async (req: AppRequest, caseId: string): Pro
   return new Claim();
 };
 
-const responseRedisKey = (caseId: string, userId: string): string => `${caseId}${userId}`;
+const responseRedisKey = (caseId: string, userId: string): string => `draft-response:${userId}:${caseId}`;
+
+const legacyResponseRedisKey = (caseId: string, userId: string): string => `${caseId}${userId}`;
+
+const hasResponseProgress = (claim: Claim): boolean =>
+  Boolean(claim.claimBilingualLanguagePreference || claim.respondent1?.responseType);
 
 const loadClaimFromCcd = async (req: AppRequest, caseId: string): Promise<Claim> => {
   const claim = await civilServiceClient.retrieveClaimDetails(caseId, req);
@@ -206,10 +211,34 @@ const buildManagerResultFromRedis = (stored: CivilClaimResponse, isNew?: boolean
   }, isNew);
 };
 
+const migrateLegacyRedisDraft = async (
+  caseId: string,
+  userId: string,
+  legacy: CivilClaimResponse,
+): Promise<CivilClaimResponse | null> => {
+  const claim = Object.assign(new Claim(), legacy.case_data as unknown as Claim);
+  if (await isDraftDefendantResponseDatabaseEnabled() && !hasResponseProgress(claim)) {
+    return null;
+  }
+
+  const draftKey = responseRedisKey(caseId, userId);
+  await draftStoreService.saveDraftClaim(draftKey, withCaseId(claim, caseId), true, userId);
+  const migrated = await draftStoreService.getDraftClaimFromStore(draftKey, true);
+  return migrated?.case_data ? migrated : null;
+};
+
 const getRedisResponseDraft = async (caseId: string, userId: string): Promise<CivilClaimResponse | null> => {
   try {
     const stored = await draftStoreService.getDraftClaimFromStore(responseRedisKey(caseId, userId), true);
-    return stored?.case_data ? stored : null;
+    if (stored?.case_data) {
+      return stored;
+    }
+
+    const legacy = await draftStoreService.getDraftClaimFromStore(legacyResponseRedisKey(caseId, userId), true);
+    if (!legacy?.case_data) {
+      return null;
+    }
+    return migrateLegacyRedisDraft(caseId, userId, legacy);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     logger.warn(`[responseDraftStoreService] redis read error for case ${caseId}: ${message}`);
