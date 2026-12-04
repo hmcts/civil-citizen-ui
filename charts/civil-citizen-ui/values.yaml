@@ -55,6 +55,7 @@ nodejs:
     REDIS_JOURNEY_CACHE_EXPIRE_IN_DAYS: 180
     REDIS_PAYMENT_SESSION_EXPIRE_IN_DAYS: 7
     REDIS_GA_JOURNEY_EXPIRE_IN_DAYS: 180
+    POSTCODE_LOOKUP_CACHE_TTL_SECONDS: 86400
     SECURE_COOKIE: 'true'
     CIVIL_SERVICE_URL: http://civil-service-{{ .Values.global.environment }}.service.core-compute-{{ .Values.global.environment }}.internal
     ALLOW_CONFIG_MUTATIONS: true

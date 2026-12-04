@@ -1,9 +1,75 @@
 import config from 'config';
 import axios from 'axios';
-import { Address, AddressInfoResponse, Point } from 'models/ordnanceSurveyKey/ordnanceSurveyKey';
+import { app } from '../../app-instance';
+import { Address, AddressInfoResponse, AddressOptions, Point } from 'models/ordnanceSurveyKey/ordnanceSurveyKey';
 
 const { Logger } = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('ordnanceSurveyKeyService');
+
+const CACHE_KEY_PREFIX = 'postcode:';
+const EMPTY_RESULT_TTL_SECONDS = 300;
+
+type PostcodeCacheClient = {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
+};
+
+const normalisePostcode = (postcode: string): string => postcode.replace(/\s/g, '').toUpperCase();
+
+const getCacheTtlSeconds = (): number => {
+  try {
+    const value = Number(config.get('services.postcodeLookup.cacheTtlSeconds'));
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const getCacheClient = (): PostcodeCacheClient | undefined => app.locals.draftStoreClient;
+
+const reviveCachedResponse = (raw: string): AddressInfoResponse | undefined => {
+  const parsed = JSON.parse(raw) as { addresses?: AddressOptions[]; valid?: boolean };
+  if (!Array.isArray(parsed?.addresses) || typeof parsed.valid !== 'boolean') {
+    return undefined;
+  }
+
+  const addresses = parsed.addresses.map(address => new Address({
+    ...address,
+    point: new Point(address.point?.type ?? 'Point', address.point?.coordinates ?? []),
+  }));
+  return new AddressInfoResponse(addresses, parsed.valid);
+};
+
+const readCachedPostcode = async (key: string): Promise<AddressInfoResponse | undefined> => {
+  const client = getCacheClient();
+  if (!client) {
+    return undefined;
+  }
+
+  try {
+    const cached = await client.get(key);
+    if (!cached) {
+      return undefined;
+    }
+    return reviveCachedResponse(cached);
+  } catch (error) {
+    logger.warn('Postcode lookup cache read failed', error);
+    return undefined;
+  }
+};
+
+const writeCachedPostcode = async (key: string, response: AddressInfoResponse, ttlSeconds: number): Promise<void> => {
+  const client = getCacheClient();
+  if (!client || ttlSeconds <= 0) {
+    return;
+  }
+
+  try {
+    await client.set(key, JSON.stringify(response), 'EX', ttlSeconds);
+  } catch (error) {
+    logger.warn('Postcode lookup cache write failed', error);
+  }
+};
 
 type OsError = {
   message?: string;
@@ -152,6 +218,18 @@ const deduplicateByFormattedAddress = (addresses: Address[]): Address[] => {
 };
 
 export async function lookupByPostcodeAndDataSet(postCode: string): Promise<AddressInfoResponse> {
+  const ttlSeconds = getCacheTtlSeconds();
+  const normalisedPostcode = normalisePostcode(postCode);
+  const cacheKey = ttlSeconds > 0 && normalisedPostcode ? `${CACHE_KEY_PREFIX}${normalisedPostcode}` : undefined;
+
+  if (cacheKey) {
+    const cached = await readCachedPostcode(cacheKey);
+    if (cached) {
+      logger.info(`Postcode lookup retrieved from cache for ${cacheKey}`);
+      return cached;
+    }
+  }
+
   const apiKey = config.get<string>('services.postcodeLookup.ordnanceSurveyApiKey');
   const url = config.get<string>('services.postcodeLookup.ordnanceSurveyApiUrl');
 
@@ -205,5 +283,10 @@ export async function lookupByPostcodeAndDataSet(postCode: string): Promise<Addr
     })
     .filter((addr): addr is Address => addr !== null);
 
-  return new AddressInfoResponse(deduplicateByFormattedAddress(addresses), true);
+  const mapped = new AddressInfoResponse(deduplicateByFormattedAddress(addresses), true);
+  if (cacheKey) {
+    const cacheTtl = mapped.addresses.length > 0 ? ttlSeconds : Math.min(ttlSeconds, EMPTY_RESULT_TTL_SECONDS);
+    await writeCachedPostcode(cacheKey, mapped, cacheTtl);
+  }
+  return mapped;
 }

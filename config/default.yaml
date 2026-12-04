@@ -12,6 +12,7 @@ services:
   postcodeLookup:
     ordnanceSurveyApiKey:
     ordnanceSurveyApiUrl: https://api.os.uk
+    cacheTtlSeconds: 86400
   launchDarkly:
     sdk:
     env: 'default'

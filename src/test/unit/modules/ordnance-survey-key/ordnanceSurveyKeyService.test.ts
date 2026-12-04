@@ -1,5 +1,6 @@
 import config from 'config';
 import axios from 'axios';
+import { app } from '../../../../main/app-instance';
 import { lookupByPostcodeAndDataSet } from 'modules/ordnance-survey-key/ordnanceSurveyKeyService';
 import { AddressInfoResponse } from 'models/ordnanceSurveyKey/ordnanceSurveyKey';
 import { MOCK_API_ADDRESS, MOCK_API_RESPONSE } from '../../../utils/mocks/ordnanceSurvey/osMocks';
@@ -299,5 +300,116 @@ describe('lookupByPostcodeAndDataSet', () => {
 
     await expect(lookupByPostcodeAndDataSet('SW1A 1AA')).rejects.toThrow('Network timeout');
     expect(loggerErrorSpy).toHaveBeenCalledWith('Ordnance Survey API request failed: Network timeout');
+  });
+});
+
+describe('postcode lookup cache', () => {
+  const mockApiKey = 'mock-api-key';
+  const mockApiUrl = 'mock-api-url';
+  const cacheTtlSeconds = 86400;
+
+  const enableCacheConfig = () => {
+    (config.get as jest.Mock).mockImplementation((key: string) => {
+      if (key.includes('ApiKey')) return mockApiKey;
+      if (key.includes('ApiUrl')) return mockApiUrl;
+      if (key.includes('cacheTtlSeconds')) return cacheTtlSeconds;
+      return '';
+    });
+  };
+
+  const installCache = () => {
+    const store = new Map<string, { value: string; ttl: number }>();
+    const client = {
+      get: jest.fn(async (key: string) => store.get(key)?.value ?? null),
+      set: jest.fn(async (key: string, value: string, _mode: string, ttl: number) => {
+        store.set(key, { value, ttl });
+        return 'OK';
+      }),
+    };
+    app.locals.draftStoreClient = client;
+    return { store, client };
+  };
+
+  beforeEach(() => {
+    jest.spyOn(Logger.getLogger('ordnanceSurveyKeyService'), 'error').mockImplementation();
+    jest.spyOn(Logger.getLogger('ordnanceSurveyKeyService'), 'warn').mockImplementation();
+    jest.spyOn(logger, 'info');
+    enableCacheConfig();
+  });
+
+  afterEach(() => {
+    delete app.locals.draftStoreClient;
+    jest.clearAllMocks();
+  });
+
+  it('serves a later lookup of the same postcode from Redis', async () => {
+    const { store, client } = installCache();
+    (axios.get as jest.Mock).mockResolvedValue({ data: { results: MOCK_API_RESPONSE } });
+
+    const first = await lookupByPostcodeAndDataSet('SW1A 1AA');
+    const second = await lookupByPostcodeAndDataSet('sw1a1aa');
+
+    expect(first).toEqual(MOCK_API_ADDRESS);
+    expect(second).toEqual(MOCK_API_ADDRESS);
+    expect(axios.get).toHaveBeenCalledTimes(1);
+    expect(axios.get).toHaveBeenCalledWith(
+      `${mockApiUrl}/search/places/v1/postcode`,
+      expect.objectContaining({ params: { dataset: 'DPA,LPI', postcode: 'SW1A 1AA' } }),
+    );
+    expect(store.get('postcode:SW1A1AA')?.ttl).toBe(cacheTtlSeconds);
+    expect(client.get).toHaveBeenCalledWith('postcode:SW1A1AA');
+    expect(logger.info).toHaveBeenCalledTimes(1);
+    expect(logger.info).toHaveBeenCalledWith('Postcode lookup retrieved from cache for postcode:SW1A1AA');
+  });
+
+  it('caches an empty address list for the shorter TTL', async () => {
+    const { store } = installCache();
+    (axios.get as jest.Mock).mockResolvedValue({ data: { results: [] } });
+
+    const first = await lookupByPostcodeAndDataSet('ZZ99 9ZZ');
+    const second = await lookupByPostcodeAndDataSet('ZZ99 9ZZ');
+
+    expect(first).toEqual(new AddressInfoResponse([], true));
+    expect(second.addresses).toEqual([]);
+    expect(axios.get).toHaveBeenCalledTimes(1);
+    expect(store.get('postcode:ZZ999ZZ')?.ttl).toBe(300);
+    expect(logger.info).toHaveBeenCalledTimes(1);
+    expect(logger.info).toHaveBeenCalledWith('Postcode lookup retrieved from cache for postcode:ZZ999ZZ');
+  });
+
+  it('does not cache a failed Ordnance Survey response', async () => {
+    const { store, client } = installCache();
+    const axiosError = {
+      message: 'Request failed with status code 500',
+      response: { status: 500, data: 'Internal Server Error' },
+    };
+    (axios.get as jest.Mock).mockRejectedValue(axiosError);
+
+    await expect(lookupByPostcodeAndDataSet('SW1A 1AA')).rejects.toEqual(axiosError);
+    expect(client.set).not.toHaveBeenCalled();
+    expect(store.size).toBe(0);
+    expect(logger.info).not.toHaveBeenCalled();
+  });
+
+  it('calls Ordnance Survey when the cache cannot be read', async () => {
+    installCache();
+    app.locals.draftStoreClient.get.mockRejectedValue(new Error('redis down'));
+    (axios.get as jest.Mock).mockResolvedValue({ data: { results: MOCK_API_RESPONSE } });
+
+    const result = await lookupByPostcodeAndDataSet('SW1A 1AA');
+
+    expect(result).toEqual(MOCK_API_ADDRESS);
+    expect(axios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns the Ordnance Survey result when the cache cannot be written', async () => {
+    installCache();
+    app.locals.draftStoreClient.set.mockRejectedValue(new Error('redis down'));
+    (axios.get as jest.Mock).mockResolvedValue({ data: { results: MOCK_API_RESPONSE } });
+
+    const result = await lookupByPostcodeAndDataSet('SW1A 1AA');
+
+    expect(result).toEqual(MOCK_API_ADDRESS);
+    expect(axios.get).toHaveBeenCalledTimes(1);
   });
 });
