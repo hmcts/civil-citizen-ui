@@ -81,7 +81,7 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     it('should redirect to the mediation next 3 months confirmation page', async () => {
       const {res} = await invoke('post', {body: {alternativeEmailAddress: 'test@test.com'}});
 
-      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, expect.anything(), 'alternativeMediationEmail');
+      expect(mockSaveMediationCarm).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), expect.anything(), 'alternativeMediationEmail');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, MEDIATION_NEXT_3_MONTHS_URL));
     });
 

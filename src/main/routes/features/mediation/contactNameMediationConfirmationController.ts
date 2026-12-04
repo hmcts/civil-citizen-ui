@@ -40,7 +40,7 @@ contactNameMediationConfirmationController.get(MEDIATION_CONTACT_PERSON_CONFIRMA
     const claim = await getCaseDataFromStore(redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const contactPerson = await getPartyContactPerson(redisKey, isClaimantResponse);
-    const mediationCarm = await getMediationCarm(redisKey);
+    const mediationCarm = await getMediationCarm(<AppRequest>req);
     const form = new GenericForm(new GenericYesNoCarmContactPersonConfirmation(mediationCarm.isMediationContactNameCorrect?.option));
     renderView(form, res,req, contactPerson);
   } catch (error) {
@@ -60,7 +60,7 @@ contactNameMediationConfirmationController.post(MEDIATION_CONTACT_PERSON_CONFIRM
       const contactPerson = await getPartyContactPerson(redisKey, isClaimantResponse);
       renderView(form, res, req, contactPerson);
     } else {
-      await saveMediationCarm(redisKey, form.model, 'isMediationContactNameCorrect');
+      await saveMediationCarm(<AppRequest>req, form.model, 'isMediationContactNameCorrect');
       (req.body.option === YesNo.NO) ? res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_ALTERNATIVE_CONTACT_PERSON_URL))
         : res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_PHONE_CONFIRMATION_URL));
     }

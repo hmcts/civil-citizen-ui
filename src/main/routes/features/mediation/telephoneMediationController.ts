@@ -58,7 +58,7 @@ telephoneMediationController.post(TELEPHONE_MEDIATION_URL, (async (req, res, nex
     const claim = await getCaseDataFromStore(redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
-    await saveMediationCarm(redisKey, true, HAS_TELEPHONE_MEDITATION_ACCESSED_PROPERTY_NAME);
+    await saveMediationCarm(<AppRequest>req, true, HAS_TELEPHONE_MEDITATION_ACCESSED_PROPERTY_NAME);
     res.redirect(constructResponseUrlWithIdParams(claimId, url));
   } catch (error) {
     next(error);
