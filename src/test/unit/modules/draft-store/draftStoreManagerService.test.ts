@@ -133,6 +133,133 @@ describe('draftStoreManagerService Unit Tests', () => {
     });
   });
 
+  describe('active draft lookup is made once per request', () => {
+    const dbResult = () => ({
+      claimResponse: new CivilClaimResponse(),
+      rawResponse: {...mockRawResponse, payload: {claimAmount: 1500, applicant1: {partyName: 'A'}}},
+    });
+
+    it('should call civil-service once when getDraftClaim is called several times for the same request', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(dbResult());
+
+      const first = await getDraftClaim(mockReq);
+      const second = await getDraftClaim(mockReq);
+      const third = await getDraftClaim(mockReq);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(1);
+      expect(second?.rawResponse).toEqual(first?.rawResponse);
+      expect(third?.claimResponse.id).toBe(mockDraftId);
+    });
+
+    it('should share one in-flight call when getDraftClaim is called concurrently for the same request', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(dbResult());
+
+      await Promise.all([getDraftClaim(mockReq), getDraftClaim(mockReq)]);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(1);
+    });
+
+    it('should remember that no active draft exists for the rest of the request', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(null);
+
+      expect(await getDraftClaim(mockReq)).toBeNull();
+      expect(await getDraftClaim(mockReq)).toBeNull();
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call civil-service again for a different request', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(dbResult());
+      const otherReq = {session: {user: {id: mockUserId, accessToken: 'mock-token'}}} as unknown as AppRequest;
+
+      await getDraftClaim(mockReq);
+      await getDraftClaim(otherReq);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(2);
+    });
+
+    it('should give each caller its own copy so changes by one caller are not seen by another', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(dbResult());
+
+      const first = await getDraftClaim(mockReq);
+      (first?.rawResponse.payload.applicant1 as {partyName: string}).partyName = 'changed';
+      const second = await getDraftClaim(mockReq);
+
+      expect((second?.rawResponse.payload.applicant1 as {partyName: string}).partyName).toBe('A');
+    });
+
+    it('should not remember a failed lookup', async () => {
+      mockGetActiveDraftFromDb.mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce(dbResult());
+
+      await expect(getDraftClaim(mockReq)).rejects.toThrow('timeout');
+      const result = await getDraftClaim(mockReq);
+
+      expect(result?.claimResponse.id).toBe(mockDraftId);
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(2);
+    });
+
+    it('should return the updated draft after updateDraftClaim without another civil-service call', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(dbResult());
+      const updatedRaw = {...mockRawResponse, payload: {claimAmount: 9999}};
+      mockUpdateDraftInDb.mockResolvedValueOnce({claimResponse: new CivilClaimResponse(), rawResponse: updatedRaw});
+
+      await getDraftClaim(mockReq);
+      await updateDraftClaim(mockReq, new Claim(), mockDraftId);
+      const result = await getDraftClaim(mockReq);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(1);
+      expect(result?.rawResponse.payload).toEqual({claimAmount: 9999});
+    });
+
+    it('should treat the draft as no longer active once updateDraftClaim links it to a case', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(dbResult());
+      const linkedRaw = {...mockRawResponse, caseId: '1790252856529614'};
+      mockUpdateDraftInDb.mockResolvedValueOnce({claimResponse: new CivilClaimResponse(), rawResponse: linkedRaw});
+
+      await getDraftClaim(mockReq);
+      await updateDraftClaim(mockReq, new Claim(), mockDraftId);
+      const result = await getDraftClaim(mockReq);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(1);
+      expect(result).toBeNull();
+    });
+
+    it('should return the created draft after createOrLoadDraft without another civil-service call', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(null);
+      mockCreateOrLoadDraftInDb.mockResolvedValueOnce({claimResponse: new CivilClaimResponse(), rawResponse: mockRawResponse, isNew: true});
+
+      expect(await getDraftClaim(mockReq)).toBeNull();
+      await createOrLoadDraft(mockReq);
+      const result = await getDraftClaim(mockReq);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(1);
+      expect(result?.claimResponse.id).toBe(mockDraftId);
+    });
+
+    it('should return the draft after applyPaymentRetention without another civil-service call', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValue(dbResult());
+      const retainedRaw = {...mockRawResponse, expiresAt: '2027-01-01T00:00:00.000Z'};
+      mockApplyPaymentRetentionInDb.mockResolvedValueOnce({claimResponse: new CivilClaimResponse(), rawResponse: retainedRaw});
+
+      await getDraftClaim(mockReq);
+      await applyPaymentRetention(mockReq, mockDraftId);
+      const result = await getDraftClaim(mockReq);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(1);
+      expect(result?.expiresAt).toBe('2027-01-01T00:00:00.000Z');
+    });
+
+    it('should look up civil-service again after deleteDraftClaim', async () => {
+      mockGetActiveDraftFromDb.mockResolvedValueOnce(dbResult()).mockResolvedValueOnce(null);
+
+      await getDraftClaim(mockReq);
+      await deleteDraftClaim(mockReq, mockDraftId);
+      const result = await getDraftClaim(mockReq);
+
+      expect(mockGetActiveDraftFromDb).toHaveBeenCalledTimes(2);
+      expect(result).toBeNull();
+    });
+  });
+
   describe('getDraftClaimForCase', () => {
     const caseId = '1790252856529614';
 
