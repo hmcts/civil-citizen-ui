@@ -160,7 +160,7 @@ describe('Mediation - Company or Organisation - Confirm telephone number Service
       const claim = new Claim();
       claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
       (readClaimantResponseClaim as jest.Mock).mockResolvedValue(claim);
-      const req = {params: {id: '129'}} as AppRequest;
+      const req = {params: {id: '129'}} as unknown as AppRequest;
 
       await saveCompanyTelephoneNumberData('129', new CompanyTelephoneNumber(YesNo.YES, undefined, undefined, telephoneNumber), req);
 
