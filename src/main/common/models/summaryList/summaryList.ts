@@ -11,7 +11,6 @@ export interface SummaryRow {
   actions?: Actions;
   classes?: string;
   documentId?: string;
-  ccdFieldId?: string;
 }
 
 export interface SummaryCard {
