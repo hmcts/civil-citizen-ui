@@ -97,7 +97,7 @@ describe('General Application - Accept defendant offer', () => {
       await postHandler(req as never, res as unknown as Response, next);
 
       expect(gaResponse.acceptDefendantOffer?.option).toBe(YesNo.YES);
-      expect(mockSaveDraft).toHaveBeenCalledWith('ga-12345', gaResponse);
+      expect(mockSaveDraft).toHaveBeenCalledWith(req, 'ga-12345', gaResponse);
       expect(res.redirect).toHaveBeenCalledWith(redirectUrl);
     });
 

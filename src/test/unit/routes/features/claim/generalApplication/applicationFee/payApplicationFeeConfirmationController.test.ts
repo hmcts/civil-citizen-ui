@@ -83,7 +83,7 @@ describe('Pay GA Application Fee Confirmation Screen Controller', () => {
     }));
     expect(JSON.stringify((res.render as jest.Mock).mock.calls[0][1].confirmationContent))
       .toContain('COMMON.IF_NECESSARY_DOCUMENTS');
-    expect(deleteDraftGAHWFDetails).toHaveBeenCalledWith(appId);
+    expect(deleteDraftGAHWFDetails).toHaveBeenCalledWith(req, appId);
     expect(next).not.toHaveBeenCalled();
   });
 
