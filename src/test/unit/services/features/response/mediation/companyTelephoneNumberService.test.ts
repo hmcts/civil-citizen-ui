@@ -12,9 +12,23 @@ import {CaseState} from 'common/form/models/claimDetails';
 import {ClaimantResponse} from 'common/models/claimantResponse';
 import {Party} from 'common/models/party';
 import {PartyPhone} from 'common/models/PartyPhone';
+import {AppRequest} from 'common/models/AppRequest';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 
 jest.mock('../../../../../../main/modules/draft-store');
 jest.mock('../../../../../../main/modules/draft-store/draftStoreService');
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
+  persistClaimantResponseClaim: jest.fn(async (req: unknown, claimId: string, claim: unknown) => {
+    if (!req) {
+      const {saveDraftClaim} = require('../../../../../../main/modules/draft-store/draftStoreService');
+      await saveDraftClaim(claimId, claim);
+    }
+  }),
+}));
 
 describe('Mediation - Company or Organisation - Confirm telephone number Service', () => {
   const telephoneNumber = '0123456789';
@@ -140,6 +154,21 @@ describe('Mediation - Company or Organisation - Confirm telephone number Service
       await saveCompanyTelephoneNumberData('129', new CompanyTelephoneNumber(YesNo.YES, undefined, undefined, telephoneNumber));
       //Then
       expect(spySave).toHaveBeenCalled();
+    });
+    it('saves a claimant response through the durable draft when the request is passed', async () => {
+      jest.clearAllMocks();
+      const claim = new Claim();
+      claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
+      (readClaimantResponseClaim as jest.Mock).mockResolvedValue(claim);
+      const req = {params: {id: '129'}} as AppRequest;
+
+      await saveCompanyTelephoneNumberData('129', new CompanyTelephoneNumber(YesNo.YES, undefined, undefined, telephoneNumber), req);
+
+      expect(readClaimantResponseClaim).toHaveBeenCalledWith(req, '129');
+      expect(persistClaimantResponseClaim).toHaveBeenCalledWith(req, '129', expect.objectContaining({
+        ccdState: CaseState.AWAITING_APPLICANT_INTENTION,
+      }));
+      expect(mockGetCaseData).not.toHaveBeenCalled();
     });
     it('should throw an error when redis throws an error', async () => {
       //When

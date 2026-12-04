@@ -181,6 +181,24 @@ describe('Utility service', () => {
       expect(result.submittedDate).toBe(journeyClaim.submittedDate);
       expect(result.claimantResponse).toBe(durableResponse);
     });
+
+    it('keeps the civil service claimant response when the durable draft is missing', async () => {
+      const journeyClaim = new Claim();
+      journeyClaim.applicant1 = {} as Claim['applicant1'];
+      journeyClaim.claimantResponse = new ClaimantResponse();
+      const ccdClaim = new Claim();
+      ccdClaim.applicant1 = journeyClaim.applicant1;
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(journeyClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue(null);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(ccdClaim);
+
+      const result = await getClaimantResponseClaimById(request.params.id, request, true);
+
+      expect(result.claimantResponse).toBeUndefined();
+      expect(result.applicant1).toBe(journeyClaim.applicant1);
+    });
   });
 
   describe('getDashboardClaimById', () => {
@@ -269,6 +287,26 @@ describe('Utility service', () => {
       const result = await getDashboardClaimById(request.params.id, request, true);
 
       expect(result.claimantResponse).toBe(ccdResponse);
+    });
+
+    it('does not resume a cached claimant response when the durable draft and civil service response are missing', async () => {
+      const cachedClaim = new Claim();
+      cachedClaim.applicant1 = {} as Claim['applicant1'];
+      cachedClaim.claimantResponse = new ClaimantResponse();
+      const latestClaim = new Claim();
+      latestClaim.id = '1645882162449409';
+      latestClaim.applicant1 = cachedClaim.applicant1;
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(cachedClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue(null);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(latestClaim);
+
+      const result = await getDashboardClaimById(request.params.id, request, true);
+
+      expect(result.claimantResponse).toBeUndefined();
+      const savedClaim = (saveDraftClaim as jest.Mock).mock.calls.at(-1)[1] as Claim;
+      expect(savedClaim.claimantResponse).toBeUndefined();
     });
 
     it('should throw an error if the claim does not exist in civil service', async () => {

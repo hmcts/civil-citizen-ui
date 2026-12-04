@@ -118,6 +118,32 @@ describe('claimantResponseDraftStoreService', () => {
       expect(draft?.rawResponse.draftId).toBe('draft-1');
       expect(createDbMock).not.toHaveBeenCalled();
     });
+
+    it('returns the database draft when redis also has claimant response progress', async () => {
+      flagMock.mockResolvedValue(true);
+      const databaseDraft = draftFor();
+      databaseDraft.payload = {...databaseDraft.payload, claimantResponse: {hasAgreed: false}};
+      getDbMock.mockResolvedValue(dbResult(databaseDraft));
+      const stored = new CivilClaimResponse();
+      stored.case_data = claimantClaim() as never;
+      getRedisMock.mockResolvedValue(stored);
+
+      const draft = await getClaimantResponseDraft(requestFor(caseId), caseId);
+
+      expect(draft?.rawResponse.payload.claimantResponse).toEqual({hasAgreed: false});
+      expect(getRedisMock).not.toHaveBeenCalled();
+    });
+
+    it('does not create a database row from redis when the database draft is missing', async () => {
+      flagMock.mockResolvedValue(true);
+      getDbMock.mockResolvedValue(null);
+      const stored = new CivilClaimResponse();
+      stored.case_data = claimantClaim() as never;
+      getRedisMock.mockResolvedValue(stored);
+
+      await expect(getClaimantResponseDraft(requestFor(caseId), caseId)).resolves.toBeNull();
+      expect(createDbMock).not.toHaveBeenCalled();
+    });
   });
 
   describe('saveClaimantResponseDraft', () => {
@@ -178,14 +204,20 @@ describe('claimantResponseDraftStoreService', () => {
       expect(deleteDbMock).not.toHaveBeenCalled();
     });
 
-    it('deletes the database row and leaves the journey key alone', async () => {
+    it('deletes the database row and strips claimant response from the journey cache', async () => {
       flagMock.mockResolvedValue(true);
       getDbMock.mockResolvedValue(dbResult(draftFor()));
+      const stored = new CivilClaimResponse();
+      stored.case_data = claimantClaim() as never;
+      getRedisMock.mockResolvedValue(stored);
 
       await deleteClaimantResponseDraft(requestFor(caseId), caseId);
 
       expect(deleteDbMock).toHaveBeenCalledWith(expect.anything(), 'draft-1');
-      expect(saveRedisMock).not.toHaveBeenCalled();
+      const savedClaim = saveRedisMock.mock.calls[0][1] as Claim;
+      expect(saveRedisMock).toHaveBeenCalledWith(`${caseId}${userId}`, savedClaim, true, userId);
+      expect(savedClaim.claimantResponse).toBeUndefined();
+      expect(savedClaim.applicant1).toEqual({type: 'INDIVIDUAL'});
     });
   });
 
@@ -212,6 +244,18 @@ describe('claimantResponseDraftStoreService', () => {
       const claim = await readClaimantResponseClaim(requestFor(caseId), `${caseId}${userId}`);
 
       expect(claim).toBe(defendantClaim);
+    });
+
+    it('does not resume claimant response from redis when the database draft is missing', async () => {
+      flagMock.mockResolvedValue(true);
+      getDbMock.mockResolvedValue(null);
+      getCaseMock.mockResolvedValue(claimantClaim());
+
+      const claim = await readClaimantResponseClaim(requestFor(caseId), `${caseId}${userId}`);
+
+      expect(claim.applicant1).toBeDefined();
+      expect(claim.claimantResponse).toBeUndefined();
+      expect(createDbMock).not.toHaveBeenCalled();
     });
 
     it('persists a claimant-response claim to the database when the flag is on', async () => {

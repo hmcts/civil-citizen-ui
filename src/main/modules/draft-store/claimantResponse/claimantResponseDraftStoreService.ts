@@ -142,16 +142,26 @@ export const saveClaimantResponseDraft = async (
   return buildManagerResult(created.rawResponse, true);
 };
 
+const stripClaimantResponseFromJourneyCache = async (caseId: string, userId: string): Promise<void> => {
+  const redisClaim = await readJourneyClaim(caseId, userId);
+  if (!redisClaim || !hasClaimantResponseProgress(redisClaim)) {
+    return;
+  }
+  delete redisClaim.claimantResponse;
+  await saveDraftClaim(journeyRedisKey(caseId, userId), redisClaim, true, userId);
+};
+
 export const deleteClaimantResponseDraft = async (req: AppRequest, caseId: string): Promise<void> => {
   if (!(await isDraftClaimantResponseDatabaseEnabled())) {
     return;
   }
   requireCaseId(caseId);
-  requireUserId(req);
+  const userId = requireUserId(req);
   const existing = await getDraftResponseForCaseFromDb(req, caseId);
   if (existing) {
     await deleteDraftResponseFromDb(req, existing.rawResponse.draftId);
   }
+  await stripClaimantResponseFromJourneyCache(caseId, userId);
 };
 
 const isClaimantResponseJourney = (claim: Claim | undefined): boolean =>
@@ -165,14 +175,15 @@ export const readClaimantResponseClaim = async (
   const caseId = getRouteParam(req, 'id');
   if (await isDraftClaimantResponseDatabaseEnabled() && /^\d+$/.test(caseId)) {
     const draft = await getClaimantResponseDraft(req, caseId);
-    if (draft) {
-      const draftClaim = claimFromDraftResult(draft.rawResponse);
-      const redisClaim = await getCaseDataFromStore(redisKey, true);
-      const redisIsAnotherJourney = !redisClaim.isEmpty() && !isClaimantResponseJourney(redisClaim);
-      if (!redisIsAnotherJourney) {
-        return draftClaim;
-      }
+    const redisClaim = await getCaseDataFromStore(redisKey, draft ? true : doNotThrow);
+    const redisIsAnotherJourney = !!redisClaim && !redisClaim.isEmpty() && !isClaimantResponseJourney(redisClaim);
+    if (draft && !redisIsAnotherJourney) {
+      return claimFromDraftResult(draft.rawResponse);
     }
+    if (!draft && redisClaim && !redisIsAnotherJourney) {
+      delete redisClaim.claimantResponse;
+    }
+    return redisClaim;
   }
   return getCaseDataFromStore(redisKey, doNotThrow);
 };

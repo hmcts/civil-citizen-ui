@@ -4,7 +4,8 @@ import {MediationIndividualPhoneNumber} from 'common/form/models/mediation/media
 import {CaseState} from 'form/models/claimDetails';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Mediation} from 'models/mediation/mediation';
@@ -22,13 +23,16 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGetMediation = getMediation as jest.Mock;
 const mockSaveMediation = saveMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetCaseData = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';

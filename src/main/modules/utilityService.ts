@@ -88,7 +88,8 @@ export const getClaimById = async (claimId: RouteParam, req: Request, useRedisKe
 
 /**
  * Claimant-response pages use the database draft when one exists.
- * A read with no draft does not create one, and falls through to the journey cache or CCD.
+ * A read with no draft does not create one. With the flag on, a missing draft
+ * keeps the civil-service claimant response and drops any journey-cache copy.
  */
 export const getClaimantResponseClaimById = async (claimId: RouteParam, req: Request, useRedisKey = false): Promise<Claim> => {
   const normalizedClaimId = normalizeRouteParam(claimId);
@@ -97,6 +98,9 @@ export const getClaimantResponseClaimById = async (claimId: RouteParam, req: Req
     const draft = await getClaimantResponseDraft(<AppRequest>req, normalizedClaimId);
     if (draft) {
       claim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
+    } else {
+      const ccdClaim = await civilServiceClient.retrieveClaimDetails(normalizedClaimId, <AppRequest>req);
+      claim.claimantResponse = ccdClaim?.claimantResponse;
     }
   }
   syncCaseReference(req, claim);
@@ -126,8 +130,6 @@ export const getDashboardClaimById = async (claimId: RouteParam, req: Request, u
     if (draft) {
       latestClaim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
       draftResponseApplied = true;
-    } else {
-      latestClaim.claimantResponse = latestClaim.claimantResponse ?? cachedClaim.claimantResponse;
     }
   } else {
     latestClaim.claimantResponse = cachedClaim.claimantResponse ?? latestClaim.claimantResponse;
