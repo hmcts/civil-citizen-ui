@@ -134,6 +134,13 @@ describe('General Application - View application', () => {
       }));
     });
 
+    it('should fetch the application once and reuse it for the court response section', async () => {
+      await getHandler(req as never, res as unknown as Response, next);
+
+      expect(mockGetApplication).toHaveBeenCalledTimes(1);
+      expect(mockResponseFromCourt).toHaveBeenCalledWith(req, application, expect.any(Boolean), 'en');
+    });
+
     it('should set the case progression flag when the claim is in case progression', async () => {
       const claim = buildClaim();
       claim.ccdState = CaseState.CASE_PROGRESSION;
