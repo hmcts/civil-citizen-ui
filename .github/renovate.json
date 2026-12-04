@@ -77,6 +77,18 @@
       "automerge": false
     },
     {
+      "description": "Bump required_version in infrastructure/_state.tf together with infrastructure/.terraform-version: required_version is an exact pin, so updating either one alone fails terraform init",
+      "matchManagers": [
+        "terraform"
+      ],
+      "matchDepTypes": [
+        "required_version"
+      ],
+      "groupName": "Terraform version",
+      "groupSlug": "terraform-version",
+      "automerge": false
+    },
+    {
       "description": "Keep the cnp-jenkins-library @Library bump in Jenkinsfiles out of the npm non-major group so pipeline changes are tested on their own",
       "matchDatasources": [
         "github-tags"
