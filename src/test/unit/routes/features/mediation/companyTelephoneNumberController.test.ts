@@ -2,7 +2,8 @@ import {NextFunction, Response} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {YesNo} from 'form/models/yesNo';
 import {CompanyTelephoneNumber} from 'form/models/mediation/companyTelephoneNumber';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import companyTelephoneNumberController from 'routes/features/mediation/companyTelephoneNumberController';
@@ -26,14 +27,17 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGetCompanyTelephoneNumberData = getCompanyTelephoneNumberData as jest.Mock;
 const mockSaveCompanyTelephoneNumberData = saveCompanyTelephoneNumberData as jest.Mock;
 const mockGetMediation = getMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockReadClaim = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -71,7 +75,7 @@ describe('Mediation - Company or Organisation - Confirm telephone number', () =>
     mockGenerateRedisKey.mockReturnValue(redisKey);
     mockGetCompanyTelephoneNumberData.mockResolvedValue(['Test contact person', new CompanyTelephoneNumber()]);
     mockGetMediation.mockResolvedValue({});
-    mockGetCaseData.mockResolvedValue(new Claim());
+    mockReadClaim.mockResolvedValue(new Claim());
     mockSaveCompanyTelephoneNumberData.mockResolvedValue(undefined);
   });
 
@@ -167,7 +171,8 @@ describe('Mediation - Company or Organisation - Confirm telephone number', () =>
         body: {option: YesNo.NO, mediationPhoneNumber: validPhoneNumber, mediationContactPerson: validName},
       });
 
-      expect(mockSaveCompanyTelephoneNumberData).toHaveBeenCalledWith(redisKey, expect.any(CompanyTelephoneNumber));
+      expect(mockGetCompanyTelephoneNumberData).not.toHaveBeenCalled();
+      expect(mockSaveCompanyTelephoneNumberData).toHaveBeenCalledWith(redisKey, expect.any(CompanyTelephoneNumber), expect.objectContaining({params: {id: claimId}}));
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 

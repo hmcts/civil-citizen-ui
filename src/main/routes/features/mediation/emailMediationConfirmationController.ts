@@ -46,7 +46,7 @@ emailMediationConfirmationController.get(MEDIATION_EMAIL_CONFIRMATION_URL, (asyn
     const claim = await getCaseDataFromStore(redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const partyEmail = await getPartyEmail(redisKey, isClaimantResponse);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(redisKey, <AppRequest>req);
     const form = new GenericForm(new GenericYesNo(mediation.isMediationEmailCorrect?.option));
     renderView(form, res,req, partyEmail);
   } catch (error) {
@@ -74,7 +74,7 @@ emailMediationConfirmationController.post(MEDIATION_EMAIL_CONFIRMATION_URL, (asy
       }];
       renderView(form, res, req, partyEmail, formatValues);
     } else {
-      await saveMediationCarm(redisKey, form.model, 'isMediationEmailCorrect');
+      await saveMediationCarm(redisKey, form.model, 'isMediationEmailCorrect', <AppRequest>req);
       (req.body.option === YesNo.NO) ? res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_ALTERNATIVE_EMAIL_URL))
         : res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_NEXT_3_MONTHS_URL));
     }

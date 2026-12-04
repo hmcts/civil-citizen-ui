@@ -5,7 +5,7 @@ import {AppRequest} from 'common/models/AppRequest';
 import {Claim} from 'models/claim';
 import {outstandingClaimantResponseTasks} from 'services/features/claimantResponse/claimantResponseTasklistService/claimantResponseTasklistService';
 import {claimantResponsecheckYourAnswersGuard} from 'routes/guards/claimantResponseCheckYourAnswersGuard';
-import {getClaimById} from '../../../../main/modules/utilityService';
+import {getClaimantResponseClaimById} from '../../../../main/modules/utilityService';
 import {TaskStatus} from 'common/models/taskList/TaskStatus';
 
 jest.mock('../../../../main/routes/features/claimantResponse/claimantResponseCheckAnswersController');
@@ -16,13 +16,13 @@ jest.mock('i18next', () => ({
   use: jest.fn(),
 }));
 jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
+  getClaimantResponseClaimById: jest.fn(),
   getRedisStoreForSession: jest.fn(),
 }));
 
 const mockOutstandingClaimantResponseTasks =
   outstandingClaimantResponseTasks as jest.Mock;
-const mockClaim = getClaimById as jest.Mock;
+const mockClaim = getClaimantResponseClaimById as jest.Mock;
 const MOCK_NEXT = jest.fn() as express.NextFunction;
 
 const CLAIM_ID = '123';

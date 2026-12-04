@@ -24,7 +24,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response): void {
 
 claimantIntentionToProceedController.get(CLAIMANT_RESPONSE_INTENTION_TO_PROCEED_URL, async (req, res, next) => {
   try {
-    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest));
+    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest), req as unknown as AppRequest);
     renderView(new GenericForm(claimantResponse.intentionToProceed), res);
   } catch (error) {
     next(error);
@@ -40,7 +40,7 @@ claimantIntentionToProceedController.post(CLAIMANT_RESPONSE_INTENTION_TO_PROCEED
     if (claimantIntentionToProceed.hasErrors()) {
       renderView(claimantIntentionToProceed, res);
     } else {
-      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), claimantIntentionToProceed.model.option, crPropertyName, crParentName);
+      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), claimantIntentionToProceed.model.option, crPropertyName, crParentName, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

@@ -1,6 +1,8 @@
 import { Request } from 'express';
 import { t } from 'i18next';
+import { AppRequest } from 'common/models/AppRequest';
 import { getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { readClaimantResponseClaim } from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {
   Support,
   SupportRequired,
@@ -84,9 +86,9 @@ export const generateExpertAndWitnessList = (caseData: Claim, lang: string): Nam
   return nameList;
 };
 
-export const generatePeopleListWithSelectedValues = async (claimId: string, selectedNames: string[], lang: string): Promise<NameListType[][]> => {
+export const generatePeopleListWithSelectedValues = async (claimId: string, selectedNames: string[], lang: string, req?: AppRequest): Promise<NameListType[][]> => {
   try {
-    const caseData = await getCaseDataFromStore(claimId);
+    const caseData = req ? await readClaimantResponseClaim(req, claimId) : await getCaseDataFromStore(claimId);
     const defaultList = generateExpertAndWitnessList(caseData, lang);
     if (!selectedNames) {
       return [defaultList];
@@ -102,9 +104,9 @@ export const generatePeopleListWithSelectedValues = async (claimId: string, sele
   }
 };
 
-export const getSupportRequired = async (claimId: string): Promise<SupportRequiredList> => {
+export const getSupportRequired = async (claimId: string, req?: AppRequest): Promise<SupportRequiredList> => {
   try {
-    const caseData = await getCaseDataFromStore(claimId);
+    const caseData = req ? await readClaimantResponseClaim(req, claimId) : await getCaseDataFromStore(claimId);
     if (caseData.isClaimantIntentionPending() && caseData.claimantResponse?.directionQuestionnaire?.hearing?.supportRequiredList) {
       return caseData.claimantResponse.directionQuestionnaire.hearing.supportRequiredList;
     } else if (!caseData.isClaimantIntentionPending() && caseData.directionQuestionnaire?.hearing?.supportRequiredList) {

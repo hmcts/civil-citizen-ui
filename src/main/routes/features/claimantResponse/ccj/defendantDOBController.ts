@@ -29,7 +29,7 @@ function renderView(form: GenericForm<ExpertCanStillExamine>, res: Response): vo
 
 defendantDOBController.get(CCJ_DEFENDANT_DOB_URL, redisDataFlushForDJ, async (req, res, next: NextFunction) => {
   try {
-    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest));
+    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest), req as unknown as AppRequest);
     const defendantDOB = claimantResponse.ccjRequest ?
       claimantResponse.ccjRequest.defendantDOB : new DefendantDOB();
     renderView(new GenericForm(defendantDOB), res);
@@ -47,7 +47,7 @@ defendantDOBController.post(CCJ_DEFENDANT_DOB_URL, async (req: Request, res: Res
       renderView(defendantDOB, res);
     } else {
       const userId = (<AppRequest>req).session.user?.id;
-      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), defendantDOB.model, crPropertyName, crParentName, userId);
+      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), defendantDOB.model, crPropertyName, crParentName, userId, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CCJ_PAID_AMOUNT_URL));
     }
   } catch (error) {

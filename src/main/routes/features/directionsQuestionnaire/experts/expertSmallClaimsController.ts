@@ -18,7 +18,7 @@ const logger = Logger.getLogger('expertSmallClaimsController');
 
 expertSmallClaimsController.get(DQ_EXPERT_SMALL_CLAIMS_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     res.render(expertSmallClaimsViewPath, {pageTitle: 'PAGES.EXPERT_SMALL_CLAIMS.TITLE'});
   } catch (error) {
     logger.error(`Error when GET : expert small claims - ${error.message}`);
@@ -31,7 +31,7 @@ expertSmallClaimsController.post(DQ_EXPERT_SMALL_CLAIMS_URL, (async (req: Reques
     const claimId = req.params.id;
     const expertRequiredValue = req.body.expertYes;
     const redirectUrl = req.body.expertYes ? DQ_EXPERT_REPORT_DETAILS_URL : DQ_GIVE_EVIDENCE_YOURSELF_URL;
-    await saveExpertRequiredValue(generateRedisKey(<AppRequest>req), expertRequiredValue);
+    await saveExpertRequiredValue(generateRedisKey(<AppRequest>req), expertRequiredValue, req as AppRequest);
     res.redirect(constructResponseUrlWithIdParams(claimId, redirectUrl));
   } catch (error) {
     logger.error(`Error when POST : expert small claims - ${error.message}`);

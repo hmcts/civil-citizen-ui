@@ -1,3 +1,4 @@
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, Request, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
 import {
@@ -9,7 +10,7 @@ import {ClaimantResponse} from 'models/claimantResponse';
 import {InstalmentFirstPaymentDate} from 'models/claimantResponse/ccj/instalmentFirstPaymentDate';
 import {RepaymentPlanInstalments} from 'models/claimantResponse/ccj/repaymentPlanInstalments';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
 import {saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 
 const repaymentPlanInstalmentsController = Router();
@@ -27,7 +28,7 @@ function renderView(form: GenericForm<RepaymentPlanInstalments>, totalClaimAmoun
 repaymentPlanInstalmentsController.get(CCJ_REPAYMENT_PLAN_INSTALMENTS_URL, async (req:AppRequest, res:Response, next: NextFunction) => {
   try {
     const redisId = generateRedisKey(req as unknown as AppRequest);
-    const claim = await getCaseDataFromStore(redisId);
+    const claim = await readClaimantResponseClaim(req, redisId);
     const claimantResponse = claim.claimantResponse ? claim.claimantResponse : new ClaimantResponse();
     const repaymentPlanInstalments = claimantResponse.ccjRequest
       ? claimantResponse.ccjRequest.repaymentPlanInstalments
@@ -42,7 +43,7 @@ repaymentPlanInstalmentsController.post(CCJ_REPAYMENT_PLAN_INSTALMENTS_URL, asyn
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
     const totalClaimAmount = claim.totalClaimAmount;
     const form = new GenericForm(new RepaymentPlanInstalments(
       req.body.amount,
@@ -58,7 +59,7 @@ repaymentPlanInstalmentsController.post(CCJ_REPAYMENT_PLAN_INSTALMENTS_URL, asyn
       const claimantResponsePropertyName = 'repaymentPlanInstalments';
       const parentPropertyName = 'ccjRequest';
       const userId = (<AppRequest>req).session.user?.id;
-      await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName, parentPropertyName, userId);
+      await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName, parentPropertyName, userId, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CCJ_CHECK_AND_SEND_URL));
     }
   } catch (error) {

@@ -18,7 +18,7 @@ import {YesNo} from 'common/form/models/yesNo';
 import {claimantResponsecheckYourAnswersGuard } from 'routes/guards/claimantResponseCheckYourAnswersGuard';
 import {convertToPoundsFilter} from 'common/utils/currencyFormat';
 import {isMintiEnabledForCase, isCarmEnabledForCase} from '../../../app/auth/launchdarkly/launchDarklyClient';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimantResponseClaimById} from 'modules/utilityService';
 import {SpecificCourtLocation} from 'models/directionsQuestionnaire/hearing/specificCourtLocation';
 import {ValidationError, Validator} from 'class-validator';
 import {getRouteParam} from 'common/utils/routeParamUtils';
@@ -44,7 +44,7 @@ claimantResponseCheckAnswersController.get(CLAIMANT_RESPONSE_CHECK_ANSWERS_URL,c
   (async (req: Request, res: Response, next: NextFunction) => {
     try {
       const claimId = getRouteParam(req, 'id');
-      const claim = await getClaimById(claimId, req, true);
+      const claim = await getClaimantResponseClaimById(claimId, req, true);
       const isClaimantRejectedDefendantOffer = claim?.claimantResponse?.hasPartAdmittedBeenAccepted?.option === YesNo.NO;
       const form = new GenericForm(new StatementOfTruthForm(isClaimantRejectedDefendantOffer));
       const isCarmApplicable = await isCarmEnabledForCase(claim.submittedDate);
@@ -62,7 +62,7 @@ claimantResponseCheckAnswersController.post(CLAIMANT_RESPONSE_CHECK_ANSWERS_URL,
     await form.validate();
     const claimId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimantResponseClaimById(claimId, req, true);
     const carmEnabled = await isCarmEnabledForCase(claim.submittedDate);
     const mintiEnabled = await isMintiEnabledForCase(claim.submittedDate);
     if (claim.claimantResponse?.directionQuestionnaire?.hearing && !claim.claimantResponse.directionQuestionnaire.hearing?.specificCourtLocation?.courtLocation) {
@@ -73,10 +73,10 @@ claimantResponseCheckAnswersController.post(CLAIMANT_RESPONSE_CHECK_ANSWERS_URL,
       ...validateOtherWitnesses(claim.claimantResponse?.directionQuestionnaire?.witnesses?.otherWitnesses),
     ];
     if (form.hasErrors()) {
-      const claim = await getClaimById(claimId, req, true);
+      const claim = await getClaimantResponseClaimById(claimId, req, true);
       await renderView(<AppRequest>req, res, form, claim, carmEnabled, mintiEnabled);
     } else {
-      await saveStatementOfTruth(redisKey, form.model);
+      await saveStatementOfTruth(redisKey, form.model, <AppRequest>req);
       await submitClaimantResponse(<AppRequest>req);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_CONFIRMATION_URL));
     }

@@ -2,14 +2,15 @@ import {RepaymentPlanForm} from 'common/form/models/repaymentPlan/repaymentPlanF
 import { AppRequest } from 'common/models/AppRequest';
 import {Request} from 'express';
 import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import { ValidationError } from 'class-validator';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('claimantSuggestedInstalmentsService');
 
-export const getClaimantSuggestedInstalmentsPlan = async (claimId: string): Promise<RepaymentPlanForm> => {
+export const getClaimantSuggestedInstalmentsPlan = async (claimId: string, req?: AppRequest): Promise<RepaymentPlanForm> => {
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = req ? await readClaimantResponseClaim(req, claimId) : await getCaseDataFromStore(claimId);
     const claimantSuggestedInstalments = claim.claimantResponse?.suggestedPaymentIntention?.repaymentPlan;
     const firstRepaymentDate = new Date(claimantSuggestedInstalments?.firstRepaymentDate);
     const claimAmountAccepted : number = claim.hasClaimantAcceptedDefendantAdmittedAmount() ? claim.partialAdmissionPaymentAmount() : claim.totalClaimAmount;
@@ -29,7 +30,7 @@ export const getClaimantSuggestedInstalmentsPlan = async (claimId: string): Prom
 
 export const getClaimantSuggestedInstalmentsForm = async (req: Request): Promise<RepaymentPlanForm> => {
   try {
-    const claim = await getCaseDataFromStore(generateRedisKey(req as unknown as AppRequest));
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, generateRedisKey(req as unknown as AppRequest));
     const claimAmountAccepted : number = claim.hasClaimantAcceptedDefendantAdmittedAmount() ? claim.partialAdmissionPaymentAmount() : claim.totalClaimAmount;
     return new RepaymentPlanForm(
       claimAmountAccepted,

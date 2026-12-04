@@ -25,9 +25,13 @@ jest.mock('services/features/claimantResponse/submitClaimantResponse', () => ({
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
 }));
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+  };
+});
 jest.mock('../../../../../main/app/auth/launchdarkly/launchDarklyClient', () => ({
   isCarmEnabledForCase: jest.fn(),
   isMintiEnabledForCase: jest.fn(),

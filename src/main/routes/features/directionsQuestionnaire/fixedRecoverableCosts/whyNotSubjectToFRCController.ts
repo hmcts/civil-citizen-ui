@@ -30,7 +30,7 @@ function renderView(complexityBand: GenericForm<ReasonForNotSubjectToFrc>, lang:
 whyNotSubjectToFRCController.get(WHY_NOT_SUBJECT_TO_FRC_URL, (async (req, res, next: NextFunction) => {
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const form = directionQuestionnaire.fixedRecoverableCosts?.reasonsForNotSubjectToFrc ?
       new ReasonForNotSubjectToFrc(directionQuestionnaire.fixedRecoverableCosts.reasonsForNotSubjectToFrc) : new ReasonForNotSubjectToFrc();
     renderView(new GenericForm(form), lang , res);
@@ -46,7 +46,7 @@ whyNotSubjectToFRCController.post(WHY_NOT_SUBJECT_TO_FRC_URL, (async (req: Reque
       generateRedisKey(<AppRequest>req),
       req.body.reasonsForNotSubjectToFrc,
       'reasonsForNotSubjectToFrc',
-      'fixedRecoverableCosts');
+      'fixedRecoverableCosts', req as AppRequest);
     res.redirect(constructResponseUrlWithIdParams(claimId, DQ_DISCLOSURE_OF_DOCUMENTS_URL));
   } catch (error) {
     next(error);

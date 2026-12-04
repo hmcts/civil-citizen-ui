@@ -14,7 +14,7 @@ import {
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';
 import { AppRequest } from 'common/models/AppRequest';
 import {t} from 'i18next';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimantResponseClaimById} from 'modules/utilityService';
 import {Claim} from 'models/claim';
 
 const settleAdmittedController = Router();
@@ -35,8 +35,8 @@ async function renderView(form: GenericForm<GenericYesNo>, claim:Claim, res: Res
 settleAdmittedController.get(CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL, async (req: Request, res, next: NextFunction) => {
   try {
     const claimId = req.params.id;
-    const claim = await getClaimById(claimId, req, true);
-    const claimantResponse = await getClaimantResponse(generateRedisKey(<AppRequest>req));
+    const claim = await getClaimantResponseClaimById(claimId, req, true);
+    const claimantResponse = await getClaimantResponse(generateRedisKey(<AppRequest>req), req as unknown as AppRequest);
     const form = claim.isFullDefence() ? new GenericForm(claimantResponse?.hasFullDefenceStatesPaidClaimSettled) : new GenericForm(claimantResponse?.hasPartAdmittedBeenAccepted);
     await renderView(form,claim, res);
   } catch (error) {
@@ -48,15 +48,15 @@ settleAdmittedController.post(CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL, async
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimantResponseClaimById(claimId, req, true);
     const form = new GenericForm(new GenericYesNo(req.body.option, 'ERRORS.VALID_YES_NO_SELECTION'));
     form.validateSync();
     if (form.hasErrors()) {
       await renderView(form,claim, res);
     } else {
       claim.isFullDefence() ?
-        await saveClaimantResponse(redisKey, form.model, 'hasFullDefenceStatesPaidClaimSettled') :
-        await saveClaimantResponse(redisKey, form.model, 'hasPartAdmittedBeenAccepted');
+        await saveClaimantResponse(redisKey, form.model, 'hasFullDefenceStatesPaidClaimSettled', undefined, req as unknown as AppRequest) :
+        await saveClaimantResponse(redisKey, form.model, 'hasPartAdmittedBeenAccepted', undefined, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

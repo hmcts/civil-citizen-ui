@@ -8,7 +8,8 @@ import {
   getDirectionQuestionnaire,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
@@ -33,9 +34,9 @@ function renderView(details: GenericForm<ClaimantDocumentsConsideredDetails>, is
 documentsConsideredDetailsController.get(DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_DETAILS_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const isClaimant = claim.isClaimant();
-    const directionQuestionnaire = await getDirectionQuestionnaire(redisKey);
+    const directionQuestionnaire = await getDirectionQuestionnaire(redisKey, req as AppRequest);
     const details = directionQuestionnaire.hearing?.documentsConsideredDetails ?
       new ClaimantDocumentsConsideredDetails(directionQuestionnaire.hearing.documentsConsideredDetails, isClaimant) : new ClaimantDocumentsConsideredDetails('', isClaimant);
 
@@ -49,7 +50,7 @@ documentsConsideredDetailsController.post(DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const isClaimant = claim.isClaimant();
     const form = new GenericForm(new ClaimantDocumentsConsideredDetails(
       req.body.claimantDocumentsConsideredDetails,
@@ -63,7 +64,7 @@ documentsConsideredDetailsController.post(DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE
         generateRedisKey(<AppRequest>req),
         form.model.claimantDocumentsConsideredDetails,
         'documentsConsideredDetails',
-        'hearing');
+        'hearing', req as AppRequest);
 
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_DEFENDANT_EXPERT_EVIDENCE_URL));
     }

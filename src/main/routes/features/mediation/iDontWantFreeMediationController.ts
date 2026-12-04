@@ -22,7 +22,7 @@ iDontWantFreeMediationController.get(DONT_WANT_FREE_MEDIATION_URL, (async (req, 
     const redisKey = generateRedisKey(<AppRequest>req);
     const claim: Claim = await getCaseDataFromStore(redisKey);
     const redirectUrl = constructResponseUrlWithIdParams(req.params.id, claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL);
-    const mediation: Mediation = await getMediation(redisKey);
+    const mediation: Mediation = await getMediation(redisKey, <AppRequest>req);
     renderView(new GenericForm(mediation?.noMediationReason), redirectUrl, res);
   } catch (error) {
     next(error);
@@ -43,7 +43,7 @@ iDontWantFreeMediationController.post(DONT_WANT_FREE_MEDIATION_URL,
         if (req.body.disagreeMediationOption !== NoMediationReasonOptions.OTHER) {
           noMediationReasonForm.model.otherReason = '';
         }
-        await saveMediation(redisKey, noMediationReasonForm.model, 'noMediationReason');
+        await saveMediation(redisKey, noMediationReasonForm.model, 'noMediationReason', <AppRequest>req);
         res.redirect(redirectUrl);
       }
     } catch (error) {

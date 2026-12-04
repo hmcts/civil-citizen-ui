@@ -8,9 +8,13 @@ import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+  };
+});
 jest.mock('services/features/claimantResponse/claimantResponseTasklistService/claimantResponseTasklistService', () => ({
   getClaimantResponseTaskLists: jest.fn((): unknown[] => []),
 }));

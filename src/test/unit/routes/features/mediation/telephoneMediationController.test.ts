@@ -83,7 +83,7 @@ describe('Telephone Mediation Controller', () => {
     it('should redirect to the defendant task-list when the user continues', async () => {
       const {res} = await invoke('post');
 
-      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, true, 'hasTelephoneMeditationAccessed');
+      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, true, 'hasTelephoneMeditationAccessed', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 

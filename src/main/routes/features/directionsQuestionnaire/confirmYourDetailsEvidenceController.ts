@@ -20,7 +20,7 @@ function renderView(form: GenericForm<ConfirmYourDetailsEvidence>, res: Response
 
 confirmYourDetailsEvidenceController.get(DQ_CONFIRM_YOUR_DETAILS_URL, (async (req, res, next: NextFunction) => {
   try {
-    const confirmYourDetailsEvidence = await getConfirmYourDetailsEvidence(generateRedisKey(<AppRequest>req), dqPropertyName);
+    const confirmYourDetailsEvidence = await getConfirmYourDetailsEvidence(generateRedisKey(<AppRequest>req), dqPropertyName, undefined, req as AppRequest);
     renderView(new GenericForm<ConfirmYourDetailsEvidence>(confirmYourDetailsEvidence), res);
   } catch (error) {
     next(error);
@@ -36,7 +36,7 @@ confirmYourDetailsEvidenceController.post(DQ_CONFIRM_YOUR_DETAILS_URL, (async (r
     if (confirmYourDetailsEvidence.hasErrors()) {
       renderView(confirmYourDetailsEvidence, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), confirmYourDetailsEvidence.model, dqPropertyName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), confirmYourDetailsEvidence.model, dqPropertyName, undefined, req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_DEFENDANT_WITNESSES_URL));
     }
 

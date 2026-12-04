@@ -1,6 +1,7 @@
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, RequestHandler, Router} from 'express';
 import {CCJ_CONFIRMATION_URL} from 'routes/urls';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {ccjConfirmationGuard} from 'routes/guards/ccjConfirmationGuard';
 import {AppRequest} from 'common/models/AppRequest';
 import {isJudgmentBufferEnabled} from '../../../../app/auth/launchdarkly/launchDarklyClient';
@@ -9,7 +10,7 @@ import {t} from 'i18next';
 const ccjConfirmationController = Router();
 ccjConfirmationController.get(CCJ_CONFIRMATION_URL, ccjConfirmationGuard, (async (req, res, next: NextFunction) => {
   try {
-    const claim = await getCaseDataFromStore(generateRedisKey(req as unknown as AppRequest));
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, generateRedisKey(req as unknown as AppRequest));
     const defendantName = claim.getDefendantFullName();
     const isJudgmentOnline = claim.isCCJCompleteForJo();
     const judgmentBufferEnabled = await isJudgmentBufferEnabled();

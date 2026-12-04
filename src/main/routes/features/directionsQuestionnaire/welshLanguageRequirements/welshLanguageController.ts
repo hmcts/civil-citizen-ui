@@ -7,7 +7,8 @@ import {
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Language} from 'models/directionsQuestionnaire/welshLanguageRequirements/language';
-import {getCaseDataFromStore,generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {RequestHandler} from 'express';
 import {isCarmEnabledForCase} from '../../../../app/auth/launchdarkly/launchDarklyClient';
@@ -23,9 +24,9 @@ function renderView(form: GenericForm<Language>, res: express.Response, carmEnab
 
 welshLanguageController.get(DQ_WELSH_LANGUAGE_URL, (async (req, res, next) => {
   try {
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const carmApplicable = await isCarmEnabledForCase(claim.submittedDate) && claim.isSmallClaimsTrackDQ;
     const welshLanguageRequirements = directionQuestionnaire.welshLanguageRequirements?.language
       ? new Language(directionQuestionnaire.welshLanguageRequirements.language.speakLanguage, directionQuestionnaire.welshLanguageRequirements.language.documentsLanguage)
@@ -40,14 +41,14 @@ welshLanguageController.post(DQ_WELSH_LANGUAGE_URL, (async (req, res, next) => {
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const form = new GenericForm(new Language(req.body.speakLanguage, req.body.documentsLanguage));
     const carmApplicable = await isCarmEnabledForCase(claim.submittedDate);
     form.validateSync();
     if (form.hasErrors()) {
       renderView(form, res, carmApplicable);
     } else {
-      await saveDirectionQuestionnaire(redisKey, form.model, languageProperty, welshLanguageRequirementsProperty);
+      await saveDirectionQuestionnaire(redisKey, form.model, languageProperty, welshLanguageRequirementsProperty, req as AppRequest);
       const redirectUrl = claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
       res.redirect(constructResponseUrlWithIdParams(claimId, redirectUrl));
     }
