@@ -15,6 +15,12 @@ import {CaseRole} from 'form/models/caseRoles';
 import {CaseProgressionHearing} from 'models/caseProgression/caseProgressionHearing';
 import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePreference';
 
+jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({
+  isWelshEnabledForMainCase: jest.fn().mockResolvedValue(false),
+}));
+
+import {isWelshEnabledForMainCase} from 'app/auth/launchdarkly/launchDarklyClient';
+
 describe('dashboardInterpolationService', () => {
   const textToReplaceDynamic = 'You have {daysLeftToRespond} days left.';
   const textToReplaceUrl = '{VIEW_CLAIM_URL}';
@@ -289,6 +295,149 @@ describe('dashboardInterpolationService', () => {
     expect(textReplacedDynamic).toEqual(expected);
   });
 
+  it('should keep awaiting-translation for Welsh when hidden English order is visible but preferred variant is missing', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [
+      {
+        id: 'id',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/hidden-doc-id/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    const params: Map<string, object> = {
+      'orderDocument': 'awaiting-translation',
+      'hiddenOrderDocument': 'http://dm-store:8080/documents/hidden-doc-id/binary',
+    } as any;
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders('{VIEW_FINAL_ORDER}', dashboardValues);
+
+    expect(textReplacedDynamic).toEqual(
+      '/notification/1234/redirectDocument/VIEW_FINAL_ORDER/123/awaiting-translation',
+    );
+  });
+
+  it('should keep awaiting-translation for BOTH when hidden English order is visible but bilingual stitch is missing', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH_AND_ENGLISH;
+    claim.systemGeneratedCaseDocuments = [
+      {
+        id: 'id',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/hidden-doc-id/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    const params: Map<string, object> = {
+      'orderDocument': 'awaiting-translation',
+      'hiddenOrderDocument': 'http://dm-store:8080/documents/hidden-doc-id/binary',
+    } as any;
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders('{VIEW_FINAL_ORDER}', dashboardValues);
+
+    expect(textReplacedDynamic).toEqual(
+      '/notification/1234/redirectDocument/VIEW_FINAL_ORDER/123/awaiting-translation',
+    );
+  });
+
+  it('should keep SDO identity on VIEW_FINAL_ORDER when a final order also exists', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    claim.systemGeneratedCaseDocuments = [
+      {
+        id: 'sdo',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/en-sdo/binary',
+            document_filename: '',
+          },
+        },
+      },
+      {
+        id: 'sdo-cy',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.SDO_TRANSLATED_DOCUMENT,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/cy-sdo/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    claim.caseProgression = new CaseProgression();
+    claim.caseProgression.finalOrderDocumentCollection = [
+      {
+        id: 'fo',
+        value: {
+          createdBy: '',
+          createdDatetime: new Date(),
+          documentName: '',
+          documentSize: 123,
+          documentType: DocumentType.JUDGE_FINAL_ORDER,
+          documentLink: {
+            document_url: '',
+            document_binary_url: 'http://dm-store:8080/documents/en-final-order/binary',
+            document_filename: '',
+          },
+        },
+      },
+    ];
+    const params: Map<string, object> = {
+      'orderDocument': 'http://dm-store:8080/documents/en-sdo/binary',
+    } as any;
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders('{VIEW_FINAL_ORDER}', dashboardValues);
+
+    expect(textReplacedDynamic).toEqual(
+      '/notification/1234/redirectDocument/VIEW_FINAL_ORDER/123/cy-sdo',
+    );
+  });
+
   it('should replace placeholders for view the evidence upload documents', async () => {
     const claim: Claim = new Claim();
     claim.id = '123';
@@ -487,10 +636,30 @@ describe('dashboardInterpolationService', () => {
     expect(textReplacedDynamic).toEqual(textExpected);
   });
 
-  it('should replace VIEW_HEARING_NOTICE with awaiting-translation when Welsh hearing notice is in translation', async () => {
+  it('should replace VIEW_HEARING_NOTICE with document-not-available for English when hearing notice is held for Welsh translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim: Claim = new Claim();
     claim.id = '123';
     claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
+    const textToReplaceUrl = '{VIEW_HEARING_NOTICE}';
+    const params: Map<string, object> = new Map<string, object>();
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders(textToReplaceUrl, dashboardValues);
+    const textExpected = '/dashboard/123/claimantNewDesign?errorDocumentNotAvailable';
+
+    expect(textReplacedDynamic).toEqual(textExpected);
+  });
+
+  it('should replace VIEW_HEARING_NOTICE with awaiting-translation when Welsh hearing notice is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
     claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
     const textToReplaceUrl = '{VIEW_HEARING_NOTICE}';
     const params: Map<string, object> = new Map<string, object>();
@@ -499,6 +668,23 @@ describe('dashboardInterpolationService', () => {
     const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
     const textReplacedDynamic = await replaceDashboardPlaceholders(textToReplaceUrl, dashboardValues);
     const textExpected = '/dashboard/123/claimantNewDesign?errorAwaitingTranslation';
+
+    expect(textReplacedDynamic).toEqual(textExpected);
+  });
+
+  it('should replace VIEW_HEARING_NOTICE with document-not-available for Welsh when no hearing notice is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim: Claim = new Claim();
+    claim.id = '123';
+    claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    const textToReplaceUrl = '{VIEW_HEARING_NOTICE}';
+    const params: Map<string, object> = new Map<string, object>();
+    const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
+
+    const dashboardValues = await populateDashboardValues(claim, claim.id, '2000', dashboardNotification);
+    const textReplacedDynamic = await replaceDashboardPlaceholders(textToReplaceUrl, dashboardValues);
+    const textExpected = '/dashboard/123/claimantNewDesign?errorDocumentNotAvailable';
 
     expect(textReplacedDynamic).toEqual(textExpected);
   });
@@ -692,10 +878,12 @@ describe('dashboardInterpolationService', () => {
   });
 
   it('should replace placeholders when hearing notice not present for claimant and is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim: Claim = new Claim();
     claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
     claim.id = '123';
     claim.caseRole = CaseRole.CLAIMANT;
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
     const textToReplaceUrl = '{VIEW_THE_HEARING_URL}';
     const params: Map<string, object> = new Map<string, object>();
     const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);
@@ -708,10 +896,12 @@ describe('dashboardInterpolationService', () => {
   });
 
   it('should replace placeholders when hearing notice not present for defendant when it is in translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim: Claim = new Claim();
     claim.preTranslationDocumentType = PreTranslationDocumentType.HEARING_NOTICE;
     claim.id = '123';
     claim.caseRole = CaseRole.DEFENDANT;
+    claim.respondent1LiPResponse = {respondent1ResponseLanguage: 'WELSH'} as any;
     const textToReplaceUrl = '{VIEW_THE_HEARING_URL}';
     const params: Map<string, object> = new Map<string, object>();
     const dashboardNotification = new DashboardNotification('1234', '', '', '', '', '', undefined, params, undefined, undefined);

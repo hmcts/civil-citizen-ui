@@ -18,11 +18,15 @@ import {
   buildSystemGeneratedCaseDocumentUrl,
   getSystemGeneratedCaseDocumentIdByType,
 } from 'models/document/systemGeneratedCaseDocuments';
-import {documentIdExtractor} from 'common/utils/stringUtils';
-import {checkWelshHearingNotice} from 'services/features/caseProgression/hearing/hearingService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {getRouteParam} from 'common/utils/routeParamUtils';
+import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';
 import {Claim, PreTranslationDocumentType} from 'models/claim';
+import {
+  partyPrefersTranslatedOrBilingualOrder,
+  resolveLanguageVariantForOrderNotification,
+  resolveOrderDocumentId,
+} from 'services/features/dashboard/bilingualOrderDocumentService';
+import {isWelshEnabledForMainCase} from 'app/auth/launchdarkly/launchDarklyClient';
 
 const civilServiceApiBaseUrl = config.get<string>('services.civilService.url');
 const civilServiceClient: CivilServiceClient = new CivilServiceClient(civilServiceApiBaseUrl);
@@ -58,20 +62,26 @@ const dashboardUrlForClaim = (claimId: string, isClaimant: boolean): string =>
 const missingDocumentDashboardUrl = (claimId: string, isClaimant: boolean): string =>
   `${dashboardUrlForClaim(claimId, isClaimant)}?errorDocumentNotAvailable`;
 
-/** Genuine Welsh hearing-notice translation delay vs ordinary missing document. */
-const hearingNoticeFallbackDashboardUrl = (claimId: string, claim: Claim): string => {
-  const dashboardUrl = dashboardUrlForClaim(claimId, claim.isClaimant());
-  if (claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE) {
-    return `${dashboardUrl}?errorAwaitingTranslation`;
-  }
-  return `${dashboardUrl}?errorDocumentNotAvailable`;
+/**
+ * OCCC-647 / OCCC-827: Welsh/BOTH parties awaiting a hearing-notice translation get the
+ * awaiting-translation banner; English parties get "document not available yet".
+ */
+const hearingNoticeFallbackDashboardUrl = (
+  claimId: string,
+  claim: Claim,
+  welshEnabled: boolean,
+): string => {
+  const prefersTranslation = partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+    && claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE;
+  return prefersTranslation
+    ? `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`
+    : missingDocumentDashboardUrl(claimId, claim.isClaimant());
 };
 
 async function getDashboardNotificationRedirectUrl(locationName: string, claimId: string, req: AppRequest) : Promise<string> {
 
   let redirectUrl;
   const claim = await civilServiceClient.retrieveClaimDetails(claimId, req);
-  const lang = req.query.lang ? req.query.lang : req.cookies.lang;
 
   switch(locationName) {
     case 'VIEW_BUNDLE':
@@ -84,39 +94,53 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
       redirectUrl = QM_VIEW_QUERY_URL.replace(':id', claimId);
       break;
     case 'VIEW_HEARING_NOTICE': {
-      const hearingNoticeFallback = hearingNoticeFallbackDashboardUrl(claimId, claim);
-      if (claim?.caseProgressionHearing?.hearingDocumentsWelsh && claim.caseProgressionHearing.hearingDocumentsWelsh[0] && lang === 'cy') {
-        if (checkWelshHearingNotice(claim)) {
-          redirectUrl = buildSystemGeneratedCaseDocumentUrl(
-            claimId,
-            documentIdExtractor(claim.caseProgressionHearing.hearingDocumentsWelsh[0].value.documentLink.document_binary_url),
-            CASE_DOCUMENT_VIEW_URL,
-          ) ?? hearingNoticeFallback;
-          break;
-        }
-      }
-      if (!claim?.caseProgressionHearing?.hearingDocuments) {
-        redirectUrl = hearingNoticeFallback;
+      // OCCC-827: resolve live EN / CY / bilingual on each click (no baked document id).
+      // OCCC-647: awaiting-translation only while a hearing notice is in translation for Welsh/BOTH;
+      // English (or Welsh with no translation in progress) → document not available.
+      const welshEnabled = await isWelshEnabledForMainCase();
+      const hearingNoticeFallback = hearingNoticeFallbackDashboardUrl(claimId, claim, welshEnabled);
+      const resolvedHearingId = resolveOrderDocumentId(claim, claim.isClaimant(), 'HEARING_NOTICE', welshEnabled);
+      if (resolvedHearingId) {
+        redirectUrl = buildSystemGeneratedCaseDocumentUrl(claimId, resolvedHearingId, CASE_DOCUMENT_VIEW_URL)
+          ?? hearingNoticeFallback;
         break;
       }
-      redirectUrl = buildSystemGeneratedCaseDocumentUrl(
-        claimId,
-        documentIdExtractor(claim.caseProgressionHearing.hearingDocuments[0]?.value?.documentLink?.document_binary_url),
-        CASE_DOCUMENT_VIEW_URL,
-      ) ?? hearingNoticeFallback;
+      redirectUrl = hearingNoticeFallback;
       break;
     }
     case 'PAY_HEARING_FEE_URL':
       await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
       redirectUrl = getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), req);
       break;
-    case 'VIEW_FINAL_ORDER':
-      if (req.params.documentId === 'awaiting-translation') {
-        redirectUrl = `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`;
+    case 'VIEW_FINAL_ORDER': {
+      // Preserve the notification's document identity (SDO vs final order) and resolve only
+      // that document's language variant. Do not substitute another order on the case.
+      // OCCC-647: English missing → not available; Welsh/BOTH → awaiting translation.
+      const documentIdFromUrl = getRouteParam(req, 'documentId');
+      const welshEnabled = await isWelshEnabledForMainCase();
+      const resolvedId = resolveLanguageVariantForOrderNotification(
+        claim,
+        claim.isClaimant(),
+        documentIdFromUrl,
+        welshEnabled,
+      );
+      if (resolvedId) {
+        redirectUrl = buildSystemGeneratedCaseDocumentUrl(claimId, resolvedId, CASE_DOCUMENT_VIEW_URL)
+          ?? CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', resolvedId);
         break;
       }
-      redirectUrl = CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', getRouteParam(req, 'documentId'));
+      if (documentIdFromUrl === 'awaiting-translation' || !isUsablePathSegment(documentIdFromUrl)) {
+        redirectUrl = partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+          ? `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`
+          : missingDocumentDashboardUrl(claimId, claim.isClaimant());
+        break;
+      }
+      // Known document id but preferred language variant not available yet.
+      redirectUrl = partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+        ? `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`
+        : CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', documentIdFromUrl);
       break;
+    }
     case 'VIEW_DECISION_RECONSIDERATION':
       redirectUrl = buildSystemGeneratedCaseDocumentUrl(
         claimId,
