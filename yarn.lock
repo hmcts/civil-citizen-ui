@@ -7094,7 +7094,7 @@ __metadata:
     chai: "npm:6.3.0"
     class-transformer: "npm:0.5.1"
     class-validator: "npm:0.15.1"
-    codeceptjs: "npm:4.2.5"
+    codeceptjs: "npm:4.2.6"
     config: "npm:5.0.1"
     connect-redis: "npm:8.1.0"
     cookie-parser: "npm:1.4.7"
@@ -7285,9 +7285,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"codeceptjs@npm:4.2.5":
-  version: 4.2.5
-  resolution: "codeceptjs@npm:4.2.5"
+"codeceptjs@npm:4.2.6":
+  version: 4.2.6
+  resolution: "codeceptjs@npm:4.2.6"
   dependencies:
     "@codeceptjs/configure": "npm:^4.0.0-beta.4"
     "@codeceptjs/helper": "npm:2.0.4"
@@ -7345,7 +7345,7 @@ __metadata:
     codeceptjs: bin/codecept.js
     codeceptjs-mcp: bin/mcp-server.js
     codeceptq: bin/codeceptq.js
-  checksum: 10/1b9525099b4ab1489f4eb9b4f1b71139a26b467bb3773210fe4e8afa833b7b52b160256e261a6937be092591e545bbe3ad5106b757a3a359fd57990621962f63
+  checksum: 10/eb8a0af023acb70d7a598e3d51998edc5ea66b64adbab30732306d49670a5ab920bc509fc7c827919d742bad763b525abd1cd2ba1906a5bfe540b45b3601112d
   languageName: node
   linkType: hard
 

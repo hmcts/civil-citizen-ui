@@ -160,7 +160,7 @@
     "babel-jest": "30.5.2",
     "babel-loader": "10.1.1",
     "chai": "6.3.0",
-    "codeceptjs": "4.2.5",
+    "codeceptjs": "4.2.6",
     "copy-webpack-plugin": "14.0.0",
     "css-loader": "7.1.5",
     "debug": "4.4.3",
