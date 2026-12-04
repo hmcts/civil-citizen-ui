@@ -292,9 +292,6 @@ export class CivilServiceClient {
     const caseDetails: CivilClaimResponse = response.data;
 
     caseDetails.case_data.caseRole = await this.getUserCaseRoles(normalizedClaimId, req);
-    // Publish the claimant or defendant user type for Dynatrace while the role is in hand, so no
-    // further call to civil-service is needed to attribute the shared journeys (DTSCCI-7234).
-    publishUserType(req, caseDetails.case_data.caseRole);
     const caseId = caseDetails.id?.toString();
     if (caseId) {
       const session = req.session as AppSession | undefined;
@@ -303,7 +300,11 @@ export class CivilServiceClient {
         syncCaseReferenceCookie(req);
       }
     }
-    return convertCaseToClaim(caseDetails);
+    const claim = convertCaseToClaim(caseDetails);
+    // Publish the claimant or defendant user type for Dynatrace while the claim is in hand, so
+    // no further call to civil-service is needed to attribute the shared journeys (DTSCCI-7234).
+    publishUserType(req, claim);
+    return claim;
   }
 
   async getFeeRanges(req: AppRequest): Promise<FeeRanges> {

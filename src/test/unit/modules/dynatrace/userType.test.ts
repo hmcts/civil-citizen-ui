@@ -18,10 +18,18 @@ const buildResponse = (overrides: Partial<Response> = {}): Response => ({
 
 const buildRequest = (res?: Response): AppRequest => ({res} as unknown as AppRequest);
 
+const claimWithRole = (caseRole?: CaseRole): Claim => {
+  const claim = new Claim();
+  claim.caseRole = caseRole;
+  return claim;
+};
+
 describe('dynatrace user type', () => {
 
   describe('resolveUserType', () => {
 
+    // Reads the answer from Claim rather than restating the enum mapping, so this records what the
+    // application already believes about each role rather than asserting a second opinion.
     it.each([
       [CaseRole.CLAIMANT, 'claimant'],
       [CaseRole.CREATOR, 'claimant'],
@@ -29,23 +37,30 @@ describe('dynatrace user type', () => {
       [CaseRole.DEFENDANT, 'defendant'],
       [CaseRole.RESPONDENTSOLICITORONE, 'defendant'],
       [CaseRole.RESPONDENTSOLICITORTWO, 'defendant'],
-    ])('maps %s to %s', (caseRole, expected) => {
-      expect(resolveUserType(caseRole as CaseRole)).toBe(expected);
+    ])('reports %s as %s, matching Claim', (caseRole, expected) => {
+      expect(resolveUserType(claimWithRole(caseRole as CaseRole))).toBe(expected);
     });
 
-    it('returns undefined when there is no role, so pages outside a claim report nothing', () => {
+    it('agrees with Claim for every role in the enum', () => {
+      Object.values(CaseRole).forEach((caseRole) => {
+        const claim = claimWithRole(caseRole);
+        const expected = claim.isClaimant() ? 'claimant' : claim.isDefendant() ? 'defendant' : undefined;
+
+        expect(resolveUserType(claim)).toBe(expected);
+      });
+    });
+
+    it('returns undefined when the user holds no role on the claim', () => {
+      expect(resolveUserType(claimWithRole(undefined))).toBeUndefined();
+      expect(resolveUserType(claimWithRole('[SOMETHINGELSE]' as CaseRole))).toBeUndefined();
+    });
+
+    it('returns undefined when there is no claim, which is every page outside a case', () => {
       expect(resolveUserType(undefined)).toBeUndefined();
-      expect(resolveUserType('[SOMETHINGELSE]' as CaseRole)).toBeUndefined();
     });
 
-    // Guards against the mapping here drifting from Claim's own, which reads the same enum.
-    // A role added to one and not the other fails this rather than silently misreporting.
-    it.each(Object.values(CaseRole))('agrees with Claim.isClaimant and Claim.isDefendant for %s', (caseRole) => {
-      const claim = new Claim();
-      claim.caseRole = caseRole;
-
-      const expected = claim.isClaimant() ? 'claimant' : claim.isDefendant() ? 'defendant' : undefined;
-      expect(resolveUserType(caseRole)).toBe(expected);
+    it('returns undefined rather than throwing when given something that is not a Claim', () => {
+      expect(resolveUserType({caseRole: CaseRole.CLAIMANT} as unknown as Claim)).toBeUndefined();
     });
   });
 
@@ -53,7 +68,7 @@ describe('dynatrace user type', () => {
 
     it('sets the template variable and the response header for a claimant', () => {
       const res = buildResponse();
-      publishUserType(buildRequest(res), CaseRole.CLAIMANT);
+      publishUserType(buildRequest(res), claimWithRole(CaseRole.CLAIMANT));
 
       expect(res.locals[USER_TYPE_LOCAL]).toBe('claimant');
       expect(res.setHeader).toHaveBeenCalledWith(USER_TYPE_HEADER, 'claimant');
@@ -61,7 +76,7 @@ describe('dynatrace user type', () => {
 
     it('sets the template variable and the response header for a defendant', () => {
       const res = buildResponse();
-      publishUserType(buildRequest(res), CaseRole.DEFENDANT);
+      publishUserType(buildRequest(res), claimWithRole(CaseRole.DEFENDANT));
 
       expect(res.locals[USER_TYPE_LOCAL]).toBe('defendant');
       expect(res.setHeader).toHaveBeenCalledWith(USER_TYPE_HEADER, 'defendant');
@@ -69,20 +84,20 @@ describe('dynatrace user type', () => {
 
     it('publishes nothing when the user holds no role on the claim', () => {
       const res = buildResponse();
-      publishUserType(buildRequest(res), undefined);
+      publishUserType(buildRequest(res), claimWithRole(undefined));
 
       expect(res.locals[USER_TYPE_LOCAL]).toBeUndefined();
       expect(res.setHeader).not.toHaveBeenCalled();
     });
 
     it('does not throw when there is no response, for calls made outside a request', () => {
-      expect(() => publishUserType(buildRequest(undefined), CaseRole.CLAIMANT)).not.toThrow();
-      expect(() => publishUserType(undefined as unknown as AppRequest, CaseRole.CLAIMANT)).not.toThrow();
+      expect(() => publishUserType(buildRequest(undefined), claimWithRole(CaseRole.CLAIMANT))).not.toThrow();
+      expect(() => publishUserType(undefined as unknown as AppRequest, claimWithRole(CaseRole.CLAIMANT))).not.toThrow();
     });
 
     it('does not attempt to set a header once the response has been sent', () => {
       const res = buildResponse({headersSent: true});
-      publishUserType(buildRequest(res), CaseRole.CLAIMANT);
+      publishUserType(buildRequest(res), claimWithRole(CaseRole.CLAIMANT));
 
       expect(res.setHeader).not.toHaveBeenCalled();
     });
@@ -93,8 +108,8 @@ describe('dynatrace user type', () => {
       const res = buildResponse();
       const req = buildRequest(res);
 
-      publishUserType(req, CaseRole.CLAIMANT);
-      publishUserType(req, CaseRole.DEFENDANT);
+      publishUserType(req, claimWithRole(CaseRole.CLAIMANT));
+      publishUserType(req, claimWithRole(CaseRole.DEFENDANT));
 
       expect(res.locals[USER_TYPE_LOCAL]).toBe('defendant');
       expect(res.setHeader).toHaveBeenLastCalledWith(USER_TYPE_HEADER, 'defendant');

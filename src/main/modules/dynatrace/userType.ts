@@ -11,13 +11,13 @@
  *   configuration on their side.
  * - the `x-hmcts-user-type` response header, folded into their existing Business Events.
  *
- * Published from the claim retrieval path, where the case role has already been resolved, so this
- * adds no further call to civil-service. See the note on the session cache in DTSCCI-5946: anything
- * that resolved the role for itself would reintroduce one per page view.
+ * Published from the claim retrieval path, where the claim has already been built, so this adds no
+ * further call to civil-service. See the note on the session cache in DTSCCI-5946: anything that
+ * resolved the role for itself would reintroduce one per page view.
  */
 import {Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
-import {CaseRole} from 'form/models/caseRoles';
+import {Claim} from 'common/models/claim';
 
 export const USER_TYPE_HEADER = 'x-hmcts-user-type';
 export const USER_TYPE_LOCAL = 'hmctsUserType';
@@ -25,25 +25,26 @@ export const USER_TYPE_LOCAL = 'hmctsUserType';
 export type HmctsUserType = 'claimant' | 'defendant';
 
 /**
- * Maps a case role onto the two values Dynatrace filters on.
+ * Reads the user type from the claim.
  *
- * Deliberately mirrors Claim.isClaimant() and Claim.isDefendant(), which work from the same enum.
- * The two are held in step by a test that walks every CaseRole value and asserts they agree, so a
- * new role cannot be added to one without the other failing.
+ * Defers to Claim.isClaimant() and Claim.isDefendant() rather than reading caseRole here, so the
+ * application has one answer to which side a user is on. Restating the enum mapping in this module
+ * would leave two that could drift apart, and those methods are already covered by their own tests.
  */
-export const resolveUserType = (caseRole?: CaseRole): HmctsUserType | undefined => {
-  switch (caseRole) {
-    case CaseRole.CREATOR:
-    case CaseRole.APPLICANTSOLICITORONE:
-    case CaseRole.CLAIMANT:
-      return 'claimant';
-    case CaseRole.RESPONDENTSOLICITORONE:
-    case CaseRole.RESPONDENTSOLICITORTWO:
-    case CaseRole.DEFENDANT:
-      return 'defendant';
-    default:
-      return undefined;
+export const resolveUserType = (claim?: Claim): HmctsUserType | undefined => {
+  if (typeof claim?.isClaimant !== 'function' || typeof claim?.isDefendant !== 'function') {
+    return undefined;
   }
+
+  if (claim.isClaimant()) {
+    return 'claimant';
+  }
+
+  if (claim.isDefendant()) {
+    return 'defendant';
+  }
+
+  return undefined;
 };
 
 /**
@@ -58,13 +59,13 @@ export const resolveUserType = (caseRole?: CaseRole): HmctsUserType | undefined 
  * role on the claim. Outside a claim there is no role to report, so the dashboard, the eligibility
  * pages and the claim creation journey set neither the variable nor the header.
  */
-export const publishUserType = (req: AppRequest, caseRole?: CaseRole): void => {
+export const publishUserType = (req: AppRequest, claim?: Claim): void => {
   const res = req?.res as Response | undefined;
   if (!res || res.headersSent) {
     return;
   }
 
-  const userType = resolveUserType(caseRole);
+  const userType = resolveUserType(claim);
   if (!userType) {
     return;
   }
