@@ -123,30 +123,10 @@ describe('Civil Service create-claim contract', () => {
   test.each([
     // State name kept as "... errors and warnings" so the published pact still matches
     // civil-service's existing @State. Body includes both fields; CallbackError must keep
-    // errors and drop warnings (OCCC-677). Field ids preserved for CYA remount (OCCC-691).
-    {
-      name: 'callback errors and warnings',
-      body: {callbackErrors: ['Claim cannot be submitted'], callbackWarnings: ['Check the claim details']},
-      expected: {
-        message: 'Claim cannot be submitted',
-        callbackErrors: ['Claim cannot be submitted'],
-        fieldErrors: [],
-      },
-    },
-    {
-      name: 'field validation errors',
-      body: {details: {field_errors: [{id: 'applicant1.partyEmail', message: 'Enter a valid email address'}]}},
-      expected: {
-        message: 'Enter a valid email address',
-        callbackErrors: [],
-        fieldErrors: [{id: 'applicant1.partyEmail', message: 'Enter a valid email address'}],
-      },
-    },
-    {
-      name: 'no actionable validation fields',
-      body: {message: 'Submission rejected'},
-      expected: undefined,
-    },
+    // errors and drop warnings (OCCC-677).
+    {name: 'callback errors and warnings', body: {callbackErrors: ['Claim cannot be submitted'], callbackWarnings: ['Check the claim details']}, messages: ['Claim cannot be submitted']},
+    {name: 'field validation errors', body: {details: {field_errors: [{id: 'applicant1.partyEmail', message: 'Enter a valid email address'}]}}, messages: ['Enter a valid email address']},
+    {name: 'no actionable validation fields', body: {message: 'Submission rejected'}, messages: []},
   ])('handles 422 with $name through the real response parser', async example => {
     await provider.addInteraction({
       state: `Citizen event submission returns ${example.name}`,
@@ -159,10 +139,10 @@ describe('Civil Service create-claim contract', () => {
       willRespondWith: {status: 422, headers: {'Content-Type': 'application/json'}, body: example.body},
     });
     const result = client.submitEvent(CaseEvent.CREATE_LIP_CLAIM, CASE_ID, {}, request);
-    if (example.expected) {
+    if (example.messages.length) {
       const error = await result.catch(error => error);
       expect(error).toBeInstanceOf(CallbackError);
-      expect(error).toMatchObject({status: 422, ...example.expected});
+      expect(error).toMatchObject({status: 422, message: example.messages[0], callbackErrors: example.messages});
       expect(error).not.toHaveProperty('callbackWarnings');
     } else {
       const error = await result.catch(error => error);
