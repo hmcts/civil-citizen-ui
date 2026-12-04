@@ -21,6 +21,7 @@ import {
   CIVIL_SERVICE_HEARING_URL,
   CIVIL_SERVICE_SUBMIT_EVENT,
   CIVIL_SERVICE_UPLOAD_DOCUMENT_URL,
+  CIVIL_SERVICE_DELETE_DOCUMENT_URL,
   CIVIL_SERVICE_USER_CASE_ROLE,
   CIVIL_SERVICE_VALIDATE_OCMC_PIN_URL,
   CIVIL_SERVICE_VALIDATE_PIN_URL,
@@ -67,12 +68,7 @@ import {CCDGeneralApplication} from 'models/gaEvents/eventDto';
 import {roundOffTwoDecimals} from 'common/utils/dateUtils';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {assertHasData, assertNonEmpty} from 'client/common/error/eventSubmissionError';
-import {
-  CallbackError,
-  CallbackErrorResponseBody,
-  extractCallbackOnlyMessage,
-  extractCcdFieldErrors,
-} from 'client/common/error/callbackError';
+import {CallbackError, CallbackErrorResponseBody, extractCallbackErrorMessages} from 'client/common/error/callbackError';
 import {
   buildAuthenticatedConfig,
   buildAuthorizationOnlyConfig,
@@ -444,6 +440,13 @@ export class CivilServiceClient {
     return response.data as CaseDocument;
   }
 
+  async deleteDocument(req: AppRequest, documentId: string): Promise<void> {
+    await executeRequest(
+      () => this.client.delete(CIVIL_SERVICE_DELETE_DOCUMENT_URL.replace(':documentId', documentId), this.getConfig(req)),
+      `Error when deleting document, - documentId- ${documentId}`,
+    );
+  }
+
   async retrieveDocument(req: AppRequest, documentId: string ) {
     const response = await this.authenticatedGet(
       CIVIL_SERVICE_DOWNLOAD_DOCUMENT_URL.replace(':documentId', documentId),
@@ -582,10 +585,9 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
-          const callbackMessages = extractCallbackOnlyMessage(body);
-          const fieldErrors = extractCcdFieldErrors(body);
-          if (callbackMessages.length || fieldErrors.length) {
-            throw new CallbackError(callbackMessages, fieldErrors);
+          const messages = extractCallbackErrorMessages(body);
+          if (messages.length) {
+            throw new CallbackError(messages);
           }
         }
       },
