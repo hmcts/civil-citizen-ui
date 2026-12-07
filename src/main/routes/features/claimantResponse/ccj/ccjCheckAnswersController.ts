@@ -1,5 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {CCJ_CHECK_AND_SEND_URL, CCJ_CONFIRMATION_URL} from 'routes/urls';
+import {CCJ_CHECK_AND_SEND_URL, CCJ_CONFIRMATION_URL, CCJ_DEFENDANT_PAYMENT_DATE_URL} from 'routes/urls';
 import { deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
@@ -37,6 +37,10 @@ ccjCheckAnswersController.get(CCJ_CHECK_AND_SEND_URL,
   async (req: AppRequest, res: Response, next: NextFunction) => {
     try {
       const claim = await getCaseDataFromStore(generateRedisKey(req as unknown as AppRequest));
+      if (claim.isCCJPaymentDateMissing()) {
+        res.redirect(constructResponseUrlWithIdParams(getRouteParam(req, 'id'), CCJ_DEFENDANT_PAYMENT_DATE_URL));
+        return;
+      }
       const form = new GenericForm(getStatementOfTruth(claim));
       await renderView(req, res, form, claim);
     } catch (error) {
@@ -49,6 +53,11 @@ ccjCheckAnswersController.post(CCJ_CHECK_AND_SEND_URL, async (req: AppRequest | 
     const isFullAmountRejected = (req.body?.isFullAmountRejected === 'true');
     const claimId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(req as unknown as AppRequest);
+    const draft = await getCaseDataFromStore(redisKey);
+    if (draft.isCCJPaymentDateMissing()) {
+      res.redirect(constructResponseUrlWithIdParams(claimId, CCJ_DEFENDANT_PAYMENT_DATE_URL));
+      return;
+    }
     const form = new GenericForm((req.body.type === 'qualified')
       ? new QualifiedStatementOfTruth(isFullAmountRejected, req.body.signed, req.body.directionsQuestionnaireSigned, req.body.signerName, req.body.signerRole)
       : new StatementOfTruthForm(isFullAmountRejected, req.body.type, req.body.signed, req.body.directionsQuestionnaireSigned));
