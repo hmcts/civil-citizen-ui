@@ -1,3 +1,4 @@
+const config = require('../../../../config');
 const ContactUs = require('../../common/contactUs');
 const I = actor();
 const contactUs = new ContactUs();
@@ -39,8 +40,8 @@ class N245Upload {
 
   async uploadN245() {
     await I.attachFile('input[name="selectedFile"]', 'src/test/functionalTests/citizenFeatures/caseProgression/data/TestPDF.pdf');
-    await I.waitForContent('Uploaded files');
-    await I.see('TestPDF.pdf', '//dl[contains(@class, \'govuk-summary-list\')]');
+    await I.waitForElement('.app-uploaded-file', config.WaitForText);
+    await I.see('TestPDF.pdf', '.app-uploaded-file');
   }
 }
 

@@ -56,20 +56,19 @@
                            classes: "govuk-button--secondary govuk-!-margin-bottom-0 js-auto-upload-button"
                 }) }}
     </div>
-    {% if documentName %}
-      <h2 class="govuk-heading-m">{{t('PAGES.GENERAL_APPLICATION.UPLOAD_N245_FORM.UPLOADED_FILES')}}</h2>
-      <div class="govuk-section-break--s govuk-section-break--visible"></div>
-      <dl class="govuk-summary-list">
-        <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">
-            {{ documentName }}
-          </dt>
+    <h2 class="govuk-heading-s">{{ t('PAGES.UPLOAD_DOCUMENTS.UPLOADED_FILE') }}</h2>
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        {% if documentName %}
+          <dt class="govuk-summary-list__value app-uploaded-file">{{ documentName }}</dt>
           <dd class="govuk-summary-list__actions">
             {{ gaDeleteFileButton(t, documentName, 0, documentId) }}
           </dd>
-        </div>
-      </dl>
-    {% endif %}
+        {% else %}
+          <dt class="govuk-summary-list__value">{{ t('PAGES.UPLOAD_DOCUMENTS.NO_FILE_UPLOADED') }}</dt>
+        {% endif %}
+      </div>
+    </dl>
     <div class="govuk-button-group">
       {{ addButton(t, 'CONTINUE', cancelUrl) }}
     </div>
