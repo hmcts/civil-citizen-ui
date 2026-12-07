@@ -3,6 +3,7 @@ import {
   extractCallbackErrorMessages,
   extractCallbackOnlyMessage,
   extractCcdFieldErrors,
+  extractCcdFieldMessagesWithoutId,
   isCallbackFieldValidationError,
 } from 'client/common/error/callbackError';
 
@@ -50,6 +51,28 @@ describe('callbackError helpers', () => {
     it('returns an empty array when there are no field_errors', () => {
       expect(extractCcdFieldErrors({callbackErrors: ['only callback']})).toEqual([]);
       expect(extractCcdFieldErrors()).toEqual([]);
+    });
+  });
+
+  describe('extractCcdFieldMessagesWithoutId', () => {
+    it('returns messages for field_errors that have no usable id', () => {
+      expect(extractCcdFieldMessagesWithoutId({
+        details: {
+          field_errors: [
+            {id: 'ok', message: 'with id'},
+            {id: '', message: 'empty id'},
+            {message: 'no id property'},
+            {id: 'blank-message', message: ''},
+          ],
+        },
+      })).toEqual(['empty id', 'no id property']);
+    });
+
+    it('returns an empty array when every field error has an id or there are none', () => {
+      expect(extractCcdFieldMessagesWithoutId({
+        details: {field_errors: [{id: 'email', message: 'bad'}]},
+      })).toEqual([]);
+      expect(extractCcdFieldMessagesWithoutId()).toEqual([]);
     });
   });
 
