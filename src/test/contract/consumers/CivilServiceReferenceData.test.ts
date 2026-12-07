@@ -1,5 +1,4 @@
 import {MatchersV3, PactV3, SpecificationVersion} from '@pact-foundation/pact';
-import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {AppRequest} from 'models/AppRequest';
 import {PACT_DIRECTORY_PATH} from '../utils';
@@ -14,12 +13,6 @@ const request = (): AppRequest => ({
 
 describe('Civil Service reference data', () => {
   let provider: PactV3;
-  beforeAll(() => {
-    // Every Pact interaction must reach the provider, even if its mock server reuses a port.
-    const get = config.get.bind(config);
-    jest.spyOn(config, 'get').mockImplementation(key => key.startsWith('caches.referenceData.') ? 0 : get(key));
-  });
-  afterAll(() => jest.restoreAllMocks());
   beforeEach(() => {
     provider = new PactV3({spec: SpecificationVersion.SPECIFICATION_VERSION_V4, consumer: 'civil_citizen_ui', provider: 'civil_service',
       dir: PACT_DIRECTORY_PATH, logLevel: 'warn'});

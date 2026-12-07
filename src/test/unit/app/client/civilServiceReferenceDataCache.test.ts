@@ -9,6 +9,10 @@ import {getActiveDraftFromDraftStoreDb} from 'modules/draft-store/draftStoreDbSe
 import nock from 'nock';
 
 jest.mock('axios');
+jest.mock('config', () => {
+  const settings = jest.requireActual<typeof config>('config');
+  return {get: settings.get.bind(settings), has: settings.has.bind(settings)};
+});
 jest.mock('applicationinsights', () => ({}));
 jest.mock('../../../../main/app/auth/launchdarkly/launchDarklyClient');
 
@@ -30,6 +34,11 @@ describe('Civil Service reference data cache', () => {
     const req = request(userId);
     recordAuthenticatedToken(req, req.session.user.accessToken, baseUrl);
     return req;
+  };
+
+  const setAirlinesTtl = (seconds: number) => {
+    const read = config.get;
+    jest.spyOn(config, 'get').mockImplementation(key => key === 'caches.referenceData.airlinesTtlSeconds' ? seconds : read(key));
   };
 
   beforeEach(() => {
@@ -110,8 +119,7 @@ describe('Civil Service reference data cache', () => {
   });
 
   it.each([0, 86400])('accepts OTHER without an ID with an airline TTL of %i', async ttl => {
-    const getConfig = config.get.bind(config);
-    jest.spyOn(config, 'get').mockImplementation(key => key === 'caches.referenceData.airlinesTtlSeconds' ? ttl : getConfig(key));
+    setAirlinesTtl(ttl);
     get.mockResolvedValue({data: [airlines[0], {airline: 'OTHER'}]});
     await expect(client.getAirlines(firstUser)).resolves.toEqual(airlines);
     await expect(client.getAirlines(secondUser)).resolves.toEqual(airlines);
@@ -348,9 +356,7 @@ describe('Civil Service reference data cache', () => {
   });
 
   it('lets one shared list be disabled while the other still uses the cache', async () => {
-    const readConfig = config.get.bind(config);
-    jest.spyOn(config, 'get').mockImplementation(key =>
-      key === 'caches.referenceData.airlinesTtlSeconds' ? 0 : readConfig(key));
+    setAirlinesTtl(0);
     get.mockResolvedValueOnce({data: courts}).mockResolvedValue({data: airlines});
     await client.getCourtLocations(firstUser);
     await client.getAirlines(firstUser);
@@ -429,8 +435,7 @@ describe('Civil Service reference data cache', () => {
   });
 
   it('does not repopulate an expired entry with a late response from the previous refresh', async () => {
-    const getConfig = config.get.bind(config);
-    jest.spyOn(config, 'get').mockImplementation(key => key === 'caches.referenceData.airlinesTtlSeconds' ? 1 : getConfig(key));
+    const ttlMs = config.get<number>('caches.referenceData.airlinesTtlSeconds') * 1000;
     const start = Date.now();
     const clock = jest.spyOn(Date, 'now').mockReturnValue(start);
     const failure = {status: 403};
@@ -448,7 +453,7 @@ describe('Civil Service reference data cache', () => {
     const fast = client.getAirlines(verifiedRequest('third-user'));
     await expect(first).rejects.toBe(failure);
     await expect(fast).resolves.toEqual(airlines);
-    clock.mockReturnValue(start + 1001);
+    clock.mockReturnValue(start + ttlMs + 1);
     finishSlowRetry();
     await expect(slow).resolves.toEqual(oldAirlines);
     await expect(client.getAirlines(secondUser)).resolves.toEqual(newAirlines);

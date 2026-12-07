@@ -6,6 +6,10 @@ import {getUserDetails} from 'app/auth/user/oidc';
 import {isDraftClaimDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
 import {CALLBACK_URL, CLAIM_DEFENDANT_COMPANY_DETAILS_URL, DASHBOARD_URL, FLIGHT_DETAILS_URL, SIGN_IN_URL} from 'routes/urls';
 
+jest.mock('config', () => {
+  const settings = jest.requireActual<typeof config>('config');
+  return {get: settings.get.bind(settings), has: settings.has.bind(settings)};
+});
 jest.mock('modules/utilityService', () => ({
   ...jest.requireActual('modules/utilityService'),
   getRedisStoreForSession: () => new (jest.requireActual('express-session').MemoryStore)(),
@@ -66,7 +70,7 @@ describe('flight details through the registered claim guard and error handler', 
   });
 
   it.each([0, 86400])('saves a Redis-only free-text POST after a successful GET with malformed suggestions (TTL %i)', async ttl => {
-    const read = config.get.bind(config);
+    const read = config.get;
     jest.spyOn(config, 'get').mockImplementation(key => key === 'caches.referenceData.airlinesTtlSeconds' ? ttl : read(key));
     await seedRedisDraft();
     const original = await redis.get(userId);
