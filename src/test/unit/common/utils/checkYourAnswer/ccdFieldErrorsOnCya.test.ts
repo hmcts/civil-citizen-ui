@@ -143,6 +143,31 @@ describe('ccdFieldErrorsOnCya', () => {
       expect(row.value.html).toContain('id="ccd-field-partyEmail"');
     });
 
+    it('matches address leaf field ids under a complex-type prefix row tag', () => {
+      const addressRow = summaryRow('Address', '1 Street');
+      addressRow.ccdFieldId = 'respondent1.primaryAddress';
+      const localSections: SummarySection[] = [{
+        title: 'Details',
+        summaryList: {rows: [addressRow]},
+      }];
+
+      const unmapped = applyCcdFieldErrorsToSummarySections(
+        localSections,
+        [
+          {id: 'respondent1.primaryAddress.PostCode', message: 'bad postcode'},
+          {id: 'respondent1.primaryAddress.AddressLine1', message: 'bad line 1'},
+          {id: 'respondent1.primaryAddress.PostTown', message: 'bad town'},
+        ],
+        errorLabel,
+        displayMessage,
+      );
+
+      expect(unmapped).toEqual([]);
+      expect(addressRow.value.html).toContain('id="ccd-field-respondent1-primaryAddress-PostCode"');
+      expect(addressRow.value.html).toContain('id="ccd-field-respondent1-primaryAddress-AddressLine1"');
+      expect(addressRow.value.html).toContain('id="ccd-field-respondent1-primaryAddress-PostTown"');
+    });
+
     it('matches real CCD collection ids for witnesses and experts (details.0.field)', () => {
       const witnessPhone = summaryRow('Phone', '07000000000');
       witnessPhone.ccdFieldId = 'respondent1DQWitnesses.details.0.phoneNumber';
