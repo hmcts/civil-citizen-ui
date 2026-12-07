@@ -14,6 +14,7 @@ export const launchDarklyClientMock = {
   isDraftClaimDatabaseEnabled: jest.fn().mockResolvedValue(false),
   isGeneralApplicationDraftDatabaseEnabled: jest.fn().mockResolvedValue(false),
   isDefendantNoCOnlineForCase: jest.fn().mockResolvedValue(false),
+  isEarlyClaimTerminationEnabled: jest.fn().mockResolvedValue(false),
 };
 
 jest.mock('express-async-errors', () => ({}), {virtual: true});
