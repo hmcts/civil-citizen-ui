@@ -30,7 +30,7 @@ jobs:
         with:
           # Jenkins tests the PR head, not GitHub's synthetic merge commit.
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Install dependencies
@@ -93,9 +93,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 26.13.1
+          node-version: 26.14.0
       - name: Install
         env:
           YARN_ENABLE_HARDENED_MODE: '1'

@@ -81,7 +81,7 @@ describe('language cookie', () => {
     await waitUntilReady();
   });
 
-  it.each(['en', 'cy'])('sets a Secure cookie when switching to %s', async language => {
+  it.each(['en', 'cy'])('sets a Secure and HttpOnly cookie when switching to %s', async language => {
     const req: LanguageRequest = {
       query: {lang: language},
       headers: {},
@@ -93,6 +93,11 @@ describe('language cookie', () => {
     const headers = await invoke(req);
 
     expect(req.language).toBe(language);
+    const languageCookie = setCookieHeaders(headers)
+      .find(cookie => cookie.startsWith(`lang=${language};`));
+
+    expect(languageCookie?.split(';').map(attribute => attribute.trim()))
+      .toEqual(expect.arrayContaining(['Secure', 'HttpOnly']));
     expect(setCookieHeaders(headers)).toEqual(expect.arrayContaining([
       expect.stringMatching(new RegExp(`^lang=${language};.*; Secure(?:;|$)`)),
     ]));

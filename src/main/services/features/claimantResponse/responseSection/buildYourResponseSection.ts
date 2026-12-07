@@ -75,13 +75,11 @@ export const buildPartAdmitPayInstallmentsSummaryRows = (claim: Claim, claimId: 
     t('COMMON.PAYMENT_OPTION.INSTALMENTS', {lng}),
     partAdmitAcceptedHref,
     changeLabel(lng)));
-  const paymentAmountRow = summaryRow(
+  summaryRows.push(summaryRow(
     t('PAGES.CHECK_YOUR_ANSWER.REGULAR_PAYMENTS', {lng}),
     repaymentPlan?.paymentAmount === undefined ? '' : '£' + getEmptyStringIfUndefinedForNumber(repaymentPlan.paymentAmount),
     partAdmitAcceptedHref,
-    changeLabel(lng));
-  paymentAmountRow.ccdFieldId = 'applicant1SuggestInstalmentsPaymentAmountForDefendantSpec';
-  summaryRows.push(paymentAmountRow);
+    changeLabel(lng)));
   summaryRows.push(summaryRow(
     t('PAGES.CHECK_YOUR_ANSWER.FREQUENCY_OF_PAYMENTS', {lng}),
     selectedOption ? t(RESPONSEFREQUENCY[selectedOption], {lng}) : '', partAdmitAcceptedHref,

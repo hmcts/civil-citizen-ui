@@ -10,7 +10,7 @@ export interface SummaryRow {
   value: Value;
   actions?: Actions;
   classes?: string;
-  ccdFieldId?: string;
+  documentId?: string;
 }
 
 export interface SummaryCard {

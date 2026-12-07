@@ -83,8 +83,10 @@ describe('Bilingual language preference', () => {
 
       await postHandler(req as AppRequest, res as unknown as Response, next);
 
-      // Fixed line below: removed `{secure: true}` argument
-      expect(res.cookie).toHaveBeenCalledWith('lang', ClaimBilingualLanguagePreference.ENGLISH);
+      expect(res.cookie).toHaveBeenCalledWith(
+        'lang', ClaimBilingualLanguagePreference.ENGLISH,
+        {secure: true, httpOnly: true},
+      );
       expect(saveClaimantBilingualLangPreference).toHaveBeenCalled();
       expect(res.redirect).toHaveBeenCalledWith(CLAIMANT_TASK_LIST_URL);
     });
