@@ -11,7 +11,7 @@ const logger = Logger.getLogger('claimantResponseDraftStoreDbService');
 const civilServiceApiBaseUrl = config.get<string>('services.civilService.url');
 const draftResponsesUrl = `${civilServiceApiBaseUrl}/dashboard/draft-claimant-responses`;
 
-export const CIVIL_SERVICE_DRAFT_CLAIMANT_RESPONSE_RETENTION_DAYS = 30;
+export const CIVIL_SERVICE_DRAFT_CLAIMANT_RESPONSE_RETENTION_DAYS = 180;
 
 const getErrorMessage = (error: unknown): string => {
   if (error instanceof Error) {

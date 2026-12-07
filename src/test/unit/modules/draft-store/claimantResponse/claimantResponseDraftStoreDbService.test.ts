@@ -33,8 +33,8 @@ describe('claimantResponseDraftStoreDbService', () => {
     jest.clearAllMocks();
   });
 
-  it('sends a 30 day retention on the payload', () => {
-    expect(CIVIL_SERVICE_DRAFT_CLAIMANT_RESPONSE_RETENTION_DAYS).toBe(30);
+  it('sends a 180 day retention on the payload', () => {
+    expect(CIVIL_SERVICE_DRAFT_CLAIMANT_RESPONSE_RETENTION_DAYS).toBe(180);
   });
 
   it('returns null when the case draft lookup responds with 204', async () => {
@@ -63,7 +63,7 @@ describe('claimantResponseDraftStoreDbService', () => {
     await expect(getDraftResponseForCaseFromDb(mockReq, caseId)).rejects.toThrow('db down');
   });
 
-  it('creates separate drafts for two cases and stamps the 30 day ttl', async () => {
+  it('creates separate drafts for two cases and stamps the 180 day ttl', async () => {
     mockedAxios.post
       .mockResolvedValueOnce({status: 201, data: draft('draft-1', caseId)})
       .mockResolvedValueOnce({status: 201, data: draft('draft-2', otherCaseId)});
@@ -78,11 +78,11 @@ describe('claimantResponseDraftStoreDbService', () => {
 
     expect(first.rawResponse.draftId).toBe('draft-1');
     expect(second.rawResponse.draftId).toBe('draft-2');
-    expect(firstClaim.draftClaimCacheTtlDays).toBe(30);
+    expect(firstClaim.draftClaimCacheTtlDays).toBe(180);
     expect(mockedAxios.post).toHaveBeenNthCalledWith(
       1,
       expect.stringContaining('/dashboard/draft-claimant-responses'),
-      expect.objectContaining({caseId, payload: expect.objectContaining({draftClaimCacheTtlDays: 30})}),
+      expect.objectContaining({caseId, payload: expect.objectContaining({draftClaimCacheTtlDays: 180})}),
       expect.any(Object),
     );
     expect(mockedAxios.post).toHaveBeenNthCalledWith(
@@ -116,7 +116,7 @@ describe('claimantResponseDraftStoreDbService', () => {
     expect(result.rawResponse.caseId).toBe(caseId);
     expect(mockedAxios.put).toHaveBeenCalledWith(
       expect.stringContaining('/dashboard/draft-claimant-responses/draft-1'),
-      expect.objectContaining({caseId, payload: expect.objectContaining({draftClaimCacheTtlDays: 30})}),
+      expect.objectContaining({caseId, payload: expect.objectContaining({draftClaimCacheTtlDays: 180})}),
       expect.any(Object),
     );
   });

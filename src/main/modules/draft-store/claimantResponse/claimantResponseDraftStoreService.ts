@@ -84,15 +84,28 @@ const readJourneyClaim = async (caseId: string, userId: string): Promise<Claim |
 };
 
 /**
- * The claim being saved already includes the answer just entered. Redis is used
- * only when that claim has no claimant-response progress and the journey cache does.
+ * A claimant response already stored on the journey key (started before the flag)
+ * stays on Redis. A journey cache with no claimant-response progress is not a draft.
  */
-const claimToSeed = async (req: AppRequest, caseId: string, incoming: Claim): Promise<Claim> => {
-  const redisClaim = await readJourneyClaim(caseId, requireUserId(req));
-  if (redisClaim && hasClaimantResponseProgress(redisClaim) && !hasClaimantResponseProgress(incoming)) {
-    return withCaseId(redisClaim, caseId);
+const redisDraftInProgress = async (caseId: string, userId: string): Promise<CivilClaimResponse | undefined> => {
+  const stored = await getDraftClaimFromStore(journeyRedisKey(caseId, userId), true);
+  if (!stored?.case_data) {
+    return undefined;
   }
-  return withCaseId(incoming, caseId);
+  const claim = claimFromPayload(stored.case_data as unknown as Record<string, unknown>);
+  if (!hasClaimantResponseProgress(claim)) {
+    return undefined;
+  }
+  return stored;
+};
+
+const continueRedisDraft = async (caseId: string, userId: string, stored: CivilClaimResponse, incoming: Claim): Promise<DraftClaimManagerResult> => {
+  const redisKey = journeyRedisKey(caseId, userId);
+  const current = claimFromPayload(stored.case_data as unknown as Record<string, unknown>);
+  const claimToSave = hasClaimantResponseProgress(incoming) ? withCaseId(incoming, caseId) : withCaseId(current, caseId);
+  await saveDraftClaim(redisKey, claimToSave, true, userId);
+  const updated = await getDraftClaimFromStore(redisKey, true);
+  return buildManagerResultFromRedis(updated);
 };
 
 export const getClaimantResponseDraft = async (
@@ -107,6 +120,10 @@ export const getClaimantResponseDraft = async (
       return null;
     }
     return buildManagerResultFromRedis(stored);
+  }
+  const inProgress = await redisDraftInProgress(caseId, userId);
+  if (inProgress) {
+    return buildManagerResultFromRedis(inProgress);
   }
   const dbResult = await getDraftResponseForCaseFromDb(req, caseId);
   return dbResult ? buildManagerResult(dbResult.rawResponse) : null;
@@ -126,6 +143,11 @@ export const saveClaimantResponseDraft = async (
     return buildManagerResultFromRedis(stored);
   }
 
+  const inProgress = await redisDraftInProgress(caseId, userId);
+  if (inProgress) {
+    return continueRedisDraft(caseId, userId, inProgress, claim);
+  }
+
   const claimToSave = withCaseId(claim, caseId);
   const existing = await getDraftResponseForCaseFromDb(req, caseId);
   if (existing) {
@@ -133,10 +155,9 @@ export const saveClaimantResponseDraft = async (
     return buildManagerResult(updated.rawResponse, false);
   }
 
-  const seed = await claimToSeed(req, caseId, claimToSave);
-  const created = await createOrLoadDraftResponseInDraftStoreDb(req, seed);
+  const created = await createOrLoadDraftResponseInDraftStoreDb(req, claimToSave);
   if (!created.isNew) {
-    const updated = await updateDraftResponseInDb(req, created.rawResponse.draftId, seed);
+    const updated = await updateDraftResponseInDb(req, created.rawResponse.draftId, claimToSave);
     return buildManagerResult(updated.rawResponse, false);
   }
   return buildManagerResult(created.rawResponse, true);
