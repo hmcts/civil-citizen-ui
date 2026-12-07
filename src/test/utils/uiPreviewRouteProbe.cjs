@@ -57,9 +57,15 @@ const {createPreviewStubServer} = require(path.join(root, 'bin/ui-preview-stubs.
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('x-preview-test-view'), expected[page.path].view);
       if (mode === 'sequential' && page.path === `/case/${UI_PREVIEW_FIXTURE_CLAIM_ID}/response/task-list`) {
-        // The following mediation pages reuse this draft. Catch an expired draft even on a fast runner.
-        const ttl = await app.locals.draftStoreClient.ttl(UI_PREVIEW_FIXTURE_CLAIM_ID + UI_PREVIEW_FIXTURE_USER_ID);
-        assert.ok(ttl > 1, `Expected the response draft to remain available for mediation, got a TTL of ${ttl}s`);
+        // Response drafts use draft-response:userId:caseId; mediation still reads the journey key.
+        // ioredis-mock does not honour KEEPTTL, so a prior save can leave TTL as -1 (exists, no expiry).
+        // Treat -1 and >1 as available; only missing/expired keys (-2 or 0) fail this check.
+        const responseDraftKey = `draft-response:${UI_PREVIEW_FIXTURE_USER_ID}:${UI_PREVIEW_FIXTURE_CLAIM_ID}`;
+        const journeyKey = UI_PREVIEW_FIXTURE_CLAIM_ID + UI_PREVIEW_FIXTURE_USER_ID;
+        for (const [key, label] of [[responseDraftKey, 'response draft'], [journeyKey, 'mediation journey draft']]) {
+          const ttl = await app.locals.draftStoreClient.ttl(key);
+          assert.ok(ttl === -1 || ttl > 1, `Expected the ${label} to remain available, got a TTL of ${ttl}s`);
+        }
       }
       assert.doesNotMatch(html, /googletagmanager|js-cdn\.dynatrace|vcc-eu4\.8x8/);
       inspect(html, document => {
