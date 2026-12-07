@@ -43,11 +43,14 @@ describe('draftStoreDbService Unit Tests', () => {
   });
 
   describe('getHeaders Validation', () => {
-    it('should throw an error when access token is missing in session', async () => {
-      const invalidReq = { session: {} } as AppRequest;
-      await expect(getActiveDraftFromDraftStoreDb(invalidReq)).rejects.toThrow(
+    it.each([
+      {missing: 'session', req: {}},
+      {missing: 'user', req: {session: {}}},
+    ])('rejects an active draft lookup before calling Civil Service when the $missing is missing', async ({req}) => {
+      await expect(getActiveDraftFromDraftStoreDb(req as AppRequest)).rejects.toThrow(
         '[draftStoreDbService] access token is required to communicate with API',
       );
+      expect(mockedAxios.get).not.toHaveBeenCalled();
     });
   });
 

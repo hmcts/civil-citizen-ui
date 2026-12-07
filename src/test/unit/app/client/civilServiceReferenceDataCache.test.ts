@@ -1,5 +1,6 @@
 import axios, {AxiosInstance} from 'axios';
 import {CivilServiceClient} from 'client/civilServiceClient';
+import {ReferenceDataCache} from 'client/cache/referenceDataCache';
 import {CIVIL_SERVICE_AIRLINES_URL, CIVIL_SERVICE_COURT_LOCATIONS} from 'client/civilServiceUrls';
 import {AppRequest} from 'models/AppRequest';
 import {CourtLocation} from 'models/courts/courtLocations';
@@ -52,6 +53,29 @@ describe('Civil Service reference data cache', () => {
   });
 
   afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    {missing: 'session', session: undefined},
+    {missing: 'session user', session: {}},
+  ])('cannot record or reuse authentication with a missing $missing', ({session}) => {
+    const activeSession = firstUser.session;
+    const req = {session} as AppRequest;
+    recordAuthenticatedToken(req, activeSession.user.accessToken, baseUrl);
+    req.session = activeSession;
+    expect(hasAuthenticatedToken(req, baseUrl)).toBe(false);
+
+    firstUser.session = session as AppRequest['session'];
+    expect(hasAuthenticatedToken(firstUser, baseUrl)).toBe(false);
+  });
+
+  it('retries empty lists and reuses the first populated list with the default cache options', async () => {
+    const cache = new ReferenceDataCache('caches.referenceData.courtLocationsTtlSeconds', court => court);
+    const load = jest.fn().mockResolvedValueOnce([]).mockResolvedValueOnce(courts);
+    await expect(cache.getOrLoad(baseUrl, load, true)).resolves.toEqual([]);
+    await expect(cache.getOrLoad(baseUrl, load, true)).resolves.toEqual(courts);
+    await expect(cache.getOrLoad(baseUrl, load, true)).resolves.toEqual(courts);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
 
   describe.each([
     {method: 'getCourtLocations' as const, url: CIVIL_SERVICE_COURT_LOCATIONS, data: courts},

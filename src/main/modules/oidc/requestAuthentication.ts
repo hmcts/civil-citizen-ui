@@ -11,7 +11,8 @@ export const recordAuthenticatedToken = (req: AppRequest, token: string | undefi
 
 export const hasAuthenticatedToken = (req: AppRequest, baseUrl: string): boolean => {
   const verified = verifiedTokens.get(req);
-  return verified !== undefined && verified.baseUrl === baseUrl && verified.token === req.session?.user?.accessToken;
+  const token = req.session?.user?.accessToken;
+  return !!token && verified?.token === token && verified.baseUrl === baseUrl;
 };
 
 export const forgetAuthenticatedToken = (req: AppRequest): void => {

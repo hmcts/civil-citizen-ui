@@ -107,9 +107,15 @@ describe('Flight details Controller', () => {
   });
 
   describe('on GET', () => {
-    it('should render flight details', async () => {
+    it.each([
+      {query: {lang: 'cy'}, expectedLanguage: 'cy'},
+      {query: {}, expectedLanguage: 'en'},
+    ])('renders airline suggestions in $expectedLanguage with query $query and an English language cookie', async ({query, expectedLanguage}) => {
+      req.query = query;
+      req.cookies.lang = 'en';
       await getHandler(req as AppRequest, res as unknown as Response, next);
 
+      expect(mockBuildDataList).toHaveBeenLastCalledWith(airlines, false, undefined, expectedLanguage);
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
         pageTitle,
         form: expect.any(GenericForm),
