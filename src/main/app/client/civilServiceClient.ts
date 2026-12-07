@@ -73,6 +73,7 @@ import {
   CallbackErrorResponseBody,
   extractCallbackOnlyMessage,
   extractCcdFieldErrors,
+  extractCcdFieldMessagesWithoutId,
 } from 'client/common/error/callbackError';
 import {
   buildAuthenticatedConfig,
@@ -594,8 +595,11 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
-          const callbackMessages = extractCallbackOnlyMessage(body);
           const fieldErrors = extractCcdFieldErrors(body);
+          const callbackMessages = [
+            ...extractCallbackOnlyMessage(body),
+            ...extractCcdFieldMessagesWithoutId(body),
+          ];
           if (callbackMessages.length || fieldErrors.length) {
             throw new CallbackError(callbackMessages, fieldErrors);
           }

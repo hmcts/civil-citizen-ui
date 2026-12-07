@@ -496,6 +496,22 @@ describe('Civil Service Client', () => {
       });
     });
 
+    it('should throw a CallbackError for field_errors that have a message but no id', async () => {
+      const data = {
+        details: {field_errors: [{message: 'Something is invalid'}]},
+      };
+      const mockPost = jest.fn().mockRejectedValue(unprocessableEntity(data));
+      mockedAxios.create.mockReturnValueOnce({post: mockPost} as unknown as AxiosInstance);
+      const civilServiceClient = new CivilServiceClient(baseUrl);
+
+      await expect(civilServiceClient.submitDefendantResponseEvent('123', {}, appReq)).rejects.toBeInstanceOf(CallbackError);
+      await expect(civilServiceClient.submitDefendantResponseEvent('123', {}, appReq)).rejects.toMatchObject({
+        status: 422,
+        callbackErrors: ['Something is invalid'],
+        fieldErrors: [],
+      });
+    });
+
     it('should re-throw the original error when 422 has no callbackErrors or field_errors', async () => {
       //Given
       const mockPost = jest.fn().mockRejectedValue(unprocessableEntity({message: 'nothing actionable here'}));
