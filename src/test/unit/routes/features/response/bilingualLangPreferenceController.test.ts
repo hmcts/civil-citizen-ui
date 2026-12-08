@@ -88,7 +88,7 @@ describe('Bilingual language preference', () => {
     it('should save English, set the language cookie and redirect to the task list', async () => {
       const {res} = await invoke('post', {body: {option: ClaimBilingualLanguagePreference.ENGLISH}});
 
-      expect(res.cookie).toHaveBeenCalledWith('lang', 'en', {secure: true});
+      expect(res.cookie).toHaveBeenCalledWith('lang', 'en', {secure: true, httpOnly: true});
       expect(saveBilingualLangPreference).toHaveBeenCalledWith(
         claimId,
         expect.objectContaining({option: ClaimBilingualLanguagePreference.ENGLISH}),
@@ -99,7 +99,7 @@ describe('Bilingual language preference', () => {
     it('should save Welsh and English and set the Welsh cookie when Welsh is disabled', async () => {
       const {res} = await invoke('post', {body: {option: ClaimBilingualLanguagePreference.WELSH_AND_ENGLISH}});
 
-      expect(res.cookie).toHaveBeenCalledWith('lang', 'cy', {secure: true});
+      expect(res.cookie).toHaveBeenCalledWith('lang', 'cy', {secure: true, httpOnly: true});
       expect(saveBilingualLangPreference).toHaveBeenCalledWith(
         claimId,
         expect.objectContaining({option: ClaimBilingualLanguagePreference.WELSH_AND_ENGLISH}),
