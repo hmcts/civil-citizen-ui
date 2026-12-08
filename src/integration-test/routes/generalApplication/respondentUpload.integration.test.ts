@@ -4,6 +4,7 @@ import controller from 'routes/features/generalApplication/response/respondentUp
 import {GA_RESPONDENT_UPLOAD_DOCUMENT_URL} from 'routes/urls';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
+import {FILE_UPLOAD_SOURCE} from 'common/utils/fileUploadUtils';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';
 import {CaseDocument} from 'models/document/caseDocument';
 import {
@@ -30,6 +31,7 @@ describe('respondent GA multipart upload', () => {
   let draft: GaResponse;
   let app: express.Express;
   let errors: unknown[];
+  let session: Request['session'];
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -39,10 +41,11 @@ describe('respondent GA multipart upload', () => {
     jest.mocked(generateRedisKeyForGA).mockReturnValue(key);
     jest.mocked(getDraftGARespondentResponse).mockResolvedValue(draft);
     jest.mocked(saveDraftGARespondentResponse).mockResolvedValue(undefined);
+    session = {save: (callback: () => void) => callback()} as Request['session'];
     app = express();
     app.use((req, _res, next) => {
       req.cookies = {lang: 'en'};
-      req.session = {save: (callback: () => void) => callback()} as Request['session'];
+      req.session = session;
       next();
     });
     app.use(controller);
@@ -69,16 +72,20 @@ describe('respondent GA multipart upload', () => {
     expect(errors).toEqual([]);
   });
 
-  it('forwards a client upload failure without saving a document', async () => {
+  it('returns to the respondent upload form with a file error and leaves the draft untouched', async () => {
     const error = new Error('upload unavailable');
     upload.mockRejectedValue(error);
 
     await request(app).post(url).field('action', 'uploadButton')
       .attach('selectedFile', bytes, {filename: 'evidence.pdf', contentType: 'application/pdf'})
-      .expect(500);
+      .expect(302).expect('Location', url);
 
     expect(upload).toHaveBeenCalledTimes(1);
-    expect(errors).toEqual([error]);
+    expect(session).toMatchObject({
+      fileUploadSource: FILE_UPLOAD_SOURCE.GA_RESPONDENT_UPLOAD,
+      fileUpload: expect.stringContaining('ERRORS.FILE_UPLOAD_FAILED'),
+    });
+    expect(errors).toEqual([]);
     expect(saveDraftGARespondentResponse).not.toHaveBeenCalled();
     expect(draft.uploadEvidenceDocuments).toEqual([]);
   });
