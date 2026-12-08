@@ -24,6 +24,8 @@ const FULL_ADMISSION_URL = `${BASE_CASE_RESPONSE_URL}/full-admission`;
 export const BASE_GENERAL_APPLICATION_RESPONSE_URL = `${BASE_CASE_RESPONSE_URL}/general-application/:appId`;
 export const DATE_PAID_URL = `${BASE_CASE_PAID_IN_FULL_URL}/date-paid`;
 export const DATE_PAID_CONFIRMATION_URL = `${BASE_CASE_PAID_IN_FULL_URL}/confirmation`;
+export const CANCEL_UNISSUED_CLAIM_URL = `${BASE_CASE_URL}/cancel-unissued-claim`;
+export const CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL = `${BASE_CASE_URL}/cancel-unissued-claim/confirmation`;
 export const CALLBACK_URL = '/oauth2/callback';
 export const ASSIGN_CLAIM_URL='/assignclaim';
 export const COOKIES_URL = '/cookies';
@@ -38,6 +40,8 @@ export const DASHBOARD_CLAIMANT_URL = `${DASHBOARD_URL}/:id/claimantNewDesign`;
 export const OLD_DASHBOARD_CLAIMANT_URL = `${DASHBOARD_URL}/:id/claimant`;
 export const CITIZEN_PHONE_NUMBER_URL = `${BASE_CASE_RESPONSE_URL}/your-phone`;
 export const ROOT_URL = '/';
+export const UI_PREVIEW_URL = '/ui-preview';
+
 export const HOME_URL = '/home';
 export const ACCESSIBILITY_STATEMENT_URL = '/accessibility-statement';
 export const CONTACT_US_URL = '/contact-us';

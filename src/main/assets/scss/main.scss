@@ -140,6 +140,10 @@
   display: none;
 }
 
+.claim-amount-exclusions {
+  background-color: govuk-colour('black', $variant: 'tint-95');
+}
+
 .mid-grey {
   color: govuk-colour('black', $variant: 'tint-25');
 }
@@ -516,6 +520,34 @@
   }
 }
 
+.js-enabled .js-auto-upload-button {
+  display: none;
+}
+
+.app-uploaded-file {
+  @include govuk-typography-weight-bold;
+
+  color: govuk-functional-colour("success");
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 12px;
+    margin-right: govuk-spacing(2);
+    border: solid currentcolor;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg) translateY(-2px);
+  }
+}
+
+.app-uploaded-file-slot__name {
+  padding: govuk-spacing(2);
+  border: $govuk-border-width-form-element solid govuk-functional-colour("input-border");
+  background-color: govuk-functional-colour("body-background");
+  overflow-wrap: anywhere;
+}
+
 // Client-managed controls are available only after successful enhancement.
 .cui-add-another {
   &__item {
@@ -539,4 +571,9 @@
   .remove-row[hidden] {
     display: none;
   }
+}
+
+// Synthetic catalogue descriptions include long scenario identifiers.
+.ui-preview-catalogue {
+  overflow-wrap: anywhere;
 }

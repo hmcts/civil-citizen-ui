@@ -21,6 +21,7 @@ import {
   CIVIL_SERVICE_HEARING_URL,
   CIVIL_SERVICE_SUBMIT_EVENT,
   CIVIL_SERVICE_UPLOAD_DOCUMENT_URL,
+  CIVIL_SERVICE_DELETE_DOCUMENT_URL,
   CIVIL_SERVICE_USER_CASE_ROLE,
   CIVIL_SERVICE_VALIDATE_OCMC_PIN_URL,
   CIVIL_SERVICE_VALIDATE_PIN_URL,
@@ -439,6 +440,13 @@ export class CivilServiceClient {
     return response.data as CaseDocument;
   }
 
+  async deleteDocument(req: AppRequest, documentId: string): Promise<void> {
+    await executeRequest(
+      () => this.client.delete(CIVIL_SERVICE_DELETE_DOCUMENT_URL.replace(':documentId', documentId), this.getConfig(req)),
+      `Error when deleting document, - documentId- ${documentId}`,
+    );
+  }
+
   async retrieveDocument(req: AppRequest, documentId: string ) {
     const response = await this.authenticatedGet(
       CIVIL_SERVICE_DOWNLOAD_DOCUMENT_URL.replace(':documentId', documentId),
@@ -512,6 +520,10 @@ export class CivilServiceClient {
     return this.submitEvent(CaseEvent.LIP_CLAIM_SETTLED,  claimId, updatedClaim, req);
   }
 
+  async submitCancelUnissuedClaim(claimId: RouteParam, updatedClaim: ClaimUpdate, req: AppRequest): Promise<Claim> {
+    return this.submitEvent(CaseEvent.CANCEL_UNISSUED_CLAIM, claimId, updatedClaim, req);
+  }
+
   async submitDefendantSignSettlementAgreementEvent(claimId: RouteParam, updatedClaim: ClaimUpdate, req: AppRequest): Promise<Claim> {
     return this.submitEvent(CaseEvent.DEFENDANT_SIGN_SETTLEMENT_AGREEMENT, claimId, updatedClaim, req);
   }
@@ -579,7 +591,7 @@ export class CivilServiceClient {
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
           const messages = extractCallbackErrorMessages(body);
           if (messages.length) {
-            throw new CallbackError(messages, body?.callbackWarnings);
+            throw new CallbackError(messages);
           }
         }
       },

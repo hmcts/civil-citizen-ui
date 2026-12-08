@@ -1,0 +1,17 @@
+# Preview-only image. Building/pulling requires the operator's explicit network permission.
+FROM node:26.14.0-alpine AS build
+WORKDIR /app
+ENV YARN_ENABLE_SCRIPTS=0 YARN_ENABLE_TELEMETRY=0 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 PUPPETEER_SKIP_DOWNLOAD=1
+COPY . .
+# Run the Yarn release pinned by yarnPath in .yarnrc.yml.
+RUN YARN="$(sed -n 's/^yarnPath:[[:space:]]*//p' .yarnrc.yml)" \
+    && node "$YARN" install --immutable --mode=skip-build \
+    && node "$YARN" build:prod
+FROM node:26.14.0-alpine
+WORKDIR /app
+COPY --from=build --chown=node:node /app /app
+USER node
+ENV NODE_ENV=e2eTest UI_PREVIEW_ENABLED=true UI_PREVIEW_CONTAINER=true PORT=3001 \
+    NODE_OPTIONS=--require=/app/bin/ui-preview-network.cjs
+EXPOSE 3001
+CMD ["node", "bin/ui-preview-container.cjs"]
