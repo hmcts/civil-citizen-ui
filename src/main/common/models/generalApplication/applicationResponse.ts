@@ -1,3 +1,4 @@
+import {BusinessProcess} from 'models/businessProcess';
 import {ApplicationUpdate} from 'models/generalApplication/events/eventDto';
 import { ApplicationState } from './applicationSummary';
 import {CcdGeneralApplicationTypes} from 'models/ccdGeneralApplication/ccdGeneralApplicationTypes';
@@ -34,11 +35,11 @@ import {CcdGeneralApplicationOrderJudge} from 'models/ccdGeneralApplication/ccdG
 import {CcdGeneralApplicationRequestingReason} from 'models/ccdGeneralApplication/ccdGeneralAppRequestingReason';
 
 export class ApplicationResponse {
-  id: string;
-  case_data: CCDApplication;
-  state: ApplicationState;
-  last_modified: string;
-  created_date: string;
+  id?: string;
+  case_data?: CCDApplication;
+  state?: ApplicationState;
+  last_modified?: string;
+  created_date?: string;
 
   constructor(
     id?: string,
@@ -97,10 +98,20 @@ export interface CCDApplication extends ApplicationUpdate {
   preTranslationGaDocsApplicant?: CcdGeneralApplicationAddlDocument[];
   preTranslationGaDocsRespondent?: CcdGeneralApplicationAddlDocument[];
   preTranslationGaDocumentType?: TranslationDocumentType;
+  businessProcess?: Pick<BusinessProcess, 'camundaEvent' | 'status'>;
 }
 
 export enum TranslationDocumentType {
   APPLICATION_SUMMARY_DOC = 'APPLICATION_SUMMARY_DOC',
+  RESPOND_TO_APPLICATION_SUMMARY_DOC = 'RESPOND_TO_APPLICATION_SUMMARY_DOC',
+  WRITTEN_REPRESENTATION_ORDER_DOC = 'WRITTEN_REPRESENTATION_ORDER_DOC',
+  DIRECTIONS_ORDER_DOC = 'DIRECTIONS_ORDER_DOC',
+  GENERAL_ORDER_DOC = 'GENERAL_ORDER_DOC',
+  HEARING_NOTICE_DOC = 'HEARING_NOTICE_DOC',
+  HEARING_ORDER_DOC = 'HEARING_ORDER_DOC',
+  REQUEST_MORE_INFORMATION_ORDER_DOC = 'REQUEST_MORE_INFORMATION_ORDER_DOC',
+  DISMISSAL_ORDER_DOC = 'DISMISSAL_ORDER_DOC',
+  FINAL_ORDER_DOC = 'FINAL_ORDER_DOC',
 }
 
 export interface JudicialRequestMoreInfo {

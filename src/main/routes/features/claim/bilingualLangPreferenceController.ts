@@ -57,7 +57,7 @@ claimBilingualLangPreferenceController.post(CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_
     if (form.hasErrors()) {
       await renderView(form, res);
     } else {
-      res.cookie('lang', getCookieLanguage(await isWelshEnabledForMainCase(), form.model.option));
+      res.cookie('lang', getCookieLanguage(await isWelshEnabledForMainCase(), form.model.option), {secure: true, httpOnly: true});
       await saveClaimantBilingualLangPreference(req, form.model);
       res.redirect(constructResponseUrlWithIdParams(req.params.id, CLAIMANT_TASK_LIST_URL));
     }

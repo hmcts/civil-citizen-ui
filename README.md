@@ -19,7 +19,7 @@
 Running the application requires the following tools to be installed in your environment:
 
   * [Node.js](https://nodejs.org/) v24.21.0 (set by `.nvmrc`; `package.json` requires at least v24.18.0)
-  * [Yarn 4](https://yarnpkg.com/) (this repository pins Yarn 4.18.1)
+  * [Yarn 4](https://yarnpkg.com/) (the pinned release is set by `yarnPath` in `.yarnrc.yml`)
   * [Docker](https://www.docker.com)
 
 ### Local Setup

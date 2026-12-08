@@ -10,7 +10,7 @@ const exitFromBSSteps = require('../../../citizenFeatures/breathingSpace/steps/e
 const claimType = 'SmallClaims';
 let caseData, claimNumber, claimRef, currentDay, currentMonth, currentYear;
 
-Feature('Breathing Space - Lip v Lip - Small claims').tag('@civil-citizen-nightly @ui-breathing-space');
+Feature('Breathing Space - Lip v Lip - Small claims').tag('@ui-breathing-space');
 
 Before(async ({api}) => {
   await createAccount(config.claimantCitizenUser.email, config.claimantCitizenUser.password);
