@@ -44,7 +44,7 @@ Scenario('LipvLip Applicant creates GA and perform NoC', async ({I, api}) => {
   const nocForLipNotif = nocForLip(defendantName);
   await verifyNotificationTitleAndContent(legacyCaseReference, nocForLipNotif.title, nocForLipNotif.content);
   await I.click(nocForLipNotif.nextSteps);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LipvLip Defendant creates GA and perform NoC', async ({I, api}) => {
   await LoginSteps.EnterCitizenCredentials(config.defendantCitizenUser.email, config.defendantCitizenUser.password);
@@ -66,4 +66,4 @@ Scenario('LipvLip Defendant creates GA and perform NoC', async ({I, api}) => {
   const nocForLipNotif = nocForLip(defendantName);
   await verifyNotificationTitleAndContent(legacyCaseReference, nocForLipNotif.title, nocForLipNotif.content);
   await I.click(nocForLipNotif.nextSteps);
-});
+}).tag('@thin-full-stack');

@@ -43,13 +43,65 @@
       }
     },
     {
+      "name": "thin-client-general-application-with-notice-fee",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/fees-register/fees/lookup",
+        "queryParameters": {
+          "service": {"equalTo": "general"},
+          "jurisdiction1": {"equalTo": "civil"},
+          "jurisdiction2": {"equalTo": "civil"},
+          "channel": {"equalTo": "default"},
+          "event": {"equalTo": "general application"},
+          "keyword": {"equalTo": "GAOnNotice"}
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {"Content-Type": "application/json"},
+        "jsonBody": {
+          "code": "FEE0445",
+          "description": "General application with notice fee",
+          "fee_amount": 321,
+          "version": 1
+        }
+      }
+    },
+    {
+      "name": "thin-client-general-application-uncloak-fee",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/fees-register/fees/lookup",
+        "queryParameters": {
+          "service": {"equalTo": "general"},
+          "jurisdiction1": {"equalTo": "civil"},
+          "jurisdiction2": {"equalTo": "civil"},
+          "channel": {"equalTo": "default"},
+          "event": {"equalTo": "general application"},
+          "keyword": {"equalTo": "HACFOOnNotice"}
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {"Content-Type": "application/json"},
+        "jsonBody": {
+          "code": "FEE0448",
+          "description": "Additional fee to make a without-notice application with notice",
+          "fee_amount": 184,
+          "version": 1
+        }
+      }
+    },
+    {
       "name": "thin-client-general-application-fee",
       "priority": 4,
       "request": {
         "method": "GET",
         "urlPath": "/fees-register/fees/lookup",
         "queryParameters": {
-          "keyword": {"matches": "GAOnNotice|GeneralAppWithoutNotice"}
+          "keyword": {"equalTo": "GeneralAppWithoutNotice"}
         }
       },
       "response": {

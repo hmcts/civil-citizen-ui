@@ -41,6 +41,20 @@ assert_status 200 GET '/fees-register/fees/lookup?service=other&jurisdiction1=ci
 cos_fee_response=$(curl --fail --silent "${url}/fees-register/fees/lookup?service=other&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=miscellaneous&keyword=CoS")
 node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.deepEqual(fee, {code: "FEE0459", description: "Issue of a certificate of satisfaction", fee_amount: 19, version: 4});' "${cos_fee_response}"
 assert_status 404 GET '/fees-register/fees/lookup?service=other&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=general%20application&keyword=CoS'
+ga_fee_query() {
+  curl --fail --silent --get "${url}/fees-register/fees/lookup" \
+    --data-urlencode 'service=general' \
+    --data-urlencode 'jurisdiction1=civil' \
+    --data-urlencode 'jurisdiction2=civil' \
+    --data-urlencode 'channel=default' \
+    --data-urlencode 'event=general application' \
+    --data-urlencode "keyword=$1"
+}
+node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.equal(fee.code, "FEE0445"); assert.equal(fee.fee_amount, 321);' "$(ga_fee_query GAOnNotice)"
+node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.equal(fee.code, "FEE0442"); assert.equal(fee.fee_amount, 126);' "$(ga_fee_query GeneralAppWithoutNotice)"
+node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.equal(fee.code, "FEE0448"); assert.equal(fee.fee_amount, 184);' "$(ga_fee_query HACFOOnNotice)"
+assert_status 404 GET '/fees-register/fees/lookup?service=general&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=miscellaneous&keyword=GAOnNotice'
+assert_status 404 GET '/fees-register/fees/lookup?service=other&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=general%20application&keyword=HACFOOnNotice'
 assert_status 200 POST '/cases/draft/citizen/test-user/event' '{"event":"CREATE_LIP_CLAIM","caseDataUpdate":{}}'
 assert_status 200 GET '/cases/1111222233334444/userCaseRoles'
 assert_status 200 GET '/cases/1111222233334444'

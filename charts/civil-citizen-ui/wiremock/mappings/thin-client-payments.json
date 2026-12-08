@@ -430,6 +430,206 @@
       }
     },
     {
+      "name": "thin-client-create-general-application-notice-card-payment",
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "/service-request/[^/]+/card-payments",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": "$[?(@.amount == 321)]"
+          },
+          {
+            "matchesJsonPath": "$[?(@.currency == 'GBP')]"
+          },
+          {
+            "matchesJsonPath": "$['return-url']"
+          }
+        ]
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{{#assign 'paymentReference'}}RC-THIN-CLIENT-GAONNOTICE-{{randomValue type='UUID'}}{{/assign}}{\"external_reference\":\"thin-client-external-{{randomValue type='UUID'}}\",\"payment_reference\":\"{{paymentReference}}\",\"status\":\"Initiated\",\"next_url\":\"__WIREMOCK_PUBLIC_URL__/thin-pay/card?payment_ref={{paymentReference}}&return_url={{urlEncode (jsonPath request.body '$.return-url')}}&amount=321\",\"date_created\":\"2026-01-01T00:00:00Z\"}",
+        "transformers": [
+          "response-template"
+        ]
+      },
+      "serveEventListeners": [
+        {
+          "name": "recordState",
+          "parameters": {
+            "context": "{{jsonPath response.body '$.payment_reference'}}",
+            "state": {
+              "status": "Initiated",
+              "returnUrl": "{{jsonPath request.body '$.return-url'}}",
+              "amount": "321"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "thin-client-initiated-general-application-notice-card-payment-status",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/card-payments/RC-THIN-CLIENT-GAONNOTICE-[^/]+/statuses",
+        "customMatcher": {
+          "name": "state-matcher",
+          "parameters": {
+            "hasContext": "{{request.pathSegments.[1]}}",
+            "property": {
+              "status": {
+                "equalTo": "Initiated"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "transformers": [
+          "response-template"
+        ],
+        "body": "{\"amount\":321,\"currency\":\"GBP\",\"external_reference\":\"thin-client-external-reference\",\"payment_group_reference\":\"2026-THIN-CLIENT-SERVICE-REQUEST\",\"reference\":\"{{request.pathSegments.[1]}}\",\"status\":\"Initiated\",\"status_histories\":[{\"status\":\"Initiated\"}]}"
+      }
+    },
+    {
+      "name": "thin-client-successful-general-application-notice-card-payment-status",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/card-payments/RC-THIN-CLIENT-GAONNOTICE-[^/]+/statuses",
+        "customMatcher": {
+          "name": "state-matcher",
+          "parameters": {
+            "hasContext": "{{request.pathSegments.[1]}}",
+            "property": {
+              "status": {
+                "equalTo": "Success"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "transformers": [
+          "response-template"
+        ],
+        "body": "{\"amount\":321,\"currency\":\"GBP\",\"external_reference\":\"thin-client-external-reference\",\"payment_group_reference\":\"2026-THIN-CLIENT-SERVICE-REQUEST\",\"reference\":\"{{request.pathSegments.[1]}}\",\"status\":\"Success\",\"status_histories\":[{\"status\":\"Initiated\"},{\"status\":\"Success\"}]}"
+      }
+    },
+    {
+      "name": "thin-client-create-general-application-uncloak-card-payment",
+      "priority": 3,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "/service-request/[^/]+/card-payments",
+        "bodyPatterns": [
+          {
+            "matchesJsonPath": "$[?(@.amount == 184)]"
+          },
+          {
+            "matchesJsonPath": "$[?(@.currency == 'GBP')]"
+          },
+          {
+            "matchesJsonPath": "$['return-url']"
+          }
+        ]
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{{#assign 'paymentReference'}}RC-THIN-CLIENT-GAUNCLOAK-{{randomValue type='UUID'}}{{/assign}}{\"external_reference\":\"thin-client-external-{{randomValue type='UUID'}}\",\"payment_reference\":\"{{paymentReference}}\",\"status\":\"Initiated\",\"next_url\":\"__WIREMOCK_PUBLIC_URL__/thin-pay/card?payment_ref={{paymentReference}}&return_url={{urlEncode (jsonPath request.body '$.return-url')}}&amount=184\",\"date_created\":\"2026-01-01T00:00:00Z\"}",
+        "transformers": [
+          "response-template"
+        ]
+      },
+      "serveEventListeners": [
+        {
+          "name": "recordState",
+          "parameters": {
+            "context": "{{jsonPath response.body '$.payment_reference'}}",
+            "state": {
+              "status": "Initiated",
+              "returnUrl": "{{jsonPath request.body '$.return-url'}}",
+              "amount": "184"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "thin-client-initiated-general-application-uncloak-card-payment-status",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/card-payments/RC-THIN-CLIENT-GAUNCLOAK-[^/]+/statuses",
+        "customMatcher": {
+          "name": "state-matcher",
+          "parameters": {
+            "hasContext": "{{request.pathSegments.[1]}}",
+            "property": {
+              "status": {
+                "equalTo": "Initiated"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "transformers": [
+          "response-template"
+        ],
+        "body": "{\"amount\":184,\"currency\":\"GBP\",\"external_reference\":\"thin-client-external-reference\",\"payment_group_reference\":\"2026-THIN-CLIENT-SERVICE-REQUEST\",\"reference\":\"{{request.pathSegments.[1]}}\",\"status\":\"Initiated\",\"status_histories\":[{\"status\":\"Initiated\"}]}"
+      }
+    },
+    {
+      "name": "thin-client-successful-general-application-uncloak-card-payment-status",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/card-payments/RC-THIN-CLIENT-GAUNCLOAK-[^/]+/statuses",
+        "customMatcher": {
+          "name": "state-matcher",
+          "parameters": {
+            "hasContext": "{{request.pathSegments.[1]}}",
+            "property": {
+              "status": {
+                "equalTo": "Success"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "transformers": [
+          "response-template"
+        ],
+        "body": "{\"amount\":184,\"currency\":\"GBP\",\"external_reference\":\"thin-client-external-reference\",\"payment_group_reference\":\"2026-THIN-CLIENT-SERVICE-REQUEST\",\"reference\":\"{{request.pathSegments.[1]}}\",\"status\":\"Success\",\"status_histories\":[{\"status\":\"Initiated\"},{\"status\":\"Success\"}]}"
+      }
+    },
+    {
       "name": "thin-client-create-small-claims-hearing-card-payment",
       "priority": 3,
       "request": {

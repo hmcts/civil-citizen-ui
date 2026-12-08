@@ -38,4 +38,4 @@ Scenario('Claimant and defendant can send hearing-related messages to the court'
   await I.amOnPage('/dashboard');
   await I.click(claimNumber);
   await ResponseSteps.SendMessageToCourt(defendantSubject, defendantMessage, isHearingRelated);
-});
+}).tag('@thin-full-stack');

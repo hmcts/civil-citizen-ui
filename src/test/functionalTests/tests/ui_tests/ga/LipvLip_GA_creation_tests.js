@@ -77,7 +77,7 @@ Scenario('LipvLip Applicant GA creation tests', async ({I}) => {
     RespondentResponseSubmittedNotification.title,
     RespondentResponseSubmittedNotification.content,
   );
-});
+}).tag('@thin-full-stack');
 
 Scenario('LipvLip Defendant GA creation tests', async ({I}) => {
   await LoginSteps.EnterCitizenCredentials(config.defendantCitizenUser.email, config.defendantCitizenUser.password);
@@ -107,4 +107,4 @@ Scenario('LipvLip Defendant GA creation tests', async ({I}) => {
     notification.title,
     notification.content,
   );
-});
+}).tag('@thin-full-stack');

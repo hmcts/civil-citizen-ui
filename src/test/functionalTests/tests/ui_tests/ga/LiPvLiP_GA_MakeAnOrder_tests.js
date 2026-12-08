@@ -64,4 +64,4 @@ Scenario('LipvLip Applicant GA creation e2e tests - Make an Order', async ({
   await verifyNotificationTitleAndContent(claimNumber, orderMadeGANotif.title, orderMadeGANotif.content);
   await I.click(orderMadeGANotif.nextSteps);
   //await I.amOnPage(`/case/${gaID}/general-application/summary`);
-});
+}).tag('@thin-full-stack');

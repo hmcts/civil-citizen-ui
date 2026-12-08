@@ -75,7 +75,7 @@ Scenario('LipVLR - NoC and DefendantLR respond as AdmitAll', async ({
   camundaEvent = 'APPLY_NOC_DECISION_DEFENDANT_LIP';
   expectedState = 'PROCEEDS_IN_HERITAGE_SYSTEM';
   await api.defendantLRResponse(config.defendantSolicitorUser, 'FULL_ADMISSION', camundaEvent, expectedState);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LipVLR - NoC and DefendantLR respond as PartAdmit', async ({
   I,
@@ -96,7 +96,7 @@ Scenario('LipVLR - NoC and DefendantLR respond as PartAdmit', async ({
   camundaEvent = 'APPLY_NOC_DECISION_DEFENDANT_LIP';
   expectedState = 'PROCEEDS_IN_HERITAGE_SYSTEM';
   await api.defendantLRResponse(config.defendantSolicitorUser, 'PART_ADMISSION', camundaEvent, expectedState);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LipVLR - NoC and DefendantLR respond as CounterClaim', async ({
   I,
@@ -117,4 +117,4 @@ Scenario('LipVLR - NoC and DefendantLR respond as CounterClaim', async ({
   camundaEvent = 'APPLY_NOC_DECISION_DEFENDANT_LIP';
   expectedState = 'PROCEEDS_IN_HERITAGE_SYSTEM';
   await api.defendantLRResponse(config.defendantSolicitorUser, 'COUNTER_CLAIM', camundaEvent, expectedState);
-});
+}).tag('@thin-full-stack');
