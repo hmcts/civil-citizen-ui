@@ -75,4 +75,18 @@ describe('Clear share query session if outside journey', () => {
     expect(MOCK_REQUEST.session.qmShareConfirmed).toBe(true);
     expect(MOCK_NEXT).toHaveBeenCalled();
   });
+
+  it('should not clear session during session extension', () => {
+    const MOCK_REQUEST = {
+      originalUrl: '/session/extend',
+      session: {
+        qmShareConfirmed: true,
+      },
+    } as unknown as AppRequest;
+
+    clearShareQuerySessionIfLeftJourney(MOCK_REQUEST, MOCK_RESPONSE, MOCK_NEXT);
+
+    expect(MOCK_REQUEST.session.qmShareConfirmed).toBe(true);
+    expect(MOCK_NEXT).toHaveBeenCalled();
+  });
 });

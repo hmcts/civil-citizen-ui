@@ -41,7 +41,8 @@ describe('dependency audit command', () => {
     copyFileSync(resolve(__dirname, '../../../../bin/check-yarn-audit.mjs'), join(directory, 'bin/check-yarn-audit.mjs'));
     // Substitute only Yarn's registry response. Run the real audit CLI as a
     // subprocess, including its production/full-tree selection and exit status.
-    writeFileSync(join(directory, '.yarn/releases/yarn-4.18.1.cjs'), `
+    writeFileSync(join(directory, '.yarnrc.yml'), 'yarnPath: .yarn/releases/yarn-fixture.cjs\n');
+    writeFileSync(join(directory, '.yarn/releases/yarn-fixture.cjs'), `
       const fs = require('fs');
       const path = require('path');
       const root = path.resolve(__dirname, '../..');

@@ -78,8 +78,19 @@ function reviewDetails(record) {
   ]);
 }
 
+// Use the Yarn release pinned by `yarnPath` in .yarnrc.yml, so Yarn upgrades
+// don't leave a stale hard-coded path behind.
+function pinnedYarnPath() {
+  const yarnrc = fs.readFileSync(path.join(root, '.yarnrc.yml'), 'utf8');
+  const match = yarnrc.match(/^yarnPath:\s*["']?([^"'\s]+)["']?\s*$/m);
+  if (!match) {
+    throw new Error('.yarnrc.yml does not set yarnPath');
+  }
+  return path.resolve(root, match[1]);
+}
+
 function runYarnAudit(extraArgs, includeDeprecations = false) {
-  const yarnPath = path.join(root, '.yarn/releases/yarn-4.18.1.cjs');
+  const yarnPath = pinnedYarnPath();
   const deprecationArgs = includeDeprecations ? [] : ['--no-deprecations'];
   const result = spawnSync(process.execPath, [yarnPath, 'npm', 'audit', '--recursive', '--json', ...deprecationArgs, ...extraArgs], {
     cwd: root,

@@ -77,7 +77,7 @@ properties([
     ])
 ])
 
-@Library("Infrastructure@2.15.0")
+@Library("Infrastructure@2.16.0")
 
 def type = "nodejs"
 def product = "civil"
@@ -301,7 +301,7 @@ withNightlyPipeline(type, product, component) {
   //   }
   // }
 
-// Passive ZAP baseline via .ci/security.sh (overrides library zap-full-scan.py default).
+  // Passive ZAP baseline via .ci/security.sh (overrides library zap-full-scan.py default).
   // Playwright api-security covers targeted risks and ZAP is for unanticipated findings.
   if (!forceGreenBuild && !skipSecurityScan) {
     enableSecurityScan(
