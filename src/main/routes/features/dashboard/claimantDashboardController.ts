@@ -42,6 +42,7 @@ import {getRouteParam} from 'common/utils/routeParamUtils';
 import {getDraftClaimDeletionDate} from 'common/utils/draftClaimUtils';
 import {DashboardNotificationList} from 'models/dashboard/dashboardNotificationList';
 import {DashboardNotification} from 'models/dashboard/dashboardNotification';
+import {DashboardTask} from 'models/dashboard/taskList/dashboardTask';
 import {
   isCancelUnissuedClaimAvailable,
   isUnissuedClaimCancelled,
@@ -97,9 +98,9 @@ const loadIssuedClaimant = async (req: AppRequest, claimId: string) => {
   };
 };
 
-const rememberHearingUploadTask = (req: AppRequest, tasks: {taskNameEn: string; id: string}[]): void => {
+const rememberHearingUploadTask = (req: AppRequest, tasks: DashboardTask[]): void => {
   tasks.forEach((task) => {
-    if (task.taskNameEn.search(HearingUploadDocuments) > 0) {
+    if ((task.taskNameEn?.search(HearingUploadDocuments) ?? -1) > 0) {
       req.session.dashboard = {taskIdHearingUploadDocuments: undefined};
       req.session.dashboard.taskIdHearingUploadDocuments = task.id;
     }
