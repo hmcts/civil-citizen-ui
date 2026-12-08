@@ -3,7 +3,8 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CaseState} from 'form/models/claimDetails';
 import {GenericYesNoCarmEmailConfirmation} from 'form/models/genericYesNoCarmEmailConfirmation';
 import {YesNo} from 'form/models/yesNo';
-import {generateRedisKey, getCaseDataFromStore, getDraftClaimFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {MediationCarm} from 'models/mediation/mediationCarm';
@@ -32,15 +33,16 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
-  getDraftClaimFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGetMediationCarm = getMediationCarm as jest.Mock;
 const mockSaveMediationCarm = saveMediationCarm as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
-const mockGetDraftClaim = getDraftClaimFromStore as jest.Mock;
+const mockReadClaim = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -49,12 +51,14 @@ const viewPath = 'features/common/yes-no-common-page';
 const defendantClaim = (): Claim => {
   const claim = new Claim();
   claim.ccdState = CaseState.AWAITING_RESPONDENT_ACKNOWLEDGEMENT;
+  claim.respondent1 = {emailAddress: {emailAddress: 'test@test.com'}} as Claim['respondent1'];
   return claim;
 };
 
 const claimantClaim = (): Claim => {
   const claim = new Claim();
   claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
+  claim.applicant1 = {emailAddress: {emailAddress: 'claimant-email@test.com'}} as Claim['applicant1'];
   return claim;
 };
 
@@ -84,10 +88,7 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGenerateRedisKey.mockReturnValue(redisKey);
-    mockGetCaseData.mockResolvedValue(defendantClaim());
-    mockGetDraftClaim.mockResolvedValue({
-      case_data: {respondent1: {emailAddress: {emailAddress: 'test@test.com'}}},
-    });
+    mockReadClaim.mockResolvedValue(defendantClaim());
     mockGetMediationCarm.mockResolvedValue(new MediationCarm());
     mockSaveMediationCarm.mockResolvedValue(undefined);
   });
@@ -104,10 +105,7 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should return claimant mediation email confirmation page when claimant response is pending', async () => {
-      mockGetCaseData.mockResolvedValue(claimantClaim());
-      mockGetDraftClaim.mockResolvedValue({
-        case_data: {applicant1: {emailAddress: {emailAddress: 'claimant-email@test.com'}}},
-      });
+      mockReadClaim.mockResolvedValue(claimantClaim());
 
       const {res} = await invoke('get');
 
@@ -125,9 +123,9 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should use partyEmail when emailAddress is not available', async () => {
-      mockGetDraftClaim.mockResolvedValue({
-        case_data: {respondent1: {partyEmail: 'party-email@test.com'}},
-      });
+      const claim = defendantClaim();
+      claim.respondent1 = {partyEmail: 'party-email@test.com'} as Claim['respondent1'];
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('get');
 
@@ -136,7 +134,7 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
 
     it('should call next when loading the email confirmation fails', async () => {
       const error = new Error('redis failure');
-      mockGetCaseData.mockRejectedValue(error);
+      mockReadClaim.mockRejectedValue(error);
 
       const {next} = await invoke('get');
 
@@ -173,13 +171,12 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should use claimantUserDetails email for claimant response when applicant email is missing', async () => {
-      mockGetCaseData.mockResolvedValue(claimantClaim());
-      mockGetDraftClaim.mockResolvedValue({
-        case_data: {
-          applicant1: {},
-          claimantUserDetails: {email: 'claimant-user@test.com', id: 'id-1'},
-        },
-      });
+      const claim = claimantClaim();
+      claim.applicant1 = {} as Claim['applicant1'];
+      (claim as Claim & {claimantUserDetails?: {email?: string}}).claimantUserDetails = {
+        email: 'claimant-user@test.com',
+      };
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('post');
 
@@ -192,8 +189,9 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should return claimant validation error without an email when no claimant email source exists', async () => {
-      mockGetCaseData.mockResolvedValue(claimantClaim());
-      mockGetDraftClaim.mockResolvedValue({case_data: {}});
+      const claim = claimantClaim();
+      claim.applicant1 = undefined;
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('post');
 
@@ -206,7 +204,9 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should return defendant validation error without an email when defendant party email is missing', async () => {
-      mockGetDraftClaim.mockResolvedValue({case_data: {respondent1: {}}});
+      const claim = defendantClaim();
+      claim.respondent1 = {} as Claim['respondent1'];
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('post');
 

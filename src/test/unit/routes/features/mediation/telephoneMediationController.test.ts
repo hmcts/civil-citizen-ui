@@ -2,7 +2,8 @@ import {NextFunction, Response} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CaseState} from 'form/models/claimDetails';
 import {CaseRole} from 'form/models/caseRoles';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import telephoneMediationController from 'routes/features/mediation/telephoneMediationController';
@@ -16,12 +17,15 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockSaveMediationCarm = saveMediationCarm as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockReadClaim = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -55,7 +59,7 @@ describe('Telephone Mediation Controller', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGenerateRedisKey.mockReturnValue(redisKey);
-    mockGetCaseData.mockResolvedValue(new Claim());
+    mockReadClaim.mockResolvedValue(new Claim());
     mockSaveMediationCarm.mockResolvedValue(undefined);
   });
 
@@ -70,7 +74,7 @@ describe('Telephone Mediation Controller', () => {
     it('should return telephone mediation page successfully when applicant is business and claimant', async () => {
       const claim = new Claim();
       claim.caseRole = CaseRole.CLAIMANT;
-      mockGetCaseData.mockResolvedValue(claim);
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('get');
 
@@ -90,7 +94,7 @@ describe('Telephone Mediation Controller', () => {
     it('should redirect to the claimant task-list when the user continues', async () => {
       const claim = new Claim();
       claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
-      mockGetCaseData.mockResolvedValue(claim);
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('post');
 

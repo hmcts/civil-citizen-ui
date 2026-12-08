@@ -2,7 +2,8 @@ import {NextFunction, Response} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CaseState} from 'form/models/claimDetails';
 import {YesNo} from 'form/models/yesNo';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {MediationCarm} from 'models/mediation/mediationCarm';
@@ -23,13 +24,16 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGetMediationCarm = getMediationCarm as jest.Mock;
 const mockSaveMediationCarm = saveMediationCarm as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockReadClaim = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -63,7 +67,7 @@ describe('Mediation Unavailability Next Three Months Confirmation Controller', (
     mockGenerateRedisKey.mockReturnValue(redisKey);
     const claim = new Claim();
     claim.ccdState = CaseState.AWAITING_RESPONDENT_ACKNOWLEDGEMENT;
-    mockGetCaseData.mockResolvedValue(claim);
+    mockReadClaim.mockResolvedValue(claim);
     mockGetMediationCarm.mockResolvedValue(new MediationCarm());
     mockSaveMediationCarm.mockResolvedValue(undefined);
   });
@@ -99,7 +103,7 @@ describe('Mediation Unavailability Next Three Months Confirmation Controller', (
     it('should redirect to claimant response task-list when NO option is selected', async () => {
       const claim = new Claim();
       claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
-      mockGetCaseData.mockResolvedValue(claim);
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('post', {body: {option: YesNo.NO}});
 

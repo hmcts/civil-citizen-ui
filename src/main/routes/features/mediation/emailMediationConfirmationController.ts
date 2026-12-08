@@ -8,8 +8,11 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore, getDraftClaimFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
+import {Claim} from 'models/claim';
+import {Party} from 'models/party';
 import {t} from 'i18next';
 import {YesNo} from 'form/models/yesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
@@ -31,21 +34,21 @@ const renderView = (form: GenericForm<GenericYesNoCarmEmailConfirmation>, res: R
   res.render(emailMediationConfirmationViewPath, { form, pageTitle, pageText, variation, isCarm:true, formatValues });
 };
 
-const getPartyEmail = async (redisKey: string, isClaimantResponse: boolean): Promise<string> => {
-  const claim = await getDraftClaimFromStore(redisKey);
-  const party = isClaimantResponse ? claim.case_data?.applicant1 : claim.case_data?.respondent1;
+const getPartyEmail = (claim: Claim, isClaimantResponse: boolean): string => {
+  const party = (isClaimantResponse ? claim.applicant1 : claim.respondent1) as (Party & {partyEmail?: string}) | undefined;
+  const storedClaim = claim as Claim & {claimantUserDetails?: {email?: string}};
   return party?.emailAddress?.emailAddress
     || party?.partyEmail
-    || (isClaimantResponse ? claim.case_data?.claimantUserDetails?.email : undefined)
+    || (isClaimantResponse ? storedClaim.claimantUserDetails?.email : undefined)
     || '';
 };
 
 emailMediationConfirmationController.get(MEDIATION_EMAIL_CONFIRMATION_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
-    const partyEmail = await getPartyEmail(redisKey, isClaimantResponse);
+    const partyEmail = getPartyEmail(claim, isClaimantResponse);
     const mediation = await getMediationCarm(redisKey, <AppRequest>req);
     const form = new GenericForm(new GenericYesNo(mediation.isMediationEmailCorrect?.option));
     renderView(form, res,req, partyEmail);
@@ -58,7 +61,7 @@ emailMediationConfirmationController.post(MEDIATION_EMAIL_CONFIRMATION_URL, (asy
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
     const claimId = req.params.id;
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const messageKey = isClaimantResponse
       ? 'ERRORS.MEDIATION_EMAIL_CONFIRMATION_REQUIRED_CLAIMANT'
@@ -66,7 +69,7 @@ emailMediationConfirmationController.post(MEDIATION_EMAIL_CONFIRMATION_URL, (asy
     const form = new GenericForm(new GenericYesNoCarmEmailConfirmation(req.body.option, messageKey));
     await form.validate();
     if (form.hasErrors()) {
-      const partyEmail = await getPartyEmail(redisKey, isClaimantResponse);
+      const partyEmail = getPartyEmail(claim, isClaimantResponse);
       const formatValues = [{
         keyError: messageKey,
         keyToReplace: '[email]',

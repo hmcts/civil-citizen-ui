@@ -8,8 +8,10 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
+import {Claim} from 'models/claim';
 import {t} from 'i18next';
 import {YesNo} from 'form/models/yesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
@@ -26,8 +28,7 @@ const renderView = (form: GenericForm<GenericYesNoCarmContactPersonConfirmation>
   res.render(contactNameMediationConfirmationViewPath, { form, pageTitle, pageText, isCarm: true});
 };
 
-const getPartyContactPerson = async (redisKey: string, isClaimantResponse: boolean): Promise<string> => {
-  const claim = await getCaseDataFromStore(redisKey);
+const getPartyContactPerson = (claim: Claim, isClaimantResponse: boolean): string => {
   if (isClaimantResponse) {
     return claim.applicant1AdditionalLipPartyDetails.contactPerson;
   }
@@ -37,9 +38,9 @@ const getPartyContactPerson = async (redisKey: string, isClaimantResponse: boole
 contactNameMediationConfirmationController.get(MEDIATION_CONTACT_PERSON_CONFIRMATION_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
-    const contactPerson = await getPartyContactPerson(redisKey, isClaimantResponse);
+    const contactPerson = getPartyContactPerson(claim, isClaimantResponse);
     const mediationCarm = await getMediationCarm(redisKey, <AppRequest>req);
     const form = new GenericForm(new GenericYesNoCarmContactPersonConfirmation(mediationCarm.isMediationContactNameCorrect?.option));
     renderView(form, res,req, contactPerson);
@@ -52,12 +53,12 @@ contactNameMediationConfirmationController.post(MEDIATION_CONTACT_PERSON_CONFIRM
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
     const claimId = req.params.id;
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const form = new GenericForm(new GenericYesNoCarmContactPersonConfirmation(req.body.option));
     await form.validate();
     if (form.hasErrors()) {
-      const contactPerson = await getPartyContactPerson(redisKey, isClaimantResponse);
+      const contactPerson = getPartyContactPerson(claim, isClaimantResponse);
       renderView(form, res, req, contactPerson);
     } else {
       await saveMediationCarm(redisKey, form.model, 'isMediationContactNameCorrect', <AppRequest>req);

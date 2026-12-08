@@ -8,7 +8,8 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
@@ -51,7 +52,7 @@ mediationUnavailabilitySelectDatesController.post(MEDIATION_UNAVAILABLE_SELECT_D
     } else {
       const redisKey = generateRedisKey(<AppRequest>req);
       const claimId = req.params.id;
-      const claim = await getCaseDataFromStore(redisKey);
+      const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
       const isClaimantResponse = claim.isClaimantIntentionPending();
       const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
       await saveMediationCarm(redisKey, form.model, 'unavailableDatesForMediation', <AppRequest>req);
