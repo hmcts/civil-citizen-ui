@@ -3,6 +3,10 @@ import os from 'node:os';
 
 export default defineConfig({
   testDir: './tests',
+  // Keep Playwright's per-test output away from the shared test-results/ folder.
+  // Playwright empties its outputDir on start, and the default wiped the CodeceptJS
+  // results in test-results/functional before the PR Allure report was generated.
+  outputDir: '../test-results/security/output',
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
