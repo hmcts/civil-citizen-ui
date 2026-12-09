@@ -173,13 +173,28 @@ const claimDocuments =  (ccdClaim: CCDClaim): UploadDocumentTypes[] => {
 
 const withoutPreDocuments =  (ccdClaim: CCDClaim): UploadDocumentTypes[] => {
   const withoutPrejudiceDocuments = [] as UploadDocumentTypes[];
-  const combinedPart36RejectionDocuments: UploadEvidenceElementCCD[] = [
+  const combinedPart36RejectionDocuments: UploadEvidenceElementCCD[] = removeDuplicatePart36Documents([
     ...(ccdClaim.documentPart36Rejection ?? []),
     ...(ccdClaim.documentPart36RejectionApp2 ?? []),
-    ...(ccdClaim.documentPart36RejectionRes?? []),
-    ...(ccdClaim.documentPart36RejectionRes?? [])];
+    ...(ccdClaim.documentPart36RejectionRes ?? []),
+    ...(ccdClaim.documentPart36RejectionRes2 ?? [])]);
   convertToUploadDocumentTypes(combinedPart36RejectionDocuments, withoutPrejudiceDocuments, WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT);
   return withoutPrejudiceDocuments;
+};
+
+const removeDuplicatePart36Documents = (part36Documents: UploadEvidenceElementCCD[]): UploadEvidenceElementCCD[] => {
+  const seenDocumentUrls = new Set<string>();
+  return part36Documents.filter(element => {
+    const documentUrl = (element?.value as UploadPart36RejectionDocumentType)?.document?.document_url;
+    if (!documentUrl) {
+      return true;
+    }
+    if (seenDocumentUrls.has(documentUrl)) {
+      return false;
+    }
+    seenDocumentUrls.add(documentUrl);
+    return true;
+  });
 };
 
 // Judge Final Orders

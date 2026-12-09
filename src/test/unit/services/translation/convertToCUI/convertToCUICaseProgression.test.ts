@@ -3,7 +3,7 @@ import {
   EvidenceUploadDisclosure,
   EvidenceUploadExpert,
   EvidenceUploadTrial,
-  EvidenceUploadWitness, OtherManageUpload,
+  EvidenceUploadWitness, OtherManageUpload, WithoutPrejudiceUpload,
 } from 'models/document/documentType';
 import {CCDClaim} from 'models/civilClaimResponse';
 import {CaseProgression} from 'models/caseProgression/caseProgression';
@@ -11,9 +11,11 @@ import {
   UploadDocuments,
   UploadDocumentTypes,
   UploadEvidenceDocumentType,
+  UploadEvidenceElementCCD,
   UploadEvidenceExpert,
   UploadEvidenceWitness,
   UploadOtherDocumentType,
+  UploadPart36RejectionDocumentType,
 } from 'models/caseProgression/uploadDocumentsType';
 import {toCUICaseProgression} from 'services/translation/convertToCUI/convertToCUICaseProgression';
 import {
@@ -71,6 +73,78 @@ function getTrialArrangementFilled() {
   defendantTrialArrangement.otherTrialInformation = 'other trial info';
   return defendantTrialArrangement;
 }
+
+function part36Element(elementId: string, documentId: string): UploadEvidenceElementCCD {
+  return {
+    id: elementId,
+    value: new UploadPart36RejectionDocumentType(`description ${documentId}`, {
+      document_url: `http://dm-store:8080/documents/${documentId}`,
+      document_filename: `${documentId}.pdf`,
+      document_binary_url: `http://dm-store:8080/documents/${documentId}/binary`,
+    }, new Date(0)),
+  };
+}
+
+function withoutPrejudiceDocumentUrls(uploadDocuments: UploadDocuments): string[] {
+  return uploadDocuments.withoutPrejudice
+    .map(uploadDocument => (uploadDocument.caseDocument as UploadPart36RejectionDocumentType).document.document_url);
+}
+
+describe('toCUICaseProgression Part 36 without prejudice documents', () => {
+  it('should include documents from all four party fields for claimant and defendant', () => {
+    const ccdClaim: CCDClaim = {
+      documentPart36Rejection: [part36Element('e1', 'applicant1')],
+      documentPart36RejectionApp2: [part36Element('e2', 'applicant2')],
+      documentPart36RejectionRes: [part36Element('e3', 'respondent1')],
+      documentPart36RejectionRes2: [part36Element('e4', 'respondent2')],
+    };
+
+    const actualOutput = toCUICaseProgression(ccdClaim);
+
+    const expectedUrls = ['applicant1', 'applicant2', 'respondent1', 'respondent2']
+      .map(documentId => `http://dm-store:8080/documents/${documentId}`);
+    expect(withoutPrejudiceDocumentUrls(actualOutput.claimantUploadDocuments)).toEqual(expectedUrls);
+    expect(withoutPrejudiceDocumentUrls(actualOutput.defendantUploadDocuments)).toEqual(expectedUrls);
+    expect(actualOutput.claimantUploadDocuments.withoutPrejudice
+      .every(uploadDocument => uploadDocument.documentType === WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT)).toBe(true);
+  });
+
+  it('should show a document once when it is copied to the second party field', () => {
+    const ccdClaim: CCDClaim = {
+      documentPart36RejectionRes: [part36Element('e1', 'shared')],
+      documentPart36RejectionRes2: [part36Element('e2', 'shared')],
+      documentPart36Rejection: [part36Element('e3', 'claimant')],
+      documentPart36RejectionApp2: [part36Element('e4', 'claimant')],
+    };
+
+    const actualOutput = toCUICaseProgression(ccdClaim);
+
+    expect(withoutPrejudiceDocumentUrls(actualOutput.claimantUploadDocuments)).toEqual([
+      'http://dm-store:8080/documents/claimant',
+      'http://dm-store:8080/documents/shared',
+    ]);
+  });
+
+  it('should keep caseworker Part 36 documents after party documents', () => {
+    const caseworkerDocument = new UploadOtherDocumentType('WITHOUT_PREJUDICE_PART_36_OFFER_OR_REJECTIONS', 'caseworker.pdf', {
+      document_url: 'http://dm-store:8080/documents/caseworker',
+      document_filename: 'caseworker.pdf',
+      document_binary_url: 'http://dm-store:8080/documents/caseworker/binary',
+    }, new Date(0));
+    const ccdClaim: CCDClaim = {
+      documentPart36RejectionRes2: [part36Element('e1', 'respondent2')],
+      manageDocuments: [{id: 'm1', value: caseworkerDocument}],
+    };
+
+    const actualOutput = toCUICaseProgression(ccdClaim);
+
+    expect(withoutPrejudiceDocumentUrls(actualOutput.claimantUploadDocuments)).toEqual([
+      'http://dm-store:8080/documents/respondent2',
+      'http://dm-store:8080/documents/caseworker',
+    ]);
+    expect(actualOutput.claimantUploadDocuments.otherManaged).toEqual([]);
+  });
+});
 
 describe('toCUICaseProgression', () => {
   it('should convert CCDClaim to CaseProgression', () => {
