@@ -97,6 +97,11 @@ const ManageHearing = require('../pages/defendantLipResponse/queryManagement/man
 const config = require('../../../../config');
 const LoginSteps = require('../../../commonFeatures/home/steps/login');
 const I = actor(); // eslint-disable-line no-unused-vars
+
+const openMessagesToTheCourt = async () => {
+  await I.waitForContent('View all messages to the court', 60);
+  await I.click('a[href*="/qm/view-query"]');
+};
 const requestMoreTime = new RequestMoreTime();
 const mediationCanWeUse = new MediationCanWeUse();
 const addYourTimeLine = new AddYourTimeLine();
@@ -330,33 +335,28 @@ class ResponseSteps {
   }
 
   async viewYourMessages(subject, message, isHearingRelated) {
-    await I.waitForContent('View all messages to the court', 60);
-    await I.click('View all messages to the court');
+    await openMessagesToTheCourt();
     await viewQueryPage.verifyMessagesBeforeFollowUp(subject, message, isHearingRelated);
   }
 
   async followUpMessage(subject, message, isHearingRelated) {
-    await I.waitForContent('View all messages to the court', 60);
-    await I.click('View all messages to the court');
+    await openMessagesToTheCourt();
     await viewQueryPage.verifyFollowUp(subject, message, isHearingRelated);
     await viewQueryPage.sendFollowUpMessage();
   }
 
   async verifyFollowUpMessage(subject) {
-    await I.waitForContent('View all messages to the court', 60);
-    await I.click('View all messages to the court');
+    await openMessagesToTheCourt();
     await viewQueryPage.verifyMessagesAfterFollowUp(subject);
   }
 
   async verifyClosedQuery(subject) {
-    await I.waitForContent('View all messages to the court', 60);
-    await I.click('View all messages to the court');
+    await openMessagesToTheCourt();
     await viewQueryPage.verifyClosedQuery(subject);
   }
 
   async clickOnViewMessages() {
-    await I.waitForContent('View all messages to the court', 60);
-    await I.click('View all messages to the court');
+    await openMessagesToTheCourt();
   }
 
   async clickBackLink() {

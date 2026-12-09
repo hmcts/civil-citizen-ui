@@ -80,6 +80,17 @@ describe('fork dashboard adapter preserving the existing HTML contract', () => {
     expect(task.taskNameEn).toBe(name);
   });
 
+  it('turns the messages task into a task-list link and leaves the unlinked label alone', () => {
+    const linked = '<a href="/case/1/qm/view-query" rel="noopener noreferrer" class="govuk-link">View all messages to the court</a>';
+    const [available] = toDashboardGovukTaskListItems([new DashboardTask('1', linked)], 'en');
+    expect(available.href).toBe('/case/1/qm/view-query');
+    expect(available.title).toEqual({html: 'View all messages to the court', classes: ''});
+
+    const [unavailable] = toDashboardGovukTaskListItems([new DashboardTask('2', '<a>View all messages to the court</a>')], 'en');
+    expect(unavailable.href).toBeUndefined();
+    expect(unavailable.title.html).toBe('<a>View all messages to the court</a>');
+  });
+
   it('preserves order, missing optional values and unavailable anchors without adding links', () => {
     const items = toDashboardGovukTaskListItems([new DashboardTask('1', '<a>Unavailable</a>'), new DashboardTask('2'), new DashboardTask('3', 'Text &amp; details')], 'en');
     expect(items[0].href).toBeUndefined();
