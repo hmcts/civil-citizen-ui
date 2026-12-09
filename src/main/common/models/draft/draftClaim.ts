@@ -18,6 +18,7 @@ export interface DraftClaimManagerResult {
   claimResponse: CivilClaimResponse;
   rawResponse: DraftClaimResponse;
   isNew?: boolean;
+  fromRedis?: boolean;
   createdAt: string;
   updatedAt: string;
   expiresAt: string;

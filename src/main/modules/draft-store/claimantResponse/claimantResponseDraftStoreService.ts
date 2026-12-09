@@ -25,6 +25,7 @@ const buildManagerResult = (raw: DraftClaimResponse, isNew?: boolean): DraftClai
     claimResponse,
     rawResponse: raw,
     isNew,
+    fromRedis: false,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
     expiresAt: raw.expiresAt,
@@ -36,21 +37,92 @@ const buildManagerResultFromRedis = (stored: CivilClaimResponse): DraftClaimMana
   const createdAt = caseData?.draftClaimCreatedAt
     ? new Date(caseData.draftClaimCreatedAt).toISOString()
     : '';
-  return buildManagerResult({
-    draftId: stored.id,
-    payload: (stored.case_data ?? {}) as unknown as Record<string, unknown>,
-    createdAt,
-    updatedAt: '',
-    expiresAt: '',
-  });
+  return {
+    ...buildManagerResult({
+      draftId: stored.id,
+      payload: (stored.case_data ?? {}) as unknown as Record<string, unknown>,
+      createdAt,
+      updatedAt: '',
+      expiresAt: '',
+    }),
+    fromRedis: true,
+  };
 };
 
+const isPresent = (value: unknown): boolean => value !== undefined && value !== null;
+
+const hasValidDate = (value: unknown): boolean => {
+  if (!isPresent(value)) {
+    return false;
+  }
+  if (value instanceof Date) {
+    return !Number.isNaN(value.getTime());
+  }
+  if (typeof value === 'string') {
+    return value !== '' && !Number.isNaN(new Date(value).getTime());
+  }
+  return false;
+};
+
+const hasSuggestedPaymentProgress = (intention: unknown): boolean => {
+  if (!intention || typeof intention !== 'object') {
+    return false;
+  }
+  const payment = intention as {
+    paymentOption?: unknown;
+    paymentDate?: unknown;
+    repaymentPlan?: {
+      paymentAmount?: unknown;
+      repaymentFrequency?: unknown;
+      firstRepaymentDate?: unknown;
+    };
+  };
+  if (isPresent(payment.paymentOption) || hasValidDate(payment.paymentDate)) {
+    return true;
+  }
+  const plan = payment.repaymentPlan;
+  if (!plan || typeof plan !== 'object') {
+    return false;
+  }
+  return isPresent(plan.paymentAmount)
+    || isPresent(plan.repaymentFrequency)
+    || hasValidDate(plan.firstRepaymentDate);
+};
+
+const hasOption = (value: unknown): boolean =>
+  !!value && typeof value === 'object' && isPresent((value as {option?: unknown}).option);
+
+const hasDecision = (value: unknown): boolean =>
+  !!value && typeof value === 'object' && isPresent((value as {decision?: unknown}).decision);
+
+/**
+ * Civil service always builds empty suggestedPaymentIntention, chooseHowToProceed,
+ * courtProposedPlan and courtProposedDate objects, and a ccjRequest when partialPayment
+ * is set. Those shells are not a claimant draft.
+ */
 const hasClaimantResponseProgress = (claim: Claim | undefined): boolean => {
   const response = claim?.claimantResponse as unknown as Record<string, unknown> | undefined;
   if (!response) {
     return false;
   }
-  return Object.keys(response).some((key) => response[key] !== undefined && response[key] !== null);
+  return Object.entries(response).some(([key, value]) => {
+    if (!isPresent(value)) {
+      return false;
+    }
+    if (key === 'ccjRequest') {
+      return false;
+    }
+    if (key === 'suggestedPaymentIntention') {
+      return hasSuggestedPaymentProgress(value);
+    }
+    if (key === 'chooseHowToProceed') {
+      return hasOption(value);
+    }
+    if (key === 'courtProposedPlan' || key === 'courtProposedDate') {
+      return hasDecision(value);
+    }
+    return true;
+  });
 };
 
 const withCaseId = (claim: Claim, caseId: string): Claim => {
@@ -84,8 +156,8 @@ const readJourneyClaim = async (caseId: string, userId: string): Promise<Claim |
 };
 
 /**
- * A claimant response already stored on the journey key (started before the flag)
- * stays on Redis. A journey cache with no claimant-response progress is not a draft.
+ * Real claimant answers still sitting on the journey key, started before the durable draft existed.
+ * A civil-service shell in the journey cache is not a draft.
  */
 const redisDraftInProgress = async (caseId: string, userId: string): Promise<CivilClaimResponse | undefined> => {
   const stored = await getDraftClaimFromStore(journeyRedisKey(caseId, userId), true);
@@ -97,15 +169,6 @@ const redisDraftInProgress = async (caseId: string, userId: string): Promise<Civ
     return undefined;
   }
   return stored;
-};
-
-const continueRedisDraft = async (caseId: string, userId: string, stored: CivilClaimResponse, incoming: Claim): Promise<DraftClaimManagerResult> => {
-  const redisKey = journeyRedisKey(caseId, userId);
-  const current = claimFromPayload(stored.case_data as unknown as Record<string, unknown>);
-  const claimToSave = hasClaimantResponseProgress(incoming) ? withCaseId(incoming, caseId) : withCaseId(current, caseId);
-  await saveDraftClaim(redisKey, claimToSave, true, userId);
-  const updated = await getDraftClaimFromStore(redisKey, true);
-  return buildManagerResultFromRedis(updated);
 };
 
 export const getClaimantResponseDraft = async (
@@ -121,12 +184,15 @@ export const getClaimantResponseDraft = async (
     }
     return buildManagerResultFromRedis(stored);
   }
+  const dbResult = await getDraftResponseForCaseFromDb(req, caseId);
+  if (dbResult) {
+    return buildManagerResult(dbResult.rawResponse);
+  }
   const inProgress = await redisDraftInProgress(caseId, userId);
   if (inProgress) {
     return buildManagerResultFromRedis(inProgress);
   }
-  const dbResult = await getDraftResponseForCaseFromDb(req, caseId);
-  return dbResult ? buildManagerResult(dbResult.rawResponse) : null;
+  return null;
 };
 
 export const saveClaimantResponseDraft = async (
@@ -141,11 +207,6 @@ export const saveClaimantResponseDraft = async (
     await saveDraftClaim(redisKey, withCaseId(claim, caseId), true, userId);
     const stored = await getDraftClaimFromStore(redisKey, true);
     return buildManagerResultFromRedis(stored);
-  }
-
-  const inProgress = await redisDraftInProgress(caseId, userId);
-  if (inProgress) {
-    return continueRedisDraft(caseId, userId, inProgress, claim);
   }
 
   const claimToSave = withCaseId(claim, caseId);

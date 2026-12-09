@@ -109,8 +109,9 @@ export const getClaimantResponseClaimById = async (claimId: RouteParam, req: Req
 
 /**
  * Loads claim for dashboard: cache-aware read via getClaimById, then syncs latest civil-service
- * state (request-scoped memoisation avoids duplicate calls when cache was cold). Preserves
- * in-progress claimantResponse and generalApplication from Redis without deleting the draft entry first.
+ * state (request-scoped memoisation avoids duplicate calls when cache was cold). Applies the
+ * durable claimant response when one exists and drops it from the journey cache. An unmigrated
+ * Redis draft stays in the cache. generalApplication is preserved from Redis.
  */
 export const getDashboardClaimById = async (claimId: RouteParam, req: Request, useRedisKey = false): Promise<Claim> => {
   const normalizedClaimId = normalizeRouteParam(claimId);
@@ -129,7 +130,7 @@ export const getDashboardClaimById = async (claimId: RouteParam, req: Request, u
     const draft = await getClaimantResponseDraft(<AppRequest>req, normalizedClaimId);
     if (draft) {
       latestClaim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
-      draftResponseApplied = true;
+      draftResponseApplied = draft.fromRedis !== true;
     }
   } else {
     latestClaim.claimantResponse = cachedClaim.claimantResponse ?? latestClaim.claimantResponse;
@@ -159,7 +160,7 @@ export const refreshDraftStoreClaimFrom = async (req: Request, useRedisKey = fal
       const draft = await getClaimantResponseDraft(<AppRequest>req, claimId);
       if (draft) {
         claim.claimantResponse = claimFromDraftResult(draft.rawResponse).claimantResponse;
-        draftResponseApplied = true;
+        draftResponseApplied = draft.fromRedis !== true;
       }
     } else {
       claim.claimantResponse = oldClaim?.case_data?.claimantResponse;
