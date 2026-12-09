@@ -138,10 +138,6 @@ export class Claim {
   specClaimTemplateDocumentFiles?: Document;
   caseManagementLocation?: CaseManagementLocation;
   specParticularsOfClaimDocumentFiles?: Document;
-  orderRequestedForReviewClaimant?: YesNoUpperCamelCase;
-  orderRequestedForReviewDefendant?: YesNoUpperCamelCase;
-  requestForReviewCommentsClaimant?: string;
-  requestForReviewCommentsDefendant?: string;
   systemGeneratedCaseDocuments?: SystemGeneratedCaseDocuments[];
   ccdState: CaseState;
   responseDeadline: ResponseDeadline;

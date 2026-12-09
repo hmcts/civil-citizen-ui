@@ -1,3 +1,5 @@
+import type {Claim} from '../../main/common/models/claim';
+
 export const launchDarklyClientMock = {
   isServiceShuttered: jest.fn().mockResolvedValue(false),
   isHmctsAccessMigrationEnabled: jest.fn().mockResolvedValue(false),
@@ -7,7 +9,6 @@ export const launchDarklyClientMock = {
   isCarmEnabledForCase: jest.fn().mockResolvedValue(false),
   isMintiEnabledForCase: jest.fn().mockResolvedValue(false),
   isGaForLipsEnabled: jest.fn().mockResolvedValue(false),
-  isGaForLipsEnabledAndLocationWhiteListed: jest.fn().mockResolvedValue(false),
   isQueryManagementEnabled: jest.fn().mockResolvedValue(false),
   isWelshEnabledForMainCase: jest.fn().mockResolvedValue(false),
   isJudgmentBufferEnabled: jest.fn().mockResolvedValue(false),
@@ -67,7 +68,11 @@ export const draftStoreServiceMock = {
   createDraftClaimInStoreWithExpiryTime: jest.fn().mockResolvedValue(undefined),
   deleteDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
   updateFieldDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
-  updateJourneyClaim: jest.fn(),
+  updateJourneyClaim: jest.fn(async (key: string, update: (claim: Claim) => Claim | undefined): Promise<Claim | undefined> => {
+    const updated = update(await draftStoreServiceMock.getCaseDataFromStore(key, true));
+    if (updated) await draftStoreServiceMock.saveDraftClaim(key, updated);
+    return updated;
+  }),
   deleteFieldDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
 };
 

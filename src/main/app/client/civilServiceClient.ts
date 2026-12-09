@@ -69,7 +69,7 @@ import {roundOffTwoDecimals} from 'common/utils/dateUtils';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {assertHasData, assertNonEmpty} from 'client/common/error/eventSubmissionError';
 import {CallbackError, CallbackErrorResponseBody, extractCallbackErrorMessages} from 'client/common/error/callbackError';
-import {getReconsiderationRejectionReason, ReconsiderationRejection} from 'client/common/error/reconsiderationRejection';
+import {reconsiderationRejection} from 'client/common/error/reconsiderationRejection';
 import {
   buildAuthenticatedConfig,
   buildAuthorizationOnlyConfig,
@@ -590,11 +590,7 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
-          const hasActionableFieldError = body?.details?.field_errors?.some(field =>
-            typeof field?.id === 'string' && field.id.length > 0 && typeof field.message === 'string' && field.message.length > 0);
-          if (event === CaseEvent.REQUEST_FOR_RECONSIDERATION && !hasActionableFieldError) {
-            throw new ReconsiderationRejection(getReconsiderationRejectionReason(body));
-          }
+          if (event === CaseEvent.REQUEST_FOR_RECONSIDERATION) throw reconsiderationRejection(body);
           const messages = extractCallbackErrorMessages(body);
           if (messages.length) {
             throw new CallbackError(messages);
@@ -731,8 +727,10 @@ export class CivilServiceClient {
       () => this.client.get(userCaseRolesUrl.toString(), buildAuthorizationOnlyConfig(req)),
       'Error when getting user case roles',
     );
-    const roles = (response.data as CaseRole[]).filter(role => Object.values(CaseRole).includes(role));
-    return roles.find(role => role !== CaseRole.CREATOR) ?? roles[0];
+    const responseRoles = response.data as string[];
+    return responseRoles
+      .map(role => Object.values(CaseRole).find(enumValue => enumValue === role))
+      .at(0);
   }
 
   async getCalculatedDecisionOnClaimantProposedRepaymentPlan(claimId: RouteParam, req: AppRequest, claimantProposedPlan: CCDClaimantProposedPlan) :Promise<RepaymentDecisionType> {

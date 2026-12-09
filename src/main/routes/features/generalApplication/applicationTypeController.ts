@@ -1,7 +1,7 @@
 import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
 import {
   APPLICATION_TYPE_URL, BACK_URL,
-  GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL, GA_CHECK_ANSWERS_URL, MAKE_APPLICATION_TO_COURT, ORDER_JUDGE_URL,
+  GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL, GA_CHECK_ANSWERS_URL, ORDER_JUDGE_URL,
 } from 'routes/urls';
 import { GenericForm } from 'common/form/models/genericForm';
 import { AppRequest } from 'common/models/AppRequest';
@@ -19,8 +19,6 @@ import {
   isChangeScreenFromCya,
   resolveApplicationTypeIndexForGet,
   resolveApplicationTypeIndexForPost,
-  hasUnrelatedApplicationDraft,
-  saveReviewApplicationType,
   saveApplicationType,
   validateAdditionalApplicationType,
 } from 'services/features/generalApplication/generalApplicationService';
@@ -34,34 +32,15 @@ import {
   SHOW_APPLICATION_TYPE_ERROR_QUERY_PARAM,
   SHOW_DUPLICATE_APPLICATION_TYPE_ERROR_QUERY_PARAM,
 } from 'routes/guards/generalApplication/applicationTypeGuard';
-import {reviewApplicationUrl} from 'services/commons/generalApplicationHelper';
 import {FormValidationError} from 'common/form/validationErrors/formValidationError';
 
 const applicationTypeController = Router();
 const viewPath = 'features/generalApplication/application-type';
 const applicationTypeValidationError = 'ERRORS.APPLICATION_TYPE_REQUIRED';
 
-function reviewApplicationEntry(req: Request) {
-  if (req.query.linkFrom !== LinkFromValues.reconsideration) return;
-  const origin = req.query.reviewOrigin;
-  const query = 'linkFrom=' + LinkFromValues.reconsideration;
-  if (typeof origin === 'string' && /^[a-f0-9]{64}$/.test(origin)) {
-    return {reference: origin, query: query + '&reviewOrigin=' + origin};
-  }
-  return {reference: undefined, query};
-}
-
-function reviewEntryRedirect(claimId: string, claim: Claim, entry: ReturnType<typeof reviewApplicationEntry>): string | undefined {
-  if (!entry) return;
-  // Upgrade an older link before rendering a form so Back and language changes carry the same reference.
-  if (!entry.reference) return constructResponseUrlWithIdParams(claimId, reviewApplicationUrl(claim));
-  if (hasUnrelatedApplicationDraft(claim.generalApplication, entry.reference)) return MAKE_APPLICATION_TO_COURT;
-}
-
 applicationTypeController.get(APPLICATION_TYPE_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const linkFrom = req.query.linkFrom;
-    const entry = reviewApplicationEntry(req);
     const isAskMoreTime:boolean = req.query.isAskMoreTime === 'true';
     const isAmendClaim:boolean = req.query.isAmendClaim === 'true';
     const isAdjournHearing: boolean = req.query.isAdjournHearing === 'true';
@@ -72,9 +51,7 @@ applicationTypeController.get(APPLICATION_TYPE_URL, (async (req: AppRequest, res
 
     const claimId = getRouteParam(req, 'id');
     const claim = await getClaimById(claimId, req, true);
-    const redirect = reviewEntryRedirect(claimId, claim, entry);
-    if (redirect) return res.redirect(redirect);
-    const applicationIndex = entry ? 0 : resolveApplicationTypeIndexForGet(req, claim);
+    const applicationIndex = resolveApplicationTypeIndexForGet(req, claim);
 
     const showApplicationTypeError = req.query[SHOW_APPLICATION_TYPE_ERROR_QUERY_PARAM] === 'true';
     const applicationTypeOption = showApplicationTypeError
@@ -110,7 +87,6 @@ applicationTypeController.get(APPLICATION_TYPE_URL, (async (req: AppRequest, res
       isAskMoreTime,
       isAdjournHearing,
       isAmendClaim,
-      languageToggleQuery: entry?.query,
     });
   } catch (error) {
     next(error);
@@ -123,12 +99,9 @@ applicationTypeController.post(APPLICATION_TYPE_URL, (async (req: AppRequest | R
     const claimId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(<AppRequest>req);
     const claim = await getClaimById(claimId, req, true);
-    const entry = reviewApplicationEntry(req);
-    const redirect = reviewEntryRedirect(claimId, claim, entry);
-    if (redirect) return res.redirect(303, redirect);
     let applicationType: ApplicationType;
 
-    let applicationIndex = entry ? 0 : resolveApplicationTypeIndexForPost(req, claim);
+    let applicationIndex = resolveApplicationTypeIndexForPost(req, claim);
 
     if (req.body.option === ApplicationTypeOption.OTHER_OPTION) {
       applicationType = new ApplicationType(req.body.optionOther);
@@ -144,21 +117,12 @@ applicationTypeController.post(APPLICATION_TYPE_URL, (async (req: AppRequest | R
 
     const showCCJ  = claim.isDefendant();
     if (form.hasErrors()) {
-      res.render(viewPath, {
-        form, cancelUrl, backLinkUrl, showCCJ,
-        isOtherSelected: applicationType.isOtherSelected() || req.body.option === ApplicationTypeOption.OTHER_OPTION,
-        languageToggleQuery: entry?.query,
-      });
+      res.render(viewPath, { form, cancelUrl, backLinkUrl, isOtherSelected: applicationType.isOtherSelected() || req.body.option === ApplicationTypeOption.OTHER_OPTION,  showCCJ: showCCJ});
     } else {
       const selectedSameApplicationTypeFromCya = isChangeScreenFromCya(req)
         && getByIndex(claim.generalApplication?.applicationTypes, applicationIndex)?.option === applicationType.option;
 
-      if (entry) {
-        const saved = await saveReviewApplicationType(redisKey, claim, applicationType, entry.reference);
-        if (!saved) return res.redirect(303, MAKE_APPLICATION_TO_COURT);
-      } else {
-        await saveApplicationType(redisKey, claim, applicationType, applicationIndex);
-      }
+      await saveApplicationType(redisKey, claim, applicationType, applicationIndex);
 
       applicationIndex = getSavedApplicationIndex(claim, applicationIndex);
       if (selectedSameApplicationTypeFromCya) {

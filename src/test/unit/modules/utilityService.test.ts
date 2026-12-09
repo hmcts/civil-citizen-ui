@@ -149,7 +149,7 @@ describe('Utility service', () => {
 
       const result = await getDashboardClaimById(request.params.id, request, true);
 
-      expect(result.id).toBe(latestClaim.id);
+      expect(result).toBe(latestClaim);
       expect(result.claimantResponse).toBe(cachedClaim.claimantResponse);
       expect(updateJourneyClaim).toHaveBeenCalled();
     });
@@ -241,7 +241,7 @@ describe('Utility service', () => {
 
       const result = await refreshDraftStoreClaimFrom(req);
 
-      expect(result.id).toBe(claim.id);
+      expect(result).toBe(claim);
       expect(req.session.caseReference).toBe('1645882162449409');
 
     });

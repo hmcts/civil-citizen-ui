@@ -9,6 +9,7 @@ import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
+import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/urls';
 
 export const getRequestForReviewCommentsContent = (claim: Claim, claimId: string) => {
   const claimantOrDefendant = getClaimantOrDefendant(claim);
@@ -22,6 +23,14 @@ export const getRequestForReviewCommentsContent = (claim: Claim, claimId: string
     .addParagraph('PAGES.REQUEST_FOR_RECONSIDERATION.REQUEST_FOR_REVIEW_COMMENTS.ADD_OWN_COMMENTS',null, 'govuk-!-margin-bottom-1')
     .addParagraph('PAGES.REQUEST_FOR_RECONSIDERATION.REQUEST_FOR_REVIEW_COMMENTS.WILL_SEE_COMMENTS', {claimantOrDefendant: claimantOrDefendant},  'govuk-!-margin-bottom-1')
     .addParagraph('PAGES.REQUEST_FOR_RECONSIDERATION.REQUEST_FOR_REVIEW_COMMENTS.ANY_EVIDENCE_INCLUDED', null, 'govuk-!-margin-bottom-1')
+    .build();
+};
+
+export const getButtonContent = (claimId: string) => {
+  return new PageSectionBuilder()
+    .addButtonWithCancelLink('COMMON.BUTTONS.CONTINUE', '', false, REQUEST_FOR_RECONSIDERATION_CANCEL_URL
+      .replace(':id', claimId)
+      .replace(':propertyName', 'caseProgression') )
     .build();
 };
 

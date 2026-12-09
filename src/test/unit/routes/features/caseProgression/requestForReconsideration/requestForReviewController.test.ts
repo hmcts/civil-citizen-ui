@@ -5,7 +5,7 @@ import {Party} from 'models/party';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
-import {saveReviewDraft} from 'services/features/caseProgression/requestForReconsideration/reviewSubmission';
+import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
 import requestForReviewController from 'routes/features/caseProgression/requestForReconsideration/requestForReviewController';
 import {REQUEST_FOR_RECONSIDERATION_CYA_URL, REQUEST_FOR_RECONSIDERATION_URL} from 'routes/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
@@ -14,15 +14,13 @@ jest.mock('modules/utilityService', () => ({
   getClaimById: jest.fn(),
 }));
 
-jest.mock('services/features/caseProgression/requestForReconsideration/reviewSubmission', () => ({
-  saveReviewDraft: jest.fn(),
-  loadReviewDraft: jest.fn(),
+jest.mock('services/features/caseProgression/caseProgressionService', () => ({
+  saveCaseProgression: jest.fn(),
 }));
 
 const mockGetClaimById = getClaimById as jest.Mock;
-const mockSaveReviewDraft = saveReviewDraft as jest.Mock;
+const mockSaveCaseProgression = saveCaseProgression as jest.Mock;
 
-const attempt = '3d6b0fa6-afa8-4032-be21-79a7ad1993ac';
 const claimId = '1645882162449409';
 const viewPath = 'features/caseProgression/requestForReconsideration/request-for-review.njk';
 
@@ -40,13 +38,13 @@ describe('Request for Review', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSaveReviewDraft.mockResolvedValue('saved');
+    mockSaveCaseProgression.mockResolvedValue(undefined);
   });
 
   describe('on GET', () => {
     it('renders the review page for a defendant', async () => {
       mockGetClaimById.mockResolvedValue(claimWithRole(CaseRole.DEFENDANT));
-      const res = {...createMockResponse(), locals: {reviewOrder: {id: 'current-order', caseVersion: 1}}};
+      const res = createMockResponse();
 
       await getHandler(
         {params: {id: claimId}} as unknown as AppRequest,
@@ -80,36 +78,30 @@ describe('Request for Review', () => {
   describe('on POST', () => {
     it('saves the requested changes and redirects to check your answers', async () => {
       mockGetClaimById.mockResolvedValue(claimWithRole(CaseRole.DEFENDANT));
-      const res = {...createMockResponse(), locals: {reviewOrder: {id: 'current-order', caseVersion: 1}}};
-      const req = {params: {id: claimId}, body: {reviewAttempt: attempt, textArea: 'Changes requested'}} as unknown as AppRequest;
+      const res = createMockResponse();
+      const req = {params: {id: claimId}, body: {textArea: 'Changes requested'}} as unknown as AppRequest;
 
       await postHandler(req, res as unknown as Response, jest.fn());
 
-      expect(mockSaveReviewDraft).toHaveBeenCalledWith(
+      expect(mockSaveCaseProgression).toHaveBeenCalledWith(
         req,
+        expect.objectContaining({textArea: 'Changes requested'}),
         'requestForReviewDefendant',
-        'Changes requested',
-        attempt,
-        res.locals.reviewOrder,
-        'request',
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, REQUEST_FOR_RECONSIDERATION_CYA_URL));
     });
 
     it('saves an empty comment when the text area is missing', async () => {
       mockGetClaimById.mockResolvedValue(claimWithRole(CaseRole.CLAIMANT));
-      const res = {...createMockResponse(), locals: {reviewOrder: {id: 'current-order', caseVersion: 1}}};
-      const req = {params: {id: claimId}, body: {reviewAttempt: attempt}} as unknown as AppRequest;
+      const res = createMockResponse();
+      const req = {params: {id: claimId}, body: {}} as unknown as AppRequest;
 
       await postHandler(req, res as unknown as Response, jest.fn());
 
-      expect(mockSaveReviewDraft).toHaveBeenCalledWith(
+      expect(mockSaveCaseProgression).toHaveBeenCalledWith(
         req,
+        expect.objectContaining({textArea: ''}),
         'requestForReviewClaimant',
-        '',
-        attempt,
-        res.locals.reviewOrder,
-        'request',
       );
     });
   });

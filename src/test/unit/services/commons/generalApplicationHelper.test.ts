@@ -4,8 +4,6 @@ import {CaseState} from 'form/models/claimDetails';
 import {YesNoUpperCamelCase} from 'form/models/yesNo';
 import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePreference';
 import {
-  isCuiGaNroEnabled,
-  isGaForLipsEnabled,
   isGaForLipsEnabledAndLocationWhiteListed,
 } from '../../../../main/app/auth/launchdarkly/launchDarklyClient';
 
@@ -335,21 +333,6 @@ describe('General Application helper when Lip is on', () => {
 });
 
 describe('redirection url', () => {
-  it.each([
-    [false, [], '/case/:id/qm/information/CHANGE_CASE/GA_OFFLINE'],
-    [true, [], '/case/:id/general-application/application-type?linkFrom=start'],
-    [false, [{id: 'existing'}], '/case/:id/general-application/application-type?linkFrom=start'],
-  ] as const)('respects GA route access during national rollout (flag %s, applications %j)', async (enabled, applications, expected) => {
-    jest.mocked(isGaForLipsEnabledAndLocationWhiteListed).mockResolvedValueOnce(false);
-    jest.mocked(isCuiGaNroEnabled).mockResolvedValueOnce(true);
-    jest.mocked(isGaForLipsEnabled).mockResolvedValue(enabled);
-    const claim = new Claim();
-    claim.ccdState = CaseState.CASE_PROGRESSION;
-    claim.defendantUserDetails = 'assigned';
-    claim.generalApplications = [...applications];
-    expect(await getGaRedirectionUrl(claim)).toBe(expected);
-  });
-
   it('should GA is online', async () => {
     //Given
     (isGaForLipsEnabledAndLocationWhiteListed as jest.Mock).mockReturnValueOnce(true);

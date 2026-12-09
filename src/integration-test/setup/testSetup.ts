@@ -11,11 +11,6 @@ beforeEach(() => {
   draftStoreServiceMock.createDraftClaimInStoreWithExpiryTime.mockResolvedValue(undefined);
   draftStoreServiceMock.deleteDraftClaimFromStore.mockResolvedValue(undefined);
   draftStoreServiceMock.updateFieldDraftClaimFromStore.mockResolvedValue(undefined);
-  draftStoreServiceMock.updateJourneyClaim.mockImplementation(async (key: string, update: (claim: Claim) => Claim | undefined) => {
-    const updated = update(await draftStoreServiceMock.getCaseDataFromStore(key, true));
-    if (updated) await draftStoreServiceMock.saveDraftClaim(key, updated);
-    return updated;
-  });
   draftStoreServiceMock.generateRedisKey.mockReturnValue('test-redis-key');
 });
 

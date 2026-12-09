@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import applicationTypeController from '../../../../../../main/routes/features/generalApplication/applicationTypeController';
-import {GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_CHECK_ANSWERS_URL, MAKE_APPLICATION_TO_COURT, ORDER_JUDGE_URL} from 'routes/urls';
+import {GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_CHECK_ANSWERS_URL, ORDER_JUDGE_URL} from 'routes/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';
@@ -10,8 +10,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as generalApplicationService from 'services/features/generalApplication/generalApplicationService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
-import {getGaApplicationEntryUrl} from 'services/commons/generalApplicationHelper';
-import {isGaForLipsEnabledAndLocationWhiteListed, isQueryManagementEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
+import {isQueryManagementEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
 import {
   SHOW_APPLICATION_TYPE_ERROR_QUERY_PARAM,
   SHOW_DUPLICATE_APPLICATION_TYPE_ERROR_QUERY_PARAM,
@@ -122,90 +121,6 @@ describe('General Application - Application type', () => {
 
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.anything());
       expect((res.render as jest.Mock).mock.calls[0][1].form.hasErrors()).toBe(true);
-    });
-
-    it('offers a separate filing when a rejected review links to a case with an application draft', async () => {
-      jest.mocked(isGaForLipsEnabledAndLocationWhiteListed).mockResolvedValue(true);
-      claim = withApplicationTypes([ApplicationTypeOption.ADJOURN_HEARING]);
-      Object.assign(claim.generalApplication, {orderJudges: [{text: 'Existing order'}], uploadEvidenceForApplication: [{fileName: 'evidence.pdf'}]});
-      mockGetClaim.mockResolvedValue(claim);
-      claim.defendantUserDetails = 'assigned';
-      const url = new URL(await getGaApplicationEntryUrl(claim, true), 'http://localhost');
-      req.query = Object.fromEntries(url.searchParams);
-      const before = JSON.stringify(claim.generalApplication);
-      const removeDrafts = jest.spyOn(generalApplicationService, 'deleteGAFromClaimsByUserId');
-      await getHandler(req as never, res as unknown as Response, next);
-      expect(res.redirect).toHaveBeenCalledWith(MAKE_APPLICATION_TO_COURT);
-      req.body = {option: ApplicationTypeOption.VARY_ORDER};
-      await postHandler(req as never, res as unknown as Response, next);
-      expect(res.redirect).toHaveBeenCalledWith(303, MAKE_APPLICATION_TO_COURT);
-      expect(JSON.stringify(claim.generalApplication)).toBe(before);
-      expect(removeDrafts).not.toHaveBeenCalled();
-      expect(mockSaveDraftClaim).not.toHaveBeenCalled();
-      expect(draftStoreService.updateJourneyClaim).not.toHaveBeenCalled();
-    });
-
-    it.each([true, false])('starts the review application only if the draft is still empty (draft appeared: %s)', async appeared => {
-      req.query = {linkFrom: LinkFromValues.reconsideration, reviewOrigin: 'b'.repeat(64)};
-      req.body = {option: ApplicationTypeOption.VARY_ORDER};
-      const current = appeared ? withApplicationTypes([ApplicationTypeOption.ADJOURN_HEARING]) : buildClaim();
-      (draftStoreService.updateJourneyClaim as jest.Mock).mockImplementationOnce(async (_key, update) => update(current));
-      await getHandler(req as never, res as unknown as Response, next);
-      expect(res.render).toHaveBeenCalledWith(viewPath, expect.anything());
-      await postHandler(req as never, res as unknown as Response, next);
-      if (appeared) {
-        expect(res.redirect).toHaveBeenCalledWith(303, MAKE_APPLICATION_TO_COURT);
-        expect(current.generalApplication.applicationTypes[0].option).toBe(ApplicationTypeOption.ADJOURN_HEARING);
-      } else {
-        expect(claim.generalApplication.applicationTypes[0].option).toBe(ApplicationTypeOption.VARY_ORDER);
-        expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('agreement-from-other-party'));
-      }
-    });
-
-    it('upgrades an old review link before an application can be edited', async () => {
-      req.query = {linkFrom: LinkFromValues.reconsideration};
-      await getHandler(req as never, res as unknown as Response, next);
-      const target = (res.redirect as jest.Mock).mock.calls[0][0];
-      expect(target).toMatch(/application-type\?linkFrom=reconsideration&reviewOrigin=[a-f0-9]{64}$/);
-      expect(draftStoreService.updateJourneyClaim).not.toHaveBeenCalled();
-      req.query = Object.fromEntries(new URL(target, 'http://localhost').searchParams);
-      await getHandler(req as never, res as unknown as Response, next);
-      expect(res.render).toHaveBeenCalledWith(viewPath, expect.anything());
-    });
-
-    it('edits only the application started by the same review link on Back', async () => {
-      jest.mocked(isGaForLipsEnabledAndLocationWhiteListed).mockResolvedValue(true);
-      claim.defendantUserDetails = 'assigned';
-      const url = new URL(await getGaApplicationEntryUrl(claim, true), 'http://localhost');
-      req.query = Object.fromEntries(url.searchParams);
-      req.body = {option: ApplicationTypeOption.VARY_ORDER};
-      const save = draftStoreService.updateJourneyClaim as jest.Mock;
-      const updateCurrent = async (_key: string, update: (value: Claim) => Claim) => update(claim);
-      save.mockImplementationOnce(updateCurrent).mockImplementationOnce(updateCurrent).mockImplementationOnce(updateCurrent);
-      await postHandler(req as never, res as unknown as Response, next);
-      Object.assign(claim.generalApplication, {orderJudges: [{text: 'Saved answer'}]});
-      await getHandler(req as never, res as unknown as Response, next);
-      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
-        languageToggleQuery: url.searchParams.toString(),
-      }));
-      await postHandler(req as never, res as unknown as Response, next);
-      expect(claim.generalApplication.orderJudges[0].text).toBe('Saved answer');
-      req.body = {option: ApplicationTypeOption.ADJOURN_HEARING};
-      await postHandler(req as never, res as unknown as Response, next);
-      expect(claim.generalApplication.applicationTypes[0].option).toBe(ApplicationTypeOption.ADJOURN_HEARING);
-      expect(claim.generalApplication.orderJudges[0].text).toBeUndefined();
-      req.query.reviewOrigin = 'a'.repeat(64);
-      req.body = {option: ApplicationTypeOption.VARY_ORDER};
-      await postHandler(req as never, res as unknown as Response, next);
-      expect(res.redirect).toHaveBeenCalledWith(303, MAKE_APPLICATION_TO_COURT);
-      expect(claim.generalApplication.applicationTypes[0].option).toBe(ApplicationTypeOption.ADJOURN_HEARING);
-    });
-
-    it('retains the review application entry when switching language after a validation error', async () => {
-      req.query = {linkFrom: LinkFromValues.reconsideration, reviewOrigin: 'b'.repeat(64)};
-      await postHandler(req as never, res as unknown as Response, next);
-      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({languageToggleQuery: 'linkFrom=reconsideration&reviewOrigin=' + 'b'.repeat(64)}));
-      expect(mockSaveDraftClaim).not.toHaveBeenCalled();
     });
 
     it('should delete the general application when the url contains start', async () => {

@@ -91,8 +91,9 @@ async function refreshJourneyClaim(claimId: RouteParam, req: Request, useRedisKe
     }
     return merged;
   }, mode === 'refresh');
-  syncCaseReference(req, result);
-  return result;
+  Object.assign(latest, result);
+  syncCaseReference(req, latest);
+  return latest;
 }
 
 export const getDashboardClaimById = (claimId: RouteParam, req: Request, useRedisKey = false): Promise<Claim> =>

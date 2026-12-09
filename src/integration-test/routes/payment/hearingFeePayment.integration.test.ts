@@ -1,4 +1,5 @@
 import request from 'supertest';
+const Redis: typeof import('ioredis').default = require('ioredis-mock');
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
@@ -7,6 +8,7 @@ import {
   APPLY_HELP_WITH_FEES_REFERENCE,
   APPLY_HELP_WITH_FEES_START,
   DASHBOARD_CLAIMANT_URL,
+  DASHBOARD_NOTIFICATION_REDIRECT,
   DEFENDANT_SUMMARY_URL,
   HEARING_FEE_APPLY_HELP_FEE_SELECTION,
   HEARING_FEE_CANCEL_JOURNEY,
@@ -16,8 +18,11 @@ import {
   PAY_HEARING_FEE_SUCCESSFUL_URL,
   PAY_HEARING_FEE_UNSUCCESSFUL_URL,
   PAY_HEARING_FEE_URL,
+  REQUEST_FOR_RECONSIDERATION_URL,
+  REVIEW_UNAVAILABLE_URL,
 } from '../../../main/routes/urls';
 import {civilServiceClientMock, paymentServiceMock} from '../../setup/sharedMocks';
+import {CaseState} from '../../../main/common/form/models/claimDetails';
 import {CaseRole} from '../../../main/common/form/models/caseRoles';
 import {FeeType} from '../../../main/common/form/models/helpWithFees/feeType';
 import {YesNo} from '../../../main/common/form/models/yesNo';
@@ -68,17 +73,8 @@ const injectSessionUser = (): void => {
   stack.splice(sessionLayerIndex + 1, 0, injectorLayer);
 };
 
-const createDraftStoreClient = (claim: Claim | undefined) => ({
-  set: jest.fn(() => Promise.resolve({})),
-  get: jest.fn(() => Promise.resolve(claim ? JSON.stringify({id: claim.id, case_data: claim}) : null)),
-  del: jest.fn(() => Promise.resolve({})),
-  ttl: jest.fn(() => Promise.resolve({})),
-  expireat: jest.fn(() => Promise.resolve({})),
-});
-
-const setDraftClaim = (claim: Claim | undefined) => {
-  app.locals.draftStoreClient = createDraftStoreClient(claim);
-};
+const setDraftClaim = (claim: Claim) =>
+  app.locals.draftStoreClient.set(CLAIM_ID + SESSION_USER_ID, JSON.stringify({id: claim.id, case_data: claim}));
 
 const buildStartScreenClaim = (caseRole: CaseRole): Claim => {
   const claim = new Claim();
@@ -141,8 +137,10 @@ beforeAll(() => {
 });
 
 describe('Integration: hearing fee payment journey', () => {
-  beforeEach(() => {
-    setDraftClaim(undefined);
+  beforeEach(async () => {
+    app.locals.draftStoreClient = new Redis();
+    await app.locals.draftStoreClient.flushdb();
+    jest.spyOn(app.locals.draftStoreClient, 'del');
   });
 
   describe('pay hearing fee start screen', () => {
@@ -174,8 +172,8 @@ describe('Integration: hearing fee payment journey', () => {
   });
 
   describe('payment confirmation redirect (gateway callback)', () => {
-    beforeEach(() => {
-      setDraftClaim(buildClaimWithPaymentInfo());
+    beforeEach(async () => {
+      await setDraftClaim(buildClaimWithPaymentInfo());
       civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(buildClaimWithPaymentInfo());
     });
 
@@ -227,7 +225,7 @@ describe('Integration: hearing fee payment journey', () => {
 
   describe('make payment again', () => {
     it('reuses the existing in-flight session and goes to confirmation when it already succeeded', async () => {
-      setDraftClaim(buildClaimWithPaymentInfo());
+      await setDraftClaim(buildClaimWithPaymentInfo());
       paymentServiceMock.getFeePaymentStatus.mockResolvedValue({status: 'Success'});
 
       const res = await request(app).get(route(HEARING_FEE_MAKE_PAYMENT_AGAIN_URL)).expect(302);
@@ -237,7 +235,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('redirects back to the existing gateway url when the session is still pending', async () => {
-      setDraftClaim(buildClaimWithPaymentInfo());
+      await setDraftClaim(buildClaimWithPaymentInfo());
       paymentServiceMock.getFeePaymentStatus.mockResolvedValue({status: 'Created'});
 
       const res = await request(app).get(route(HEARING_FEE_MAKE_PAYMENT_AGAIN_URL)).expect(302);
@@ -246,7 +244,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('creates a fresh payment when the existing session has failed', async () => {
-      setDraftClaim(buildClaimWithPaymentInfo());
+      await setDraftClaim(buildClaimWithPaymentInfo());
       paymentServiceMock.getFeePaymentStatus.mockResolvedValue({status: 'Failed'});
       paymentServiceMock.getFeePaymentRedirectInformation.mockResolvedValue({
         paymentReference: 'RC-new',
@@ -260,7 +258,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('creates a new payment session when there is no in-flight payment', async () => {
-      setDraftClaim(buildClaimWithoutPaymentInfo());
+      await setDraftClaim(buildClaimWithoutPaymentInfo());
       paymentServiceMock.getFeePaymentRedirectInformation.mockResolvedValue({
         paymentReference: 'RC-fresh',
         nextUrl: NEW_GATEWAY_NEXT_URL,
@@ -272,20 +270,25 @@ describe('Integration: hearing fee payment journey', () => {
       expect(res.header.location).toEqual(NEW_GATEWAY_NEXT_URL);
     });
 
-    it('falls back to help-with-fees selection when the payment service is unavailable (sync error)', async () => {
-      setDraftClaim(buildClaimWithoutPaymentInfo());
+    it.each([false, true])('returns to help-with-fees selection after a payment error (cache expired: %s)', async expired => {
+      await setDraftClaim(buildClaimWithoutPaymentInfo());
       civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(buildClaimWithoutPaymentInfo());
-      paymentServiceMock.getFeePaymentRedirectInformation.mockRejectedValue(new Error('payment service down'));
+      const key = CLAIM_ID + SESSION_USER_ID;
+      paymentServiceMock.getFeePaymentRedirectInformation.mockImplementationOnce(async () => {
+        if (expired) await app.locals.draftStoreClient.del(key);
+        throw new Error('payment service down');
+      });
 
       const res = await request(app).get(route(HEARING_FEE_MAKE_PAYMENT_AGAIN_URL)).expect(302);
 
       expect(res.header.location).toEqual(constructResponseUrlWithIdParams(CLAIM_ID, HEARING_FEE_APPLY_HELP_FEE_SELECTION));
+      expect(JSON.parse(await app.locals.draftStoreClient.get(key)).case_data.paymentSyncError).toBe(true);
     });
   });
 
   describe('payment unsuccessful page', () => {
     it('renders the unsuccessful page with a retry link', async () => {
-      setDraftClaim(buildClaimWithPaymentInfo());
+      await setDraftClaim(buildClaimWithPaymentInfo());
 
       const res = await request(app).get(route(PAY_HEARING_FEE_UNSUCCESSFUL_URL)).expect(200);
 
@@ -296,7 +299,7 @@ describe('Integration: hearing fee payment journey', () => {
 
   describe('cancel hearing fee journey', () => {
     it('clears the draft and redirects to the claimant dashboard', async () => {
-      setDraftClaim(buildClaimWithPaymentInfo());
+      await setDraftClaim(buildClaimWithPaymentInfo());
 
       const res = await request(app).get(route(HEARING_FEE_CANCEL_JOURNEY)).expect(302);
 
@@ -307,7 +310,7 @@ describe('Integration: hearing fee payment journey', () => {
 
   describe('apply help with fees selection (pay fee vs apply for help)', () => {
     it('renders the selection page with a back link to the start page', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
       civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(buildHwfSelectionClaim());
 
       const res = await request(app).get(route(HEARING_FEE_APPLY_HELP_FEE_SELECTION)).expect(200);
@@ -317,7 +320,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('shows a validation error when no option is selected', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
       civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(buildHwfSelectionClaim());
 
       const res = await request(app).post(route(HEARING_FEE_APPLY_HELP_FEE_SELECTION)).send({}).expect(200);
@@ -325,8 +328,50 @@ describe('Integration: hearing fee payment journey', () => {
       expect(res.text).toContain('govuk-error-message');
     });
 
+    it('keeps review edits made during both the hearing-fee notice and its payment confirmation', async () => {
+      const live = buildStartScreenClaim(CaseRole.CLAIMANT);
+      live.ccdState = CaseState.HEARING_READINESS;
+      civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(live);
+      await setDraftClaim(live);
+      const redis = app.locals.draftStoreClient;
+      const get = redis.get.bind(redis);
+      const saveReviewOnNextDraftRead = (textArea: string) => {
+        jest.spyOn(redis, 'get').mockImplementationOnce(async (key: string) => {
+          const beforeEdit = await get(key);
+          await request(app).post(route(REQUEST_FOR_RECONSIDERATION_URL)).send({textArea})
+            .expect(303).expect('Location', route(REVIEW_UNAVAILABLE_URL));
+          return beforeEdit;
+        });
+      };
+      const noticeText = 'My reasons for asking for a review';
+      paymentServiceMock.getFeePaymentRedirectInformation.mockImplementationOnce(async () => {
+        saveReviewOnNextDraftRead(noticeText);
+        return {paymentReference: PAYMENT_REFERENCE, nextUrl: GATEWAY_NEXT_URL};
+      });
+      paymentServiceMock.getFeePaymentStatus.mockResolvedValueOnce({status: 'Success'});
+
+      const notice = route(DASHBOARD_NOTIFICATION_REDIRECT).replace(':notificationId', '1').replace(':locationName', 'PAY_HEARING_FEE_URL');
+      const confirmation = await request(app).get(notice).expect(302).expect('Location', route(HEARING_FEE_PAYMENT_CONFIRMATION_URL));
+      const afterNotice = JSON.parse(await get(CLAIM_ID + SESSION_USER_ID)).case_data;
+      expect(afterNotice.caseProgression.requestForReviewClaimant).toEqual({textArea: noticeText});
+
+      const confirmationText = 'My updated reasons';
+      paymentServiceMock.getFeePaymentStatus.mockImplementationOnce(async () => {
+        saveReviewOnNextDraftRead(confirmationText);
+        return {status: 'Success'};
+      });
+      const success = await request(app).get(confirmation.header.location).expect(302).expect('Location', route(PAY_HEARING_FEE_SUCCESSFUL_URL));
+      const receipt = await request(app).get(success.header.location).expect(200);
+      expect(receipt.text).toContain(PAYMENT_REFERENCE);
+      const {case_data: cached} = JSON.parse(await get(CLAIM_ID + SESSION_USER_ID));
+      expect(cached.caseProgression.requestForReviewClaimant).toEqual({textArea: confirmationText});
+      expect(cached.caseProgression.hearing.paymentInformation).toMatchObject({paymentReference: PAYMENT_REFERENCE, status: 'Success'});
+      expect(cached.caseProgression.hearingFeeHelpSelection.option).toBe(YesNo.NO);
+      expect(cached.feeTypeHelpRequested).toBe(FeeType.HEARING);
+    });
+
     it('starts a payment (redirects to the gateway) when the user chooses to pay the fee', async () => {
-      setDraftClaim(buildClaimWithoutPaymentInfo());
+      await setDraftClaim(buildClaimWithoutPaymentInfo());
       paymentServiceMock.getFeePaymentRedirectInformation.mockResolvedValue({
         paymentReference: PAYMENT_REFERENCE,
         nextUrl: GATEWAY_NEXT_URL,
@@ -342,7 +387,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('routes to the help-with-fees journey when the user chooses to apply for help', async () => {
-      setDraftClaim(buildClaimWithoutPaymentInfo());
+      await setDraftClaim(buildClaimWithoutPaymentInfo());
 
       const res = await request(app)
         .post(route(HEARING_FEE_APPLY_HELP_FEE_SELECTION))
@@ -355,7 +400,7 @@ describe('Integration: hearing fee payment journey', () => {
 
   describe('apply help with fees - start and reference pages', () => {
     it('renders the apply-help-with-fees start page', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
       civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(buildHwfSelectionClaim());
 
       const res = await request(app).get(route(APPLY_HELP_WITH_FEES_START)).expect(200);
@@ -364,7 +409,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('redirects from the start page to the reference number page', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
 
       const res = await request(app).post(route(APPLY_HELP_WITH_FEES_START)).send({}).expect(302);
 
@@ -372,7 +417,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('renders the reference number page', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
       civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(buildHwfSelectionClaim());
 
       const res = await request(app).get(route(APPLY_HELP_WITH_FEES_REFERENCE)).expect(200);
@@ -381,7 +426,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('shows a validation error when no reference option is selected', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
       civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(buildHwfSelectionClaim());
 
       const res = await request(app).post(route(APPLY_HELP_WITH_FEES_REFERENCE)).send({}).expect(200);
@@ -390,7 +435,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('returns to the selection page when the user has no reference number', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
 
       const res = await request(app)
         .post(route(APPLY_HELP_WITH_FEES_REFERENCE))
@@ -401,7 +446,7 @@ describe('Integration: hearing fee payment journey', () => {
     });
 
     it('submits the help-with-fees application and goes to the confirmation page when a reference is supplied', async () => {
-      setDraftClaim(buildHwfSelectionClaim());
+      await setDraftClaim(buildHwfSelectionClaim());
       civilServiceClientMock.submitEvent.mockResolvedValue(undefined);
 
       const res = await request(app)
@@ -420,7 +465,7 @@ describe('Integration: hearing fee payment journey', () => {
       (claim.caseProgression as never as {helpFeeReferenceNumberForm: {referenceNumber: string}}).helpFeeReferenceNumberForm = {
         referenceNumber: 'HWF-A1B-2C3',
       };
-      setDraftClaim(claim);
+      await setDraftClaim(claim);
 
       const res = await request(app).get(route(HEARING_FEE_CONFIRMATION_URL)).expect(200);
 

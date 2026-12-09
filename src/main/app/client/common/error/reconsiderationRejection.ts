@@ -1,37 +1,24 @@
+import {CallbackError, CallbackErrorResponseBody} from './callbackError';
 import {HTTPError} from '../../../../HttpError';
-import {CallbackErrorResponseBody} from './callbackError';
 
-export type ReconsiderationRejectionReason = 'ineligible' | 'delayed' | 'unknown';
-
-export class ReconsiderationRejection extends HTTPError {
-  constructor(readonly reason: ReconsiderationRejectionReason) {
-    super('Request for reconsideration rejected');
-    this.name = 'ReconsiderationRejection';
-    this.status = 422;
-  }
+export class ReviewUnavailableError extends HTTPError {
+  status = 422;
 }
 
-// CCD supplies messages rather than reason codes. Only known eligibility messages
-// justify telling a citizen that the review is closed.
-const eligibilityMessages = [
-  'did not qualify for the event',
-  'You can no longer request a reconsideration because the deadline has expired',
-  'You can only request a reconsideration for claims of £10,000 or less',
-  'You can only request a reconsideration where a Legal Advisor has drawn the SDO',
-];
+// A field error can be corrected, and the business-process callback can ask
+// the citizen to try later. Neither closes the review window.
+export function reconsiderationRejection(body?: CallbackErrorResponseBody | string): HTTPError {
+  const data = typeof body === 'string' ? undefined : body;
+  const nonblank = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
+  const callbacks = Array.isArray(data?.callbackErrors) ? data.callbackErrors.filter(nonblank) : [];
+  const fields = data?.details?.field_errors;
+  const messages = Array.isArray(fields) ? fields.map(field => field?.message).filter(nonblank) : [];
+  if (messages.length) return new CallbackError([...callbacks, ...messages]);
 
-export function getReconsiderationRejectionReason(body?: CallbackErrorResponseBody | string): ReconsiderationRejectionReason {
-  const messages = typeof body === 'string' ? [body] : [body?.message, body?.error].concat(body?.callbackErrors ?? []);
-  for (const message of messages) {
-    if (typeof message !== 'string') {
-      continue;
-    }
-    if (eligibilityMessages.some(reason => message.includes(reason))) {
-      return 'ineligible';
-    }
-    if (message.includes('There is a technical issue causing a delay')) {
-      return 'delayed';
-    }
+  const reasons = [...callbacks, typeof body === 'string' ? body : data?.message, data?.error].filter(nonblank)
+    .filter(reason => reason !== 'Unprocessable Entity' && reason !== 'Unable to proceed because there are one or more callback Errors or Warnings');
+  if (reasons.length && reasons.every(reason => reason.startsWith('There is a technical issue causing a delay.'))) {
+    return new CallbackError([reasons[0]]);
   }
-  return 'unknown';
+  return new ReviewUnavailableError();
 }

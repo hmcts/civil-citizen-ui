@@ -17,6 +17,7 @@ import {CourtLocation} from 'common/models/courts/courtLocations';
 import {TestMessages} from '../../../utils/errorMessageTestConstants';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {CallbackError} from 'client/common/error/callbackError';
+import {ReviewUnavailableError} from 'client/common/error/reconsiderationRejection';
 import {CaseDocument} from 'models/document/caseDocument';
 
 import {FileUpload} from 'models/caseProgression/fileUpload';
@@ -463,29 +464,25 @@ describe('Civil Service Client', () => {
     const unprocessableEntity = (data: unknown) => ({response: {status: 422, data}});
 
     it.each([
-      [{message: 'The case status did not qualify for the event'}, 'ineligible'],
-      [{callbackErrors: ['You can only request a reconsideration where a Legal Advisor has drawn the SDO.']}, 'ineligible'],
-      [{callbackErrors: ['You can only request a reconsideration for claims of £10,000 or less.']}, 'ineligible'],
-      [{callbackErrors: ['You can no longer request a reconsideration because the deadline has expired']}, 'ineligible'],
-      [{callbackErrors: ['There is a technical issue causing a delay. You do not need to do anything. Please come back later.']}, 'delayed'],
-      [{message: 'Unprocessable Entity'}, 'unknown'],
-    ])('classifies a reconsideration rejection from %j as %s', async (data, reason) => {
-      const post = jest.fn().mockRejectedValue(unprocessableEntity(data));
+      {message: 'The case status did not qualify for the event'},
+      {callbackErrors: ['You can only request a reconsideration where a Legal Advisor has drawn the SDO.']},
+      {callbackErrors: ['You can only request a reconsideration for claims of £10,000 or less.']},
+      {},
+    ])('closes a rejected reconsideration with body %j', async body => {
+      const post = jest.fn().mockRejectedValue(unprocessableEntity(body));
       mockedAxios.create.mockReturnValueOnce({post} as unknown as AxiosInstance);
-      await expect(new CivilServiceClient(baseUrl).submitRequestForReconsideration('123', {}, appReq))
-        .rejects.toMatchObject({status: 422, reason});
+      const client = new CivilServiceClient(baseUrl);
+      await expect(client.submitRequestForReconsideration('123', {}, appReq)).rejects.toBeInstanceOf(ReviewUnavailableError);
     });
 
     it.each([
-      {callbackErrors: [] as string[]},
-      {callbackErrors: ['The case status did not qualify for the event']},
-    ])('preserves actionable field errors on a reconsideration submit with $callbackErrors', async ({callbackErrors}) => {
-      const fieldErrors = [{id: 'field', message: 'Invalid field value'}];
-      const data = {details: {field_errors: fieldErrors}, callbackErrors};
-      const post = jest.fn().mockRejectedValue(unprocessableEntity(data));
+      {body: {details: {field_errors: [{message: 'Enter a valid date'}]}}, message: 'Enter a valid date'},
+      {body: {callbackErrors: ['There is a technical issue causing a delay. Please come back later.']}, message: 'There is a technical issue causing a delay. Please come back later.'},
+    ])('retains actionable reconsideration guidance for $message', async ({body, message}) => {
+      const post = jest.fn().mockRejectedValue(unprocessableEntity(body));
       mockedAxios.create.mockReturnValueOnce({post} as unknown as AxiosInstance);
-      await expect(new CivilServiceClient(baseUrl).submitRequestForReconsideration('123', {}, appReq))
-        .rejects.toMatchObject({name: 'CallbackError', callbackErrors: [...callbackErrors, 'Invalid field value']});
+      const client = new CivilServiceClient(baseUrl);
+      await expect(client.submitRequestForReconsideration('123', {}, appReq)).rejects.toMatchObject({callbackErrors: [message]});
     });
 
     it('should throw a CallbackError carrying the callbackErrors when civil-service returns 422 with a body', async () => {
@@ -684,16 +681,6 @@ describe('Civil Service Client', () => {
       const caseRoleResult = await civilServiceClient.getUserCaseRoles('1', appReq);
       //Then
       expect(caseRoleResult).toStrictEqual(caseRoleExpected[0]);
-    });
-
-    it.each([
-      [[CaseRole.CREATOR, CaseRole.CLAIMANT], CaseRole.CLAIMANT],
-      [['[OTHER]', CaseRole.DEFENDANT], CaseRole.DEFENDANT],
-      [[CaseRole.CREATOR], CaseRole.CREATOR],
-    ] as const)('resolves the case party from roles %j', async (roles, expected) => {
-      const get = jest.fn().mockResolvedValue({data: roles});
-      mockedAxios.create.mockReturnValueOnce({get, defaults: {baseURL: baseUrl}} as unknown as AxiosInstance);
-      expect(await new CivilServiceClient(baseUrl).getUserCaseRoles('1', appReq)).toBe(expected);
     });
 
     it('should throw error when there is an error calling civil service getting User roles', async () => {

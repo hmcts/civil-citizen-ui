@@ -1,6 +1,6 @@
 import {AppRequest} from 'models/AppRequest';
 
-import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
+import {savePaymentInformation} from './paymentServiceUtils';
 import {
   HEARING_FEE_APPLY_HELP_FEE_SELECTION,
   PAY_HEARING_FEE_SUCCESSFUL_URL,
@@ -15,8 +15,6 @@ import {isUsablePathSegment} from 'common/utils/routeParamUtils';
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('PaymentConfirmationService');
 
-const paymentInformation = 'paymentInformation';
-const hearing = 'hearing';
 const success = 'Success';
 const failed = 'Failed';
 const paymentCancelledByUser = 'Payment was cancelled by the user';
@@ -37,12 +35,13 @@ export const getRedirectUrl = async (claimId: string, req: AppRequest): Promise<
     const paymentStatus = await getFeePaymentStatus(claimId, paymentReference, FeeType.HEARING, req);
     logger.info(`Payment status fetched for claimId: ${claimId}, status: ${paymentStatus.status}`);
 
-    paymentInfo!.status = paymentStatus.status;
-    paymentInfo!.errorCode = paymentStatus.errorCode;
-    paymentInfo!.errorDescription = paymentStatus.errorDescription;
+    await savePaymentInformation(req, {
+      ...paymentInfo,
+      status: paymentStatus.status,
+      errorCode: paymentStatus.errorCode,
+      errorDescription: paymentStatus.errorDescription,
+    });
     logger.info(`Updated payment information for claimId: ${claimId}`);
-
-    await saveCaseProgression(req, paymentInfo, paymentInformation, hearing);
 
     if (paymentStatus.status === success) {
       return PAY_HEARING_FEE_SUCCESSFUL_URL;

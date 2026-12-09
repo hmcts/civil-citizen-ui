@@ -5,7 +5,6 @@ import {FeeType} from 'common/form/models/helpWithFees/feeType';
 import {CaseRole} from 'form/models/caseRoles';
 
 import {TaskList} from 'common/models/taskList/taskList';
-import type {DeferredReviewOutcome} from 'services/features/caseProgression/requestForReconsideration/reviewSubmission';
 
 /** Short-TTL session entry for /userCaseRoles (DTSCCI-5946). role null = negative cache. */
 export interface UserCaseRolesCacheEntry {
@@ -38,7 +37,6 @@ export interface PaymentConfirmationContext {
 }
 
 export interface AppSession extends Session {
-  deferredReviewOutcomes?: Record<string, Record<string, DeferredReviewOutcome>>;
   user: UserDetails;
   lang: string | undefined;
   draftId?: string;

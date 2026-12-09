@@ -1,11 +1,10 @@
 import {
   deleteFieldDraftClaimFromStore,
   findClaimIdsbyUserId,
-  updateJourneyClaim,
   getCaseDataFromStore,
   saveDraftClaim,
 } from 'modules/draft-store/draftStoreService';
-import {GeneralApplication, toGeneralApplication} from 'common/models/generalApplication/GeneralApplication';
+import {toGeneralApplication} from 'common/models/generalApplication/GeneralApplication';
 import {
   assertValidApplicationTypes,
   ApplicationType,
@@ -113,41 +112,6 @@ export const startApplicationTypeChangeFromCya = async (claimId: string, claim: 
   }
 };
 
-function applyApplicationType(claim: Claim, applicationType: ApplicationType, index?: number): void {
-  assertValidApplicationTypes([applicationType]);
-  claim.generalApplication = toGeneralApplication(claim.generalApplication);
-  const previousApplicationType = getByIndex(claim.generalApplication?.applicationTypes, index)?.option;
-  const hasChangedExistingApplicationType = !!previousApplicationType && previousApplicationType !== applicationType.option;
-  updateByIndexOrAppend(claim.generalApplication?.applicationTypes, applicationType, index);
-  assertValidApplicationTypes(claim.generalApplication?.applicationTypes);
-  resetClaimDataByApplicationType(claim, applicationType);
-  if (hasChangedExistingApplicationType) {
-    resetClaimDataForChangedApplicationType(claim, index);
-  }
-  delete claim.generalApplication.applicationTypeChangeInProgress;
-  delete claim.generalApplication.applicationTypeChangeIndex;
-}
-
-// The online journey has one application draft per citizen and case. Only the
-// review link that started a filing may edit it when the citizen goes Back.
-export function hasUnrelatedApplicationDraft(application: GeneralApplication | undefined, reference: string): boolean {
-  return application?.reconsiderationOrigin !== reference
-    && Object.values(application ?? {}).some(value => Array.isArray(value) ? value.length > 0 : value != null);
-}
-
-export async function saveReviewApplicationType(key: string, claim: Claim, applicationType: ApplicationType, reference: string): Promise<boolean> {
-  const saved = await updateJourneyClaim(key, current => {
-    const updated = Object.assign(new Claim(), current ?? claim);
-    if (hasUnrelatedApplicationDraft(updated.generalApplication, reference)) return;
-    applyApplicationType(updated, applicationType, 0);
-    updated.generalApplication.reconsiderationOrigin = reference;
-    return updated;
-  });
-  if (!saved) return false;
-  claim.generalApplication = saved.generalApplication;
-  return true;
-}
-
 export const saveApplicationType = async (
   claimId: string,
   claim: Claim,
@@ -155,7 +119,18 @@ export const saveApplicationType = async (
   index?: number,
 ): Promise<void> => {
   try {
-    applyApplicationType(claim, applicationType, index);
+    assertValidApplicationTypes([applicationType]);
+    claim.generalApplication = toGeneralApplication(claim.generalApplication);
+    const previousApplicationType = getByIndex(claim.generalApplication?.applicationTypes, index)?.option;
+    const hasChangedExistingApplicationType = !!previousApplicationType && previousApplicationType !== applicationType.option;
+    updateByIndexOrAppend(claim.generalApplication?.applicationTypes, applicationType, index);
+    assertValidApplicationTypes(claim.generalApplication?.applicationTypes);
+    resetClaimDataByApplicationType(claim, applicationType);
+    if (hasChangedExistingApplicationType) {
+      resetClaimDataForChangedApplicationType(claim, index);
+    }
+    delete claim.generalApplication.applicationTypeChangeInProgress;
+    delete claim.generalApplication.applicationTypeChangeIndex;
     await saveDraftClaim(claimId, claim);
   } catch (error) {
     logger.error(error);

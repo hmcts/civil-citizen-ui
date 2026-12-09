@@ -98,7 +98,6 @@ export class ApplicationType {
 export const LinkFromValues = {
   start: 'start',
   addAnotherApp: 'addAnotherApp',
-  reconsideration: 'reconsideration',
 } as const;
 
 export const LinKFromValues = LinkFromValues;

@@ -8,20 +8,18 @@ import {
   HEARING_FEE_PAYMENT_CONFIRMATION_URL,
 } from 'routes/urls';
 import {getFeePaymentRedirectInformation, getFeePaymentStatus} from 'services/features/feePayment/feePaymentService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey, getCaseDataFromStore, updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
 import {Claim} from 'models/claim';
 import {ClaimDetails} from 'form/models/claim/details/claimDetails';
-import {getClaimById} from 'modules/utilityService';
 
 jest.mock('services/features/feePayment/feePaymentService');
-jest.mock('services/features/caseProgression/caseProgressionService');
 jest.mock('modules/draft-store/draftStoreService');
 jest.mock('modules/draft-store/paymentSessionStoreService');
 jest.mock('common/utils/urlFormatter');
 
 jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
+  getDashboardClaimById: jest.fn(),
   getRedisStoreForSession: jest.fn(),
 }));
 
@@ -39,7 +37,6 @@ describe('getRedirectUrl', () => {
     (getCaseDataFromStore as jest.Mock).mockResolvedValue({});
     (getFeePaymentRedirectInformation as jest.Mock).mockResolvedValue(mockPaymentInfo);
     (getFeePaymentStatus as jest.Mock).mockResolvedValue(mockPaymentStatus);
-    (getClaimById as jest.Mock).mockResolvedValueOnce(new Claim());
 
     const result = await getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), mockAppRequest);
 
@@ -50,7 +47,6 @@ describe('getRedirectUrl', () => {
     const claim = new Claim();
     claim.claimDetails = new ClaimDetails();
     (getCaseDataFromStore as jest.Mock).mockResolvedValue(claim);
-    (getClaimById as jest.Mock).mockResolvedValueOnce(new Claim());
     const result = await getRedirectUrl(claimId, new GenericYesNo(YesNo.YES), mockAppRequest);
 
     expect(result).toBe(constructResponseUrlWithIdParams(claimId, APPLY_HELP_WITH_FEES));
@@ -63,7 +59,6 @@ describe('getRedirectUrl', () => {
     (getCaseDataFromStore as jest.Mock).mockResolvedValue({});
     (getFeePaymentRedirectInformation as jest.Mock).mockResolvedValue(mockPaymentInfo);
     (getFeePaymentStatus as jest.Mock).mockResolvedValue(mockPaymentStatus);
-    (getClaimById as jest.Mock).mockResolvedValueOnce(new Claim());
 
     const result = await getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), mockAppRequest);
 
@@ -78,7 +73,6 @@ describe('getRedirectUrl', () => {
     (getCaseDataFromStore as jest.Mock).mockResolvedValue({});
     (getFeePaymentRedirectInformation as jest.Mock).mockResolvedValueOnce(mockPaymentInfo).mockResolvedValueOnce(mockNewPaymentInfo);
     (getFeePaymentStatus as jest.Mock).mockResolvedValue(mockFailedPaymentStatus);
-    (getClaimById as jest.Mock).mockResolvedValueOnce(new Claim());
 
     const result = await getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), mockAppRequest);
 
@@ -102,12 +96,12 @@ describe('getRedirectUrl', () => {
     await expect(getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), mockAppRequest)).rejects.toThrow('Failed to get case data');
   });
 
-  it('throws error if getClaimById fails', async () => {
+  it('propagates a failed draft update', async () => {
     (generateRedisKey as jest.Mock).mockReturnValue('redisKey');
     (getCaseDataFromStore as jest.Mock).mockResolvedValue({});
-    (getClaimById as jest.Mock).mockRejectedValue(new Error('Failed to get claim by id'));
+    (updateJourneyClaim as jest.Mock).mockRejectedValueOnce(new Error('Failed to update draft'));
 
-    await expect(getRedirectUrl(claimId, new GenericYesNo(YesNo.YES), mockAppRequest)).rejects.toThrow('Failed to get claim by id');
+    await expect(getRedirectUrl(claimId, new GenericYesNo(YesNo.YES), mockAppRequest)).rejects.toThrow('Failed to update draft');
   });
 
   it('returns payment nextUrl if paymentRedirectInformation is defined', async () => {
@@ -117,7 +111,6 @@ describe('getRedirectUrl', () => {
     (getCaseDataFromStore as jest.Mock).mockResolvedValue({});
     (getFeePaymentRedirectInformation as jest.Mock).mockResolvedValue(mockPaymentInfo);
     (getFeePaymentStatus as jest.Mock).mockResolvedValue(mockFailedPaymentStatus);
-    (getClaimById as jest.Mock).mockResolvedValueOnce(new Claim());
 
     const result = await getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), mockAppRequest);
 
@@ -128,7 +121,6 @@ describe('getRedirectUrl', () => {
     (generateRedisKey as jest.Mock).mockReturnValue('redisKey');
     (getCaseDataFromStore as jest.Mock).mockResolvedValue({});
     (getFeePaymentRedirectInformation as jest.Mock).mockResolvedValue(undefined);
-    (getClaimById as jest.Mock).mockResolvedValueOnce(new Claim());
 
     const result = await getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), mockAppRequest);
 
