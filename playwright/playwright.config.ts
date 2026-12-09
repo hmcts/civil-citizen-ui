@@ -3,6 +3,7 @@ import os from 'node:os';
 
 export default defineConfig({
   testDir: './tests',
+  outputDir: './test-results',
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
