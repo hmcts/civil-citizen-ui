@@ -2,37 +2,21 @@ import { YesNo } from 'common/form/models/yesNo';
 import { Claim } from 'common/models/claim';
 import { toCCDYesNo } from '../response/convertToCCDYesNo';
 import { calculateInterestToDate } from 'common/utils/interestUtils';
-import { CCDClaim } from 'common/models/civilClaimResponse';
 import { AppRequest } from 'common/models/AppRequest';
 import {toCCDParty} from 'services/translation/response/convertToCCDParty';
-import {CCDRepaymentPlanFrequency} from 'models/ccdResponse/ccdRepaymentPlan';
 import {toCCDRepaymentPlanFrequency} from 'services/translation/response/convertToCCDRepaymentPlan';
-import {CCDClaimantPaymentOption} from 'models/ccdResponse/ccdClaimantPaymentOption';
 import {toCCDClaimantPaymentOption} from 'services/translation/claimantResponse/convertToCCDClaimantPaymentOption';
 import {PaymentIntention} from 'form/models/admission/paymentIntention';
 import {ClaimantResponse} from 'models/claimantResponse';
-import {CCDClaimantPayBySetDate} from 'models/ccdResponse/ccdPayBySetDate';
 import {convertDateToStringFormat} from 'common/utils/dateUtils';
 import {convertToPence} from '../claim/moneyConversation';
 import {PaymentOptionType} from 'common/form/models/admission/paymentOption/paymentOptionType';
 import {toCCDDJPaymentFrequency} from '../response/convertToCCDDJPaymentFrequency';
 import {toCCDDJPaymentOption} from './convertToCCDDJPaymentOption';
-
-export interface ClaimantResponsePaymentPlanDetails {
-  applicant1RepaymentOptionForDefendantSpec?: CCDClaimantPaymentOption;
-  applicant1SuggestInstalmentsRepaymentFrequencyForDefendantSpec?: CCDRepaymentPlanFrequency;
-  applicant1SuggestInstalmentsPaymentAmountForDefendantSpec?: number;
-  applicant1SuggestInstalmentsFirstRepaymentDateForDefendantSpec?: string;
-  applicant1RequestedPaymentDateForDefendantSpec?: CCDClaimantPayBySetDate;
-}
-
-export interface ClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD
-  extends ClaimantResponsePaymentPlanDetails, CCDClaim {
-  ccjPaymentPaidSomeOption?: string;
-  ccjPaymentPaidSomeAmount?: string;
-  ccjJudgmentAmountClaimFee?: string;
-  ccjJudgmentLipInterest?: string;
-}
+import {
+  ClaimantResponsePaymentPlanDetails,
+  ClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD,
+} from 'common/models/claimantResponse/ccdRequestJudgement';
 
 export const translateClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD = async (claim: Claim, claimFee: number, req?: AppRequest): Promise<ClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD> => {
   let paymentPlanDetails: ClaimantResponsePaymentPlanDetails;

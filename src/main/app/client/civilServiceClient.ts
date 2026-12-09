@@ -55,7 +55,7 @@ import {RepaymentDecisionType} from 'models/claimantResponse/RepaymentDecisionTy
 import {CCDClaimantProposedPlan} from 'models/claimantResponse/ClaimantProposedPlan';
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
 import {HearingFee} from 'models/caseProgression/hearingFee/hearingFee';
-import {ClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD} from 'services/translation/claimantResponse/ccdRequestJudgementTranslation';
+import {ClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD} from 'models/claimantResponse/ccdRequestJudgement';
 import {DashboardNotificationList} from 'models/dashboard/dashboardNotificationList';
 import {Dashboard} from 'models/dashboard/dashboard';
 import {DashboardTaskList} from 'models/dashboard/taskList/dashboardTaskList';

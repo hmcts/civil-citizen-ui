@@ -2790,4 +2790,166 @@ describe('strictNullChecks guards', () => {
       expect(claim.hasExpertDetails()).toBe(false);
     });
   });
+
+  describe('formattedResponseDeadline', () => {
+    it('should return an empty string when respondent1ResponseDeadline is missing', () => {
+      //Given
+      const claim = new Claim();
+      //Then
+      expect(claim.formattedResponseDeadline()).toBe('');
+    });
+
+    it('should format the deadline in English when no language is provided', () => {
+      //Given
+      const claim = new Claim();
+      claim.respondent1ResponseDeadline = new Date(2022, 1, 14);
+      //Then
+      expect(claim.formattedResponseDeadline()).toBe('14 February 2022');
+    });
+
+    it('should format the deadline using the provided language', () => {
+      //Given
+      const claim = new Claim();
+      claim.respondent1ResponseDeadline = new Date(2022, 1, 14);
+      //Then
+      expect(claim.formattedResponseDeadline('en')).toBe('14 February 2022');
+    });
+  });
+
+  describe('contact details from claimant response mediation', () => {
+    const buildClaimWithMediation = (mediation: Mediation) => {
+      const claim = new Claim();
+      claim.claimantResponse = new ClaimantResponse();
+      claim.claimantResponse.mediation = mediation;
+      return claim;
+    };
+
+    it('contactNameFromClaimantResponse should return the mediation contact person when company telephone option is No', () => {
+      //Given
+      const claim = buildClaimWithMediation(new Mediation(undefined, undefined, undefined,
+        new CompanyTelephoneNumber(YesNo.NO, '07700900000', 'John Doe')));
+      //Then
+      expect(claim.contactNameFromClaimantResponse).toBe('John Doe');
+    });
+
+    it('contactNumberFromClaimantResponse should return the mediation phone number when company telephone option is No', () => {
+      //Given
+      const claim = buildClaimWithMediation(new Mediation(undefined, undefined, undefined,
+        new CompanyTelephoneNumber(YesNo.NO, '07700900000', 'John Doe')));
+      //Then
+      expect(claim.contactNumberFromClaimantResponse).toBe('07700900000');
+    });
+
+    it('contactNumberFromClaimantResponse should return the confirmed phone number when company telephone option is Yes', () => {
+      //Given
+      const claim = buildClaimWithMediation(new Mediation(undefined, undefined, undefined,
+        new CompanyTelephoneNumber(YesNo.YES, undefined, undefined, '07700900001')));
+      //Then
+      expect(claim.contactNumberFromClaimantResponse).toBe('07700900001');
+    });
+
+    it('contactNumberFromClaimantResponse should return the canWeUse phone number when there is no company telephone number', () => {
+      //Given
+      const claim = buildClaimWithMediation(new Mediation({option: YesNo.NO, mediationPhoneNumber: '07700900002'}));
+      //Then
+      expect(claim.contactNumberFromClaimantResponse).toBe('07700900002');
+    });
+  });
+
+  describe('bundles with missing caseProgression', () => {
+    it('lastBundleCreatedDate should return undefined when caseProgression is missing', () => {
+      //Given
+      const claim = new Claim();
+      //Then
+      expect(claim.lastBundleCreatedDate()).toBeUndefined();
+    });
+
+    it('isBundleStitched should return false when caseProgression is missing', () => {
+      //Given
+      const claim = new Claim();
+      //Then
+      expect(claim.isBundleStitched()).toBe(false);
+    });
+  });
+
+  describe('isClaimantWantToProceed', () => {
+    const buildFullDefencePaidInFullClaim = () => {
+      const claim = new Claim();
+      claim.totalClaimAmount = 1000;
+      claim.respondent1 = {responseType: ResponseType.FULL_DEFENCE};
+      claim.rejectAllOfClaim = new RejectAllOfClaim(
+        RejectAllOfClaimType.ALREADY_PAID,
+        new HowMuchHaveYouPaid({amount: 1000, totalClaimAmount: 1000, year: '2022', month: '2', day: '14', text: 'text'}),
+      );
+      claim.claimantResponse = new ClaimantResponse();
+      return claim;
+    };
+
+    it('should return undefined when full defence is paid in full and the settled answer is missing', () => {
+      //Given
+      const claim = buildFullDefencePaidInFullClaim();
+      //Then
+      expect(claim.isClaimantWantToProceed()).toBeUndefined();
+    });
+
+    it('should return undefined when full defence is paid in full and claimantResponse is missing', () => {
+      //Given
+      const claim = buildFullDefencePaidInFullClaim();
+      claim.claimantResponse = undefined;
+      //Then
+      expect(claim.isClaimantWantToProceed()).toBeUndefined();
+    });
+
+    it('should return the reversed answer when full defence is paid in full and the claim is settled', () => {
+      //Given
+      const claim = buildFullDefencePaidInFullClaim();
+      claim.claimantResponse.hasFullDefenceStatesPaidClaimSettled = new GenericYesNo(YesNo.YES);
+      //Then
+      expect(claim.isClaimantWantToProceed()).toBe('No');
+    });
+
+    it('should return undefined when not paid in full and claimantResponse is missing', () => {
+      //Given
+      const claim = new Claim();
+      //Then
+      expect(claim.isClaimantWantToProceed()).toBeUndefined();
+    });
+
+    it('should return the intention to proceed answer when not paid in full', () => {
+      //Given
+      const claim = new Claim();
+      claim.claimantResponse = new ClaimantResponse();
+      claim.claimantResponse.intentionToProceed = new GenericYesNo(YesNo.YES);
+      //Then
+      expect(claim.isClaimantWantToProceed()).toBe('Yes');
+    });
+  });
+
+  describe('getFormattedCaseReferenceNumber', () => {
+    it('should return an empty string when claimId is empty', () => {
+      //Given
+      const claim = new Claim();
+      //Then
+      expect(claim.getFormattedCaseReferenceNumber('')).toBe('');
+    });
+  });
+
+  describe('getSuggestedPaymentIntentionOptionFromClaimant', () => {
+    it('should return undefined when claimantResponse is missing', () => {
+      //Given
+      const claim = new Claim();
+      //Then
+      expect(claim.getSuggestedPaymentIntentionOptionFromClaimant()).toBeUndefined();
+    });
+
+    it('should return the suggested payment option when present', () => {
+      //Given
+      const claim = new Claim();
+      claim.claimantResponse = new ClaimantResponse();
+      claim.claimantResponse.suggestedPaymentIntention = new PaymentIntention();
+      claim.claimantResponse.suggestedPaymentIntention.paymentOption = PaymentOptionType.BY_SET_DATE;
+      //Then
+      expect(claim.getSuggestedPaymentIntentionOptionFromClaimant()).toBe(PaymentOptionType.BY_SET_DATE);
+    });
+  });
 });
