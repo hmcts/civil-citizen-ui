@@ -45,7 +45,6 @@ const buildClaim = (): Claim => {
 };
 
 const setDraftClaim = async (claim: Claim) => {
-  app.locals.draftStoreClient = new Redis();
   await app.locals.draftStoreClient.flushdb();
   await app.locals.draftStoreClient.set('12345', JSON.stringify({id: claim.id, case_data: claim}));
 };
@@ -57,10 +56,15 @@ describe('Integration: case progression trial arrangements, documents and recons
   });
 
   beforeEach(async () => {
+    app.locals.draftStoreClient = new Redis();
     const claim = buildClaim();
     claim.ccdState = CaseState.CASE_PROGRESSION;
     civilServiceClientMock.retrieveClaimDetails.mockResolvedValue(claim);
     await setDraftClaim(claim);
+  });
+
+  afterEach(() => {
+    app.locals.draftStoreClient.disconnect();
   });
 
   it('asks whether the case is ready and continues when the claimant answers yes', async () => {
@@ -139,6 +143,7 @@ describe('Integration: case progression trial arrangements, documents and recons
         const doc = new JSDOM(page.text).window.document;
         expect(doc.querySelector('h1')?.textContent.trim()).toBe(heading);
         expect(doc.title.trim()).toContain(heading);
+        expect(doc.title).toContain(CLAIM_ID);
         const advice = Array.from(doc.querySelectorAll('a')).find(a => a.textContent.trim() === link);
         expect(advice?.getAttribute('href')).toBe(applicationNoticeUrl);
         expect(doc.querySelector('textarea[name="textArea"]')).toBeNull();

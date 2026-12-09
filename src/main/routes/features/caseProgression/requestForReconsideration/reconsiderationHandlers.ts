@@ -66,8 +66,9 @@ export function handleReviewSubmitError(error: unknown, req: AppRequest, res: Re
   next(error);
 }
 
-export const showClosedReview: RequestHandler = (_req, res) => {
+export const showClosedReview: RequestHandler = (req, res) => {
   res.render('features/caseProgression/requestForReconsideration/review-unavailable', {
+    claimId: getRouteParam(req, 'id'),
     applicationUrl: applicationNoticeUrl,
     dashboardUrl: DASHBOARD_URL,
   });

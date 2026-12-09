@@ -22,6 +22,7 @@ import {
   REVIEW_UNAVAILABLE_URL,
 } from '../../../main/routes/urls';
 import {civilServiceClientMock, paymentServiceMock} from '../../setup/sharedMocks';
+import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import {CaseState} from '../../../main/common/form/models/claimDetails';
 import {CaseRole} from '../../../main/common/form/models/caseRoles';
 import {FeeType} from '../../../main/common/form/models/helpWithFees/feeType';
@@ -77,7 +78,7 @@ const setDraftClaim = (claim: Claim) =>
   app.locals.draftStoreClient.set(CLAIM_ID + SESSION_USER_ID, JSON.stringify({id: claim.id, case_data: claim}));
 
 const buildStartScreenClaim = (caseRole: CaseRole): Claim => {
-  const claim = new Claim();
+  const claim = createClaimWithBasicApplicantDetails();
   claim.id = CLAIM_ID;
   claim.legacyCaseReference = CLAIM_ID;
   claim.caseRole = caseRole;
@@ -97,7 +98,7 @@ const buildStartScreenClaim = (caseRole: CaseRole): Claim => {
 };
 
 const buildClaimWithPaymentInfo = (overrides: Partial<{paymentReference: string; nextUrl: string}> = {}): Claim => {
-  const claim = new Claim();
+  const claim = createClaimWithBasicApplicantDetails();
   claim.id = CLAIM_ID;
   claim.legacyCaseReference = CLAIM_ID;
   claim.caseRole = CaseRole.CLAIMANT;
@@ -114,7 +115,7 @@ const buildClaimWithPaymentInfo = (overrides: Partial<{paymentReference: string;
 };
 
 const buildClaimWithoutPaymentInfo = (): Claim => {
-  const claim = new Claim();
+  const claim = createClaimWithBasicApplicantDetails();
   claim.id = CLAIM_ID;
   claim.legacyCaseReference = CLAIM_ID;
   claim.caseRole = CaseRole.CLAIMANT;
@@ -141,6 +142,12 @@ describe('Integration: hearing fee payment journey', () => {
     app.locals.draftStoreClient = new Redis();
     await app.locals.draftStoreClient.flushdb();
     jest.spyOn(app.locals.draftStoreClient, 'del');
+    paymentServiceMock.getFeePaymentStatus.mockReset();
+    paymentServiceMock.getFeePaymentRedirectInformation.mockReset();
+  });
+
+  afterEach(() => {
+    app.locals.draftStoreClient.disconnect();
   });
 
   describe('pay hearing fee start screen', () => {
