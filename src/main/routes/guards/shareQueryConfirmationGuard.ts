@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';
-import {QM_SHARE_QUERY_CONFIRMATION} from 'routes/urls';
+import {QM_SHARE_QUERY_CONFIRMATION, SESSION_EXTEND_URL} from 'routes/urls';
 import { AppRequest } from 'models/AppRequest';
 
 export const shareQueryConfirmationGuard = (req: AppRequest, res: Response, next: NextFunction): void => {
@@ -20,7 +20,9 @@ export const shareQueryConfirmationGuard = (req: AppRequest, res: Response, next
 export const clearShareQuerySessionIfLeftJourney = (req: AppRequest, res: Response, next: NextFunction): void => {
   const allowedJourneyPaths = ['/share-query', '/create-query', '/create-query-cya', '/back', '/confirmation'];
   const pathOnly = req.originalUrl.split('?')[0];
-  const isInJourney = allowedJourneyPaths.some(path => pathOnly.includes(path));
+  // Background session extension must not clear query sharing confirmation.
+  const isInJourney = pathOnly === SESSION_EXTEND_URL ||
+    allowedJourneyPaths.some(path => pathOnly.includes(path));
 
   if (!isInJourney && req.session?.qmShareConfirmed) {
     delete req.session.qmShareConfirmed;

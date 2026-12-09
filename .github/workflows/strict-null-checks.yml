@@ -21,15 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Install dependencies
-        run: node .yarn/releases/yarn-4.18.1.cjs install --immutable
+        run: yarn install --immutable
       - name: Verify strict-null gate and baseline reporting
         run: node --test bin/strict-null-baseline.test.cjs
       - name: Gate the strict-null allowlist
-        run: node .yarn/releases/yarn-4.18.1.cjs tsc --noEmit -p tsconfig.strict.json
+        run: yarn tsc --noEmit -p tsconfig.strict.json
       - name: Report full-repository strict-null baseline
         if: ${{ !cancelled() }}
         continue-on-error: true
