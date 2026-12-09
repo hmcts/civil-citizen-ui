@@ -147,6 +147,15 @@ describe('toCCDEvidenceUpload', () => {
     expect(actualOutput).toEqual(expectedOutput);
   });
 
+  it.each([true, false])('should not write Part 36 rejection fields when isClaimant is %s', (isClaimant) => {
+    const actualOutput = toCCDEvidenceUpload(createCUIClaim(), {} as CCDClaim, isClaimant);
+
+    expect(actualOutput.documentPart36Rejection).toBeUndefined();
+    expect(actualOutput.documentPart36RejectionApp2).toBeUndefined();
+    expect(actualOutput.documentPart36RejectionRes).toBeUndefined();
+    expect(actualOutput.documentPart36RejectionRes2).toBeUndefined();
+  });
+
   it('should return undefined when CaseProgression is undefined', () => {
     const ccdClaim = {} as  CCDClaim;
     const cuiClaim: CaseProgression = undefined;
@@ -295,7 +304,7 @@ it('should handle partial & multiple filled properties of Defendant CaseProgress
   expect(actualOutputDefendant).toEqual(expectedOutputDefendant);
 });
 
-function getCaseProgressionDocuments(documentType: EvidenceUploadDisclosure | EvidenceUploadWitness | EvidenceUploadExpert | EvidenceUploadTrial | OtherManageUpload | WithoutPrejudiceUpload)
+function getCaseProgressionDocuments(documentType: EvidenceUploadDisclosure | EvidenceUploadWitness | EvidenceUploadExpert | EvidenceUploadTrial | OtherManageUpload)
   : UploadEvidenceElementCCD[] {
 
   const uploadEvidenceElementCCD = new UploadEvidenceElementCCD();
@@ -329,9 +338,6 @@ function getCaseProgressionDocuments(documentType: EvidenceUploadDisclosure | Ev
     case OtherManageUpload.OTHER_MANAGE_DOCUMENT:
       uploadEvidenceElementCCD.value = managedDocument;
       break;
-    case WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT:
-      uploadEvidenceElementCCD.value = part36Document;
-      break;
   }
 
   return [uploadEvidenceElementCCD];
@@ -359,10 +365,6 @@ function createCCDClaim(isClaimant: boolean): CCDClaim {
       documentCosts: getCaseProgressionDocuments(EvidenceUploadTrial.COSTS),
       documentEvidenceForTrial: getCaseProgressionDocuments(EvidenceUploadTrial.DOCUMENTARY),
       manageDocuments: getCaseProgressionDocuments(OtherManageUpload.OTHER_MANAGE_DOCUMENT),
-      documentPart36Rejection: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
-      documentPart36RejectionApp2: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
-      documentPart36RejectionRes: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
-      documentPart36RejectionRes2: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
       caseDocumentUploadDate: new Date(),
     };
   } else {
@@ -383,10 +385,6 @@ function createCCDClaim(isClaimant: boolean): CCDClaim {
       documentCostsRes: getCaseProgressionDocuments(EvidenceUploadTrial.COSTS),
       documentEvidenceForTrialRes: getCaseProgressionDocuments(EvidenceUploadTrial.DOCUMENTARY),
       manageDocuments: getCaseProgressionDocuments(OtherManageUpload.OTHER_MANAGE_DOCUMENT),
-      documentPart36Rejection: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
-      documentPart36RejectionApp2: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
-      documentPart36RejectionRes: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
-      documentPart36RejectionRes2: getCaseProgressionDocuments(WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT),
       caseDocumentUploadDateRes: new Date(),
     };
   }
