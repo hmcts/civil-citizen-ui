@@ -32,6 +32,8 @@ export function toGovukTaskListItems(
   });
 }
 
+const promotableAnchorAttributes = new Set(['href', 'class', 'rel']);
+
 export function toDashboardGovukTaskListItems(
   tasks: ReadonlyArray<DashboardTask> | null | undefined,
   lang: string,
@@ -57,8 +59,7 @@ export function toDashboardGovukTaskListItems(
     // The GOV.UK task-list macro can only render one href. A single anchor with href,
     // class, and rel becomes that link. target and any other attribute stay in the
     // rich HTML so a new-tab link keeps its behaviour.
-    const promotable = ['href', 'class', 'rel'];
-    if (anchor?.getAttribute('href')?.trim() && [...anchor.attributes].every(attribute => promotable.includes(attribute.name))) {
+    if (anchor?.getAttribute('href')?.trim() && [...anchor.attributes].every(attribute => promotableAnchorAttributes.has(attribute.name))) {
       item.href = anchor.getAttribute('href');
       item.title = {html: anchor.innerHTML, classes: [...anchor.classList].filter(value => value !== 'govuk-link').join(' ')};
     } else if (!fragment.childElementCount) {
