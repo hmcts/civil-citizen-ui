@@ -54,9 +54,11 @@ export function toDashboardGovukTaskListItems(
     const fragment = JSDOM.fragment(name);
     const nodes = [...fragment.childNodes].filter(node => node.nodeType !== 3 || node.textContent?.trim());
     const anchor = nodes.length === 1 && nodes[0].nodeName === 'A' ? nodes[0] as HTMLAnchorElement : undefined;
-    // The GOV.UK task-list macro can only render one href. A single anchor, including
-    // one that also has rel or target, becomes that link. Extra attributes are dropped.
-    if (anchor?.getAttribute('href')?.trim()) {
+    // The GOV.UK task-list macro can only render one href. A single anchor with href,
+    // class, and rel becomes that link. target and any other attribute stay in the
+    // rich HTML so a new-tab link keeps its behaviour.
+    const promotable = ['href', 'class', 'rel'];
+    if (anchor?.getAttribute('href')?.trim() && [...anchor.attributes].every(attribute => promotable.includes(attribute.name))) {
       item.href = anchor.getAttribute('href');
       item.title = {html: anchor.innerHTML, classes: [...anchor.classList].filter(value => value !== 'govuk-link').join(' ')};
     } else if (!fragment.childElementCount) {

@@ -89,6 +89,14 @@ describe('fork dashboard adapter preserving the existing HTML contract', () => {
     const [unavailable] = toDashboardGovukTaskListItems([new DashboardTask('2', '<a>View all messages to the court</a>')], 'en');
     expect(unavailable.href).toBeUndefined();
     expect(unavailable.title.html).toBe('<a>View all messages to the court</a>');
+
+    const documents = '<a class="govuk-link" href="/fixture/documents" target="_blank" rel="noopener noreferrer">Prepare documents</a>';
+    const [newTab] = toDashboardGovukTaskListItems([new DashboardTask('3', documents)], 'en');
+    expect(newTab.href).toBeUndefined();
+    const documentLink = JSDOM.fragment(newTab.title.html).querySelector('a');
+    expect(documentLink?.getAttribute('href')).toBe('/fixture/documents');
+    expect(documentLink?.getAttribute('target')).toBe('_blank');
+    expect(documentLink?.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('preserves order, missing optional values and unavailable anchors without adding links', () => {
