@@ -52,7 +52,7 @@ export async function submitReview(claimId: string, req: AppRequest): Promise<vo
   try {
     await updateJourneyClaim(generateRedisKey(req), current => {
       const answer = current?.caseProgression?.[field];
-      if (!answer || answer.textArea !== submitted) return;
+      if (answer?.textArea !== submitted || !answer) return;
       delete current.caseProgression[field];
       return current;
     });

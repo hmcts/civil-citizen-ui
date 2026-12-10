@@ -193,6 +193,15 @@ describe('Utility service', () => {
 
       await expect(getDashboardClaimById(request.params.id, request, true)).rejects.toThrow('Case not found...');
     });
+
+    it.each([undefined, {}])('propagates a failed case read without updating the draft when the session is %p', async session => {
+      const expiredRequest = {params: request.params, session} as AppRequest;
+      const error = new Error('Session expired');
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockRejectedValueOnce(error);
+
+      await expect(getDashboardClaimById(request.params.id, expiredRequest)).rejects.toBe(error);
+      expect(updateJourneyClaim).not.toHaveBeenCalled();
+    });
   });
 
   describe('refreshDraftStoreClaimFrom', () => {

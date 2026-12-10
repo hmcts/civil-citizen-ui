@@ -467,6 +467,10 @@ describe('Civil Service Client', () => {
       {message: 'The case status did not qualify for the event'},
       {callbackErrors: ['You can only request a reconsideration where a Legal Advisor has drawn the SDO.']},
       {callbackErrors: ['You can only request a reconsideration for claims of £10,000 or less.']},
+      {callbackErrors: ['There is a technical issue causing a delay.', 'The case status did not qualify for the event']},
+      {details: {field_errors: [null, {message: ' '}]}},
+      'The case status did not qualify for the event',
+      undefined,
       {},
     ])('closes a rejected reconsideration with body %j', async body => {
       const post = jest.fn().mockRejectedValue(unprocessableEntity(body));
@@ -477,6 +481,8 @@ describe('Civil Service Client', () => {
 
     it.each([
       {body: {details: {field_errors: [{message: 'Enter a valid date'}]}}, message: 'Enter a valid date'},
+      {body: {error: 'Unprocessable Entity', message: 'Unable to proceed because there are one or more callback Errors or Warnings',
+        callbackErrors: ['There is a technical issue causing a delay.']}, message: 'There is a technical issue causing a delay.'},
       {body: {callbackErrors: ['There is a technical issue causing a delay. Please come back later.']}, message: 'There is a technical issue causing a delay. Please come back later.'},
     ])('retains actionable reconsideration guidance for $message', async ({body, message}) => {
       const post = jest.fn().mockRejectedValue(unprocessableEntity(body));
