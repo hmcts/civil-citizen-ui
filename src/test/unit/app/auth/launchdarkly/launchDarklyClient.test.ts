@@ -66,6 +66,7 @@ describe('launchDarklyClient', () => {
     await expect(client.isJudgmentBufferEnabled()).resolves.toBe(true);
     await expect(client.isDraftClaimDatabaseEnabled()).resolves.toBe(true);
     await expect(client.isDraftClaimantResponseDatabaseEnabled()).resolves.toBe(true);
+    await expect(client.isPart36Enabled()).resolves.toBe(true);
     await expect(client.isUserCaseRolesSessionCacheEnabled()).resolves.toBe(true);
 
     expect(mockInit).toHaveBeenCalledWith('sdk-test');
