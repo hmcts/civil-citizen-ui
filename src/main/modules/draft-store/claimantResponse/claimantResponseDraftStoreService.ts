@@ -156,8 +156,8 @@ const readJourneyClaim = async (caseId: string, userId: string): Promise<Claim |
 };
 
 /**
- * Real claimant answers still sitting on the journey key, started before the durable draft existed.
- * A civil-service shell in the journey cache is not a draft.
+ * Real claimant answers already on the journey key. Redis keeps a response it already holds,
+ * so it is not copied into a new database row. A civil-service shell in the journey cache is not a draft.
  */
 const redisDraftInProgress = async (caseId: string, userId: string): Promise<CivilClaimResponse | undefined> => {
   const stored = await getDraftClaimFromStore(journeyRedisKey(caseId, userId), true);
@@ -184,15 +184,22 @@ export const getClaimantResponseDraft = async (
     }
     return buildManagerResultFromRedis(stored);
   }
-  const dbResult = await getDraftResponseForCaseFromDb(req, caseId);
-  if (dbResult) {
-    return buildManagerResult(dbResult.rawResponse);
-  }
   const inProgress = await redisDraftInProgress(caseId, userId);
   if (inProgress) {
     return buildManagerResultFromRedis(inProgress);
   }
+  const dbResult = await getDraftResponseForCaseFromDb(req, caseId);
+  if (dbResult) {
+    return buildManagerResult(dbResult.rawResponse);
+  }
   return null;
+};
+
+const saveToJourneyCache = async (caseId: string, userId: string, claim: Claim): Promise<DraftClaimManagerResult> => {
+  const redisKey = journeyRedisKey(caseId, userId);
+  await saveDraftClaim(redisKey, withCaseId(claim, caseId), true, userId);
+  const stored = await getDraftClaimFromStore(redisKey, true);
+  return buildManagerResultFromRedis(stored);
 };
 
 export const saveClaimantResponseDraft = async (
@@ -202,11 +209,8 @@ export const saveClaimantResponseDraft = async (
 ): Promise<DraftClaimManagerResult> => {
   requireCaseId(caseId);
   const userId = requireUserId(req);
-  if (!(await isDraftClaimantResponseDatabaseEnabled())) {
-    const redisKey = journeyRedisKey(caseId, userId);
-    await saveDraftClaim(redisKey, withCaseId(claim, caseId), true, userId);
-    const stored = await getDraftClaimFromStore(redisKey, true);
-    return buildManagerResultFromRedis(stored);
+  if (!(await isDraftClaimantResponseDatabaseEnabled()) || await redisDraftInProgress(caseId, userId)) {
+    return saveToJourneyCache(caseId, userId, claim);
   }
 
   const claimToSave = withCaseId(claim, caseId);
