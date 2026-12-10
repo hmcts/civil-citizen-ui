@@ -1,8 +1,10 @@
 import express from 'express';
+import config from 'config';
 import {Server, createServer, get} from 'http';
 import path from 'path';
 import {readFile} from 'fs/promises';
 import {translateUrlToFilePath} from '../utils/mocks/a11y/urlToFileName';
+import {SESSION_EXTEND_URL} from 'routes/urls';
 
 export function captureUrl(url: string): string {
   return url.replace(':id', '1645882162449409')
@@ -28,6 +30,10 @@ export async function startCaptureServer(urls: string[], options: {port?: number
   if (!bootstrap) throw new Error('Accessibility requires the GOV.UK template bootstrap');
   const app = express();
   app.use(express.static(options.publicDirectory ?? path.resolve(__dirname, '../../main/public')));
+  // Signed-in captures run the production timeout dialog, which renews the session on page load.
+  app.post(SESSION_EXTEND_URL, (_req, res) => {
+    res.json({extended: true, expiresAt: Date.now() + config.get<number>('cookieMaxAge')});
+  });
   for (const url of urls) {
     app.get(captureUrl(url), async (_req, res, next) => {
       try {
