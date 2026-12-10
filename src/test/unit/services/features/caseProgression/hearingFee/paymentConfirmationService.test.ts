@@ -1,9 +1,7 @@
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/paymentConfirmationService';
-import * as requestModels from 'models/AppRequest';
-import * as draftStoreService from 'modules/draft-store/draftStoreService';
-import {app} from '../../../../../../main/app';
-import {mockCivilClaim} from '../../../../../utils/mockDraftStore';
+import {AppRequest} from 'models/AppRequest';
+import {savePaymentInformation} from 'services/features/caseProgression/hearingFee/paymentServiceUtils';
 import {TestMessages} from '../../../../../utils/errorMessageTestConstants';
 import {
   PAY_HEARING_FEE_UNSUCCESSFUL_URL,
@@ -16,16 +14,14 @@ import {Hearing} from 'models/caseProgression/hearing';
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
 import {getClaimById} from 'modules/utilityService';
 
-jest.mock('modules/draft-store');
-jest.mock('services/features/directionsQuestionnaire/directionQuestionnaireService');
+jest.mock('services/features/caseProgression/hearingFee/paymentServiceUtils', () => ({savePaymentInformation: jest.fn()}));
 jest.mock('modules/utilityService', () => ({
   getClaimById: jest.fn(),
   getRedisStoreForSession: jest.fn(),
 }));
 
-declare const appRequest: requestModels.AppRequest;
-const mockedAppRequest = requestModels as jest.Mocked<typeof appRequest>;
 const claimId = '1';
+const mockedAppRequest = {params: {id: claimId}} as unknown as AppRequest;
 
 const claimWithPaymentReference = (paymentReference?: string): Claim => {
   const claim = new Claim();
@@ -38,9 +34,6 @@ const claimWithPaymentReference = (paymentReference?: string): Claim => {
 };
 
 describe('PaymentConfirmation Service', () => {
-  app.locals.draftStoreClient = mockCivilClaim;
-  jest.spyOn(draftStoreService, 'generateRedisKey').mockReturnValue('12345');
-
   beforeEach(() => {
     (getClaimById as jest.Mock).mockResolvedValue(claimWithPaymentReference('RC-1701-0909-0602-0418'));
   });
@@ -58,6 +51,9 @@ describe('PaymentConfirmation Service', () => {
 
     //Then
     expect(actualPaymentRedirectUrl).toBe(PAY_HEARING_FEE_SUCCESSFUL_URL);
+    expect(savePaymentInformation).toHaveBeenCalledWith(mockedAppRequest, expect.objectContaining({
+      paymentReference: mockHearingFeePaymentInfo.paymentReference, status: 'Success',
+    }));
   });
 
   it('should return to Payment Unsuccessful page ii payment has failed', async () => {

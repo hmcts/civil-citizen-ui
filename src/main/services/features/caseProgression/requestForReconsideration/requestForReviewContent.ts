@@ -36,7 +36,7 @@ export const getClaimantOrDefendant = (claim: Claim) => {
   return claim.caseRole == CaseRole.CLAIMANT ? claim.getDefendantFullName() : claim.getClaimantFullName();
 };
 
-export const getNameRequestForReconsideration = (claim: Claim): string => {
+export const getNameRequestForReconsideration = (claim: Claim) => {
   return claim.caseRole == CaseRole.CLAIMANT ? 'requestForReviewClaimant' : 'requestForReviewDefendant';
 };
 

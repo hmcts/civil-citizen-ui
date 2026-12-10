@@ -1,0 +1,9 @@
+{% extends "claim-details-tpl-dashboard.njk" %}
+{% set pageTitle = 'Ni allwch ofyn am adolygiad o’r gorchymyn hwn mwyach' if lang == 'cy' else 'You can no longer request a review of this order' %}
+
+{% block nestedContent %}
+  <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+  <p class="govuk-body"><a class="govuk-link" href="{{ applicationUrl }}">{{ t('PAGES.QM.CAPTIONS.CHANGE_CASE') }}</a></p>
+  <p class="govuk-body">{{ t('PAGES.REQUEST_FOR_RECONSIDERATION.COMMENTS_CONFIRMATION.CONTINUE_TO_FOLLOW_ORDER') }}</p>
+  <p class="govuk-body"><a class="govuk-link" href="{{ dashboardUrl }}">{{ t('COMMON.BUTTONS.CLOSE_AND_RETURN_TO_DASHBOARD') }}</a></p>
+{% endblock %}

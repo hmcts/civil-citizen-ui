@@ -13,7 +13,7 @@ import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/apply
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
 
-import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {getDashboardClaimById} from 'modules/utilityService';
 import {
   buildSystemGeneratedCaseDocumentUrl,
   getSystemGeneratedCaseDocumentIdByType,
@@ -69,6 +69,10 @@ const hearingNoticeFallbackDashboardUrl = (claimId: string, claim: Claim): strin
 
 async function getDashboardNotificationRedirectUrl(locationName: string, claimId: string, req: AppRequest) : Promise<string> {
 
+  if (locationName === 'PAY_HEARING_FEE_URL') {
+    await getDashboardClaimById(claimId, req, true);
+    return getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), req);
+  }
   let redirectUrl;
   const claim = await civilServiceClient.retrieveClaimDetails(claimId, req);
   const lang = req.query.lang ? req.query.lang : req.cookies.lang;
@@ -106,10 +110,6 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
       ) ?? hearingNoticeFallback;
       break;
     }
-    case 'PAY_HEARING_FEE_URL':
-      await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
-      redirectUrl = getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), req);
-      break;
     case 'VIEW_FINAL_ORDER':
       if (req.params.documentId === 'awaiting-translation') {
         redirectUrl = `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`;

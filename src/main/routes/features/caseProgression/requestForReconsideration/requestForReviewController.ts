@@ -1,7 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {
   DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL,
-  REQUEST_FOR_RECONSIDERATION_URL, REQUEST_FOR_RECONSIDERATION_CYA_URL,
+  REQUEST_FOR_RECONSIDERATION_URL, REQUEST_FOR_RECONSIDERATION_CYA_URL, REVIEW_UNAVAILABLE_URL,
 } from 'routes/urls';
 import {getClaimById} from 'modules/utilityService';
 import {Claim} from 'models/claim';
@@ -17,12 +17,15 @@ import {
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewContent';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
+import {checkReviewAvailability, showClosedReview} from './reconsiderationHandlers';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const requestForReviewViewPath = 'features/caseProgression/requestForReconsideration/request-for-review.njk';
 const requestForReviewController = Router();
 
-requestForReviewController.get(REQUEST_FOR_RECONSIDERATION_URL, (async (req, res, next: NextFunction) => {
+requestForReviewController.get(REVIEW_UNAVAILABLE_URL, showClosedReview);
+
+requestForReviewController.get(REQUEST_FOR_RECONSIDERATION_URL, checkReviewAvailability, (async (req, res, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
     const claim = await getClaimById(claimId, req, true);
@@ -33,7 +36,7 @@ requestForReviewController.get(REQUEST_FOR_RECONSIDERATION_URL, (async (req, res
   }
 }) as RequestHandler);
 
-requestForReviewController.post(REQUEST_FOR_RECONSIDERATION_URL,(async (req, res, next) => {
+requestForReviewController.post(REQUEST_FOR_RECONSIDERATION_URL, checkReviewAvailability, (async (req, res, next) => {
   try {
     let textArea = req.body.textArea;
     if (textArea == null) {

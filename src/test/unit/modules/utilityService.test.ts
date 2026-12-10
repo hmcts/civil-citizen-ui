@@ -4,19 +4,20 @@ import {Claim} from 'models/claim';
 import {BusinessProcess} from 'models/businessProcess';
 import {AppRequest, AppSession} from 'models/AppRequest';
 import {Party} from 'models/party';
-import {getCaseDataFromStore, getDraftClaimFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {getCaseDataFromStore, updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {ClaimantResponse} from 'models/claimantResponse';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';
 import {ApplicationType, ApplicationTypeOption} from 'models/generalApplication/applicationType';
 
+jest.mock('ioredis', () => jest.fn());
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
   getCaseDataFromStore: jest.fn(),
   saveDraftClaim: jest.fn(),
   deleteDraftClaimFromStore: jest.fn(),
   getClaimById: jest.fn(),
-  getDraftClaimFromStore: jest.fn(),
+  updateJourneyClaim: jest.fn(),
 }));
 
 jest.mock('modules/cookie/caseReferenceCookie', () => ({
@@ -143,14 +144,14 @@ describe('Utility service', () => {
       cachedClaim.claimantResponse = new ClaimantResponse();
       const latestClaim = { id: '1645882162449409' } as Claim;
 
-      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
+      jest.mocked(updateJourneyClaim).mockImplementationOnce(async (_key, update) => update(cachedClaim));
       jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
 
       const result = await getDashboardClaimById(request.params.id, request, true);
 
       expect(result).toBe(latestClaim);
       expect(result.claimantResponse).toBe(cachedClaim.claimantResponse);
-      expect(saveDraftClaim as jest.Mock).toHaveBeenCalled();
+      expect(updateJourneyClaim).toHaveBeenCalled();
     });
 
     it('should preserve an in-progress general application draft from cache', async () => {
@@ -159,7 +160,7 @@ describe('Utility service', () => {
       cachedClaim.generalApplication = new GeneralApplication(new ApplicationType(ApplicationTypeOption.STAY_THE_CLAIM));
       const latestClaim = { id: '1645882162449409' } as Claim;
 
-      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
+      jest.mocked(updateJourneyClaim).mockImplementationOnce(async (_key, update) => update(cachedClaim));
       jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
 
       const result = await getDashboardClaimById(request.params.id, request, true);
@@ -167,11 +168,39 @@ describe('Utility service', () => {
       expect(result.generalApplication).toBe(cachedClaim.generalApplication);
     });
 
+    it.each(['requestForReviewClaimant', 'requestForReviewDefendant'] as const)(
+      'preserves %s when returning to the dashboard while refreshing the deadline',
+      async (field) => {
+        const cachedClaim = new Claim();
+        cachedClaim.applicant1 = new Party();
+        const draft = {textArea: 'Please change the order'};
+        cachedClaim.caseProgression = {[field]: draft, requestForReconsiderationDeadline: new Date('2026-11-20')};
+        const latest = new Claim();
+        const deadline = new Date('2026-11-27');
+        latest.caseProgression = {requestForReconsiderationDeadline: deadline};
+        jest.mocked(updateJourneyClaim).mockImplementationOnce(async (_key, update) => update(cachedClaim));
+        jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latest);
+
+        const result = await getDashboardClaimById(request.params.id, request, true);
+
+        expect(result.caseProgression).toEqual({[field]: draft, requestForReconsiderationDeadline: deadline});
+      },
+    );
+
     it('should throw an error if the claim does not exist in civil service', async () => {
       (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(new Claim());
       jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(null as unknown as Claim);
 
       await expect(getDashboardClaimById(request.params.id, request, true)).rejects.toThrow('Case not found...');
+    });
+
+    it.each([undefined, {}])('propagates a failed case read without updating the draft when the session is %p', async session => {
+      const expiredRequest = {params: request.params, session} as AppRequest;
+      const error = new Error('Session expired');
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockRejectedValueOnce(error);
+
+      await expect(getDashboardClaimById(request.params.id, expiredRequest)).rejects.toBe(error);
+      expect(updateJourneyClaim).not.toHaveBeenCalled();
     });
   });
 
@@ -201,16 +230,12 @@ describe('Utility service', () => {
       ...overrides,
     }) as AppSession;
 
-    const getDraftClaimFromStoreMock = getDraftClaimFromStore as jest.Mock;
-    const oldClaim = new Claim();
-    oldClaim.claimantResponse = new ClaimantResponse();
-    getDraftClaimFromStoreMock.mockResolvedValueOnce(oldClaim);
-
     const createRequest = (sessionOverrides: Partial<AppSession> = {}): AppRequest => ({
       session: createSession(sessionOverrides),
     } as unknown as AppRequest);
 
     beforeEach(() => {
+      jest.mocked(updateJourneyClaim).mockImplementation(async (_key, update) => update());
       req = createRequest({caseReference: undefined, user: { id: 'user-123' } as unknown as AppSession['user']});
     });
 
@@ -232,12 +257,8 @@ describe('Utility service', () => {
 
     it('should preserve an in-progress general application draft when refreshing from CCD', async () => {
       const generalApplication = new GeneralApplication(new ApplicationType(ApplicationTypeOption.STAY_THE_CLAIM));
-      getDraftClaimFromStoreMock.mockResolvedValueOnce({
-        case_data: {
-          claimantResponse: new ClaimantResponse(),
-          generalApplication,
-        },
-      });
+      const cached = Object.assign(new Claim(), {claimantResponse: new ClaimantResponse(), generalApplication});
+      jest.mocked(updateJourneyClaim).mockImplementationOnce(async (_key, update) => update(cached));
       const claim = {
         isClaimantIntentionPending: jest.fn().mockReturnValue(false),
         id: '1645882162449409',

@@ -1,15 +1,15 @@
 import {AppRequest, AppSession} from 'models/AppRequest';
 import config from 'config';
 import {
-  deleteDraftClaimFromStore,
   generateRedisKey,
   getCaseDataFromStore,
-  getDraftClaimFromStore,
   saveDraftClaim,
+  updateJourneyClaim,
 } from 'modules/draft-store/draftStoreService';
 import {TTLCategory} from 'modules/draft-store/ttlConfig';
 import {CivilServiceClient} from '../app/client/civilServiceClient';
 import {Claim} from 'common/models/claim';
+import {CaseProgression} from 'models/caseProgression/caseProgression';
 import {Request} from 'express';
 import {RedisStore} from 'connect-redis';
 import Redis from 'ioredis';
@@ -72,49 +72,35 @@ export const getClaimById = async (claimId: RouteParam, req: Request, useRedisKe
   return claim;
 };
 
-/**
- * Loads claim for dashboard: cache-aware read via getClaimById, then syncs latest civil-service
- * state (request-scoped memoisation avoids duplicate calls when cache was cold). Preserves
- * in-progress claimantResponse and generalApplication from Redis without deleting the draft entry first.
- */
-export const getDashboardClaimById = async (claimId: RouteParam, req: Request, useRedisKey = false): Promise<Claim> => {
+async function refreshJourneyClaim(claimId: RouteParam, req: Request, useRedisKey: boolean, mode: 'dashboard' | 'refresh'): Promise<Claim> {
   const normalizedClaimId = normalizeRouteParam(claimId);
-  const userId = (<AppRequest>req)?.session?.user?.id;
-  const redisKey = useRedisKey && normalizedClaimId !== userId ? generateRedisKey(<AppRequest>req) : normalizedClaimId;
-  const cachedClaim = await getClaimById(claimId, req, useRedisKey);
-  const latestClaim = await civilServiceClient.retrieveClaimDetails(normalizedClaimId, <AppRequest>req);
+  const userId = (req as AppRequest).session?.user?.id;
+  const key = useRedisKey && normalizedClaimId !== userId ? generateRedisKey(req as AppRequest) : normalizedClaimId;
+  const latest = await civilServiceClient.retrieveClaimDetails(normalizedClaimId, req as AppRequest);
+  if (!latest) throw new Error('Case not found...');
 
-  if (!latestClaim) {
-    throw new Error('Case not found...');
-  }
+  const result = await updateJourneyClaim(key, cached => {
+    const merged = Object.assign(new Claim(), latest);
+    merged.claimantResponse = cached?.claimantResponse ?? (mode === 'refresh' ? undefined : latest.claimantResponse);
+    merged.generalApplication = cached?.generalApplication ?? (mode === 'refresh' ? undefined : latest.generalApplication);
+    for (const field of ['requestForReviewClaimant', 'requestForReviewDefendant'] as const) {
+      const draft = cached?.caseProgression?.[field];
+      if (draft) {
+        merged.caseProgression = Object.assign(new CaseProgression(), merged.caseProgression, {[field]: draft});
+      }
+    }
+    return merged;
+  }, mode === 'refresh');
+  Object.assign(latest, result);
+  syncCaseReference(req, latest);
+  return latest;
+}
 
-  latestClaim.claimantResponse = cachedClaim.claimantResponse ?? latestClaim.claimantResponse;
-  latestClaim.generalApplication = cachedClaim.generalApplication ?? latestClaim.generalApplication;
-  await saveDraftClaim(redisKey, latestClaim, true, userId, TTLCategory.JOURNEY_CACHE);
-  syncCaseReference(req, latestClaim);
-  return latestClaim;
-};
+export const getDashboardClaimById = (claimId: RouteParam, req: Request, useRedisKey = false): Promise<Claim> =>
+  refreshJourneyClaim(claimId, req, useRedisKey, 'dashboard');
 
-export const refreshDraftStoreClaimFrom = async (req: Request, useRedisKey = false): Promise<Claim> => {
-  const claimId = getRouteParam(req, 'id');
-  const userId = (<AppRequest>req)?.session?.user?.id;
-  const redisKey = useRedisKey && claimId !== userId ? generateRedisKey(<AppRequest>req) : claimId;
-  const oldClaim = await getDraftClaimFromStore(redisKey, true);
-  const claim = await civilServiceClient.retrieveClaimDetails(claimId, <AppRequest>req);
-  if (claim) {
-    logger.info(`Refreshing claim from draft store: userId: ${userId} redisKey: ${redisKey} claimId: ${claimId}`);
-    claim.claimantResponse = oldClaim?.case_data?.claimantResponse;
-    claim.generalApplication = oldClaim?.case_data?.generalApplication;
-    logger.info(`Setting claimant response: userId: ${userId} redisKey: ${redisKey}`);
-    await deleteDraftClaimFromStore(redisKey);
-    await saveDraftClaim(redisKey, claim, true, userId, TTLCategory.JOURNEY_CACHE);
-  } else {
-    logger.error(`No claim found in draft store for : userId: ${userId} redisKey: ${redisKey} claimId: ${claimId}`);
-    throw new Error('Case not found...');
-  }
-  syncCaseReference(req, claim);
-  return claim;
-};
+export const refreshDraftStoreClaimFrom = (req: Request, useRedisKey = false): Promise<Claim> =>
+  refreshJourneyClaim(getRouteParam(req, 'id'), req, useRedisKey, 'refresh');
 
 /**
  * Gets the claims latest business process from civil service

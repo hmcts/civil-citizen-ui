@@ -1,22 +1,35 @@
 import {AppRequest} from 'models/AppRequest';
 import {getFeePaymentRedirectInformation, getFeePaymentStatus} from 'services/features/feePayment/feePaymentService';
 import {FeeType} from 'form/models/helpWithFees/feeType';
-import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
-import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {Claim} from 'models/claim';
+import {generateRedisKey, getCaseDataFromStore, updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_PAYMENT_CONFIRMATION_URL} from 'routes/urls';
 import {saveUserId} from 'modules/draft-store/paymentSessionStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getDashboardClaimById} from 'modules/utilityService';
 import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('PaymentServiceUtils');
 
-const paymentInformation = 'paymentInformation';
-const hearing = 'hearing';
 const success = 'Success';
 const failed = 'Failed';
+
+export async function updateHearingFeeDraft(req: AppRequest, update: (claim: Partial<Claim>) => void) {
+  await updateJourneyClaim(generateRedisKey(req), current => {
+    if (!current) throw new Error('Case not found...');
+    update(current);
+    return current;
+  });
+}
+
+export function savePaymentInformation(req: AppRequest, paymentInformation: PaymentInformation) {
+  return updateHearingFeeDraft(req, claim => {
+    const hearing = {...claim.caseProgression?.hearing, paymentInformation};
+    claim.caseProgression = {...claim.caseProgression, hearing};
+  });
+}
 
 export const getRedirectUrlCommon = async (claimId: string, req: AppRequest): Promise<string> => {
   logger.info(`getRedirectUrlCommon called with claimId: ${claimId}`);
@@ -34,7 +47,7 @@ export const getRedirectUrlCommon = async (claimId: string, req: AppRequest): Pr
     redirectUrl = constructResponseUrlWithIdParams(claimId, HEARING_FEE_APPLY_HELP_FEE_SELECTION);
   } else {
     logger.info('redis key before saving the hearing payment ' + redisClaimId);
-    await saveCaseProgression(req, paymentRedirectInformation, paymentInformation, hearing);
+    await savePaymentInformation(req, paymentRedirectInformation);
     await saveUserId(claimId, FeeType.HEARING, req.session.user.id);
 
     if (!isUsablePathSegment(paymentRedirectInformation.paymentReference)) {
@@ -47,7 +60,7 @@ export const getRedirectUrlCommon = async (claimId: string, req: AppRequest): Pr
         redirectUrl = constructResponseUrlWithIdParams(claimId, HEARING_FEE_PAYMENT_CONFIRMATION_URL);
       } else if (paymentStatus?.status === failed) {
         paymentRedirectInformation = await getRedirectInformation(req);
-        await saveCaseProgression(req, paymentRedirectInformation, paymentInformation, hearing);
+        await savePaymentInformation(req, paymentRedirectInformation);
         logger.info(`New payment information requested after failed payment for claim id ${claimId}`);
         redirectUrl = paymentRedirectInformation ? paymentRedirectInformation.nextUrl : constructResponseUrlWithIdParams(claimId, HEARING_FEE_APPLY_HELP_FEE_SELECTION);
       } else {
@@ -67,9 +80,13 @@ async function getRedirectInformation(req: AppRequest) {
     return redirectInformation;
   } catch (error) {
     logger.error(`Error fetching redirect information for claimId: ${claimId}`, error);
-    const claim = await getClaimById(claimId, req, true);
-    claim.paymentSyncError = true;
-    await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
+    const key = generateRedisKey(req);
+    const marked = await updateJourneyClaim(key, current => current && {...current, paymentSyncError: true});
+    if (!marked) {
+      // The cache can expire while the payment service is responding.
+      const live = await getDashboardClaimById(claimId, req, true);
+      await updateJourneyClaim(key, current => ({...(current ?? live), paymentSyncError: true}));
+    }
     return null;
   }
 }
