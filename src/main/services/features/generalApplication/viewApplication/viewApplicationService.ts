@@ -18,7 +18,7 @@ import {SummaryCard, SummaryRow, summaryRowHtml} from 'models/summaryList/summar
 import { ApplicationResponse } from 'models/generalApplication/applicationResponse';
 import { AppRequest } from 'models/AppRequest';
 import {
-  getApplicationFromGAService, hasRespondentResponded,
+  hasRespondentResponded,
   toggleViewApplicationBuilderBasedOnUserAndApplicant,
 } from 'services/features/generalApplication/generalApplicationService';
 import { getClaimById } from 'modules/utilityService';
@@ -226,8 +226,7 @@ export const getRespondentDocuments = (applicationResponse : ApplicationResponse
   return new DocumentsViewComponent('RespondentDocuments', respondentDocumentsArray);
 };
 
-export const getResponseFromCourtSection = async (req: AppRequest, applicationId: string, showButtons: boolean, lang?: string): Promise<CourtResponseSummaryList[]> => {
-  const applicationResponse: ApplicationResponse = await getApplicationFromGAService(req, applicationId);
+export const getResponseFromCourtSection = async (req: AppRequest, applicationResponse: ApplicationResponse, showButtons: boolean, lang?: string): Promise<CourtResponseSummaryList[]> => {
   return await buildResponseFromCourtSection(req, applicationResponse, showButtons, lang);
 };
 

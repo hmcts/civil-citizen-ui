@@ -69,7 +69,7 @@ viewApplicationToRespondentController.get(GA_RESPONSE_VIEW_APPLICATION_URL, (asy
     const applicationFullyVisible = claim.isClaimant()
       ? isApplicationFullyVisibleToRespondentForClaimant(applicationResponse)
       : isApplicationFullyVisibleToRespondent(applicationResponse);
-    const responseFromCourt = await getResponseFromCourtSection(req, applicationId, applicationFullyVisible, lang);
+    const responseFromCourt = await getResponseFromCourtSection(req, applicationResponse, applicationFullyVisible, lang);
     const dashboardUrl = constructResponseUrlWithIdParams(claimId, DEFENDANT_SUMMARY_URL);
     const isAllowedToRespond = isRespondentAllowedToRespond(applicationResponse);
     const backLinkUrl = constructResponseUrlWithIdParams(claimId, GA_APPLICATION_RESPONSE_SUMMARY_URL);
