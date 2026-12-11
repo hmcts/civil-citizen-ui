@@ -17,7 +17,7 @@ properties([
         choices: [
                     'https://civil-citizen-ui.aat.platform.hmcts.net',
                     'https://moneyclaims.demo.platform.hmcts.net',
-                    'https://civil-citizen-ui-pr-{PR_NUMBER}.preview.platform.hmcts.net/'
+                    'https://civil-citizen-ui-pr-{PR_NUMBER}.preview.platform.hmcts.net'
                   ],
         description: 'The URL you want to run tests against'),
       choice(name: 'EXUI_URL',
@@ -63,10 +63,21 @@ properties([
                     'https://manage-case-assignment-civil-citizen-ui-pr-{PR_NUMBER}.preview.platform.hmcts.net'
                   ],
         description: 'The URL of case assignment service'),
+      string(name: 'ZAP_URL_EXCLUSIONS',
+        defaultValue: "-config globalexcludeurl.url_list.url\\(1\\).regex='.*/assets.*' " +
+          "-config globalexcludeurl.url_list.url\\(2\\).regex='.*/cookies.*' " +
+          "-config globalexcludeurl.url_list.url\\(3\\).regex='.*/privacy-policy.*' " +
+          "-config globalexcludeurl.url_list.url\\(4\\).regex='.*/contact-us.*'",
+        description: 'ZAP URL exclusions for the nightly security scan'
+      ),
+      choice(name: 'SKIP_SECURITY_SCAN',
+        choices: ['false', 'true'],
+        description: 'Skip ZAP security scan'
+      ),
     ])
 ])
 
-@Library("Infrastructure@2.15.0")
+@Library("Infrastructure@2.16.0")
 
 def type = "nodejs"
 def product = "civil"
@@ -177,6 +188,27 @@ def collectWiremockDiagnostics() {
   }
 }
 
+def runApiSecurityDiagnostics() {
+  try {
+    sh './bin/run-preview-playwright-tests.sh'
+  } catch (Exception error) {
+    echo "API security tests failed. Continuing with security diagnostic publication. Error: ${error.toString()}"
+    currentBuild.result = 'FAILURE'
+  }
+}
+
+def publishApiSecurityDiagnostics() {
+  generateAllureReport('test-results/security/allure-results', 'test-results/security/allure-report', 'security')
+  publishAllureHtml('test-results/security/allure-report', 'API Security Test Report')
+  archiveDiagnosticArtifacts('test-results/security/**/*', 'security test artifacts')
+  try {
+    junit allowEmptyResults: true, testResults: 'test-results/security/results.xml'
+  } catch (Exception error) {
+    echo "Failed to publish security JUnit results. Continuing so the primary test result is preserved. Error: ${error.toString()}"
+    currentBuild.result = 'FAILURE'
+  }
+}
+
 def secrets = [
   's2s-${env}': [
     secret('microservicekey-xui-webapp', 'XUI_S2S_SECRET'),
@@ -205,15 +237,22 @@ withNightlyPipeline(type, product, component) {
   env.RUN_PREV_FAILED_AND_NOT_EXECUTED_TEST_FILES=params.RUN_PREV_FAILED_AND_NOT_EXECUTED_TEST_FILES
   env.ENVIRONMENT=params.ENVIRONMENT
 
+  env.SKIP_SECURITY_SCAN = params.SKIP_SECURITY_SCAN
+  def defaultZapUrlExclusions = "-config globalexcludeurl.url_list.url\\(1\\).regex='.*/assets.*' " +
+    "-config globalexcludeurl.url_list.url\\(2\\).regex='.*/cookies.*' " +
+    "-config globalexcludeurl.url_list.url\\(3\\).regex='.*/privacy-policy.*' " +
+    "-config globalexcludeurl.url_list.url\\(4\\).regex='.*/contact-us.*'"
+  env.ZAP_URL_EXCLUSIONS = params.ZAP_URL_EXCLUSIONS ?: defaultZapUrlExclusions
+
   def prNumber = params.PR_NUMBER?.trim()
   def resolvePreviewUrl = { String value, String paramName ->
     if (value?.contains('{PR_NUMBER}')) {
       if (!prNumber) {
         error "Parameter ${paramName} contains '{PR_NUMBER}' but PR_NUMBER was not provided."
       }
-      return value.replace('{PR_NUMBER}', prNumber)
+      value = value.replace('{PR_NUMBER}', prNumber)
     }
-    return value
+    return value?.replaceAll(/\/+$/, '')
   }
 
   def testUrl = resolvePreviewUrl(params.TEST_URL, 'TEST_URL')
@@ -240,6 +279,7 @@ withNightlyPipeline(type, product, component) {
 
   boolean forceGreenBuild = env.FORCE_GREEN_BUILD.toBoolean()
   boolean runPrevFailedAndNotExecutedTestFiles = env.RUN_PREV_FAILED_AND_NOT_EXECUTED_TEST_FILES.toBoolean()
+  boolean skipSecurityScan = env.SKIP_SECURITY_SCAN.toBoolean()
 
   // Cross browser test stage temporarily disabled as the tests were taking over an hour to complete in Saucelabs
   // if(!runPrevFailedAndNotExecutedTestFiles && !forceGreenBuild) {
@@ -250,6 +290,36 @@ withNightlyPipeline(type, product, component) {
   //     env.IS_CROSSBROWSER = false
   //   }
   // }
+
+  // Passive ZAP baseline via .ci/security.sh (overrides library zap-full-scan.py default).
+  // Playwright api-security covers targeted risks and ZAP is for unanticipated findings.
+  if (!forceGreenBuild && !skipSecurityScan) {
+    enableSecurityScan(
+      urlExclusions: env.ZAP_URL_EXCLUSIONS
+    )
+  }
+
+  afterAlways('securityScan') {
+    publishHTML([
+      allowMissing: true,
+      alwaysLinkToLastBuild: true,
+      keepAll: true,
+      reportDir: 'functional-output',
+      reportFiles: 'passivescan.html',
+      reportName: 'ZAP Security Scan Report'
+    ])
+    archiveArtifacts allowEmptyArchive: true, artifacts: 'functional-output/**'
+  }
+
+  // Playwright api-security against AAT (same suite as preview). Runs after dependency check
+  // so it does not depend on ZAP or full functional being enabled.
+  // Skipped when FORCE_GREEN_BUILD=true so a force-green nightly cannot be reddened by security specs.
+  if (!forceGreenBuild) {
+    afterAlways('DependencyCheckNightly') {
+      runApiSecurityDiagnostics()
+      publishApiSecurityDiagnostics()
+    }
+  }
 
   enableFullFunctionalTest(200)
 

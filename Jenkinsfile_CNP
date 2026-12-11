@@ -14,7 +14,7 @@ if (env.BRANCH_NAME?.startsWith('PR-')) {
   ])
 }
 
-@Library("Infrastructure@2.15.0")
+@Library("Infrastructure@2.16.0")
 import uk.gov.hmcts.contino.AppPipelineConfig
 import uk.gov.hmcts.contino.GithubAPI
 import uk.gov.hmcts.contino.AppPipelineDsl
@@ -324,6 +324,7 @@ withPipeline(type, product, component) {
     loadVaultSecrets(secrets)
   }
   onMaster {
+    env.CIVIL_PACT_VERIFICATION_JOB = '/civil-service-pact-verification'
     enablePactAs([AppPipelineDsl.PactRoles.CONSUMER, AppPipelineDsl.PactRoles.CONSUMER_DEPLOY_CHECK])
     env.ENVIRONMENT="aat"
     env.NODE_OPTIONS= "--max-old-space-size=8192"
@@ -333,6 +334,55 @@ withPipeline(type, product, component) {
   onDemo {
     env.ENVIRONMENT = "demo"
     loadVaultSecrets(secrets)
+  }
+
+  afterSuccess('pact-consumer-tests') {
+    if (env.BRANCH_NAME != 'master') {
+      return
+    }
+
+    def consumerSha = env.PACT_CONSUMER_VERSION ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+    def civilRef = sh(script: 'git ls-remote --exit-code https://github.com/hmcts/civil-service.git refs/heads/master',
+                     returnStdout: true).trim()
+    def providerSha = civilRef.tokenize()[0]
+    if (!(providerSha ==~ /[0-9a-f]{40}/) || !(consumerSha ==~ /[0-9a-f]{7,64}/)) {
+      error 'Expected commit SHAs for the published CUI pact and Civil master'
+    }
+
+    def broker = (env.PACT_BROKER_URL ?: 'https://pact-broker.platform.hmcts.net').replaceAll('/+$', '')
+    def summary
+    withEnv(["CUI_SHA=${consumerSha}", "CIVIL_SHA=${providerSha}", "BROKER_URL=${broker}"]) {
+      def matrix = sh(returnStdout: true, script: '''
+        curl --fail --silent --show-error --max-time 30 --get "$BROKER_URL/matrix" \
+          --data-urlencode 'q[][pacticipant]=civil_citizen_ui' --data-urlencode "q[][version]=$CUI_SHA" \
+          --data-urlencode 'q[][pacticipant]=civil_service' --data-urlencode "q[][version]=$CIVIL_SHA" \
+          --data-urlencode 'latestby=cvp'
+      ''')
+      summary = readJSON(text: matrix, returnPojo: true).summary
+    }
+
+    if (!(summary instanceof Map) || !['success', 'failed', 'unknown'].every { summary[it] instanceof Integer && summary[it] >= 0 }) {
+      error 'Invalid Pact Broker matrix summary for Civil verification'
+    }
+    if (summary.failed > 0 || (summary.deployable == true && summary.success > 0 && summary.unknown == 0)) {
+      echo 'Civil verification already has a verdict. Pact Consumer Can I Deploy will report it.'
+      return
+    }
+    if (summary.unknown == 0) {
+      error "Pact Broker returned no verification decision for CUI ${consumerSha} and Civil ${providerSha}"
+    }
+
+    // DTSPO-37104 supplies the absolute job path once the verifier is registered.
+    def jobPath = env.CIVIL_PACT_VERIFICATION_JOB?.trim()
+    if (!jobPath) {
+      error 'Set CIVIL_PACT_VERIFICATION_JOB to the registered Civil verification job path'
+    }
+    def verification = build job: jobPath, wait: true, propagate: false, parameters: [
+      string(name: 'PACT_URL', value: "${broker}/pacts/provider/civil_service/consumer/civil_citizen_ui/version/${consumerSha}"),
+      string(name: 'PROVIDER_SHA', value: providerSha),
+      string(name: 'PROVIDER_BRANCH', value: 'master')
+    ]
+    echo "Civil verification ${verification.result}: ${verification.absoluteUrl}"
   }
 
   before('test') {
@@ -402,6 +452,18 @@ withPipeline(type, product, component) {
   }
 
   afterAlways('functionalTest:preview') {
+    // Always run api-security, including when functional tests are skipped.
+    runPreviewSecurityDiagnostics()
+    generateAllureReport('test-results/security/allure-results', 'test-results/security/allure-report', 'security')
+    publishAllureHtml('test-results/security/allure-report', 'API Security Test Report')
+    archiveDiagnosticArtifacts('test-results/security/**/*', 'security test artifacts')
+    try {
+      junit allowEmptyResults: true, testResults: 'test-results/security/results.xml'
+    } catch (Exception error) {
+      echo "Failed to publish security JUnit results. Continuing so the primary test result is preserved. Error: ${error.toString()}"
+      currentBuild.result = 'FAILURE'
+    }
+
     if(checkForSkipFunctionalTests(env.BRANCH_NAME)) {
       echo "Skipping Allure report generation due to label: pr-values:skip-functional-tests"
       return
@@ -411,18 +473,6 @@ withPipeline(type, product, component) {
     collectWiremockDiagnostics()
     generateFunctionalFailureSummary()
     archiveDiagnosticArtifacts('test-results/functional/**/*', 'functional test artifacts')
-
-    runPreviewSecurityDiagnostics()
-    generateAllureReport('test-results/security/allure-results', 'test-results/security/allure-report', 'security')
-    publishAllureHtml('test-results/security/allure-report', 'API Security Test Report')
-
-    archiveDiagnosticArtifacts('test-results/security/**/*', 'security test artifacts')
-    try {
-      junit allowEmptyResults: true, testResults: 'test-results/security/results.xml'
-    } catch (Exception error) {
-      echo "Failed to publish security JUnit results. Continuing so the primary test result is preserved. Error: ${error.toString()}"
-      currentBuild.result = 'FAILURE'
-    }
   }
 
   afterSuccess('smoketest:preview') {

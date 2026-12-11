@@ -45,6 +45,7 @@ function normalizeCcdFieldErrors(fieldErrors: CcdFieldError[] | undefined): CcdF
 function ccdFieldIdsMatch(rowCcdFieldId: string | undefined, fieldErrorId: string): boolean {
   if (!rowCcdFieldId) return false;
   if (rowCcdFieldId === fieldErrorId) return true;
+  if (fieldErrorId.startsWith(`${rowCcdFieldId}.`)) return true;
   return rowCcdFieldId.endsWith(`.${fieldErrorId}`) || fieldErrorId.endsWith(`.${rowCcdFieldId}`);
 }
 
