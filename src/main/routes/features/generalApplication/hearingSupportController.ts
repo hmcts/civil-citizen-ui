@@ -8,7 +8,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications, saveHearingSupport} from 'services/features/generalApplication/generalApplicationService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {t} from 'i18next';
 import {HearingSupport} from 'models/generalApplication/hearingSupport';
 import {Claim} from 'models/claim';
@@ -41,7 +41,7 @@ hearingSupportController.get(GA_HEARING_SUPPORT_URL, (async (req: AppRequest, re
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const index  = queryParamNumber(req, 'index') ?? (claim.generalApplication?.applicationTypes?.length - 1 || 0);
     const hearingSupport = claim.generalApplication?.hearingSupport || new HearingSupport([]);
     const form = new GenericForm(hearingSupport);
@@ -55,7 +55,7 @@ hearingSupportController.post(GA_HEARING_SUPPORT_URL, (async (req: AppRequest | 
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(<AppRequest>req);
     const index  = queryParamNumber(req, 'index') ?? (claim.generalApplication?.applicationTypes?.length - 1 || 0);
     const hearingSupport: HearingSupport = new HearingSupport(HearingSupport.convertToArray(req.body.requiredSupport),
@@ -66,7 +66,7 @@ hearingSupportController.post(GA_HEARING_SUPPORT_URL, (async (req: AppRequest | 
     if (form.hasErrors()) {
       await renderView(claimId, claim, form, res, lng, index);
     } else {
-      await saveHearingSupport(redisKey, hearingSupport);
+      await saveHearingSupport(<AppRequest>req, redisKey, hearingSupport);
       res.redirect(constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, PAYING_FOR_APPLICATION_URL), index));
     }
   } catch (error) {

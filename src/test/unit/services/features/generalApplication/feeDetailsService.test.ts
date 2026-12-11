@@ -19,6 +19,7 @@ import {ClaimFeeData} from 'models/civilClaimResponse';
 
 jest.mock('../../../../../main/modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn().mockReturnValueOnce('123'),
+  getDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
   saveDraftClaim: jest.fn(),
 }));
 
@@ -89,7 +90,7 @@ describe('GA fee details', () => {
     const gaFeeData = await gaApplicationFeeDetails(claim, {} as AppRequest);
     expect(gaFeeDetails).toEqual(gaFeeData);
     expect(gaFeeDetails).toEqual(claim.generalApplication.applicationFee);
-    expect(saveDraftClaim).toHaveBeenCalledWith('123', claim, false, undefined);
+    expect(saveDraftClaim).toHaveBeenCalledWith('123', claim, false, undefined, 'DRAFT_CLAIM');
   });
   it('should fetch the fee details with consent and  agreement and hearing save data', async () => {
     const gaFeeDetails = {

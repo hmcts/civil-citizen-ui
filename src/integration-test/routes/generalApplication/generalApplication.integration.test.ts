@@ -181,7 +181,7 @@ describe('Integration: general application route migration', () => {
       .expect(302);
 
     expect(saveApplicationTypeMock).toHaveBeenCalled();
-    expect(saveApplicationTypeMock.mock.calls[0][2].option).toBe(ApplicationTypeOption.OTHER);
+    expect(saveApplicationTypeMock.mock.calls[0][3].option).toBe(ApplicationTypeOption.OTHER);
   });
 
   it('application type: display labels are rejected before save', async () => {

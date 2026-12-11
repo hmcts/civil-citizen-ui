@@ -4,7 +4,7 @@ import {AppRequest} from 'models/AppRequest';
 import {
   isGaApplicant,
 } from 'services/features/generalApplication/generalApplicationService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {t} from 'i18next';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {
@@ -32,7 +32,7 @@ const buildDocumentLink = (url: string, label: string, name: string): string =>
  */
 export const buildResponseFromCourtSection = async (req : AppRequest, application: ApplicationResponse, showButtons: boolean, lang: string): Promise<CourtResponseSummaryList[]> => {
   const claimId = getRouteParam(req, 'id');
-  const claim = await getClaimById(claimId, req, true);
+  const claim = await getClaimForGeneralApplication(claimId, req, true);
   return [
     ...getJudgeDirectionWithNotice(claim, req, application, lang),
     ...getHearingNoticeResponses(application, lang),

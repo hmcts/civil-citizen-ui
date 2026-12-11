@@ -3,7 +3,8 @@ import { AppRequest } from 'common/models/AppRequest';
 import { InformOtherParties } from 'common/models/generalApplication/informOtherParties';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
 import { NextFunction, RequestHandler, Response, Router } from 'express';
-import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
+import {getStoredGeneralApplicationClaim} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   BACK_URL,
   GA_APPLICATION_COSTS_URL,
@@ -23,7 +24,7 @@ const informOtherPartiesController = Router();
 const renderView = async (req: AppRequest, res: Response, form?: GenericForm<InformOtherParties>): Promise<void> => {
   const claimId = getRouteParam(req, 'id');
   const redisKey = generateRedisKey(req);
-  const claim = await getCaseDataFromStore(redisKey);
+  const claim = await getStoredGeneralApplicationClaim(<AppRequest>req, redisKey);
   const cancelUrl = await getCancelUrl(claimId, claim);
   const backLinkUrl = BACK_URL;
   if (!form) {
@@ -52,7 +53,7 @@ informOtherPartiesController.post(INFORM_OTHER_PARTIES_URL, (async (req: AppRequ
     if (form.hasErrors()) {
       return await renderView(req, res, form);
     }
-    await saveInformOtherParties(generateRedisKey(req), informOtherParties);
+    await saveInformOtherParties(<AppRequest>req, generateRedisKey(req), informOtherParties);
     const index  = queryParamNumber(req, 'index');
     const claimId = getRouteParam(req, 'id');
     res.redirect(constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, GA_APPLICATION_COSTS_URL), index));

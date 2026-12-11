@@ -8,7 +8,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, saveStatementOfTruth} from 'services/features/generalApplication/generalApplicationService';
 import {deleteDraftClaimFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {Claim} from 'models/claim';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {getCoScSummarySections} from 'services/features/generalApplication/checkAnswers/checkAnswersService';
@@ -35,7 +35,7 @@ async function renderView(claimId: string, claim: Claim, form: GenericForm<State
 coscCheckAnswersController.get(GA_CHECK_YOUR_ANSWERS_COSC_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const statementOfTruthForm = claim.generalApplication?.statementOfTruth || new StatementOfTruthForm();
     const form = new GenericForm(statementOfTruthForm);
     await renderView(claimId, claim, form, req, res);
@@ -47,7 +47,7 @@ coscCheckAnswersController.get(GA_CHECK_YOUR_ANSWERS_COSC_URL, (async (req: AppR
 coscCheckAnswersController.post(GA_CHECK_YOUR_ANSWERS_COSC_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKey(<AppRequest>req);
     const statementOfTruth = new StatementOfTruthForm(req.body.signed, req.body.name);
     const applicationFee = convertToPoundsFilter(claim?.generalApplication?.applicationFee?.calculatedAmountInPence);
@@ -56,7 +56,7 @@ coscCheckAnswersController.post(GA_CHECK_YOUR_ANSWERS_COSC_URL, (async (req: App
     if (form.hasErrors()) {
       await renderView(claimId, claim, form, req, res);
     } else {
-      await saveStatementOfTruth(redisKey, statementOfTruth);
+      await saveStatementOfTruth(<AppRequest>req, redisKey, statementOfTruth);
       const claimResponse = await submitCoScApplication(req);
       const genApps = claimResponse.generalApplications;
       const genAppId = genApps ? genApps[genApps.length - 1].id : undefined;

@@ -129,7 +129,6 @@ import {mediationClaimantPhoneRedirectionGuard} from 'routes/guards/mediationCla
 import {createUploadRateLimitGuard} from 'routes/guards/uploadRateLimitGuard';
 import {restrictFormContentType} from 'modules/security/restrictFormContentType';
 import {applicationTypeGuard} from 'routes/guards/generalApplication/applicationTypeGuard';
-
 const {Logger} = require('@hmcts/nodejs-logging');
 const {setupDev} = require('./development');
 

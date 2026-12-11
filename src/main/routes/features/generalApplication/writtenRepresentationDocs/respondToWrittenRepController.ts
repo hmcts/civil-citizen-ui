@@ -8,7 +8,7 @@ import {
 } from 'routes/urls';
 import {AppRequest} from 'models/AppRequest';
 import {caseNumberPrettify, documentIdExtractor} from 'common/utils/stringUtils';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getApplicationFromGAService,
   getCancelUrl, saveWrittenRepText,
@@ -38,8 +38,8 @@ respondWrittenRepController.get(GA_PROVIDE_MORE_INFORMATION_URL, (async (req: Ap
     const claimId = getRouteParam(req, 'id');
     const currentUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_PROVIDE_MORE_INFORMATION_URL);
     const claimIdPrettified = caseNumberPrettify(claimId);
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const cancelUrl = await getCancelUrl(claimId, claim);
     const backLinkUrl = BACK_URL;
     const writtenRepText = gaResponse.writtenRepText;
@@ -69,14 +69,14 @@ respondWrittenRepController.post(GA_PROVIDE_MORE_INFORMATION_URL, (async (req: A
     await form.validate();
     if (form.hasErrors()) {
       const claimIdPrettified = caseNumberPrettify(claimId);
-      const claim = await getClaimById(claimId, req, true);
+      const claim = await getClaimForGeneralApplication(claimId, req, true);
       const cancelUrl = await getCancelUrl(claimId, claim);
       const backLinkUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_PROVIDE_MORE_INFORMATION_URL);
       const applicationResponse: ApplicationResponse = await getApplicationFromGAService(req, appId);
       const docUrl = getRedirectUrl(appId, applicationResponse);
       return res.render(viewPath, { currentUrl, backLinkUrl, cancelUrl, claimIdPrettified, claim, form, docUrl, headerCaption});
     }
-    await saveWrittenRepText(generateRedisKeyForGA(req), text, option);
+    await saveWrittenRepText(<AppRequest>req, generateRedisKeyForGA(req), text, option);
     let redirectUrl;
     if (option == YesNo.YES) {
       redirectUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL);

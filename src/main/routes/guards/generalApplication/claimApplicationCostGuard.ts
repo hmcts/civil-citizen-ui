@@ -1,6 +1,6 @@
 import {NextFunction, Response} from 'express';
 import {ApplicationTypeOption} from 'common/models/generalApplication/applicationType';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {getByIndexOrLast} from 'services/features/generalApplication/generalApplicationService';
 import {queryParamNumber} from 'common/utils/requestUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
@@ -12,7 +12,7 @@ import {getRouteParam} from 'common/utils/routeParamUtils';
 export const claimApplicationCostGuard = async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const applicationIndex = queryParamNumber(req, 'index');
     const applicationType = getByIndexOrLast(claim.generalApplication?.applicationTypes, applicationIndex)?.option;
     if (!applicationType) {

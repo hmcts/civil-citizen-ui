@@ -14,8 +14,8 @@ import {DeleteFileTarget, deleteRemovedGADocuments, isDeleteFileTargetFor, withD
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('claimantResponseService');
 
-export const getSummaryList = async (formattedSummary: SummarySection, redisKey: string, claimId: string, appId: string): Promise<void> => {
-  const gaResponse = await getDraftGARespondentResponse(redisKey);
+export const getSummaryList = async (req: AppRequest, formattedSummary: SummarySection, redisKey: string, claimId: string, appId: string): Promise<void> => {
+  const gaResponse = await getDraftGARespondentResponse(req, redisKey);
   let index = 0;
   gaResponse?.uploadEvidenceDocuments?.forEach((uploadDocument: UploadGAFiles) => {
     index= index+ 1;
@@ -24,12 +24,12 @@ export const getSummaryList = async (formattedSummary: SummarySection, redisKey:
   return undefined;
 };
 
-export const saveDocumentsToUploaded = async (redisKey: string, uploadDocument: UploadGAFiles): Promise<void> => {
+export const saveDocumentsToUploaded = async (req: AppRequest, redisKey: string, uploadDocument: UploadGAFiles): Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
     gaResponse.uploadEvidenceDocuments.push(uploadDocument);
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -38,12 +38,12 @@ export const saveDocumentsToUploaded = async (redisKey: string, uploadDocument: 
 
 export const removeDocumentFromRedis = async (req: AppRequest, redisKey: string, target: DeleteFileTarget) : Promise<void> => {
   try {
-    const gaResponse = await getDraftGARespondentResponse(redisKey);
+    const gaResponse = await getDraftGARespondentResponse(req, redisKey);
     if (!isDeleteFileTargetFor(gaResponse?.uploadEvidenceDocuments?.[target.index], target)) {
       return;
     }
     const removedDocuments = gaResponse.uploadEvidenceDocuments.splice(target.index, 1);
-    await saveDraftGARespondentResponse(redisKey, gaResponse);
+    await saveDraftGARespondentResponse(req, redisKey, gaResponse);
     await deleteRemovedGADocuments(req, removedDocuments, gaResponse?.uploadEvidenceDocuments, 'respondentUploadEvidenceDocumentsService');
   } catch(error) {
     logger.error(error);
@@ -54,8 +54,8 @@ export const removeDocumentFromRedis = async (req: AppRequest, redisKey: string,
 export const uploadSelectedFile = async (req: AppRequest, summarySection: SummarySection, claimId: string, appId: string): Promise<void> => {
   try {
     const redisKey = generateRedisKeyForGA(req);
-    const errors = await uploadEachSelectedFile(req, () => new UploadGAFiles(), (uploadDocument) => saveDocumentsToUploaded(redisKey, uploadDocument));
-    await getSummaryList(summarySection, redisKey, claimId, appId);
+    const errors = await uploadEachSelectedFile(req, () => new UploadGAFiles(), (uploadDocument) => saveDocumentsToUploaded(req, redisKey, uploadDocument));
+    await getSummaryList(req, summarySection, redisKey, claimId, appId);
     saveUploadErrorsToSession(req, errors, FILE_UPLOAD_SOURCE.GA_RESPONDENT_UPLOAD);
   } catch(error) {
     logger.error(error);

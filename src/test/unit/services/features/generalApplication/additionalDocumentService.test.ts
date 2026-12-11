@@ -35,7 +35,9 @@ jest.mock('uuid', () => ({
 jest.mock('../../../../../main/modules/draft-store/draftStoreService', () => ({
   saveDraftClaim: jest.fn(),
   generateRedisKey: jest.fn(),
+  getDraftClaimFromStore: jest.fn(),
 }));
+jest.mock('../../../../../main/app/auth/launchdarkly/launchDarklyClient');
 jest.mock('../../../../../main/modules/utilityService');
 jest.mock('services/features/generalApplication/documentUpload/deleteUploadedGADocuments', () => ({
   ...jest.requireActual('services/features/generalApplication/documentUpload/deleteUploadedGADocuments'),
@@ -82,7 +84,7 @@ describe('Additional Documents Service', () => {
       expect(TypeOfDocumentSectionMapper.mapToFiles).toHaveBeenCalledWith(req);
       expect(mockValue).toHaveBeenCalledWith(req, fileUpload);
       expect(claim.generalApplication.uploadAdditionalDocuments).toHaveLength(1);
-      expect(saveDraftClaim).toHaveBeenCalledWith(generateRedisKey(req), claim, false, undefined);
+      expect(saveDraftClaim).toHaveBeenCalledWith(generateRedisKey(req), claim, false, undefined, 'DRAFT_CLAIM');
     });
 
     it('should upload every chosen file with the same type of document', async () => {
@@ -304,7 +306,7 @@ describe('Additional Documents Service', () => {
 
       await removeSelectedDocument(req, redisKey, claim, {index: 0, documentId: 'ur2'});
 
-      expect(saveDraftClaim).toHaveBeenCalledWith(redisKey, claim, false, undefined);
+      expect(saveDraftClaim).toHaveBeenCalledWith(redisKey, claim, false, undefined, 'DRAFT_CLAIM');
       expect(claim.generalApplication.uploadAdditionalDocuments).toHaveLength(0);
       expect(deleteRemovedGADocuments).toHaveBeenCalledWith(req, [removedDocument], [], 'additionalDocumentService');
     });

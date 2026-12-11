@@ -13,11 +13,12 @@ import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {
   getGADocumentsFromDraftStore,
 } from 'modules/draft-store/draftGADocumentService';
+import {AppRequest} from 'models/AppRequest';
 import {escapeHtml} from 'common/utils/escapeHtml';
 import {withDocumentId} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
 
-export const getSummaryList = async (formattedSummary: SummarySection, redisKey: string, claimId: string, gaId: string): Promise<void> => {
-  const uploadedDocuments = await getGADocumentsFromDraftStore(redisKey);
+export const getSummaryList = async (req: AppRequest, formattedSummary: SummarySection, redisKey: string, claimId: string, gaId: string): Promise<void> => {
+  const uploadedDocuments = await getGADocumentsFromDraftStore(req, redisKey);
   let index = 0;
   uploadedDocuments.forEach((uploadDocument: UploadGAFiles) => {
     index= index+ 1;

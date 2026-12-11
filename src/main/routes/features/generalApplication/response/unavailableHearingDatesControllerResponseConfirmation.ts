@@ -4,7 +4,7 @@ import {GenericYesNo} from 'form/models/genericYesNo';
 import {
   constructResponseUrlWithIdAndAppIdParams,
 } from 'common/utils/urlFormatter';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getCancelUrl,
 } from 'services/features/generalApplication/generalApplicationService';
@@ -47,8 +47,8 @@ gaUnavailabilityDatesResponseConfirmationController.get(GA_UNAVAILABILITY_RESPON
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
     const gaRedisKey = generateRedisKeyForGA(<AppRequest>req);
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(gaRedisKey);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, gaRedisKey);
 
     const form = new GenericForm(new GenericYesNo(gaResponse?.hasUnavailableDatesHearing));
     await renderView(claimId, gaResponse,claim, form, res, req, lng);
@@ -64,8 +64,8 @@ gaUnavailabilityDatesResponseConfirmationController.post(GA_UNAVAILABILITY_RESPO
     const appId = getRouteParam(req, 'appId');
     const optionSelected = req.body.option;
     const gaRedisKey = generateRedisKeyForGA(<AppRequest>req);
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(gaRedisKey);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, gaRedisKey);
     const form = new GenericForm(new GenericYesNo(optionSelected, 'ERRORS.GENERAL_APPLICATION.ERROR_UNAVAILABLE_DATE_CONFIRMATION'));
     await form.validate();
     if (form.hasErrors()) {
@@ -77,7 +77,7 @@ gaUnavailabilityDatesResponseConfirmationController.post(GA_UNAVAILABILITY_RESPO
       } else {
         redirectUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONSE_UNAVAILABLE_HEARING_DATES_URL);
       }
-      await saveResponseUnavailabilityDatesConfirmation(gaRedisKey, optionSelected);
+      await saveResponseUnavailabilityDatesConfirmation(<AppRequest>req, gaRedisKey, optionSelected);
       res.redirect(redirectUrl);
     }
   } catch (error) {

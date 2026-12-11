@@ -7,7 +7,7 @@ import {
 } from 'routes/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {AppRequest} from 'models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {Claim} from 'models/claim';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
 import {
@@ -45,8 +45,8 @@ async function renderView(req: AppRequest | Request, form: GenericForm<GenericYe
 respondentWantToUploadDocumentsController.get(GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const backLinkUrl = BACK_URL;
     const form = new GenericForm(new GenericYesNo(gaResponse.wantToUploadDocuments));
     await renderView(req, form, claim, gaResponse, backLinkUrl, res);
@@ -59,8 +59,8 @@ respondentWantToUploadDocumentsController.post(GA_RESPONDENT_WANT_TO_UPLOAD_DOCU
   try {
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(<AppRequest>req));
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req));
     const backLinkUrl = BACK_URL;
     const form = new GenericForm(new GenericYesNo(req.body.option, 'ERRORS.GENERAL_APPLICATION.RESPONDENT_WANT_TO_UPLOAD_DOC_YES_NO_SELECTION'));
     await form.validate();
@@ -74,7 +74,7 @@ respondentWantToUploadDocumentsController.post(GA_RESPONDENT_WANT_TO_UPLOAD_DOCU
       } else if (req.body.option == YesNo.NO) {
         redirectUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONDENT_HEARING_PREFERENCE_URL);
       }
-      await saveRespondentWantToUploadDoc(generateRedisKeyForGA(<AppRequest>req), req.body.option);
+      await saveRespondentWantToUploadDoc(<AppRequest>req, generateRedisKeyForGA(<AppRequest>req), req.body.option);
       res.redirect(redirectUrl);
     }
   } catch (error) {
