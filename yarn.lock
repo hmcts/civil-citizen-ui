@@ -14747,13 +14747,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:8.13.1":
-  version: 8.13.1
-  resolution: "undici@npm:8.13.1"
-  checksum: 10/6409e6a4ee7eae5f67f97b92232ab00417db4a0af1b4bc42a13d59ebac0775534b8e340c9dfbf7ce34d4cbde349b6fd52fc95dd92a1fdf00cf951119a5aa431f
-  languageName: node
-  linkType: hard
-
 "undici@npm:8.14.0":
   version: 8.14.0
   resolution: "undici@npm:8.14.0"
