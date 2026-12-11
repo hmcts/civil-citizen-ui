@@ -3,7 +3,7 @@ import {NextFunction, Response} from 'express';
 import nock from 'nock';
 import request from 'supertest';
 import {app} from '../../../main/app';
-import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
+import {DASHBOARD_URL, SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
 import {t} from 'i18next';
 import sessionTimeoutController from '../../../main/routes/sessionTimeoutController';
 import {AppRequest} from 'models/AppRequest';
@@ -105,20 +105,88 @@ describe('Session timeout', () => {
   });
 
   describe('GET /session-timeout', () => {
-    it('returns 409 when the session is still active', () => {
-      const req = {
-        method: 'GET',
-        url: SESSION_TIMEOUT_URL,
-        query: {loggedOut: '0'},
-        session: {user: {id: 'user-id'}},
-      } as unknown as AppRequest;
-      const res = {status: jest.fn().mockReturnThis(), json: jest.fn()};
+    const citizenRole: string = config.get('services.idam.citizenRole');
+    type Handler = {handle: (request: AppRequest, response: Response, next: NextFunction) => unknown};
+    const activeSessionRequest = (accepted: string | false, roles: string[] = [citizenRole]) => ({
+      method: 'GET',
+      url: SESSION_TIMEOUT_URL,
+      query: {loggedOut: '0'},
+      accepts: jest.fn().mockReturnValue(accepted),
+      session: {user: {id: 'user-id', roles}},
+    } as unknown as AppRequest);
+    const activeSessionResponse = () => ({
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn(),
+      redirect: jest.fn(),
+      render: jest.fn(),
+      clearCookie: jest.fn(),
+    });
 
-      (sessionTimeoutController as unknown as {handle: (request: AppRequest, response: Response, next: NextFunction) => unknown})
-        .handle(req, res as unknown as Response, jest.fn());
+    it('returns 200 with the session status when the timeout script checks an active session', () => {
+      const req = activeSessionRequest('json');
+      const res = activeSessionResponse();
 
+      (sessionTimeoutController as unknown as Handler).handle(req, res as unknown as Response, jest.fn());
+
+      expect(req.accepts).toHaveBeenCalledWith(['html', 'json']);
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.json).toHaveBeenCalledWith({expired: false, expiresAt: expect.any(Number)});
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('redirects a signed-in citizen loading the page to the dashboard instead of showing JSON', () => {
+      const req = activeSessionRequest('html');
+      const res = activeSessionResponse();
+
+      (sessionTimeoutController as unknown as Handler).handle(req, res as unknown as Response, jest.fn());
+
+      expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
+      expect(res.json).not.toHaveBeenCalled();
+      expect(res.clearCookie).not.toHaveBeenCalled();
+      expect(res.render).not.toHaveBeenCalled();
+    });
+
+    it('redirects to the dashboard when the request has no acceptable type', () => {
+      const req = activeSessionRequest(false);
+      const res = activeSessionResponse();
+
+      (sessionTimeoutController as unknown as Handler).handle(req, res as unknown as Response, jest.fn());
+
+      expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
+    });
+
+    it('keeps the previous 409 response for a non-citizen page load to avoid a redirect loop', () => {
+      const req = activeSessionRequest('html', ['caseworker']);
+      const res = activeSessionResponse();
+
+      (sessionTimeoutController as unknown as Handler).handle(req, res as unknown as Response, jest.fn());
+
+      expect(res.redirect).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(409);
       expect(res.json).toHaveBeenCalledWith({expired: false, expiresAt: expect.any(Number)});
+    });
+
+    it('renders the timeout page and clears cookies when loggedOut=1 even with an active session', () => {
+      const destroy = jest.fn((callback: () => void) => callback());
+      const req = {
+        method: 'GET',
+        url: `${SESSION_TIMEOUT_URL}?loggedOut=1`,
+        query: {loggedOut: '1'},
+        accepts: jest.fn().mockReturnValue('json'),
+        session: {user: {id: 'user-id', roles: [citizenRole]}, destroy},
+      } as unknown as AppRequest;
+      const res = {...activeSessionResponse(), locals: {}};
+
+      (sessionTimeoutController as unknown as Handler).handle(req, res as unknown as Response, jest.fn());
+
+      expect(res.json).not.toHaveBeenCalled();
+      expect(res.redirect).not.toHaveBeenCalled();
+      expect(res.clearCookie).toHaveBeenCalledWith('citizen-ui-session', {path: '/'});
+      expect(res.clearCookie).toHaveBeenCalledWith('citizen-ui-session.sig', {path: '/'});
+      expect(destroy).toHaveBeenCalledTimes(1);
+      expect(res.render).toHaveBeenCalledWith('features/public/session-timeout', {
+        pageTitle: 'PAGES.SESSION_TIMEOUT.PAGE_TITLE',
+      });
     });
   });
 });
