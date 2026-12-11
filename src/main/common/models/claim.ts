@@ -786,6 +786,10 @@ export class Claim {
     return this.claimantResponse?.ccjRequest?.ccjPaymentOption?.type;
   }
 
+  isCCJPaymentDateMissing(): boolean {
+    return this.getCCJPaymentOption() === PaymentOptionType.BY_SET_DATE && !this.getCCJPaymentDate();
+  }
+
   getCCJPaymentDate() : Date {
     return this.claimantResponse?.ccjRequest?.defendantPaymentDate?.date;
   }
