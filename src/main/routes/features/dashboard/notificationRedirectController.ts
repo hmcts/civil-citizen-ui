@@ -22,6 +22,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';
 import {Claim, PreTranslationDocumentType} from 'models/claim';
 import {
+  isFinalOrderPendingRelease,
   partyPrefersTranslatedOrBilingualOrder,
   resolveLanguageVariantForOrderNotification,
   resolveOrderDocumentId,
@@ -130,7 +131,9 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
         break;
       }
       if (documentIdFromUrl === 'awaiting-translation' || !isUsablePathSegment(documentIdFromUrl)) {
+        // A final order held for another party's translation is "being translated" for everyone.
         redirectUrl = partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+          || isFinalOrderPendingRelease(claim, welshEnabled)
           ? `${dashboardUrlForClaim(claimId, claim.isClaimant())}?errorAwaitingTranslation`
           : missingDocumentDashboardUrl(claimId, claim.isClaimant());
         break;

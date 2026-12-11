@@ -15,6 +15,7 @@ import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreSe
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/applyHelpFeeSelectionService';
 import {Claim, PreTranslationDocumentType} from 'models/claim';
 import {CaseRole} from 'form/models/caseRoles';
+import {CaseState} from 'form/models/claimDetails';
 import {CaseProgressionHearing} from 'models/caseProgression/caseProgressionHearing';
 import {DocumentType} from 'models/document/documentType';
 import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePreference';
@@ -404,7 +405,36 @@ describe('Notification redirect controller', () => {
     );
   });
 
-  it('should show document-not-available for English claimant when final order is held for bilingual translation', async () => {
+  it('should not open SDO for English claimant when final orders are issued but no final order is visible yet (bilingual defendant)', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.respondent1LiPResponse = {respondent1ResponseLanguage: 'BOTH'} as any;
+    claim.ccdState = CaseState.All_FINAL_ORDERS_ISSUED;
+    claim.systemGeneratedCaseDocuments = [{
+      id: '1',
+      value: {
+        documentType: DocumentType.SDO_ORDER,
+        documentLink: {
+          document_binary_url: 'http://dm/documents/en-sdo/binary',
+          document_url: 'u',
+          document_filename: 'sdo.pdf',
+        },
+      },
+    }] as any;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_FINAL_ORDER'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorAwaitingTranslation`,
+    );
+  });
+
+  it('should show the being-translated message for English claimant when final order is held for bilingual translation', async () => {
     (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
     const claim = buildClaim(CaseRole.CLAIMANT);
     claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
@@ -438,7 +468,7 @@ describe('Notification redirect controller', () => {
     });
 
     expect(res.redirect).toHaveBeenCalledWith(
-      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorDocumentNotAvailable`,
+      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorAwaitingTranslation`,
     );
   });
 

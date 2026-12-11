@@ -2,8 +2,10 @@ import {Claim} from 'models/claim';
 import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePreference';
 import {DocumentType} from 'models/document/documentType';
 import {CaseProgression} from 'models/caseProgression/caseProgression';
+import {CaseState} from 'form/models/claimDetails';
 import {
   identifyOrderDocumentKind,
+  isFinalOrderPendingRelease,
   resolveLanguageVariantForOrderNotification,
   resolveOrderDocumentId,
 } from 'services/features/dashboard/bilingualOrderDocumentService';
@@ -207,6 +209,32 @@ describe('resolveOrderDocumentId (OCCC-827)', () => {
     expect(resolveLanguageVariantForOrderNotification(claim, false, 'awaiting-translation')).toBeUndefined();
     // English claimant: FO not released yet — do not fall through to SDO either.
     expect(resolveLanguageVariantForOrderNotification(claim, true, 'awaiting-translation')).toBeUndefined();
+  });
+
+  it('does not open SDO when final orders are issued but no final order is visible for a bilingual party', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.respondent1LiPResponse = {respondent1ResponseLanguage: 'BOTH'} as any;
+    claim.ccdState = CaseState.All_FINAL_ORDERS_ISSUED;
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+    ];
+
+    expect(isFinalOrderPendingRelease(claim, true)).toBe(true);
+    expect(resolveLanguageVariantForOrderNotification(claim, true, 'awaiting-translation')).toBeUndefined();
+    expect(resolveLanguageVariantForOrderNotification(claim, false, 'awaiting-translation')).toBeUndefined();
+  });
+
+  it('isFinalOrderPendingRelease is false when Welsh is disabled or no final order is pending', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.preTranslationDocuments = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order-held/binary') as any,
+    ] as any;
+
+    expect(isFinalOrderPendingRelease(claim, true)).toBe(true);
+    expect(isFinalOrderPendingRelease(claim, false)).toBe(false);
+    expect(isFinalOrderPendingRelease(new Claim(), true)).toBe(false);
   });
 
   it('returns bilingual hearing notice for BOTH preference', () => {

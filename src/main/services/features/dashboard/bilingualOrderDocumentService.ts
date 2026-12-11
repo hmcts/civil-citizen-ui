@@ -227,6 +227,29 @@ const hasEnglishDocumentOfKind = (claim: Claim, kind: 'SDO' | 'FINAL_ORDER'): bo
 };
 
 /**
+ * True when a final order has been issued but is not viewable yet because it is being
+ * translated for a bilingual/Welsh party.
+ * Applies to every party on the claim — an English-only party must not be sent to the SDO.
+ *
+ * Detected from the English final order held in preTranslationDocuments or, when that
+ * collection is not visible to the party, from the case being in the final-orders-issued
+ * state with no final order released while a party prefers Welsh / both languages.
+ */
+export const isFinalOrderPendingRelease = (claim: Claim, welshEnabled = true): boolean => {
+  if (!welshEnabled) {
+    return false;
+  }
+  if (collectionHasDocumentType(claim.preTranslationDocuments, DocumentType.JUDGE_FINAL_ORDER)) {
+    return true;
+  }
+  const finalOrdersIssued = typeof claim.isAllFinalOrdersIssued === 'function' && claim.isAllFinalOrdersIssued();
+  return finalOrdersIssued
+    && !hasEnglishDocumentOfKind(claim, 'FINAL_ORDER')
+    && (partyPrefersTranslatedOrBilingualOrder(claim, true, welshEnabled)
+      || partyPrefersTranslatedOrBilingualOrder(claim, false, welshEnabled));
+};
+
+/**
  * Resolve the party's language variant for the specific order document a notification
  * refers to (SDO or final order). Does not substitute a different order on the case.
  *
@@ -256,7 +279,7 @@ export const resolveLanguageVariantForOrderNotification = (
   if (finalOrderId) {
     return finalOrderId;
   }
-  if (hasEnglishDocumentOfKind(claim, 'FINAL_ORDER')) {
+  if (hasEnglishDocumentOfKind(claim, 'FINAL_ORDER') || isFinalOrderPendingRelease(claim, welshEnabled)) {
     return undefined;
   }
   return resolveOrderDocumentId(claim, isClaimant, 'SDO', welshEnabled);
