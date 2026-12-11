@@ -23,6 +23,7 @@ const BREATHING_SPACE = 'cui-breathing-space';
 const HMCTS_ACCESS_MIGRATION = 'hmcts-access-migration';
 const USER_CASE_ROLES_SESSION_CACHE = 'cui-user-case-roles-session-cache-enabled';
 const DRAFT_CLAIM_DATABASE = 'cui-draft-claim-database';
+const PART36_ENABLED = 'part36-enabled';
 const EARLY_CLAIM_TERMINATION = 'early-claim-termination';
 
 async function getClient(): Promise<void> {
@@ -47,6 +48,7 @@ async function getClient(): Promise<void> {
       await testData.update(testData.flag(USER_CASE_ROLES_SESSION_CACHE).booleanFlag().variationForAll(true));
       await testData.update(testData.flag(BREATHING_SPACE).booleanFlag().variationForAll(false));
       await testData.update(testData.flag(DRAFT_CLAIM_DATABASE).booleanFlag().variationForAll(false));
+      await testData.update(testData.flag(PART36_ENABLED).booleanFlag().variationForAll(false));
       await testData.update(testData.flag(EARLY_CLAIM_TERMINATION).booleanFlag().variationForAll(false));
 
       if (isUiPreviewEnabled()) {
@@ -201,6 +203,10 @@ export async function isBreathingSpaceEnabled(): Promise<boolean> {
 
 export async function isDraftClaimDatabaseEnabled(): Promise<boolean> {
   return await getFlagValue(DRAFT_CLAIM_DATABASE) as boolean;
+}
+
+export async function isPart36Enabled(): Promise<boolean> {
+  return await getFlagValue(PART36_ENABLED) as boolean;
 }
 
 export async function isEarlyClaimTerminationEnabled(): Promise<boolean> {
