@@ -7084,7 +7084,7 @@ __metadata:
     mini-css-extract-plugin: "npm:2.10.2"
     minimatch: "npm:11.0.10"
     mocha: "npm:12.0.3"
-    mocha-junit-reporter: "npm:2.2.1"
+    mocha-junit-reporter: "patch:mocha-junit-reporter@npm%3A2.2.1#./.yarn/patches/mocha-junit-reporter-2.2.1-mocha12-base-class.patch"
     mocha-multi: "npm:1.1.7"
     mochawesome: "npm:8.1.1"
     moment: "npm:2.31.0"
@@ -11494,6 +11494,21 @@ __metadata:
   peerDependencies:
     mocha: ">=2.2.5"
   checksum: 10/f2e9db2daf4b5de8824ed557a7d6b534683558fadf843de6b4f96385c6edad239ee6194e81f5983809d7223b45f57c7af0337442552cab47103e9e92d5ee4cb3
+  languageName: node
+  linkType: hard
+
+"mocha-junit-reporter@patch:mocha-junit-reporter@npm%3A2.2.1#./.yarn/patches/mocha-junit-reporter-2.2.1-mocha12-base-class.patch::locator=civil-citizen-ui%40workspace%3A.":
+  version: 2.2.1
+  resolution: "mocha-junit-reporter@patch:mocha-junit-reporter@npm%3A2.2.1#./.yarn/patches/mocha-junit-reporter-2.2.1-mocha12-base-class.patch::version=2.2.1&hash=cac1d3&locator=civil-citizen-ui%40workspace%3A."
+  dependencies:
+    debug: "npm:^4.3.4"
+    md5: "npm:^2.3.0"
+    mkdirp: "npm:^3.0.0"
+    strip-ansi: "npm:^6.0.1"
+    xml: "npm:^1.0.1"
+  peerDependencies:
+    mocha: ">=2.2.5"
+  checksum: 10/d4c2bb5166003d9ee692c6ca56f192161585fe3e48f7bd39effaed70a76136fb6e3082451d3a0807f42fe6d795472254641c25bc677842dc1a0ffdd8361945be
   languageName: node
   linkType: hard
 
