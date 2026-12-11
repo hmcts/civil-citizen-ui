@@ -76,6 +76,13 @@ webChat:
 featureToggles:
   settlementAgreementEnabled: SETTLEMENT_AGREEMENT_ENABLED
 caches:
+  referenceData:
+    courtLocationsTtlSeconds:
+      __name: COURT_LOCATIONS_CACHE_TTL_SECONDS
+      __format: number
+    airlinesTtlSeconds:
+      __name: AIRLINES_CACHE_TTL_SECONDS
+      __format: number
   userCaseRoles:
     enabled: USER_CASE_ROLES_CACHE_ENABLED
     ttlSeconds:

@@ -102,6 +102,11 @@ webChat:
 featureToggles:
   settlementAgreementEnabled: false
 caches:
+  referenceData:
+    # Civil Service already caches venues for 12 hours, so keep the UI cache lifetime short.
+    courtLocationsTtlSeconds: 3600
+    # Civil Service reads the airline list from its bundled CSV file when it starts.
+    airlinesTtlSeconds: 86400
   userCaseRoles:
     # Config gate for session-scoped /userCaseRoles cache (DTSCCI-5946).
     # Runtime kill-switch: LaunchDarkly `cui-user-case-roles-session-cache-enabled`.

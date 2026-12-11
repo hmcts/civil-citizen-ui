@@ -18,7 +18,7 @@ const errorDetail = (err: unknown): string => {
   return String(err);
 };
 
-const responseStatus = (err: unknown): number | undefined => {
+export const responseStatus = (err: unknown): number | undefined => {
   if (isAxiosError(err)) {
     return err.response?.status ?? err.status;
   }

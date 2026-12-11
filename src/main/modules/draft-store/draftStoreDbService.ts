@@ -4,6 +4,7 @@ import {DraftClaimRequest, DraftClaimResponse} from 'common/models/draft/draftCl
 import {Claim} from 'models/claim';
 import {CCDClaim, CivilClaimResponse} from 'models/civilClaimResponse';
 import {AppRequest} from 'common/models/AppRequest';
+import {recordAuthenticatedToken} from 'modules/oidc/requestAuthentication';
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('draftStoreDbService');
 
@@ -102,12 +103,17 @@ export const createOrLoadDraftClaimInDraftStoreDb = async (
 
 export const getActiveDraftFromDraftStoreDb = async (req: AppRequest): Promise<{ claimResponse: CivilClaimResponse; rawResponse: DraftClaimResponse} | null> => {
   try {
+    let directRequestToken = req.session?.user?.accessToken;
     const response = await axios.get<DraftClaimResponse>(
       `${civilServiceApiBaseUrl}/dashboard/draft-claims/active`,
-      {headers: getHeaders(req)},
+      {headers: getHeaders(req), beforeRedirect: () => { directRequestToken = undefined; }},
     );
     if (hasNoDraft(response)) {
       return null;
+    }
+    if (response.status === 200 && typeof response.data.draftId === 'string' && response.data.draftId.trim() &&
+        response.data.payload && typeof response.data.payload === 'object' && !Array.isArray(response.data.payload)) {
+      recordAuthenticatedToken(req, directRequestToken, civilServiceApiBaseUrl);
     }
     return {
       claimResponse: mapToCivilClaimResponse(response.data),

@@ -227,7 +227,7 @@ describe('Delayed Flight Service', () => {
   describe('buildDataList', () => {
     it('should render airline options and hide the error message when valid', () => {
       const html = buildDataList(
-        [{airline: 'Ryanair', epimsID: '1'}, {airline: 'OTHER', epimsID: '2'}] as AirlineList[],
+        [{airline: 'Ryanair', epimsID: '1'}, {airline: 'OTHER', epimsID: ''}] as AirlineList[],
         false,
         'Ryanair',
         'en',
@@ -243,6 +243,12 @@ describe('Delayed Flight Service', () => {
 
       expect(html).toContain('govuk-form-group--error');
       expect(html).toContain('govuk-error-message');
+    });
+
+    it('escapes airline names and the submitted selection in HTML attributes', () => {
+      const html = buildDataList([{airline: 'Air "One" & Two', epimsID: '1'}], false, 'Other "Air" & Co', 'en');
+      expect(html).toContain('<option value="Air &quot;One&quot; &amp; Two">');
+      expect(html).toContain('value="Other &quot;Air&quot; &amp; Co"');
     });
   });
 });

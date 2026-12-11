@@ -16,6 +16,7 @@ import {CaseState} from 'common/form/models/claimDetails';
 import {CourtLocation} from 'common/models/courts/courtLocations';
 import {TestMessages} from '../../../utils/errorMessageTestConstants';
 import {CivilServiceClient} from 'client/civilServiceClient';
+import {hasAuthenticatedToken} from 'modules/oidc/requestAuthentication';
 import {CallbackError} from 'client/common/error/callbackError';
 import {CaseDocument} from 'models/document/caseDocument';
 
@@ -33,7 +34,6 @@ import {CCDClaimantProposedPlan} from 'models/claimantResponse/ClaimantProposedP
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
 import {FeeType} from 'form/models/helpWithFees/feeType';
 import {AppRequest} from 'common/models/AppRequest';
-import {req} from '../../../utils/UserDetails';
 import { ApplicationTypeOption } from 'models/generalApplication/applicationType';
 import {ClaimUpdate} from 'models/events/eventDto';
 import {CCDGeneralApplication} from 'models/gaEvents/eventDto';
@@ -48,13 +48,7 @@ jest.mock('../../../../main/app/auth/launchdarkly/launchDarklyClient');
 const isUserCaseRolesSessionCacheEnabledMock = isUserCaseRolesSessionCacheEnabled as jest.Mock;
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 const baseUrl: string = config.get('baseUrl');
-const appReq = <AppRequest>req;
-appReq.params = {id: '12345'};
-appReq.locals = {
-  env: 'test',
-  lang: 'en',
-};
-appReq.session = {
+const createSession = (): AppRequest['session'] => ({
   user: {
     accessToken: '54321',
     idToken: '12345',
@@ -83,7 +77,7 @@ appReq.session = {
   issuedAt: 150,
   dashboard: undefined,
   qmShareConfirmed: false,
-};
+});
 const ccdClaim : CCDClaim = {
   legacyCaseReference : '000MC003',
   applicant1 : {
@@ -117,6 +111,17 @@ const ccdClaimTrialArrangements : CCDClaim = {
 };
 
 describe('Civil Service Client', () => {
+  let appReq: AppRequest;
+  beforeEach(() => {
+    const request: Partial<AppRequest> = {
+      params: {id: '12345'},
+      locals: {env: 'test', lang: 'en'},
+      session: createSession(),
+    };
+    appReq = request as AppRequest;
+    isUserCaseRolesSessionCacheEnabledMock.mockReset();
+  });
+
   describe('get dashboard claims for claimant', () => {
     it('should return claimant claims successfully', async () => {
       //Given
@@ -603,7 +608,7 @@ describe('Civil Service Client', () => {
       const mockGet = jest.fn().mockRejectedValueOnce({ status: 404 });
 
       mockedAxios.create.mockReturnValueOnce({get: mockGet} as unknown as AxiosInstance);
-      const civilServiceClient = new CivilServiceClient(baseUrl, true);
+      const civilServiceClient = new CivilServiceClient(`${baseUrl}/unavailable`, true);
       //Then
       await expect(civilServiceClient.getCourtLocations(appReq)).rejects.toEqual({'status': 404});
     });
@@ -658,9 +663,6 @@ describe('Civil Service Client', () => {
 
   describe('getUserCaseRoles', () => {
     beforeEach(() => {
-      appReq.locals.claimDetailsRequestCache = undefined;
-      appReq.locals.userCaseRolesRequestCache = undefined;
-      appReq.session.userCaseRolesCache = undefined;
       isUserCaseRolesSessionCacheEnabledMock.mockResolvedValue(true);
     });
 
@@ -768,6 +770,7 @@ describe('Civil Service Client', () => {
       //Then
       expect(claim.id).toEqual('123');
       expect(appReq.session.caseReference).toEqual('123');
+      expect(hasAuthenticatedToken(appReq, baseUrl)).toBe(true);
       expect(mockGet).toHaveBeenCalledTimes(2);
     });
 
@@ -780,6 +783,7 @@ describe('Civil Service Client', () => {
 
       //Then
       await expect(civilServiceClient.retrieveClaimDetails('123', appReq)).rejects.toThrow('Claim details not available!');
+      expect(hasAuthenticatedToken(appReq, baseUrl)).toBe(false);
     });
   });
   describe('submitDefendantResponseEvent', () => {
@@ -1236,7 +1240,7 @@ describe('Civil Service Client', () => {
           throw new Error('error');
         });
         mockedAxios.create.mockReturnValueOnce({get: mockGet} as unknown as AxiosInstance);
-        const civilServiceClient = new CivilServiceClient(baseUrl);
+        const civilServiceClient = new CivilServiceClient(`${baseUrl}/unavailable`);
         //Then
         await expect(civilServiceClient.getAirlines(appReq)).rejects.toThrow('error');
       });
@@ -2052,11 +2056,8 @@ describe('Civil Service Client', () => {
       await expect(civilServiceClient.isDefendantLinked('123')).rejects.toThrow('error');
     });
     it('should return false for 404 error in isDefendantLinked', async () => {
-      const mockGet = jest.fn().mockImplementation(() => {
-        const error: any = new Error('Not Found');
-        error.response = { status: 404 };
-        throw error;
-      });
+      const notFound = Object.assign(new Error('Not Found'), {response: {status: 404}});
+      const mockGet = jest.fn().mockRejectedValueOnce(notFound);
       mockedAxios.create.mockReturnValueOnce({get: mockGet} as unknown as AxiosInstance);
       const civilServiceClient = new CivilServiceClient(baseUrl);
       //Then

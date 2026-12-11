@@ -1,5 +1,7 @@
 import {Claim} from 'common/models/claim';
 import Axios, {AxiosError, AxiosHeaderValue, AxiosInstance, AxiosResponse} from 'axios';
+import config from 'config';
+import {HTTPError} from '../../HttpError';
 import {AssertionError} from 'assert';
 import {Readable} from 'stream';
 import {AppRequest, AppSession} from 'common/models/AppRequest';
@@ -41,6 +43,9 @@ import {DashboardClaimantItem, DashboardDefendantItem} from 'models/dashboard/da
 import {ClaimUpdate, EventDto} from 'models/events/eventDto';
 import {CaseEvent} from 'models/events/caseEvent';
 import {CourtLocation} from 'models/courts/courtLocations';
+import {AirlineList, isSelectableAirline} from 'models/airlines/flights';
+import {ReferenceDataCache} from 'client/cache/referenceDataCache';
+import {forgetAuthenticatedToken, hasAuthenticatedToken, recordAuthenticatedToken} from 'modules/oidc/requestAuthentication';
 import {convertToPoundsFilter} from 'common/utils/currencyFormat';
 import {translateCCDCaseDataToCUIModel} from 'services/translation/convertToCUI/cuiTranslation';
 import {FileResponse} from 'common/models/FileResponse';
@@ -83,6 +88,7 @@ import {
   logCivilServiceFailure,
   reportCivilServiceFailure,
   RequestErrorHandler,
+  responseStatus,
 } from 'client/common/civilServiceRequest';
 import {normalizeRouteParam, requirePathSegment, RouteParam} from 'common/utils/routeParamUtils';
 import {ClassConstructor} from 'class-transformer/types/interfaces';
@@ -92,6 +98,27 @@ import {
 } from 'client/cache/userCaseRolesSessionCache';
 
 const HTTP_STATUS_UNPROCESSABLE_ENTITY = 422;
+const courtLocationsCache = new ReferenceDataCache<CourtLocation>(
+  'caches.referenceData.courtLocationsTtlSeconds',
+  court => typeof court.code === 'string' && court.code.trim() && typeof court.label === 'string' && court.label.trim()
+    ? new CourtLocation(court.code, court.label) : undefined,
+  // Civil Service can return HTTP 200 with an empty list when a venue lookup fails.
+  {retrySharedEmpty: true},
+);
+const airlinesCache = new ReferenceDataCache<AirlineList>(
+  'caches.referenceData.airlinesTtlSeconds',
+  ({airline, epimsID}) => {
+    if (typeof airline !== 'string' || airline.trim().length === 0) {
+      return undefined;
+    }
+    // The OTHER row has no ID in the CSV file, so Civil Service may omit epimsID from the response.
+    if (airline === 'OTHER' && epimsID === undefined) {
+      return {airline, epimsID: ''};
+    }
+    return typeof epimsID === 'string' ? {airline, epimsID} : undefined;
+  },
+  {isCacheable: list => list.some(isSelectableAirline)},
+);
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('civilServiceClient');
@@ -143,7 +170,7 @@ const safeSubmitEventErrorBody = (body: unknown): Record<string, unknown> => {
 export class CivilServiceClient {
   client: AxiosInstance;
 
-  constructor(baseURL: string, isDocumentInstance?: boolean) {
+  constructor(private readonly baseURL: string, isDocumentInstance?: boolean) {
     if (isDocumentInstance) {
       this.client = Axios.create({
         baseURL,
@@ -199,6 +226,37 @@ export class CivilServiceClient {
 
   private authenticatedGet<T>(url: string, req: AppRequest, onError: RequestErrorHandler): Promise<AxiosResponse<T>> {
     return executeRequest(() => this.client.get<T>(url, this.getConfig(req)), onError);
+  }
+
+  private async fetchReferenceData(url: string, req: AppRequest, errorMessage: string, responseType: 'json' | 'text'): Promise<unknown> {
+    const response = await executeRequest(async () => {
+      const result = await this.client.get<unknown>(url, {
+        ...this.getConfig(req),
+        responseType,
+        responseEncoding: 'utf8',
+        signal: AbortSignal.timeout(config.get<number>('timeout')),
+        maxRedirects: 0,
+        validateStatus: status => status >= 200 && status < 400,
+      });
+      if (result.status >= 300) {
+        const failure = new HTTPError('Unexpected redirect from Civil Service reference data');
+        failure.status = 502;
+        throw failure;
+      }
+      return result;
+    }, errorMessage);
+    return response.data;
+  }
+
+  private getReferenceList<T>(url: string, req: AppRequest, cache: ReferenceDataCache<T>, errorMessage: string): Promise<T[]> {
+    const load = () => this.fetchReferenceData(url, req, errorMessage, 'json');
+    return cache.getOrLoad(this.baseURL, load, hasAuthenticatedToken(req, this.baseURL)).catch(error => {
+      const status = responseStatus(error);
+      if (status === 401 || status === 403) {
+        forgetAuthenticatedToken(req);
+      }
+      throw error;
+    });
   }
 
   private authenticatedPost<T>(url: string, data: unknown, req: AppRequest, onError: RequestErrorHandler): Promise<AxiosResponse<T>> {
@@ -282,8 +340,12 @@ export class CivilServiceClient {
   }
 
   private async retrieveClaimDetailsFromCivilService(normalizedClaimId: string, req: AppRequest): Promise<Claim> {
+    let directRequestToken = req.session?.user?.accessToken;
     const response = await executeRequest(
-      () => this.client.get(`/cases/${normalizedClaimId}`, this.getConfig(req)),// nosonar
+      () => this.client.get(`/cases/${normalizedClaimId}`, {
+        ...this.getConfig(req),
+        beforeRedirect: () => { directRequestToken = undefined; },
+      }),
       (err) => logCivilServiceFailure(`Error when retrieving claim details for claim id - ${normalizedClaimId} `, err),
     );
     if (!response.data) {
@@ -300,7 +362,9 @@ export class CivilServiceClient {
         syncCaseReferenceCookie(req);
       }
     }
-    return convertCaseToClaim(caseDetails);
+    const claim = convertCaseToClaim(caseDetails);
+    recordAuthenticatedToken(req, directRequestToken, this.baseURL);
+    return claim;
   }
 
   async getFeeRanges(req: AppRequest): Promise<FeeRanges> {
@@ -352,13 +416,15 @@ export class CivilServiceClient {
     return response.data;
   }
 
-  async getAirlines(req: AppRequest): Promise<any> {
-    const response = await this.authenticatedGet(
-      `${CIVIL_SERVICE_AIRLINES_URL}`,
-      req,
-      `Error when getting airline list - req.params.id - ${req.params.id}`,
+  async getAirlines(req: AppRequest): Promise<AirlineList[]> {
+    const airlines = await this.getReferenceList(
+      CIVIL_SERVICE_AIRLINES_URL, req, airlinesCache, `Error when getting airline list - req.params.id - ${req.params.id}`,
     );
-    return response.data;
+    return airlines.map(airline => ({...airline}));
+  }
+
+  async checkAirlineListAccess(req: AppRequest): Promise<void> {
+    await this.fetchReferenceData(CIVIL_SERVICE_AIRLINES_URL, req, 'Error checking access to the airline list', 'text');
   }
 
   async verifyPin(req: AppRequest, pin: string, caseReference: string): Promise<Claim> {
@@ -668,12 +734,10 @@ export class CivilServiceClient {
   }
 
   async getCourtLocations(req: AppRequest): Promise<CourtLocation[]> {
-    const response = await this.authenticatedGet(
-      CIVIL_SERVICE_COURT_LOCATIONS,
-      req,
-      'Error when getting court location',
+    const locations = await this.getReferenceList(
+      CIVIL_SERVICE_COURT_LOCATIONS, req, courtLocationsCache, 'Error when getting court location',
     );
-    return plainToInstance(CourtLocation, response.data as object[]);
+    return locations.map(({code, label}) => new CourtLocation(code, label));
   }
 
   async assignDefendantToClaim(claimId: RouteParam, req: AppRequest, pin:string): Promise<void> {
@@ -812,7 +876,7 @@ export class CivilServiceClient {
     const response = await this.client.get(CIVIL_SERVICE_GA_NOTIFICATION_LIST_URL.replace(':ccd-case-identifiers', appIdsParam).replace(':role-type', role), config);
     const dashboardNotificationItems = plainToInstance(Map<string, DashboardNotification[]>, response.data as Map<string, DashboardNotification[]>);
     const gaNotifications = new Map<string, DashboardNotificationList>;
-    dashboardNotificationItems.forEach((value, key, map) => {
+    dashboardNotificationItems.forEach((value, key) => {
       const dashboardNotificationItems = this.filterDashboardNotificationItems(value, req);
       gaNotifications.set(key, new DashboardNotificationList(dashboardNotificationItems));
     });

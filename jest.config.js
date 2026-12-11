@@ -2,6 +2,7 @@ module.exports = {
   roots: ['<rootDir>/src/test/unit'],
   testRegex: '(/src/test/.*|\\.(test|spec))\\.(ts|js)$',
   testEnvironment: 'node',
+  workerIdleMemoryLimit: '1GiB',
   transform: {
     '^.+/src/main/assets/js/.+\\.js$': 'babel-jest',
     '^.+\\.ts?$': ['ts-jest', {"isolatedModules": true}],

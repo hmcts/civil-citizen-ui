@@ -3,7 +3,8 @@ import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';
 import {FlightDetails} from 'common/models/flightDetails';
 import {GenericYesNo} from 'common/form/models/genericYesNo';
-import {AirlineList} from 'common/models/airlines/flights';
+import {AirlineList, isSelectableAirline} from 'common/models/airlines/flights';
+import {escapeHtml} from 'common/utils/escapeHtml';
 import {t} from 'i18next';
 
 const {Logger} = require('@hmcts/nodejs-logging');
@@ -76,16 +77,16 @@ export const saveFlightDetails = async (req: AppRequest, flightDetails: FlightDe
 export const buildDataList = (airlines: AirlineList[] = [], hasAirlineError: boolean, selection = '', lng: string) => {
   let options = '';
   airlines
-    .filter(item => item.airline !== 'OTHER')
+    .filter(isSelectableAirline)
     .forEach((airline) => {
-      options += `<option value="${airline.airline}"> `;
+      options += `<option value="${escapeHtml(airline.airline)}"> `;
     });
 
   return `
     <div class="${hasAirlineError ? 'govuk-form-group--error govuk-!-margin-bottom-6' : 'govuk-form-group'}">
       <p class="govuk-body govuk-!-margin-bottom-1">${t('PAGES.FLIGHT_DETAILS.AIRLINE', { lng })}</p>
       <p class="${hasAirlineError ? 'govuk-error-message' : 'govuk-visually-hidden'}">${t('ERRORS.FLIGHT_DETAILS.AIRLINE_REQUIRED', { lng })}</p>
-      <input list="airlines" name="airline" id="airline" value="${selection}" aria-label="airline list" class="${hasAirlineError ? 'govuk-input govuk-!-width-one-half govuk-input--error' : 'govuk-input govuk-!-width-one-half'}">
+      <input list="airlines" name="airline" id="airline" value="${escapeHtml(selection)}" aria-label="airline list" class="${hasAirlineError ? 'govuk-input govuk-!-width-one-half govuk-input--error' : 'govuk-input govuk-!-width-one-half'}">
       <datalist id="airlines" class="govuk-!-padding-bottom-0">
         ${options}
       </datalist>
