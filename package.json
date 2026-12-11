@@ -210,7 +210,7 @@
     "applicationinsights/@azure/monitor-opentelemetry": "patch:@azure/monitor-opentelemetry@npm%3A1.20.1#./.yarn/patches/azure-monitor-opentelemetry-1.20.1-processor-order.patch",
     "@pact-foundation/pact/body-parser": "2.4.0",
     "flatted": "3.4.4",
-    "undici": "7.30.2",
+    "undici": "8.14.0",
     "proxy-addr": "2.0.8",
     "table/ajv": "8.20.0",
     "@tootallnate/once": "3.0.1",
