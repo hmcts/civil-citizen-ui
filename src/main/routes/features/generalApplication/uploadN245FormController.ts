@@ -19,6 +19,7 @@ import { createMulterErrorMiddlewareForSingleField, getFileUploadErrorsForSource
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import { handleMulterError } from 'services/features/generalApplication/uploadEvidenceDocumentService';
 import { documentIdOf, getDeleteFileTarget } from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const uploadN245FormController = Router();
 const viewPath = 'features/generalApplication/upload-n245-form';
@@ -71,9 +72,8 @@ uploadN245FormController.post(GA_UPLOAD_N245_FORM_URL, multerMiddleware, uploadN
     const backLinkUrl = BACK_URL;
 
     if (handleMulterError(req, FILE_UPLOAD_SOURCE.GA_UPLOAD_N245)) {
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
 
     const deleteFileTarget = getDeleteFileTarget(req.body.action);

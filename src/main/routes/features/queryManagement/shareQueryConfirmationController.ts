@@ -12,6 +12,7 @@ import {ShareQueryForm} from 'form/models/queryManagement/shareQueryForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {t} from 'i18next';
 import {getRouteParam} from 'common/utils/routeParamUtils';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const shareQueryConfirmationController = Router();
 const viewPath = 'features/queryManagement/qm-share-query-confirmation.njk';
@@ -76,6 +77,7 @@ shareQueryConfirmationController.post(QM_SHARE_QUERY_CONFIRMATION, (async (req: 
       await renderView(lang, form, res, claimId, req);
     } else {
       req.session.qmShareConfirmed = true;
+      await saveSession(req);
       res.redirect(constructResponseUrlWithIdParams(claimId, QUERY_MANAGEMENT_CREATE_QUERY));
     }
   } catch (error) {

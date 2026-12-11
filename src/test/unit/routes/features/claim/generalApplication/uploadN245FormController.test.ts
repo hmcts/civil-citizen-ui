@@ -11,6 +11,8 @@ import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {GA_UPLOAD_N245_FORM_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
 import uploadN245FormController from '../../../../../../main/routes/features/generalApplication/uploadN245FormController';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
+import {SESSION_SAVE_FAILED_MESSAGE} from 'common/utils/sessionUtils';
+import {failSessionSave, trackSessionSave} from '../../../../../utils/sessionSave';
 
 jest.mock('i18next', () => ({
   t: (key: string) => key,
@@ -118,6 +120,33 @@ describe('General Application - upload n245 form', () => {
   });
 
   describe('on POST', () => {
+    describe.each([
+      ['a rejected file', {body: {action: 'uploadButton'}, multerError: {code: 'LIMIT_FILE_SIZE'}}],
+    ])('with %s', (_description, changes) => {
+      beforeEach(() => {
+        Object.assign(req, changes);
+      });
+
+      it('should redirect only after the session is saved', async () => {
+        const {save, events} = trackSessionSave(res);
+        req.session.save = save;
+
+        await postHandler(req as never, res as unknown as Response, next);
+
+        expect(events).toEqual(['saved', 'redirected']);
+        expect(next).not.toHaveBeenCalled();
+      });
+
+      it('should show the error page and not redirect when the session cannot be saved', async () => {
+        req.session.save = failSessionSave();
+
+        await postHandler(req as never, res as unknown as Response, next);
+
+        expect(next).toHaveBeenCalledWith(new Error(SESSION_SAVE_FAILED_MESSAGE));
+        expect(res.redirect).not.toHaveBeenCalled();
+      });
+    });
+
     it('should remove the N245 and delete it from document management', async () => {
       claim.generalApplication.uploadN245Form.caseDocument = n245Document;
       req.body = {action: 'deleteFile[0][n245-doc]'};

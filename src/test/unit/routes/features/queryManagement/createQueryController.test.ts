@@ -9,7 +9,10 @@ import {
   saveQueryManagement,
 } from 'services/features/queryManagement/queryManagementService';
 import {Claim} from 'models/claim';
-import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
+import {handleMulterError} from 'services/features/generalApplication/uploadEvidenceDocumentService';
+import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+import {SESSION_SAVE_FAILED_MESSAGE} from 'common/utils/sessionUtils';
+import {failSessionSave, trackSessionSave} from '../../../../utils/sessionSave';
 
 jest.mock('modules/utilityService', () => ({
   getClaimById: jest.fn(),
@@ -54,6 +57,32 @@ describe('Create query Controller', () => {
   });
 
   describe('on POST', () => {
+    describe('when the session is saved', () => {
+      beforeEach(() => {
+        req.session = createMockSession();
+        (handleMulterError as jest.Mock).mockReturnValueOnce(true);
+      });
+
+      it('should redirect only after the session is saved', async () => {
+        const {save, events} = trackSessionSave(res);
+        req.session.save = save;
+
+        await postHandler(req as Request, res as unknown as Response, next);
+
+        expect(events).toEqual(['saved', 'redirected']);
+        expect(next).not.toHaveBeenCalled();
+      });
+
+      it('should show the error page and not redirect when the session cannot be saved', async () => {
+        req.session.save = failSessionSave();
+
+        await postHandler(req as Request, res as unknown as Response, next);
+
+        expect(next).toHaveBeenCalledWith(new Error(SESSION_SAVE_FAILED_MESSAGE));
+        expect(res.redirect).not.toHaveBeenCalled();
+      });
+    });
+
     it('should re-render when required fields are missing', async () => {
       await postHandler(req as Request, res as unknown as Response, next);
 

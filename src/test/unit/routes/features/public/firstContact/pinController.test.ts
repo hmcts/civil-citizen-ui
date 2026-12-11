@@ -7,10 +7,13 @@ import {saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import pinController from 'routes/features/public/firstContact/pinController';
 import {
   FIRST_CONTACT_ACCESS_DENIED_URL,
+  FIRST_CONTACT_CLAIM_REFERENCE_URL,
   FIRST_CONTACT_CLAIM_SUMMARY_URL,
   FIRST_CONTACT_PIN_URL,
 } from 'routes/urls';
-import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
+import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';
+import {SESSION_SAVE_FAILED_MESSAGE} from 'common/utils/sessionUtils';
+import {failSessionSave, succeedSessionSave, trackSessionSave} from '../../../../../utils/sessionSave';
 
 jest.mock('client/civilServiceClient', () => {
   const methods = {
@@ -30,8 +33,7 @@ const civilServiceMethods = new CivilServiceClient('http://localhost') as unknow
   verifyOcmcPin: jest.Mock;
 };
 
-const invoke = async (method: 'get' | 'post', req: Partial<AppRequest>) => {
-  const res = createMockResponse();
+const invoke = async (method: 'get' | 'post', req: Partial<AppRequest>, res = createMockResponse()) => {
   const next = jest.fn() as NextFunction;
   await getRouteHandler(pinController, method, FIRST_CONTACT_PIN_URL)(
     req as AppRequest,
@@ -41,7 +43,10 @@ const invoke = async (method: 'get' | 'post', req: Partial<AppRequest>) => {
   return {res, next};
 };
 
-const claimReferenceSession = (claimReference: string): AppSession => ({firstContact: {claimReference}} as AppSession);
+const claimReferenceSession = (
+  claimReference: string,
+  save = succeedSessionSave(),
+): AppSession => createMockSession({firstContact: {claimReference}, save});
 
 describe('Respond to Claim - Pin Controller', () => {
   beforeEach(() => {
@@ -133,5 +138,35 @@ describe('Respond to Claim - Pin Controller', () => {
     const {next} = await invoke('post', {body: {pin: 'error'}, session: claimReferenceSession('error')});
 
     expect(next).toHaveBeenCalledWith(error);
+  });
+
+  it('redirects only after the session is saved', async () => {
+    civilServiceMethods.verifyPin.mockResolvedValue(new Claim());
+    const res = createMockResponse();
+    const {save, events} = trackSessionSave(res);
+
+    await invoke('post', {body: {pin: '000033331111'}, session: claimReferenceSession('000JE000', save)}, res);
+
+    expect(events).toEqual(['saved', 'redirected']);
+  });
+
+  it('shows the error page and does not redirect when the session cannot be saved', async () => {
+    civilServiceMethods.verifyPin.mockResolvedValue(new Claim());
+
+    const {res, next} = await invoke('post', {
+      body: {pin: '000033331111'}, session: claimReferenceSession('000JE000', failSessionSave()),
+    });
+
+    expect(next).toHaveBeenCalledWith(new Error(SESSION_SAVE_FAILED_MESSAGE));
+    expect(res.redirect).not.toHaveBeenCalled();
+  });
+
+  it.each(['00000001', '000033331111'])('asks for the claim reference again when the session has lost it (pin %s)', async pin => {
+    const {res, next} = await invoke('post', {body: {pin}, session: createMockSession()});
+
+    expect(res.redirect).toHaveBeenCalledWith(FIRST_CONTACT_CLAIM_REFERENCE_URL);
+    expect(civilServiceMethods.verifyPin).not.toHaveBeenCalled();
+    expect(civilServiceMethods.verifyOcmcPin).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
   });
 });

@@ -20,6 +20,7 @@ import {
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {handleMulterError} from 'services/features/generalApplication/uploadEvidenceDocumentService';
 import {getDeleteFileTarget} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const uploadAdditionalDocumentsController = Router();
 
@@ -53,9 +54,8 @@ uploadAdditionalDocumentsController.post(GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL, mul
     const gaDetails = claim.generalApplication;
 
     if (handleMulterError(req, FILE_UPLOAD_SOURCE.GA_ADDITIONAL_DOCUMENTS)) {
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
 
     const deleteFileTarget = getDeleteFileTarget(req.body.action);
@@ -66,9 +66,8 @@ uploadAdditionalDocumentsController.post(GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL, mul
 
     if (req.body.action === 'uploadButton') {
       await uploadSelectedFile(req, claim);
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
     if (gaDetails.uploadAdditionalDocuments.length === 0) {
       const typedDocument = new UploadAdditionalDocument();
