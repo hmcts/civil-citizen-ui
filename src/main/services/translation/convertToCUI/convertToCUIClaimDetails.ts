@@ -5,7 +5,7 @@ import {HelpWithFees} from 'common/form/models/claim/details/helpWithFees';
 import {toCUIYesNo} from 'services/translation/convertToCUI/convertToCUIYesNo';
 import { PaymentInformation } from 'common/models/feePayment/paymentInformation';
 
-export const toCUIClaimDetails = (ccdClaim: CCDClaim): ClaimDetails => {
+export const toCUIClaimDetails = (ccdClaim: CCDClaim): ClaimDetails | undefined => {
   if (!ccdClaim) return undefined;
   const claimDetails: ClaimDetails = new ClaimDetails();
   claimDetails.reason = new Reason(ccdClaim.detailsOfClaim);

@@ -117,7 +117,7 @@ export class Claim {
   applicantSolicitor1ClaimStatementOfTruth?: StatementOfTruth;
   totalClaimAmount: number;
   respondent1ResponseDeadline: Date;
-  claimDetails: ClaimDetails;
+  claimDetails?: ClaimDetails;
   respondent1?: Party;
   statementOfMeans?: StatementOfMeans;
   fullAdmission?: FullAdmission;

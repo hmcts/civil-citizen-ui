@@ -98,10 +98,10 @@ import {
 } from 'models/ccdResponse/ccdBreathingSpace';
 
 export class CivilClaimResponse {
-  id: string;
-  case_data: CCDClaim;
-  state: CaseState;
-  last_modified: Date;
+  id?: string;
+  case_data?: CCDClaim;
+  state?: CaseState;
+  last_modified?: Date;
 
   constructor(
     id?: string,
