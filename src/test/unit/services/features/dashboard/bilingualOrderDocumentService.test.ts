@@ -189,6 +189,26 @@ describe('resolveOrderDocumentId (OCCC-827)', () => {
     expect(resolveLanguageVariantForOrderNotification(claim, true, undefined)).toBeUndefined();
   });
 
+  it('does not open SDO when final order is held in preTranslationDocuments pending bilingual release', () => {
+    const claim = new Claim();
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.respondent1LiPResponse = {respondent1ResponseLanguage: 'BOTH'} as any;
+    claim.systemGeneratedCaseDocuments = [
+      doc(DocumentType.SDO_ORDER, 'http://dm/documents/en-sdo/binary') as any,
+      doc(DocumentType.SDO_TRANSLATED_DOCUMENT, 'http://dm/documents/cy-sdo/binary') as any,
+      doc(DocumentType.SDO_BILINGUAL_DOCUMENT, 'http://dm/documents/bi-sdo/binary') as any,
+    ];
+    // EN FO is held until translation upload — not yet in finalOrderDocumentCollection.
+    claim.preTranslationDocuments = [
+      doc(DocumentType.JUDGE_FINAL_ORDER, 'http://dm/documents/en-order-held/binary') as any,
+    ] as any;
+
+    // Defendant BOTH: must await bilingual FO, not open the stitched SDO.
+    expect(resolveLanguageVariantForOrderNotification(claim, false, 'awaiting-translation')).toBeUndefined();
+    // English claimant: FO not released yet — do not fall through to SDO either.
+    expect(resolveLanguageVariantForOrderNotification(claim, true, 'awaiting-translation')).toBeUndefined();
+  });
+
   it('returns bilingual hearing notice for BOTH preference', () => {
     const claim = new Claim();
     claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH_AND_ENGLISH;

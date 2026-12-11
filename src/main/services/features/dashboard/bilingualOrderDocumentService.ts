@@ -202,9 +202,29 @@ export const identifyOrderDocumentKind = (
   return undefined;
 };
 
-/** True when an English document of this kind exists on the claim (ignores party language). */
-const hasEnglishDocumentOfKind = (claim: Claim, kind: 'SDO' | 'FINAL_ORDER'): boolean =>
-  !!resolveOrderDocumentId(claim, true, kind, false);
+const ENGLISH_TYPES_FOR_KIND: Record<'SDO' | 'FINAL_ORDER', DocumentType> = {
+  SDO: DocumentType.SDO_ORDER,
+  FINAL_ORDER: DocumentType.JUDGE_FINAL_ORDER,
+};
+
+const collectionHasDocumentType = (
+  collection: {value?: {documentType?: unknown}}[] | undefined,
+  documentType: DocumentType,
+): boolean => (collection ?? []).some((element) => element?.value?.documentType === documentType);
+
+/**
+ * True when an English document of this kind exists on the claim, including when it is
+ * still held in preTranslationDocuments pending Welsh/bilingual release (ignores party language).
+ */
+const hasEnglishDocumentOfKind = (claim: Claim, kind: 'SDO' | 'FINAL_ORDER'): boolean => {
+  if (resolveOrderDocumentId(claim, true, kind, false)) {
+    return true;
+  }
+  const englishType = ENGLISH_TYPES_FOR_KIND[kind];
+  return collectionHasDocumentType(claim.preTranslationDocuments, englishType)
+    || collectionHasDocumentType(claim.caseProgression?.finalOrderDocumentCollection, englishType)
+    || collectionHasDocumentType(claim.systemGeneratedCaseDocuments, englishType);
+};
 
 /**
  * Resolve the party's language variant for the specific order document a notification
@@ -213,9 +233,9 @@ const hasEnglishDocumentOfKind = (claim: Claim, kind: 'SDO' | 'FINAL_ORDER'): bo
  * When the notification has no concrete document id yet (e.g. baked
  * `awaiting-translation`), falls back to the latest viewable final order then SDO
  * so a document uploaded after the notification was created can still open (OCCC-827).
- * If an English final order exists but the preferred FO language variant does not,
- * do not fall through to SDO — that would open the wrong order while FO translation
- * is pending (OCCC-647 / notification-identity).
+ * If an English final order exists — including one held for translation — but the
+ * preferred FO language variant does not, do not fall through to SDO (OCCC-647 /
+ * notification-identity). That is the bilingual final-order case before CW upload.
  */
 export const resolveLanguageVariantForOrderNotification = (
   claim: Claim,

@@ -366,6 +366,82 @@ describe('Notification redirect controller', () => {
     );
   });
 
+  it('should not open SDO for BOTH defendant when final order is held in preTranslationDocuments', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.DEFENDANT);
+    claim.respondent1LiPResponse = {respondent1ResponseLanguage: 'BOTH'} as any;
+    claim.systemGeneratedCaseDocuments = [{
+      id: '1',
+      value: {
+        documentType: DocumentType.SDO_BILINGUAL_DOCUMENT,
+        documentLink: {
+          document_binary_url: 'http://dm/documents/bi-sdo/binary',
+          document_url: 'u',
+          document_filename: 'sdo-bi.pdf',
+        },
+      },
+    }] as any;
+    claim.preTranslationDocuments = [{
+      id: '2',
+      value: {
+        documentType: DocumentType.JUDGE_FINAL_ORDER,
+        documentLink: {
+          document_binary_url: 'http://dm/documents/en-final-order-held/binary',
+          document_url: 'u',
+          document_filename: 'fo.pdf',
+        },
+      },
+    }] as any;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_FINAL_ORDER'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `${constructResponseUrlWithIdParams(claimId, DEFENDANT_SUMMARY_URL)}?errorAwaitingTranslation`,
+    );
+  });
+
+  it('should show document-not-available for English claimant when final order is held for bilingual translation', async () => {
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+    const claim = buildClaim(CaseRole.CLAIMANT);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.ENGLISH;
+    claim.systemGeneratedCaseDocuments = [{
+      id: '1',
+      value: {
+        documentType: DocumentType.SDO_ORDER,
+        documentLink: {
+          document_binary_url: 'http://dm/documents/en-sdo/binary',
+          document_url: 'u',
+          document_filename: 'sdo.pdf',
+        },
+      },
+    }] as any;
+    claim.preTranslationDocuments = [{
+      id: '2',
+      value: {
+        documentType: DocumentType.JUDGE_FINAL_ORDER,
+        documentLink: {
+          document_binary_url: 'http://dm/documents/en-final-order-held/binary',
+          document_url: 'u',
+          document_filename: 'fo.pdf',
+        },
+      },
+    }] as any;
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_FINAL_ORDER'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `${constructResponseUrlWithIdParams(claimId, DASHBOARD_CLAIMANT_URL)}?errorDocumentNotAvailable`,
+    );
+  });
+
   it('should redirect a hearing notice to the English document', async () => {
     const claim = buildClaim();
     claim.caseProgressionHearing = hearingWithDocuments(englishDocumentUrl, welshDocumentUrl);
