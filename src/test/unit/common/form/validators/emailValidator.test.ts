@@ -12,6 +12,10 @@ describe('EmailValidator', () => {
       expect(result).toBe(true);
     });
 
+    it('should return true for null', () => {
+      expect(validator.validate(null)).toBe(true);
+    });
+
     it('should return true for empty string', () => {
       //Given
       //When
@@ -23,6 +27,7 @@ describe('EmailValidator', () => {
     it.each([
       'plain@example.com',
       'first.last@example.co.uk',
+      'user.name@mail.example.co.uk',
       'user+tag@example.org',
       'user@example.technology',
       'user@example.solicitors',
@@ -38,6 +43,8 @@ describe('EmailValidator', () => {
       'John Doe <john@example.com>',
       '<john@example.com>',
       'aaa',
+      'testexample.com',
+      'test@',
       'a@b',
       'john@example',
       'john@@example.com',
@@ -54,11 +61,11 @@ describe('EmailValidator', () => {
 
     it('should reject an email longer than 320 characters', () => {
       //Given
-      const email = `${'a'.repeat(64)}@${'b'.repeat(255)}.com`;
+      const email = `${'a'.repeat(64)}@${'b'.repeat(252)}.com`;
       //When
       const result = validator.validate(email);
       //Then
-      expect(email.length).toBeGreaterThan(320);
+      expect(email).toHaveLength(321);
       expect(result).toBe(false);
     });
   });
