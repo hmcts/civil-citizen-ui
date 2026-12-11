@@ -35,15 +35,10 @@ sessionTimeoutController.post(SESSION_EXTEND_URL, (req: AppRequest, res: Respons
 
 sessionTimeoutController.get(SESSION_TIMEOUT_URL, (req: AppRequest, res: Response) => {
   if (req.session?.user && req.query?.loggedOut !== '1') {
-    // The timeout script checks the session status with Accept: application/json.
-    // An active session is a normal result, so answer 200 to keep it out of
-    // failed-request telemetry.
     if (req.accepts(['html', 'json']) === 'json') {
       return res.status(200).json(activeSessionStatus(req));
     }
-    // A signed-in citizen loading this as a page (Back, refresh, another tab
-    // after signing in again) should not see raw JSON. Non-citizen sessions
-    // keep the previous response: /dashboard would send them back here.
+    // Non-citizens keep 409: /dashboard would send them back here.
     if (req.session.user.roles?.includes(citizenRole)) {
       return res.redirect(DASHBOARD_URL);
     }

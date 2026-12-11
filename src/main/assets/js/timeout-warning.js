@@ -454,8 +454,7 @@ TimeoutWarning.prototype.redirect = function () {
   this.redirectInFlight = true;
   fetch(this.timeOutRedirectUrl, {headers: {Accept: 'application/json'}, credentials: 'same-origin'})
     .then(function (response) {
-      // An active session is reported as 200 JSON. 409 is still accepted so
-      // this works against servers not yet updated during a rolling deploy.
+      // 409 kept for servers not yet updated during deploy.
       var contentType = (response.headers && typeof response.headers.get === 'function'
         && response.headers.get('content-type')) || '';
       var sessionStillActive = response.status === 409
