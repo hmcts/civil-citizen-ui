@@ -23,7 +23,7 @@ async function main() {
   // More simultaneous payments than workers, including repeated amounts and
   // unfinished replacements for the same service request/case.
   const payments = await Promise.all(Array.from({length: optimisedWorkers * 2}, async (_, index) => {
-    const amount = [455, 619, 126, 123][index % 4];
+    const amount = [455, 619, 126, 123, 321, 184][index % 6];
     const returnUrl = `https://example.test/payment/${index % standardWorkers}`;
     const payment = await (await request(`/service-request/case-${index % standardWorkers}/card-payments`, 201,
       {amount, currency: 'GBP', 'return-url': returnUrl})).json();

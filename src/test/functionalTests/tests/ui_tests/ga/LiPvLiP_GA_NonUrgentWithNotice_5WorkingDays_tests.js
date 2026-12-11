@@ -113,7 +113,7 @@ Scenario('Positive - More time order GA (non-urgent, with notice) - claimant cre
   await verifyDeadlineIs5WorkingDays(gaID, submissionTime);
 
   await respondGASteps.respondToGA(claimRef, gaID, 'Respond to an application to more time to do what is required by a court order', 'Miss Jane Doe v Sir John Doe');
-});
+}).tag('@thin-full-stack');
 
 Scenario('Positive - Change hearing date GA (non-urgent, with notice) - deadline verified @nightly', async ({
   I,
@@ -128,7 +128,7 @@ Scenario('Positive - Change hearing date GA (non-urgent, with notice) - deadline
   gaID = await createGASteps.askToChangeHearingDateGA(claimRef, 'Miss Jane Doe v Sir John Doe', 'notice');
 
   await verifyDeadlineIs5WorkingDays(gaID, submissionTime);
-});
+}).tag('@thin-full-stack');
 
 Scenario('Positive - Pause claim GA (non-urgent, with notice) - defendant creates @nightly', async ({
   I,
@@ -143,7 +143,7 @@ Scenario('Positive - Pause claim GA (non-urgent, with notice) - defendant create
   gaID = await createGASteps.askCourtToPauseClaimGA(claimRef, 'Miss Jane Doe v Sir John Doe', 'notice');
 
   await verifyDeadlineIs5WorkingDays(gaID, submissionTime);
-});
+}).tag('@thin-full-stack');
 
 Scenario('Positive - Sanction GA (non-urgent, with notice) - deadline verified @nightly', async ({
   I,
@@ -158,7 +158,7 @@ Scenario('Positive - Sanction GA (non-urgent, with notice) - deadline verified @
   gaID = await createGASteps.askCourtSanctionGA(claimRef, 'Miss Jane Doe v Sir John Doe', 'notice');
 
   await verifyDeadlineIs5WorkingDays(gaID, submissionTime);
-});
+}).tag('@thin-full-stack');
 
 Scenario('Positive - Set aside judgment GA (non-urgent, with notice) - deadline verified @nightly', async ({
   I,
@@ -173,7 +173,7 @@ Scenario('Positive - Set aside judgment GA (non-urgent, with notice) - deadline 
   gaID = await createGASteps.askToSetAsideJudgementGA(claimRef, 'Miss Jane Doe v Sir John Doe', 'notice');
 
   await verifyDeadlineIs5WorkingDays(gaID, submissionTime);
-});
+}).tag('@thin-full-stack');
 
 Scenario('Negative - Without notice GA should NOT have 5 working day deadline @nightly', async ({
   I,
@@ -190,7 +190,7 @@ Scenario('Negative - Without notice GA should NOT have 5 working day deadline @n
   await verifyNotificationTitleAndContent(claimNumber, applicationBeingProcessedGANotif.title, applicationBeingProcessedGANotif.content);
 
   await verifyDeadlineIsNotFiveWorkingDays(gaID);
-});
+}).tag('@thin-full-stack');
 
 Scenario('Negative - Consent GA should NOT have 5 working day deadline @nightly', async ({
   I,
@@ -204,7 +204,7 @@ Scenario('Negative - Consent GA should NOT have 5 working day deadline @nightly'
   gaID = await createGASteps.askToSetAsideJudgementGA(claimRef, 'Miss Jane Doe v Sir John Doe', 'consent');
 
   await verifyDeadlineIsNotFiveWorkingDays(gaID);
-});
+}).tag('@thin-full-stack');
 
 Scenario('Negative - Relief from penalty (without notice) should NOT have 5 working day deadline @nightly', async ({
   I,
@@ -218,7 +218,7 @@ Scenario('Negative - Relief from penalty (without notice) should NOT have 5 work
   gaID = await createGASteps.askForReliefFromAPenaltyGA(claimRef, 'Miss Jane Doe v Sir John Doe', 'withoutnotice');
 
   await verifyDeadlineIsNotFiveWorkingDays(gaID);
-});
+}).tag('@thin-full-stack');
 
 Scenario('Negative - Settle by consent should NOT have 5 working day deadline @nightly', async ({
   I,
@@ -232,4 +232,4 @@ Scenario('Negative - Settle by consent should NOT have 5 working day deadline @n
   gaID = await createGASteps.askCourtToSettleByConsentGA(claimRef, 'Miss Jane Doe v Sir John Doe', 'consent');
 
   await verifyDeadlineIsNotFiveWorkingDays(gaID);
-});
+}).tag('@thin-full-stack');

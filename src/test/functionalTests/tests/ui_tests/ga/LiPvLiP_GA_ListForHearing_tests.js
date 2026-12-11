@@ -51,4 +51,4 @@ Scenario('LipvLip Applicant GA creation e2e tests - List for hearing', async ({
   await I.wait(10);
   await verifyNotificationTitleAndContent(claimNumber, orderMadeGANotif.title, orderMadeGANotif.content);
   await I.click(orderMadeGANotif.nextSteps);
-});
+}).tag('@thin-full-stack');

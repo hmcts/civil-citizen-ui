@@ -66,4 +66,4 @@ Scenario('LipvLip Applicant GA creation e2e tests - without notice to with notic
   const otherPartiesRequestedChangeNotif = otherPartiesRequestedChange();
   await verifyNotificationTitleAndContent(claimNumber, otherPartiesRequestedChangeNotif.title, otherPartiesRequestedChangeNotif.content);
   await I.click(otherPartiesRequestedChangeNotif.nextSteps);
-});
+}).tag('@thin-full-stack');

@@ -55,17 +55,17 @@ Scenario('positive - 50 concurrent uploads: only the limit gets through, the res
   assert.isAtLeast(throttled.length, 25, 'the concurrent burst must be throttled');
   assert.isTrue(throttled.every(r => Number(r.retryAfter) > 0), 'every 429 must carry a Retry-After header');
   assert.isTrue(results.some(r => r.rlLimit !== null), 'standard RateLimit-* headers must be present');
-});
+}).tag('@thin-full-stack');
 
 Scenario('negative - concurrent GET requests are not rate limited', async () => {
   const results = await burst(uploadUrl(), 'GET', 50);
   assert.equal(results.filter(r => r.status === 429).length, 0, 'GET (non-POST) must never be throttled');
-});
+}).tag('@thin-full-stack');
 
 Scenario('negative - POSTs to a non-upload route are not rate limited', async () => {
   const results = await burst(`${process.env.TEST_URL}/dashboard`, 'POST', 50);
   assert.equal(results.filter(r => r.status === 429).length, 0, 'the limiter must only apply to upload endpoints');
-});
+}).tag('@thin-full-stack');
 
 Scenario('edge - the atomic counter trips at the limit boundary (sequential)', async () => {
   const results = [];
@@ -76,4 +76,4 @@ Scenario('edge - the atomic counter trips at the limit boundary (sequential)', a
 
   assert.notEqual(firstThrottled, -1, 'a 429 must appear once over the limit');
   assert.isAtLeast(firstThrottled, LIMIT, 'the first 20 requests must be allowed before any 429');
-});
+}).tag('@thin-full-stack');

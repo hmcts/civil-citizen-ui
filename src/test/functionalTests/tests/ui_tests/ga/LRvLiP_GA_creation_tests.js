@@ -41,4 +41,4 @@ Scenario('LRvLip Defendant GA creation tests', async ({I}) => {
 
   console.log('Creating not on list GA app as defendant');
   await createGASteps.askSomethingNotOnListGA(claimRef, 'Test Inc v Sir John Doe', 'withoutnotice');
-});
+}).tag('@thin-full-stack');
