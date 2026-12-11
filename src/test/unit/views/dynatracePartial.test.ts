@@ -54,4 +54,41 @@ describe('macro/dynatrace.njk', () => {
     expect(render()).toContain(`src="${DYNATRACE_URL}"`);
     expect(render({user: {id: USER_ID}})).toContain(`src="${DYNATRACE_URL}"`);
   });
+
+  describe('user type, for attributing the journeys both parties share (DTSCCI-7234)', () => {
+    const NONCE = 'test-nonce-value';
+
+    const userTypeScript = (html: string) =>
+      html.match(/<script nonce="[^"]*">window\.hmctsUserType = [^<]*<\/script>/)?.[0];
+
+    it('emits the variable for a claimant', () => {
+      const html = render({hmctsUserType: 'claimant', nonceValue: NONCE});
+
+      expect(userTypeScript(html)).toBe(`<script nonce="${NONCE}">window.hmctsUserType = "claimant";</script>`);
+    });
+
+    it('emits the variable for a defendant', () => {
+      const html = render({hmctsUserType: 'defendant', nonceValue: NONCE});
+
+      expect(userTypeScript(html)).toBe(`<script nonce="${NONCE}">window.hmctsUserType = "defendant";</script>`);
+    });
+
+    // Outside a claim there is no role to report, so the dashboard, the eligibility pages and the
+    // claim creation journey emit nothing rather than guessing or defaulting to one party.
+    it('emits nothing when there is no user type, which is every page outside a claim', () => {
+      expect(userTypeScript(render({nonceValue: NONCE}))).toBeUndefined();
+      expect(render({nonceValue: NONCE})).not.toContain('hmctsUserType');
+    });
+
+    // The inline script would be blocked by the Content Security Policy without a nonce.
+    it('carries the nonce the policy requires', () => {
+      expect(render({hmctsUserType: 'claimant', nonceValue: NONCE})).toContain(`nonce="${NONCE}"`);
+    });
+
+    it('escapes the value rather than emitting it raw', () => {
+      const html = render({hmctsUserType: '"></script><script>alert(1)</script>', nonceValue: NONCE});
+
+      expect(html).not.toContain('<script>alert(1)</script>');
+    });
+  });
 });

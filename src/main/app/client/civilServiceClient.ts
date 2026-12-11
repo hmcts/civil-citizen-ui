@@ -51,6 +51,7 @@ import {
   DashboardDefendantResponse,
 } from 'common/models/dashboard/dashboarddefendantresponse';
 import {CaseRole} from 'form/models/caseRoles';
+import {publishUserType} from 'modules/dynatrace/userType';
 import {RepaymentDecisionType} from 'models/claimantResponse/RepaymentDecisionType';
 import {CCDClaimantProposedPlan} from 'models/claimantResponse/ClaimantProposedPlan';
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
@@ -300,7 +301,11 @@ export class CivilServiceClient {
         syncCaseReferenceCookie(req);
       }
     }
-    return convertCaseToClaim(caseDetails);
+    const claim = convertCaseToClaim(caseDetails);
+    // Publish the claimant or defendant user type for Dynatrace while the claim is in hand, so
+    // no further call to civil-service is needed to attribute the shared journeys (DTSCCI-7234).
+    publishUserType(req, claim);
+    return claim;
   }
 
   async getFeeRanges(req: AppRequest): Promise<FeeRanges> {
