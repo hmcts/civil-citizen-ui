@@ -34,6 +34,7 @@ import {
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {handleMulterError} from 'services/features/generalApplication/uploadEvidenceDocumentService';
 import {getDeleteFileTarget} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const uploadDocumentsDirectionsOrderController = Router();
 const viewPath = 'features/generalApplication/directionsOrderUpload/upload-documents';
@@ -84,9 +85,8 @@ uploadDocumentsDirectionsOrderController.post(GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDE
     const currentUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL);
 
     if (handleMulterError(req, FILE_UPLOAD_SOURCE.GA_DIRECTIONS_ORDER)) {
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
 
     const deleteFileTarget = getDeleteFileTarget(req.body.action);
@@ -97,9 +97,8 @@ uploadDocumentsDirectionsOrderController.post(GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDE
 
     if (req.body.action === 'uploadButton') {
       await uploadSelectedFile(req, FILE_UPLOAD_SOURCE.GA_DIRECTIONS_ORDER);
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
     const uploadDoc = new UploadGAFiles();
     const form = new GenericForm(uploadDoc);
@@ -107,9 +106,8 @@ uploadDocumentsDirectionsOrderController.post(GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDE
     if (form.hasFieldError('fileUpload') && uploadedDocuments?.length === 0) {
       req.session.fileUpload = JSON.stringify(createUploadOneFileError());
       req.session.fileUploadSource = FILE_UPLOAD_SOURCE.GA_DIRECTIONS_ORDER;
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     } else {
       res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CYA_URL));
     }

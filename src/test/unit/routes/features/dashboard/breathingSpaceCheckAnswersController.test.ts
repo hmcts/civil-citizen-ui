@@ -25,6 +25,11 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {BreathingSpaceEnterInfo} from 'models/breathingSpace/breathingSpaceEnterInfo';
 import {TTLCategory} from 'modules/draft-store/ttlConfig';
+import {NextFunction, Request, Response} from 'express';
+import breathingSpaceCheckAnswersController from 'routes/features/dashboard/breathingSpaceCheckAnswersController';
+import {SESSION_SAVE_FAILED_MESSAGE} from 'common/utils/sessionUtils';
+import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+import {failSessionSave, trackSessionSave} from '../../../../utils/sessionSave';
 
 jest.mock('../../../../../main/modules/oidc');
 jest.mock('../../../../../main/modules/draft-store');
@@ -187,5 +192,46 @@ describe('Breathing Space Check Answers Controller', () => {
           TTLCategory.JOURNEY_CACHE,
         );
       });
+  });
+
+  describe('when the session is saved', () => {
+    const postHandler = getRouteHandler(breathingSpaceCheckAnswersController, 'post');
+    let res: ReturnType<typeof createMockResponse>;
+    let next: jest.Mock;
+    let submit: jest.SpyInstance;
+
+    const post = async (save: jest.Mock): Promise<void> => {
+      (getClaimById as jest.Mock).mockResolvedValueOnce(new Claim());
+      const req = {params: {id: claimId}, body: {}, session: createMockSession({save})};
+      await postHandler(req as unknown as Request, res as unknown as Response, next as NextFunction);
+    };
+
+    beforeEach(() => {
+      res = createMockResponse();
+      next = jest.fn();
+      submit = jest.spyOn(CivilServiceClient.prototype, 'submitEnterBreathingSpace');
+      jest.spyOn(breathingSpaceEntryService, 'cancelBreathingSpaceEntry').mockResolvedValue();
+    });
+
+    it('should submit and redirect only after the session is saved', async () => {
+      const {save, events} = trackSessionSave(res);
+      submit.mockImplementation(async () => {
+        events.push('submitted');
+        return new Claim();
+      });
+
+      await post(save);
+
+      expect(events).toEqual(['saved', 'submitted', 'redirected']);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('should not submit or redirect when the session cannot be saved', async () => {
+      await post(failSessionSave());
+
+      expect(next).toHaveBeenCalledWith(new Error(SESSION_SAVE_FAILED_MESSAGE));
+      expect(submit).not.toHaveBeenCalled();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
   });
 });

@@ -10,6 +10,7 @@ import { AppSession } from 'common/models/AppRequest';
 import { saveFirstContactData } from 'services/firstcontact/firstcontactService';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import config from 'config';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const claimReferenceController = Router();
 const claimReferenceViewPath = 'features/public/firstContact/claim-reference';
@@ -30,6 +31,7 @@ claimReferenceController.post(FIRST_CONTACT_CLAIM_REFERENCE_URL, (async (req: Re
   } else {
     try {
       req.session = saveFirstContactData(req.session as AppSession, {claimReference: req.body.claimReferenceValue});
+      await saveSession(req);
       if (CASE_REFERENCE_REGEX.test(req.body.claimReferenceValue)
         && await civilServiceClient.isDefendantLinked(req.body.claimReferenceValue)) {
         res.redirect(DASHBOARD_URL);

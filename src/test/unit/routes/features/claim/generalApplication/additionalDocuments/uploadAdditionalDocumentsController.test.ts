@@ -15,6 +15,8 @@ import {
 import {getSummaryList} from 'services/features/generalApplication/additionalDocumentService';
 import uploadAdditionalDocumentsController from '../../../../../../../main/routes/features/generalApplication/additionalDocuments/uploadAdditionalDocumentsController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
+import {SESSION_SAVE_FAILED_MESSAGE} from 'common/utils/sessionUtils';
+import {failSessionSave, trackSessionSave} from '../../../../../../utils/sessionSave';
 
 jest.mock('modules/draft-store/draftStoreService');
 jest.mock('modules/utilityService', () => ({
@@ -149,6 +151,34 @@ describe('uploadAdditionalDocumentsController', () => {
   });
 
   describe('on POST', () => {
+    describe.each([
+      ['a rejected file', {body: {action: 'uploadButton'}, multerError: {code: 'LIMIT_FILE_SIZE'}}],
+      ['an upload without a file', {body: {action: 'uploadButton'}}],
+    ])('with %s', (_description, changes) => {
+      beforeEach(() => {
+        Object.assign(req, changes);
+      });
+
+      it('should redirect only after the session is saved', async () => {
+        const {save, events} = trackSessionSave(res);
+        req.session.save = save;
+
+        await postHandler(req as never, res as unknown as Response, next);
+
+        expect(events).toEqual(['saved', 'redirected']);
+        expect(next).not.toHaveBeenCalled();
+      });
+
+      it('should show the error page and not redirect when the session cannot be saved', async () => {
+        req.session.save = failSessionSave();
+
+        await postHandler(req as never, res as unknown as Response, next);
+
+        expect(next).toHaveBeenCalledWith(new Error(SESSION_SAVE_FAILED_MESSAGE));
+        expect(res.redirect).not.toHaveBeenCalled();
+      });
+    });
+
     it('should delete the selected document from the list and from document management', async () => {
       documentOnClaim();
       req.body = {action: 'deleteFile[0][doc-1]'};

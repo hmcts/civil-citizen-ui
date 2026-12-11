@@ -19,6 +19,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import { createMulterErrorMiddlewareForSingleField, getFileUploadErrorsForSource, FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import { handleMulterError } from 'services/features/generalApplication/uploadEvidenceDocumentService';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const createQueryController = Router();
 const viewPath = 'features/queryManagement/createQuery';
@@ -92,9 +93,8 @@ createQueryController.post([QUERY_MANAGEMENT_CREATE_QUERY], multerMiddleware, (a
       });
 
     if (handleMulterError(req, FILE_UPLOAD_SOURCE.QM_CREATE_QUERY)) {
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
 
     if (action === 'uploadButton') {
