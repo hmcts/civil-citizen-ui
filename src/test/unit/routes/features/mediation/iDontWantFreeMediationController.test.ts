@@ -3,7 +3,8 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CaseState} from 'form/models/claimDetails';
 import {NoMediationReason} from 'form/models/mediation/noMediationReason';
 import {NoMediationReasonOptions} from 'form/models/mediation/noMediationReasonOptions';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Mediation} from 'models/mediation/mediation';
@@ -19,13 +20,16 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGetMediation = getMediation as jest.Mock;
 const mockSaveMediation = saveMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockReadClaim = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -57,7 +61,7 @@ describe('I dont want free meditation', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGenerateRedisKey.mockReturnValue(redisKey);
-    mockGetCaseData.mockResolvedValue(new Claim());
+    mockReadClaim.mockResolvedValue(new Claim());
     mockGetMediation.mockResolvedValue(new Mediation());
     mockSaveMediation.mockResolvedValue(undefined);
   });
@@ -86,7 +90,7 @@ describe('I dont want free meditation', () => {
 
     it('should call next when loading the page fails', async () => {
       const error = new Error('redis failure');
-      mockGetCaseData.mockRejectedValue(error);
+      mockReadClaim.mockRejectedValue(error);
 
       const {next} = await invoke('get');
 
@@ -107,6 +111,7 @@ describe('I dont want free meditation', () => {
           otherReason: 'Other reason',
         }),
         'noMediationReason',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
@@ -123,6 +128,7 @@ describe('I dont want free meditation', () => {
           otherReason: '',
         }),
         'noMediationReason',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
@@ -130,7 +136,7 @@ describe('I dont want free meditation', () => {
     it('should redirect page when Claimant Response journey', async () => {
       const claim = new Claim();
       claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
-      mockGetCaseData.mockResolvedValue(claim);
+      mockReadClaim.mockResolvedValue(claim);
 
       const {res} = await invoke('post', {
         body: {disagreeMediationOption: NoMediationReasonOptions.NO_DELAY_IN_HEARING, otherReason: ''},

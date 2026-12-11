@@ -1,5 +1,13 @@
 import {ClaimantResponse} from 'models/claimantResponse';
-import {getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {AppRequest} from 'common/models/AppRequest';
+import {isDraftClaimantResponseDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
+import {getRouteParam} from 'common/utils/routeParamUtils';
+import {
+  claimFromDraftResult,
+  getClaimantResponseDraft,
+  persistClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {t} from 'i18next';
@@ -21,9 +29,23 @@ import {applyTaskListResetRules} from './claimantResponseTaskListReset';
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('claimantResponseService');
 
-const getClaimantResponse = async (claimId: string): Promise<ClaimantResponse> => {
+const isRequest = (value: string | AppRequest | undefined): value is AppRequest =>
+  !!value && typeof value !== 'string';
+
+const loadClaimantResponseClaim = async (claimId: string, req?: AppRequest): Promise<Claim> => {
+  const caseId = req ? getRouteParam(req, 'id') : '';
+  if (req && await isDraftClaimantResponseDatabaseEnabled() && /^\d+$/.test(caseId)) {
+    const draft = await getClaimantResponseDraft(req, caseId);
+    if (draft) {
+      return claimFromDraftResult(draft.rawResponse);
+    }
+  }
+  return getCaseDataFromStore(claimId, true);
+};
+
+const getClaimantResponse = async (claimId: string, req?: AppRequest): Promise<ClaimantResponse> => {
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await loadClaimantResponseClaim(claimId, req);
     const claimantResponse = new ClaimantResponse();
     return Object.assign(claimantResponse, claim.claimantResponse);
   } catch (error) {
@@ -32,21 +54,29 @@ const getClaimantResponse = async (claimId: string): Promise<ClaimantResponse> =
   }
 };
 
-const saveClaimantResponse = async (claimId: string, value: any, claimantResponsePropertyName: string, parentPropertyName?: string, userId?: string): Promise<void> => {
+const saveClaimantResponse = async (
+  claimId: string,
+  value: any,
+  claimantResponsePropertyName: string,
+  parentPropertyName?: string,
+  userIdOrRequest?: string | AppRequest,
+  request?: AppRequest,
+): Promise<void> => {
+  const req = request ?? (isRequest(userIdOrRequest) ? userIdOrRequest : undefined);
   try {
-    const claim = await getCaseDataFromStore(claimId, true);
+    const claim = await loadClaimantResponseClaim(claimId, req);
 
     ensureClaimantResponseExists(claim);
     setClaimantResponseValue(claim, parentPropertyName, claimantResponsePropertyName, value);
-    logger.info(`Claimant response property set: userId: ${userId} claimId: ${claimId}`);
+    logger.info(`Claimant response property set: userId: ${typeof userIdOrRequest === 'string' ? userIdOrRequest : req?.session?.user?.id} claimId: ${claimId}`);
 
     const claimantResponse = Object.assign(new ClaimantResponse(), claim.claimantResponse);
     applySuggestedPaymentIntentionCleanup(claim, claimantResponse);
     applyRejectionCleanup(claim);
-    logger.info(`Claimant response cleanup completed: userId: ${userId} claimId: ${claimId}`);
+    logger.info(`Claimant response cleanup completed: claimId: ${claimId}`);
     const resetClaim = applyTaskListResetRules(claim, claimantResponsePropertyName, parentPropertyName);
-    logger.info(`Claimant response task list reset completed: userId: ${userId} claimId: ${claimId}`);
-    await saveDraftClaim(claimId, resetClaim, true);
+    logger.info(`Claimant response task list reset completed: claimId: ${claimId}`);
+    await persistClaimantResponseClaim(req, claimId, resetClaim, true);
   } catch (error) {
     logger.error(error);
     throw error;

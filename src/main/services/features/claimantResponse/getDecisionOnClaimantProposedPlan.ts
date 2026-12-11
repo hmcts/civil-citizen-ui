@@ -1,5 +1,5 @@
 import {AppRequest} from 'models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimantResponseClaimById} from 'modules/utilityService';
 import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
@@ -36,17 +36,17 @@ function getRedirectionUrl(claim: Claim, courtDecision: RepaymentDecisionType, r
 }
 
 export const getDecisionOnClaimantProposedPlan = async (req: AppRequest, claimId: string) => {
-  const claim : Claim = await getClaimById(claimId, req, true);
+  const claim : Claim = await getClaimantResponseClaimById(claimId, req, true);
   if (claim.respondent1.type === 'ORGANISATION' || claim.respondent1.type === 'COMPANY') {
     return CLAIMANT_RESPONSE_TASK_LIST_URL;
   }
   const claimantProposedPlan = toCCDClaimantProposedPlan(claim.claimantResponse.suggestedPaymentIntention);
   const courtDecision = await civilServiceClient.getCalculatedDecisionOnClaimantProposedRepaymentPlan(claimId, req, claimantProposedPlan);
-  await saveClaimantResponse(generateRedisKey(req), courtDecision, 'courtDecision');
+  await saveClaimantResponse(generateRedisKey(req), courtDecision, 'courtDecision', undefined, req);
   return getRedirectionUrl(claim, courtDecision, req);
 };
 
 const getClaimantSuggestedImmediatePaymentDeadLineDate = async (req: AppRequest, claim:Claim): Promise<void> => {
   const immediatePaymentDeadLine = await getRespondentToImmediateSettlementAgreementDeadLine(req,claim );
-  await saveClaimantResponse(generateRedisKey(req), immediatePaymentDeadLine, 'suggestedImmediatePaymentDeadLine');
+  await saveClaimantResponse(generateRedisKey(req), immediatePaymentDeadLine, 'suggestedImmediatePaymentDeadLine', undefined, req);
 };

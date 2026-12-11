@@ -6,7 +6,8 @@ import {t} from 'i18next';
 
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveMediationCarm} from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'models/AppRequest';
 
 const availabilityForMediationViewPath = 'features/mediation/telephone-mediation.njk';
@@ -44,7 +45,7 @@ telephoneMediationController.get(TELEPHONE_MEDIATION_URL, (async (req, res, next
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     res.render(availabilityForMediationViewPath, {telephoneMediationContent:telephoneMediationContent(lang, claim.isClaimant()), isCarm: true});
   } catch (error) {
     next(error);
@@ -55,10 +56,10 @@ telephoneMediationController.post(TELEPHONE_MEDIATION_URL, (async (req, res, nex
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
-    await saveMediationCarm(redisKey, true, HAS_TELEPHONE_MEDITATION_ACCESSED_PROPERTY_NAME);
+    await saveMediationCarm(redisKey, true, HAS_TELEPHONE_MEDITATION_ACCESSED_PROPERTY_NAME, <AppRequest>req);
     res.redirect(constructResponseUrlWithIdParams(claimId, url));
   } catch (error) {
     next(error);

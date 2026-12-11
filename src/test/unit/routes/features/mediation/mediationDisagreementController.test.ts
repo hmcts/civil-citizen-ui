@@ -3,7 +3,8 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {MediationIndividualPhoneNumber} from 'common/form/models/mediation/mediationIndividualPhoneNumber';
 import {CaseState} from 'form/models/claimDetails';
 import {YesNo} from 'form/models/yesNo';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {ClaimantResponse} from 'models/claimantResponse';
@@ -27,13 +28,16 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGetMediation = getMediation as jest.Mock;
 const mockSaveMediation = saveMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetCaseData = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -110,7 +114,7 @@ describe('Mediation Disagreement', () => {
     it('should redirect page when NO', async () => {
       const {res} = await invoke('post', {body: {option: 'no'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.objectContaining({option: YesNo.NO}), 'mediationDisagreement');
+      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.objectContaining({option: YesNo.NO}), 'mediationDisagreement', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, DONT_WANT_FREE_MEDIATION_URL));
     });
 
@@ -118,7 +122,7 @@ describe('Mediation Disagreement', () => {
       const {res} = await invoke('post', {body: {option: 'yes'}});
 
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_URL));
-      expect(mockSaveMediation).not.toHaveBeenCalledWith(redisKey, undefined, 'canWeUse');
+      expect(mockSaveMediation).not.toHaveBeenCalledWith(redisKey, undefined, 'canWeUse', expect.anything());
     });
 
     it('should redirect page when YES and applicant type is ORGANISATION', async () => {
@@ -139,7 +143,7 @@ describe('Mediation Disagreement', () => {
 
       const {res} = await invoke('post', {body: {option: 'yes'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, undefined, 'canWeUse');
+      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, undefined, 'canWeUse', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_COMPANY_URL));
     });
 

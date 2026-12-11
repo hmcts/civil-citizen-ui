@@ -13,7 +13,8 @@ import {
   getOtherWitnessDetailsForm,
   getOtherWitnesses,
 } from '../../../../services/features/directionsQuestionnaire/otherWitnessesService';
-import {generateRedisKey,getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 
 const otherWitnessesController = Router();
@@ -30,7 +31,7 @@ function renderView(form: GenericForm<OtherWitnesses>, res: Response): void {
 
 otherWitnessesController.get(DQ_DEFENDANT_WITNESSES_URL, async (req: AppRequest, res, next: NextFunction) => {
   try {
-    const claim = await getCaseDataFromStore(generateRedisKey(req));
+    const claim = await readClaimantResponseClaim(req, generateRedisKey(req));
     const form = new GenericForm(await getOtherWitnesses(req));
     res.render(otherWitnessesViewPath, {form, isDefendant: claim.isDefendantNotResponded(), pageTitle: 'PAGES.OTHER_WITNESSES.TITLE'});
   } catch (error) {
@@ -47,7 +48,7 @@ otherWitnessesController.post(DQ_DEFENDANT_WITNESSES_URL,
       if (form.hasErrors()) {
         renderView(form, res);
       } else {
-        await saveDirectionQuestionnaire(generateRedisKey(req as unknown as AppRequest), form.model, dqPropertyName, dqParentName);
+        await saveDirectionQuestionnaire(generateRedisKey(req as unknown as AppRequest), form.model, dqPropertyName, dqParentName, req as unknown as AppRequest);
         res.redirect(constructResponseUrlWithIdParams(req.params.id, DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL));
       }
     } catch (error) {

@@ -24,7 +24,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response): void {
 
 sharedExpertController.get(DQ_SHARE_AN_EXPERT_URL, (async (req, res, next) => {
   try {
-    renderView(new GenericForm(await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName)), res);
+    renderView(new GenericForm(await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName, req as AppRequest)), res);
   } catch (error) {
     logger.error(`Error when GET : shared expert - ${error.message}`);
     next(error);
@@ -40,7 +40,7 @@ sharedExpertController.post(DQ_SHARE_AN_EXPERT_URL, (async (req, res, next) => {
     if (form.hasErrors()) {
       renderView(form, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName, req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_EXPERT_DETAILS_URL));
     }
   } catch (error) {

@@ -21,7 +21,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response): void {
 
 triedToSettleController.get(DQ_TRIED_TO_SETTLE_CLAIM_URL, (async (req, res, next) => {
   try {
-    renderView(new GenericForm(await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName)), res);
+    renderView(new GenericForm(await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName, req as AppRequest)), res);
   } catch (error) {
     next(error);
   }
@@ -37,7 +37,7 @@ triedToSettleController.post(DQ_TRIED_TO_SETTLE_CLAIM_URL, (async (req, res, nex
     if (form.hasErrors()) {
       renderView(form, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName, req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_REQUEST_EXTRA_4WEEKS_URL));
     }
   } catch (error) {

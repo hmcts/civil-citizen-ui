@@ -1,5 +1,6 @@
 import {NextFunction, Response} from 'express';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Party} from 'models/party';
@@ -10,11 +11,14 @@ import {createMockResponse, createMockSession, getRouteHandler} from '../../../.
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetCaseData = readClaimantResponseClaim as jest.Mock;
 
 const viewPath = 'features/mediation/free-telephone-mediation';
 
@@ -55,6 +59,7 @@ describe('Free Telephone Mediation Controller', () => {
 
       const {res} = await invoke();
 
+      expect(mockGetCaseData).toHaveBeenCalledWith(expect.objectContaining({body: {}}), '12345');
       expect(res.render).toHaveBeenCalledWith(viewPath, {
         isBusiness: true,
         pageTitle: 'PAGES.FREE_TELEPHONE_MEDIATION.PAGE_TITLE',
@@ -72,8 +77,8 @@ describe('Free Telephone Mediation Controller', () => {
       });
     });
 
-    it('should call next when there is a Redis error', async () => {
-      const error = new Error('redis failure');
+    it('should call next when the claim cannot be read', async () => {
+      const error = new Error('draft store failure');
       mockGetCaseData.mockRejectedValue(error);
 
       const {next} = await invoke();

@@ -18,9 +18,13 @@ import {createMockResponse, createMockSession, getRouteHandler} from '../../../.
 
 jest.mock('services/features/claimantResponse/claimantResponseService');
 jest.mock('modules/draft-store/draftStoreService');
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+  };
+});
 
 const viewPath = 'features/claimantResponse/ccj/paid-amount';
 const claimId = '12345';

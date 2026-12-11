@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {CLAIMANT_RESPONSE_TASK_LIST_URL} from '../../urls';
 import {getDescription, getTitle} from 'services/features/common/taskListService';
 import {AppRequest} from 'models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimantResponseClaimById} from 'modules/utilityService';
 import {getClaimantResponseTaskLists} from 'services/features/claimantResponse/claimantResponseTasklistService/claimantResponseTasklistService';
 import {Claim} from 'models/claim';
 import {isMintiEnabledForCase, isCarmEnabledForCase} from '../../../app/auth/launchdarkly/launchDarklyClient';
@@ -16,7 +16,7 @@ claimantResponseTasklistController.get(CLAIMANT_RESPONSE_TASK_LIST_URL, async (r
     const claimId = getRouteParam(req, 'id');
     req.session.claimId = claimId;
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const claim: Claim = await getClaimantResponseClaimById(claimId, req, true);
     const carmApplicable = await isCarmEnabledForCase(claim.submittedDate);
     const mintiApplicable = await isMintiEnabledForCase(claim.submittedDate);
     const taskLists = getClaimantResponseTaskLists(claim, claimId, lang, carmApplicable, mintiApplicable);

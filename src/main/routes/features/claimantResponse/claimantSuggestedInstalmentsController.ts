@@ -16,7 +16,7 @@ import {generateRedisKey } from 'modules/draft-store/draftStoreService';
 import {getDecisionOnClaimantProposedPlan} from 'services/features/claimantResponse/getDecisionOnClaimantProposedPlan';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimantResponseClaimById} from 'modules/utilityService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const claimantSuggestedInstalmentsViewPath = 'features/claimantResponse/instalments-plan';
@@ -33,9 +33,9 @@ function renderView(form: GenericForm<RepaymentPlanForm>, res: Response, req: Re
 
 claimantSuggestedInstalmentsController.get(CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,  (async (req, res, next: NextFunction) => {
   try {
-    const claimantSuggestedInstalmentsPlan = await getClaimantSuggestedInstalmentsPlan(generateRedisKey(req as unknown as AppRequest));
+    const claimantSuggestedInstalmentsPlan = await getClaimantSuggestedInstalmentsPlan(generateRedisKey(req as unknown as AppRequest), req as unknown as AppRequest);
     const claimId = getRouteParam(req, 'id');
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const claim: Claim = await getClaimantResponseClaimById(claimId, req, true);
     renderView(new GenericForm(claimantSuggestedInstalmentsPlan), res, req, claim);
   } catch (error) {
     next(error);
@@ -52,10 +52,10 @@ claimantSuggestedInstalmentsController.post(CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,
       if (form.hasErrors()) {
         updateDayErrorMsg(form.errors);
         const claimId = getRouteParam(req, 'id');
-        const claim: Claim = await getClaimById(claimId, req, true);
+        const claim: Claim = await getClaimantResponseClaimById(claimId, req, true);
         renderView(form, res, req, claim);
       } else {
-        await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model, crPropertyName, crParentName);
+        await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model, crPropertyName, crParentName, req as unknown as AppRequest);
         const redirectUrl = await getDecisionOnClaimantProposedPlan(<AppRequest> req, claimId);
         res.redirect(constructResponseUrlWithIdParams(claimId, redirectUrl));
       }

@@ -1,7 +1,12 @@
 import { SummarySections} from 'common/models/summaryList/summarySections';
 import {Claim} from 'common/models/claim';
 import {StatementOfTruthForm} from 'common/form/models/statementOfTruth/statementOfTruthForm';
-import {getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {AppRequest} from 'common/models/AppRequest';
+import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {ClaimantResponse} from 'common/models/claimantResponse';
 import { getLng } from 'common/utils/languageToggleUtils';
 import {buildHowYouWishToProceed,buildYourResponseSection} from 'services/features/claimantResponse/responseSection/buildYourResponseSection';
@@ -78,16 +83,16 @@ export const getSummarySections = async (claimId: string, claim: Claim, lang?: s
   return await buildSummarySections(claim, claimId, lng, carmApplicable, mintiApplicable, claimFee, judgmentBufferEnabled);
 };
 
-export const saveStatementOfTruth = async (claimId: string, claimantStatementOfTruth: StatementOfTruthForm) => {
+export const saveStatementOfTruth = async (claimId: string, claimantStatementOfTruth: StatementOfTruthForm, req?: AppRequest) => {
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = req ? await readClaimantResponseClaim(req, claimId) : await getCaseDataFromStore(claimId);
     if (claim.claimantResponse) {
       claim.claimantResponse.claimantStatementOfTruth = claimantStatementOfTruth;
     } else {
       claim.claimantResponse = new ClaimantResponse();
       claim.claimantResponse.claimantStatementOfTruth = claimantStatementOfTruth;
     }
-    await saveDraftClaim(claimId, claim, true);
+    await persistClaimantResponseClaim(req, claimId, claim, true);
   } catch (error) {
     logger.error(error);
     throw error;
@@ -104,14 +109,14 @@ function directionQuestionnaireFromClaimant(claim: Claim) : boolean {
   );
 }
 
-export const saveSubmitDate = async (claimId: string, claimantResponse: ClaimantResponse) => {
+export const saveSubmitDate = async (claimId: string, claimantResponse: ClaimantResponse, req?: AppRequest) => {
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = req ? await readClaimantResponseClaim(req, claimId) : await getCaseDataFromStore(claimId);
     if (!claim.claimantResponse) {
       claim.claimantResponse = new ClaimantResponse();
     }
     claim.claimantResponse.submittedDate = claimantResponse?.submittedDate;
-    await saveDraftClaim(claimId, claim);
+    await persistClaimantResponseClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
