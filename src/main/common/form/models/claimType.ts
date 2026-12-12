@@ -10,7 +10,7 @@ export enum claimType {
   MULTI_TRACK = 'MULTI_CLAIM',
 }
 
-export function analyseClaimType(totalClaimAmount: number, isMintiEnabled = false): claimType {
+export function analyseClaimType(totalClaimAmount: number, isMintiEnabled = false): claimType | undefined {
   if (isMintiEnabled) {
     if (totalClaimAmount > FAST_TRACK_CLAIM_AMOUNT && totalClaimAmount <= MULTI_TRACK) {
       return claimType.INTERMEDIATE_TRACK_CLAIM;
@@ -24,6 +24,7 @@ export function analyseClaimType(totalClaimAmount: number, isMintiEnabled = fals
   } else if (totalClaimAmount <= FAST_TRACK_CLAIM_AMOUNT) {
     return claimType.FAST_TRACK_CLAIM;
   }
+  return undefined;
 }
 
 export const isMultiTrack = (totalClaimAmount: number, isMintiEnabled = false): boolean =>
