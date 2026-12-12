@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: civil-bank-holidays-stub, namespace: civil, labels: {app: civil-bank-holidays-stub}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: civil-bank-holidays-stub}}
+  template:
+    metadata: {labels: {app: civil-bank-holidays-stub}}
+    spec:
+      containers:
+      - name: wiremock
+        image: hmctsprod.azurecr.io/imported/wiremock/wiremock
+        args: ["--port", "8080"]
+        ports: [{containerPort: 8080}]
+        resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 250m, memory: 512Mi}}
+        volumeMounts: [{name: mappings, mountPath: /home/wiremock/mappings}]
+      volumes: [{name: mappings, configMap: {name: civil-bank-holidays-stub}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: civil-bank-holidays-stub, namespace: civil}
+spec:
+  selector: {app: civil-bank-holidays-stub}
+  ports: [{port: 80, targetPort: 8080}]
