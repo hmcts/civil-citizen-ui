@@ -30,6 +30,8 @@ Real services supply persisted case/workflow state, notifications and access cha
 
 [functional-baseline.json](functional-baseline.json) records the pre-migration source revision, exact scenario identities and existing skips. PR selects 19 scenarios (14 active, five skips); master selects 17 (12 active, five skips). Nightly/on-demand coverage, including bundles and defendant linking, is outside this baseline.
 
+Welsh, general-application Welsh, intermediate-track and multi-track journeys outside that baseline are marked `@thin-full-stack` and keep their existing nightly or unselected greps. They are not part of the PR or master selection. They can run on the optimised preview and still require real Civil Service, CCD, Camunda, identity and data stores. The synthetic card page carries the English and Welsh payment labels the general-application journeys wait for; payment initiation stays covered by the existing consumer contracts, and the card page is not GovPay compatibility evidence. Address lookup, Docmosis and CDAM stay mocked and are unused by these browser steps unless an unmatched request says otherwise. The commented caseworker translation upload is not a scenario. It needs Work Allocation, which this preview does not run. The claimant English-document Welsh scenario already in the baseline is unchanged.
+
 ```sh
 yarn test:functional-baseline
 ```
