@@ -2608,7 +2608,7 @@ describe('strictNullChecks guards', () => {
       hearingDocument.id = '1';
       hearingDocument.value = buildCaseDocument(DocumentType.SEALED_CLAIM);
       const claim = new Claim();
-      claim.caseProgressionHearing = new CaseProgressionHearing([hearingDocument], null, null, null);
+      claim.caseProgressionHearing = new CaseProgressionHearing([hearingDocument]);
       //When
       const result = claim.getDocumentDetails(DocumentType.HEARING_FORM);
       //Then
@@ -2622,7 +2622,7 @@ describe('strictNullChecks guards', () => {
       hearingDocument.id = '1';
       hearingDocument.value = buildCaseDocument(DocumentType.HEARING_FORM);
       const claim = new Claim();
-      claim.caseProgressionHearing = new CaseProgressionHearing([hearingDocument], null, null, null);
+      claim.caseProgressionHearing = new CaseProgressionHearing([hearingDocument]);
       //When
       const result = claim.getDocumentDetails(DocumentType.HEARING_FORM);
       //Then
@@ -2666,7 +2666,7 @@ describe('strictNullChecks guards', () => {
     it('threeWeeksBeforeHearingDate should return undefined when hearingDate is missing', () => {
       //Given
       const claim = new Claim();
-      claim.caseProgressionHearing = new CaseProgressionHearing([], null, undefined, null);
+      claim.caseProgressionHearing = new CaseProgressionHearing([]);
       //When
       const result = claim.threeWeeksBeforeHearingDate();
       //Then
@@ -2903,7 +2903,9 @@ describe('strictNullChecks guards', () => {
     it('should return the reversed answer when full defence is paid in full and the claim is settled', () => {
       //Given
       const claim = buildFullDefencePaidInFullClaim();
-      claim.claimantResponse.hasFullDefenceStatesPaidClaimSettled = new GenericYesNo(YesNo.YES);
+      const claimantResponse = new ClaimantResponse();
+      claimantResponse.hasFullDefenceStatesPaidClaimSettled = new GenericYesNo(YesNo.YES);
+      claim.claimantResponse = claimantResponse;
       //Then
       expect(claim.isClaimantWantToProceed()).toBe('No');
     });

@@ -56,7 +56,7 @@ export class QualifyingQuestion {
   items?: RadioButtonItems[] ;
   messageName?: string;
 
-  constructor(option: QualifyingQuestionTypeOption, radioButtonItems?: RadioButtonItems[], messageName?: string ) {
+  constructor(option?: QualifyingQuestionTypeOption, radioButtonItems?: RadioButtonItems[], messageName?: string ) {
     this.option = option;
     this.items = radioButtonItems;
     this.messageName = messageName;
