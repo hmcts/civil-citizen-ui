@@ -68,7 +68,13 @@ import {CCDGeneralApplication} from 'models/gaEvents/eventDto';
 import {roundOffTwoDecimals} from 'common/utils/dateUtils';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {assertHasData, assertNonEmpty} from 'client/common/error/eventSubmissionError';
-import {CallbackError, CallbackErrorResponseBody, extractCallbackErrorMessages} from 'client/common/error/callbackError';
+import {
+  CallbackError,
+  CallbackErrorResponseBody,
+  extractCallbackOnlyMessage,
+  extractCcdFieldErrors,
+  extractCcdFieldMessagesWithoutId,
+} from 'client/common/error/callbackError';
 import {
   buildAuthenticatedConfig,
   buildAuthorizationOnlyConfig,
@@ -589,9 +595,13 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
-          const messages = extractCallbackErrorMessages(body);
-          if (messages.length) {
-            throw new CallbackError(messages);
+          const fieldErrors = extractCcdFieldErrors(body);
+          const callbackMessages = [
+            ...extractCallbackOnlyMessage(body),
+            ...extractCcdFieldMessagesWithoutId(body),
+          ];
+          if (callbackMessages.length || fieldErrors.length) {
+            throw new CallbackError(callbackMessages, fieldErrors);
           }
         }
       },
