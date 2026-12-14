@@ -46,4 +46,4 @@ Scenario('LipvLip Applicant GA creation e2e tests - Give directions without list
   const orderMadeGANotif = orderMadeGA();
   await verifyNotificationTitleAndContent(claimNumber, orderMadeGANotif.title, orderMadeGANotif.content);
   await I.click(orderMadeGANotif.nextSteps);
-});
+}).tag('@thin-full-stack');

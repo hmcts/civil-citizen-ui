@@ -37,4 +37,4 @@ Scenario('Claimant and defendant can send non-hearing messages to the court', as
   await I.amOnPage('/dashboard');
   await I.click(claimNumber);
   await ResponseSteps.SendMessageToCourt(defendantSubject, defendantMessage, isHearingRelated);
-});
+}).tag('@thin-full-stack');
