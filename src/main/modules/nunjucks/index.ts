@@ -158,7 +158,7 @@ export class Nunjucks {
     nunjucksEnv.addGlobal('ApplicationTypeOption', ApplicationTypeOption);
     nunjucksEnv.addGlobal('HearingTypeOptions', HearingTypeOptions);
     nunjucksEnv.addGlobal('ProposedPaymentPlanOption', ProposedPaymentPlanOption);
-    // TODO : 'GTM-PBT2TQ2D' is test GTM id for integration to the Google Tag Manager for Google Analytics, it should be replaced with production GTM id when it's provided by HMCTS User experience team
+    // Google Tag Manager container for Google Analytics, provided by the HMCTS analytics team for all environments
     nunjucksEnv.addGlobal('isUiPreview', isUiPreviewEnabled());
     nunjucksEnv.addGlobal('gtmScriptId', 'GTM-PBT2TQ2D');
     nunjucksEnv.addGlobal('dynatraceUrl', dynatraceUrl);
