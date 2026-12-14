@@ -1,0 +1,14 @@
+diff --git a/index.js b/index.js
+index 060ff9db02b5836340c12839e8d5bff5348490d2..d0ccc4d31c9ad533c0d1dc64d7e9d05f85b00763 100644
+--- a/index.js
++++ b/index.js
+@@ -218,7 +218,8 @@ function MochaJUnitReporter(runner, options) {
+   }
+ 
+   // get functionality from the Base reporter
+-  Base.call(this, runner);
++  // mocha 12 made Base an ES class, which cannot be invoked without new
++  Object.assign(this, new Base(runner));
+ 
+   // remove old results
+   this._runner.on('start', function() {
