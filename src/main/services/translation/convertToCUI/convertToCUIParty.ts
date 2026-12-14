@@ -33,16 +33,19 @@ export const toCUIParty = (ccdParty: CCDParty | undefined): Party => {
 };
 
 export const toCUIPartyRespondent = (ccdParty: CCDParty, ccdRespondent1: CCDRespondentLiPResponse): Party => {
-  const cuiParty: Party =toCUIParty(ccdParty);
-  cuiParty.partyDetails.correspondenceAddress = toCUIAddress(ccdRespondent1?.respondent1LiPCorrespondenceAddress);
-  cuiParty.partyDetails.postToThisAddress = cuiParty.partyDetails.correspondenceAddress ? YesNo.YES : YesNo.NO;
-  cuiParty.partyDetails.contactPerson = ccdRespondent1?.respondent1LiPContactPerson;
+  const cuiParty: Party = toCUIParty(ccdParty);
+  if (cuiParty.partyDetails) {
+    cuiParty.partyDetails.correspondenceAddress = toCUIAddress(ccdRespondent1?.respondent1LiPCorrespondenceAddress);
+    cuiParty.partyDetails.postToThisAddress = cuiParty.partyDetails.correspondenceAddress ? YesNo.YES : YesNo.NO;
+    cuiParty.partyDetails.contactPerson = ccdRespondent1?.respondent1LiPContactPerson;
+  }
   return cuiParty;
 };
 
-const toCitizenDate = (ccdDateOfBirth : string) : CitizenDate => {
+const toCitizenDate = (ccdDateOfBirth : string) : CitizenDate | undefined => {
   if(ccdDateOfBirth){
     const dateOfBirth = new Date(ccdDateOfBirth);
     return new CitizenDate(dateOfBirth.getDate().toString(), (dateOfBirth.getMonth() + 1).toString(), dateOfBirth.getFullYear().toString());
   }
+  return undefined;
 };

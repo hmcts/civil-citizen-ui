@@ -13,7 +13,7 @@ export class Hint {
 }
 
 export class RadioButtonItems {
-  hint: Hint;
+  hint?: Hint;
   value: string;
   text: string;
 
@@ -31,7 +31,7 @@ export class WhatDoYouWantToDo {
 
   @IsDefined({ message: 'ERRORS.QUERY_MANAGEMENT_YOU_MUST_SELECT' })
     option?: WhatToDoTypeOption;
-  items: RadioButtonItems[] ;
+  items?: RadioButtonItems[] ;
 
   constructor(option: WhatToDoTypeOption, radioButtonItems?: RadioButtonItems[] ) {
     this.option = option;
@@ -39,21 +39,21 @@ export class WhatDoYouWantToDo {
   }
 }
 
-const withMessage = (buildErrorFn: (messageName: string) => string) => {
+const withMessage = (buildErrorFn: (messageName?: string) => string) => {
   return (args: ValidationArgs<GenericYesNoCarmEmailConfirmation>): string => {
     return buildErrorFn(args.object.messageName);
   };
 };
 
-const generateErrorMessage = (messageName: string): string => {
-  return messageName;
+const generateErrorMessage = (messageName?: string): string => {
+  return messageName ?? '';
 };
 
 export class QualifyingQuestion {
 
   @IsDefined({message: withMessage(generateErrorMessage)})
     option?: QualifyingQuestionTypeOption;
-  items: RadioButtonItems[] ;
+  items?: RadioButtonItems[] ;
   messageName?: string;
 
   constructor(option: QualifyingQuestionTypeOption, radioButtonItems?: RadioButtonItems[], messageName?: string ) {

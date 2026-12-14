@@ -13,6 +13,13 @@ describe('HowMuchOweAmountValidator', () => {
   });
 
   describe('validate', () => {
+    it('should return true when validation arguments are missing', () => {
+      //When
+      const result = validator.validate(10);
+      //Then
+      expect(result).toEqual(true);
+    });
+
     it('should return true when constraints are missing', () => {
       //Given
       const validationArguments = buildArgs({}, []);
