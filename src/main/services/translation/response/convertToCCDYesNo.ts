@@ -7,7 +7,7 @@ export const toCCDYesNo = (value: YesNo | string | undefined) => {
   }
 };
 
-export const toCCDYesNoReverse = (value: YesNo | string) => {
+export const toCCDYesNoReverse = (value: YesNo | string | undefined) => {
   if (value) {
     return value === YesNo.YES ? YesNoUpperCamelCase.NO : YesNoUpperCamelCase.YES;
   }

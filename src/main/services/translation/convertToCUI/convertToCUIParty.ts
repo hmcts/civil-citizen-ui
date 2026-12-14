@@ -9,9 +9,8 @@ import {toCUIAddress} from 'services/translation/convertToCUI/convertToCUIAddres
 import {CCDRespondentLiPResponse} from 'models/ccdResponse/ccdRespondentLiPResponse';
 import {YesNo} from 'form/models/yesNo';
 
-export const toCUIParty = (ccdParty: CCDParty | undefined): Party => {
-  const cuiParty = new Party();
-  cuiParty.partyDetails = new PartyDetails({});
+export const toCUIParty = (ccdParty: CCDParty | undefined): Party & {partyDetails: PartyDetails} => {
+  const cuiParty = Object.assign(new Party(), {partyDetails: new PartyDetails({})});
   if (ccdParty?.type === PartyType.INDIVIDUAL) {
     cuiParty.partyDetails.firstName = ccdParty?.individualFirstName ? ccdParty.individualFirstName : undefined;
     cuiParty.partyDetails.lastName = ccdParty.individualLastName ? ccdParty?.individualLastName : undefined;
@@ -33,12 +32,10 @@ export const toCUIParty = (ccdParty: CCDParty | undefined): Party => {
 };
 
 export const toCUIPartyRespondent = (ccdParty: CCDParty, ccdRespondent1: CCDRespondentLiPResponse): Party => {
-  const cuiParty: Party = toCUIParty(ccdParty);
-  if (cuiParty.partyDetails) {
-    cuiParty.partyDetails.correspondenceAddress = toCUIAddress(ccdRespondent1?.respondent1LiPCorrespondenceAddress);
-    cuiParty.partyDetails.postToThisAddress = cuiParty.partyDetails.correspondenceAddress ? YesNo.YES : YesNo.NO;
-    cuiParty.partyDetails.contactPerson = ccdRespondent1?.respondent1LiPContactPerson;
-  }
+  const cuiParty = toCUIParty(ccdParty);
+  cuiParty.partyDetails.correspondenceAddress = toCUIAddress(ccdRespondent1?.respondent1LiPCorrespondenceAddress);
+  cuiParty.partyDetails.postToThisAddress = cuiParty.partyDetails.correspondenceAddress ? YesNo.YES : YesNo.NO;
+  cuiParty.partyDetails.contactPerson = ccdRespondent1?.respondent1LiPContactPerson;
   return cuiParty;
 };
 

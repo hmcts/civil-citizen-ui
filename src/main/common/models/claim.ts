@@ -317,7 +317,7 @@ export class Claim {
     return isFullAdmitBySetDate || isPartAdmitBySetDate;
   }
 
-  formattedResponseDeadline(lng?: string): string | undefined {
+  formattedResponseDeadline(lng?: string): string {
     return this.respondent1ResponseDeadline ? dayjs(this.respondent1ResponseDeadline).locale(getLng(lng ?? '')).format('DD MMMM YYYY') : '';
   }
 
@@ -1032,8 +1032,8 @@ export class Claim {
 
   isClaimantWantToProceed() {
     return (this.isFullDefence() && this.hasPaidInFull()) ?
-      toCCDYesNoReverse(this.claimantResponse?.hasFullDefenceStatesPaidClaimSettled?.option ?? '') :
-      toCCDYesNo(this.claimantResponse?.intentionToProceed?.option ?? '');
+      toCCDYesNoReverse(this.claimantResponse?.hasFullDefenceStatesPaidClaimSettled?.option) :
+      toCCDYesNo(this.claimantResponse?.intentionToProceed?.option);
   }
 
   threeWeeksBeforeHearingDateString(): string | undefined {

@@ -2952,4 +2952,13 @@ describe('strictNullChecks guards', () => {
       expect(claim.getSuggestedPaymentIntentionOptionFromClaimant()).toBe(PaymentOptionType.BY_SET_DATE);
     });
   });
+
+  describe('responseStatus', () => {
+    it('should return undefined when the response does not match any known status', () => {
+      //Given
+      const claim = new Claim();
+      //Then
+      expect(claim.responseStatus).toBeUndefined();
+    });
+  });
 });
