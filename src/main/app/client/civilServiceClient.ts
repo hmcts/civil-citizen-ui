@@ -21,6 +21,7 @@ import {
   CIVIL_SERVICE_HEARING_URL,
   CIVIL_SERVICE_SUBMIT_EVENT,
   CIVIL_SERVICE_UPLOAD_DOCUMENT_URL,
+  CIVIL_SERVICE_DELETE_DOCUMENT_URL,
   CIVIL_SERVICE_USER_CASE_ROLE,
   CIVIL_SERVICE_VALIDATE_OCMC_PIN_URL,
   CIVIL_SERVICE_VALIDATE_PIN_URL,
@@ -67,7 +68,13 @@ import {CCDGeneralApplication} from 'models/gaEvents/eventDto';
 import {roundOffTwoDecimals} from 'common/utils/dateUtils';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {assertHasData, assertNonEmpty} from 'client/common/error/eventSubmissionError';
-import {CallbackError, CallbackErrorResponseBody, extractCallbackErrorMessages} from 'client/common/error/callbackError';
+import {
+  CallbackError,
+  CallbackErrorResponseBody,
+  extractCallbackOnlyMessage,
+  extractCcdFieldErrors,
+  extractCcdFieldMessagesWithoutId,
+} from 'client/common/error/callbackError';
 import {
   buildAuthenticatedConfig,
   buildAuthorizationOnlyConfig,
@@ -361,7 +368,14 @@ export class CivilServiceClient {
         {pin: pin},
         buildJsonOnlyConfig(),
       ),// nosonar
-      `Error when verifying pin - req.params.id - ${req.params.id}`,
+      (err) => {
+        const status = (err as AxiosError).response?.status;
+        logCivilServiceFailure(
+          `Pin verification failed for case reference ${caseReference}`,
+          err,
+          status === 400 ? 'warn' : 'error',
+        );
+      },
     );
     if (!response.data) {
       return new Claim();
@@ -430,6 +444,13 @@ export class CivilServiceClient {
       return JSON.parse(decodedString) as CaseDocument;
     }
     return response.data as CaseDocument;
+  }
+
+  async deleteDocument(req: AppRequest, documentId: string): Promise<void> {
+    await executeRequest(
+      () => this.client.delete(CIVIL_SERVICE_DELETE_DOCUMENT_URL.replace(':documentId', documentId), this.getConfig(req)),
+      `Error when deleting document, - documentId- ${documentId}`,
+    );
   }
 
   async retrieveDocument(req: AppRequest, documentId: string ) {
@@ -505,6 +526,10 @@ export class CivilServiceClient {
     return this.submitEvent(CaseEvent.LIP_CLAIM_SETTLED,  claimId, updatedClaim, req);
   }
 
+  async submitCancelUnissuedClaim(claimId: RouteParam, updatedClaim: ClaimUpdate, req: AppRequest): Promise<Claim> {
+    return this.submitEvent(CaseEvent.CANCEL_UNISSUED_CLAIM, claimId, updatedClaim, req);
+  }
+
   async submitDefendantSignSettlementAgreementEvent(claimId: RouteParam, updatedClaim: ClaimUpdate, req: AppRequest): Promise<Claim> {
     return this.submitEvent(CaseEvent.DEFENDANT_SIGN_SETTLEMENT_AGREEMENT, claimId, updatedClaim, req);
   }
@@ -527,6 +552,14 @@ export class CivilServiceClient {
 
   async submitRequestForReconsideration(claimId: RouteParam, updatedClaim: ClaimUpdate, req?: AppRequest):  Promise<Claim> {
     return this.submitEvent(CaseEvent.REQUEST_FOR_RECONSIDERATION, claimId, updatedClaim, req);
+  }
+
+  async submitEnterBreathingSpace(claimId: RouteParam, updatedClaim: ClaimUpdate, req?: AppRequest): Promise<Claim> {
+    return this.submitEvent(CaseEvent.ENTER_BREATHING_SPACE_SPEC, claimId, updatedClaim, req);
+  }
+
+  async submitLiftBreathingSpace(claimId: RouteParam, updatedClaim: ClaimUpdate, req?: AppRequest): Promise<Claim> {
+    return this.submitEvent(CaseEvent.LIFT_BREATHING_SPACE_SPEC, claimId, updatedClaim, req);
   }
 
   async submitEvent(event: CaseEvent, claimId: RouteParam, updatedClaim?: ClaimUpdate, req?: AppRequest, submissionId?: string): Promise<Claim> {
@@ -562,9 +595,13 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
-          const messages = extractCallbackErrorMessages(body);
-          if (messages.length) {
-            throw new CallbackError(messages, body?.callbackWarnings);
+          const fieldErrors = extractCcdFieldErrors(body);
+          const callbackMessages = [
+            ...extractCallbackOnlyMessage(body),
+            ...extractCcdFieldMessagesWithoutId(body),
+          ];
+          if (callbackMessages.length || fieldErrors.length) {
+            throw new CallbackError(callbackMessages, fieldErrors);
           }
         }
       },

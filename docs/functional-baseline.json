@@ -3,6 +3,26 @@
   "sourceReason": "Parent of DTSCCI-5964, the first reduced-stack preview selection change.",
   "scenarios": [
     {
+      "file": "src/test/functionalTests/tests/ui_tests/breathing-space/LipvLip_fast_track_breathingSpace_tests.js",
+      "title": "Breathing Space - Lip v Lip - Fast Track: Claimant Lip enters and exit from Mental Health Breathing Space when case is in Case Progression",
+      "tags": [
+        "@civil-citizen-pr",
+        "@ui-breathing-space",
+        "@thin-full-stack"
+      ],
+      "skipped": false
+    },
+    {
+      "file": "src/test/functionalTests/tests/ui_tests/breathing-space/LipvLip_fast_track_breathingSpace_tests.js",
+      "title": "Breathing Space - Lip v Lip - Fast Track: Claimant Lip enters and exit from Standard Breathing Space when case is Awaiting Defendant Response",
+      "tags": [
+        "@civil-citizen-pr",
+        "@ui-breathing-space",
+        "@thin-full-stack"
+      ],
+      "skipped": false
+    },
+    {
       "file": "src/test/functionalTests/tests/ui_tests/case-offline/LiPvLiP_case_offline_tests.js",
       "title": "Lip v Lip - Case Offline Tests: 01 Case is offline after caseworker performs Case proceeds in caseman event",
       "tags": [
@@ -213,6 +233,16 @@
         "@civil-citizen-nightly",
         "@civil-citizen-pr",
         "@ui-welsh"
+      ],
+      "skipped": false
+    },
+    {
+      "file": "src/test/functionalTests/tests/ui_tests/cancel-unissued-claim/LipvLip_cancel_unissued_claim_tests.js",
+      "title": "Cancel Unissued Lip v Lip claim: Cancel Unissued Lip v Lip claim",
+      "tags": [
+        "@civil-citizen-pr",
+        "@ui-cancel-unissued-claim",
+        "@thin-full-stack"
       ],
       "skipped": false
     }
