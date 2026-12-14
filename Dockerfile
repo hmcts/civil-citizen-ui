@@ -1,7 +1,16 @@
 # ---- Base image ----
   FROM hmctsprod.azurecr.io/base/node:26-alpine as base
   COPY --chown=hmcts:hmcts . .
-  RUN yarn workspaces focus --all --production \
+  # Node 25+ no longer bundles corepack, so the base image has no yarn. Put a
+  # yarn on PATH that runs the release pinned by yarnPath in .yarnrc.yml.
+  ENV PATH="$WORKDIR/.yarn/bin:$PATH"
+  RUN mkdir -p .yarn/bin \
+    && printf '%s\n' '#!/bin/sh' \
+      'exec node "$WORKDIR/$(sed -n "s/^yarnPath:[[:space:]]*//p" "$WORKDIR/.yarnrc.yml")" "$@"' \
+      > .yarn/bin/yarn \
+    && chmod +x .yarn/bin/yarn \
+    && yarn --version \
+    && yarn workspaces focus --all --production \
     && yarn cache clean
   
   # ---- Build image ----
