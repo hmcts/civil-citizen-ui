@@ -1,0 +1,49 @@
+import {Router} from 'express';
+import mediationIndividualPhoneController from './mediationIndividualPhoneController';
+import companyTelephoneNumberController from './companyTelephoneNumberController';
+import mediationDisagreementController from './mediationDisagreementController';
+import freeTelephoneMediationController from './freeTelephoneMediationController';
+import iDontWantFreeMediationController from './iDontWantFreeMediationController';
+import contactNameMediationConfirmationController from './contactNameMediationConfirmationController';
+import telephoneMediationController from './telephoneMediationController';
+import emailMediationConfirmationController from './emailMediationConfirmationController';
+import telephoneMediationConfirmationController from './telephoneMediationConfirmationController';
+import alternativeEmailAddressMediationController from './alternativeEmailAddressMediationController';
+import mediationUnavailabilityNextThreeMonthsConfirmationController
+  from './mediationUnavailabilityNextThreeMonthsConfirmationController';
+import mediationUnavailabilitySelectDatesController from './mediationUnavailabilitySelectDatesController';
+import alternativeTelephoneMediationController from './alternativeTelephoneMediationController';
+import alternativeContactPersonMediationController from './alternativeContactPersonMediationController';
+import startMediationUploadDocumentsController from './uploadDocuments/startMediationUploadDocumentsController';
+import mediationTypeOfDocumentsController from './uploadDocuments/typeOfDocumentsController';
+import mediationUploadDocumentsController from './uploadDocuments/uploadDocumentsController';
+import mediationDocumentUploadCheckAnswerController from './uploadDocuments/checkAnswersController';
+import mediationConfirmationController from './uploadDocuments/confirmationController';
+import mediationCancelUploadController from './uploadDocuments/mediationCancelUploadController';
+import claimantTelephoneMediationController from './claimantTelephoneMediationController';
+
+const mediationRoutes = Router();
+
+mediationRoutes.use(mediationIndividualPhoneController);
+mediationRoutes.use(companyTelephoneNumberController);
+mediationRoutes.use(mediationDisagreementController);
+mediationRoutes.use(freeTelephoneMediationController);
+mediationRoutes.use(iDontWantFreeMediationController);
+mediationRoutes.use(contactNameMediationConfirmationController);
+mediationRoutes.use(telephoneMediationController);
+mediationRoutes.use(emailMediationConfirmationController);
+mediationRoutes.use(telephoneMediationConfirmationController);
+mediationRoutes.use(alternativeEmailAddressMediationController);
+mediationRoutes.use(mediationUnavailabilityNextThreeMonthsConfirmationController);
+mediationRoutes.use(mediationUnavailabilitySelectDatesController);
+mediationRoutes.use(alternativeTelephoneMediationController);
+mediationRoutes.use(alternativeContactPersonMediationController);
+mediationRoutes.use(startMediationUploadDocumentsController);
+mediationRoutes.use(mediationTypeOfDocumentsController);
+mediationRoutes.use(mediationUploadDocumentsController);
+mediationRoutes.use(mediationDocumentUploadCheckAnswerController);
+mediationRoutes.use(mediationConfirmationController);
+mediationRoutes.use(mediationCancelUploadController);
+mediationRoutes.use(claimantTelephoneMediationController);
+
+export default mediationRoutes;
