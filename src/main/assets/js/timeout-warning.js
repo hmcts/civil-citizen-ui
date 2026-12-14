@@ -37,23 +37,24 @@ function TimeoutWarning($module) {
   this.timers = [];
   this.$countdown = $module.querySelector('.govuk-timeout-warning__timer') || $module.querySelector('.timer');
   this.$accessibleCountdown = $module.querySelector('.govuk-timeout-warning__at-timer') || $module.querySelector('.at-timer');
-  const idleMinutes = Number($module.getAttribute('data-minutes-idle-timeout')) || 25;
-  this.minutesTimeOutModalVisible = Number($module.getAttribute('data-minutes-modal-visible')) || 5;
+  const data = $module.dataset;
+  const idleMinutes = Number(data.minutesIdleTimeout) || 25;
+  this.minutesTimeOutModalVisible = Number(data.minutesModalVisible) || 5;
   this.sessionLifetimeMs = (idleMinutes + this.minutesTimeOutModalVisible) * 60000;
-  this.timeOutRedirectUrl = $module.getAttribute('data-url-redirect') || '/session-timeout';
-  this.extendSessionUrl = $module.getAttribute('data-url-extend') || '/session/extend';
-  this.sessionExpiresAt = Number($module.dataset.sessionExpiresAt) || Date.now() + this.sessionLifetimeMs;
-  this.sessionIdentity = Number($module.dataset.sessionIdentity) || 0;
+  this.timeOutRedirectUrl = data.urlRedirect || '/session-timeout';
+  this.extendSessionUrl = data.urlExtend || '/session/extend';
+  this.sessionExpiresAt = Number(data.sessionExpiresAt) || Date.now() + this.sessionLifetimeMs;
+  this.sessionIdentity = Number(data.sessionIdentity) || 0;
   this.retired = false;
   this.$dashboardLink = $module.querySelector('.js-dialog-dashboard');
   this.rejectedToken = null;
-  this.timerText = $module.getAttribute('data-timer-text') || 'Your session will be reset in ';
-  this.minuteText = $module.getAttribute('data-timer-minute') || 'minute';
-  this.minutesText = $module.getAttribute('data-timer-minutes') || 'minutes';
-  this.secondText = $module.getAttribute('data-timer-second') || 'second';
-  this.secondsText = $module.getAttribute('data-timer-seconds') || 'seconds';
-  this.timerExtraText = $module.getAttribute('data-timer-extra-text') || 'This is to protect your data.';
-  this.timerRedirectText = $module.getAttribute('data-timer-redirect-text') || 'You are about to be redirected';
+  this.timerText = data.timerText || 'Your session will be reset in ';
+  this.minuteText = data.timerMinute || 'minute';
+  this.minutesText = data.timerMinutes || 'minutes';
+  this.secondText = data.timerSecond || 'second';
+  this.secondsText = data.timerSeconds || 'seconds';
+  this.timerExtraText = data.timerExtraText || 'This is to protect your data.';
+  this.timerRedirectText = data.timerRedirectText || 'You are about to be redirected';
   this.idleTimeoutId = null;
   this.renewalInFlight = false;
   this.minimumRenewalInterval = 60000;
@@ -61,7 +62,7 @@ function TimeoutWarning($module) {
   this.redirectInFlight = false;
   this.expiryRetryId = null;
   this.previousAriaHidden = null;
-  this.publishExpiry(this.sessionExpiresAt);
+  void this.publishExpiry(this.sessionExpiresAt);
 }
 
 TimeoutWarning.prototype.isCurrentSession = function () {
@@ -113,7 +114,7 @@ TimeoutWarning.prototype.init = function () {
   }
   this.$module.addEventListener('cancel', event => {
     event.preventDefault();
-    this.closeDialog();
+    void this.closeDialog();
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) this.checkIfShouldHaveTimedOut();
@@ -176,9 +177,9 @@ TimeoutWarning.prototype.resetIdleTime = function (renewImmediately) {
   if (this.idleTimeoutId === null) this.scheduleWarningFromExpiry();
   if (renewImmediately === true) {
     this.debouncedRenewal.cancel();
-    this.renewAfterActivity();
+    void this.renewAfterActivity();
   } else {
-    this.debouncedRenewal();
+    void this.debouncedRenewal();
   }
 };
 
@@ -445,6 +446,17 @@ TimeoutWarning.prototype.checkIfShouldHaveTimedOut = function () {
   else this.scheduleWarningFromExpiry();
 };
 
+async function readSessionStatus(response) {
+  if (response.status === 409 || (response.ok && response.headers.get('content-type')?.includes('application/json'))) {
+    return response.json();
+  }
+  // During rollout an older server can still return the timeout page.
+  if (response.ok && (await response.text()).includes('data-session-timeout-page')) {
+    return {expired: true};
+  }
+  return null;
+}
+
 TimeoutWarning.prototype.redirect = async function () {
   if (!this.isCurrentSession()) return this.showDashboardRecovery();
   if (this.redirectInFlight || this.expiryRetryId !== null) return;
@@ -459,12 +471,7 @@ TimeoutWarning.prototype.redirect = async function () {
     const response = await fetch(this.timeOutRedirectUrl, {
       headers: {Accept: 'application/json'}, credentials: 'same-origin', signal: controller.signal,
     });
-    if (response.status === 409 || (response.ok && response.headers.get('content-type')?.includes('application/json'))) {
-      status = await response.json();
-    } else if (response.ok && (await response.text()).includes('data-session-timeout-page')) {
-      // During rollout an older server can still return the timeout page.
-      status = {expired: true};
-    }
+    status = await readSessionStatus(response);
   } catch {
     // A failed status check cannot confirm expiry.
   } finally {
@@ -479,7 +486,7 @@ TimeoutWarning.prototype.redirect = async function () {
   if (status?.expired === false) {
     const deadline = Number.isFinite(status.remainingMs) ? startedAt + status.remainingMs : status.expiresAt;
     if (deadline > Date.now()) {
-      this.publishExpiry(deadline);
+      void this.publishExpiry(deadline);
       return this.checkIfShouldHaveTimedOut();
     }
   }
@@ -504,7 +511,7 @@ TimeoutWarning.prototype.extendTimeOnServer = function () {
     if (request.status === 200 && request.response?.extended === true) {
       this.rejectedToken = null;
       if (this.$dashboardLink) this.$dashboardLink.hidden = true;
-      this.publishExpiry(request.response.expiresAt);
+      void this.publishExpiry(request.response.expiresAt);
       this.checkIfShouldHaveTimedOut();
     } else {
       if (request.status === 403 && request.response?.extended === false) this.rejectedToken = token;

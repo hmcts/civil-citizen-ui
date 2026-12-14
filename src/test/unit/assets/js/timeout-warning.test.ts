@@ -128,6 +128,23 @@ describe('TimeoutWarning', () => {
     expect(window.localStorage.getItem('civilCitizenSessionExpiresAt')).toBe(dialog.dataset.sessionExpiresAt);
   });
 
+  it('uses the default deadline and timeout URL when the page omits its settings', () => {
+    window.localStorage.clear();
+    const warning = createWarning(document.createElement('dialog'));
+    expect(warning.sessionExpiresAt).toBe(Date.now() + 30 * 60000);
+    expect(warning.minutesTimeOutModalVisible).toBe(5);
+    expect(warning.timeOutRedirectUrl).toBe('/session-timeout');
+  });
+
+  it('ignores another tab reserving a renewal until the expiry changes', () => {
+    const check = jest.spyOn(moduleInstance, 'checkIfShouldHaveTimedOut');
+    moduleInstance.init();
+    window.dispatchEvent(new window.StorageEvent('storage', {key: 'civilCitizenLastRenewalAt'}));
+    expect(check).not.toHaveBeenCalled();
+    window.dispatchEvent(new window.StorageEvent('storage', {key: 'civilCitizenSessionExpiresAt'}));
+    expect(check).toHaveBeenCalledTimes(1);
+  });
+
   it('renews the session immediately when a form value changes', () => {
     const extend = jest.spyOn(moduleInstance, 'extendTimeOnServer').mockImplementation(() => undefined);
 
@@ -448,12 +465,43 @@ describe('TimeoutWarning', () => {
     expect(window.localStorage.getItem('civilCitizenSignedOutAt')).toBeNull();
   });
 
-  it('handles missing countdown elements and an already open dialog', () => {
-    const showModal = dialog.showModal;
-    moduleInstance.openDialog();
-    expect(showModal).toHaveBeenCalledTimes(1);
-    moduleInstance.openDialog();
-    expect(showModal).toHaveBeenCalledTimes(1);
+  it('preserves the newer sign-in’s shared deadline when an old tab handles a logout click', () => {
+    document.body.insertAdjacentHTML('beforeend', '<a href="/logout">Sign out</a>');
+    moduleInstance.init();
+    const expiry = String(Date.now() + 30 * 60000);
+    window.localStorage.setItem('civilCitizenSessionIdentity', '1700000001');
+    window.localStorage.setItem('civilCitizenSessionExpiresAt', expiry);
+    document.querySelector('a[href="/logout"]').dispatchEvent(new window.Event('click'));
+    expect(window.localStorage.getItem('civilCitizenSignedOutAt')).toBeNull();
+    expect(window.localStorage.getItem('civilCitizenSessionExpiresAt')).toBe(expiry);
+  });
+
+  it('renews from a minimal dialog without countdown or recovery elements', () => {
+    dialog.innerHTML = '<button class="js-dialog-close">Stay signed in</button>';
+    const warning = createWarning(dialog);
+    const xhr = mockRequest();
+    warning.init();
+    warning.openDialog();
+    warning.openDialog();
+    expect(dialog.showModal).toHaveBeenCalledTimes(1);
+    dialog.querySelector('button').click();
+    xhr.status = 200;
+    xhr.response = {extended: true, expiresAt: Date.now() + 40 * 60000};
+    xhr.onloadend();
+    expect(dialog.open).toBe(false);
+    expect(warning.sessionExpiresAt).toBe(xhr.response.expiresAt);
+  });
+
+  it('retires a minimal dialog without probing expiry after another sign-in', async () => {
+    dialog.innerHTML = '<button class="js-dialog-close">Stay signed in</button>';
+    const warning = createWarning(dialog);
+    global.fetch = jest.fn();
+    window.localStorage.setItem('civilCitizenSessionIdentity', '1700000001');
+    await warning.redirect();
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('button')).toBeNull();
+    expect(document.querySelector<HTMLElement>('#main-content').inert).toBe(true);
   });
 
   it('keeps the dialog open on Escape until renewal succeeds', () => {
@@ -848,20 +896,17 @@ describe('TimeoutWarning', () => {
     expect(xhr.send).toHaveBeenCalledTimes(1);
   });
 
-  it('sends the session extension request with JSON accepted', () => {
-    const xhrOpen = jest.fn();
-    const xhrSend = jest.fn();
-    const setRequestHeader = jest.fn();
-    (global as unknown as {XMLHttpRequest: unknown}).XMLHttpRequest = jest.fn(() => ({
-      open: xhrOpen,
-      send: xhrSend,
-      setRequestHeader,
-    }));
-
+  it('requests JSON with the current token and skips missing tokens and duplicate requests', () => {
+    const xhr = mockRequest();
+    delete dialog.dataset.csrfToken;
     moduleInstance.extendTimeOnServer();
+    expect(xhr.send).not.toHaveBeenCalled();
 
-    expect(setRequestHeader).toHaveBeenCalledWith('Accept', 'application/json');
-    expect(setRequestHeader).toHaveBeenCalledWith('CSRF-Token', 'page-token');
-    expect(xhrSend).toHaveBeenCalledTimes(1);
+    dialog.dataset.csrfToken = 'current-token';
+    moduleInstance.extendTimeOnServer();
+    moduleInstance.extendTimeOnServer();
+    expect(xhr.setRequestHeader).toHaveBeenCalledWith('Accept', 'application/json');
+    expect(xhr.setRequestHeader).toHaveBeenCalledWith('CSRF-Token', 'current-token');
+    expect(xhr.send).toHaveBeenCalledTimes(1);
   });
 });

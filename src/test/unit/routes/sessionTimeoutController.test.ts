@@ -25,6 +25,17 @@ describe('Session timeout', () => {
   });
 
   describe('GET /session-timeout', () => {
+    it('skips the Redis lookup when the request has no session', async () => {
+      const client = new Redis();
+      const store = createSessionStore(client);
+      const remainingMs = jest.spyOn(store, 'remainingMs');
+      const server = express();
+      server.get(SESSION_TIMEOUT_URL, checkSessionStatus(store));
+      await request(server).get(SESSION_TIMEOUT_URL).set('Accept', 'application/json').expect(200, {expired: true});
+      expect(remainingMs).not.toHaveBeenCalled();
+      client.disconnect();
+    });
+
     it('reports expiry without clearing cookies or rendering a page on a background request', async () => {
       const res = await request(app).get(SESSION_TIMEOUT_URL).set('Accept', 'application/json')
         .set('Cookie', 'citizen-ui-session=expired; caseReference=123; lang=cy').expect(200);

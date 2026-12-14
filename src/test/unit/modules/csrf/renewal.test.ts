@@ -48,6 +48,20 @@ describe('CSRF protection for session renewal', () => {
     await browser.post(SESSION_EXTEND_URL).set('CSRF-Token', form.body.csrf).expect(200);
   });
 
+  it('keeps ordinary CSRF protection working before sign-in', async () => {
+    const browser = request.agent(app);
+    const page = await browser.get('/ordinary-protected-form').expect(200);
+    expect(page.body.csrf).toBeTruthy();
+    await browser.post('/ordinary-protected-form').set('CSRF-Token', page.body.csrf).expect(200);
+    await browser.post('/ordinary-protected-form').expect(403);
+  });
+
+  it('forwards the CSRF configuration error when session middleware is missing', async () => {
+    const server = express();
+    new CSRFToken().enableFor(server);
+    await request(server).post(SESSION_EXTEND_URL).expect(500, /misconfigured csrf/);
+  });
+
   it('accepts tokens from simultaneous first page loads in the same sign-in', async () => {
     const server = createApp();
     const pending: Response[] = [];
