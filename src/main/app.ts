@@ -16,6 +16,7 @@ import {HealthCheck} from 'modules/health';
 import {DraftStoreClient} from 'modules/draft-store';
 import {CSRFToken} from 'modules/csrf';
 import routes from './routes/routes';
+import {checkSessionStatus} from './routes/sessionTimeoutController';
 import {setLanguage} from 'modules/i18n/languageService';
 import {isServiceShuttered, updateE2EKey} from './app/auth/launchdarkly/launchDarklyClient';
 import {getRedisStoreForSession} from 'modules/utilityService';
@@ -102,6 +103,7 @@ import {
   QM_WHAT_DO_YOU_WANT_TO_DO_URL, QUERY_MANAGEMENT_CREATE_QUERY,
   REASON_FOR_FRC_BAND_URL, REQUEST_MORE_TIME_URL,
   RESPONSE_CHECK_ANSWERS_URL, RESPONSE_DEADLINE_OPTIONS_URL,
+  SESSION_TIMEOUT_URL,
   SIGN_OUT_URL,
   STATEMENT_OF_MEANS_URL,
   SUBJECT_TO_FRC_URL,
@@ -217,6 +219,7 @@ app.use(session({
   },
 }) as any);
 
+app.get(SESSION_TIMEOUT_URL, setDefaultHeaders, checkSessionStatus(sessionStore));
 app.use(setCaseReferenceCookie({secure: productionMode, maxAge: cookieMaxAge}));
 
 app.enable('trust proxy');

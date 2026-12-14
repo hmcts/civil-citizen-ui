@@ -2,7 +2,7 @@ import {isUiPreviewEnabled} from 'common/utils/uiPreviewConfig';
 import {seedUiPreviewFixtures} from './uiPreviewFixtures';
 import {Application} from 'express';
 import {LoggerInstance} from 'winston';
-import {RedisStore} from 'connect-redis';
+import {createSessionStore} from 'modules/sessionStore';
 
 const REDIS_DATA = require('./redisData.json');
 const GA_REDIS_DATA = require('./gaRedisData.json');
@@ -52,10 +52,4 @@ export class DraftStoreCliente2e {
   }
 }
 
-export const getRedisStoreForSessione2e = () => {
-  return new RedisStore({
-    client: createE2eRedisClient(),
-    prefix: 'citizen-ui-session:',
-    ttl: ONE_DAY_IN_SECONDS, //prune expired entries every 24h
-  });
-};
+export const getRedisStoreForSessione2e = () => createSessionStore(createE2eRedisClient());

@@ -37,8 +37,8 @@ export interface PaymentConfirmationContext {
 }
 
 export interface AppSession extends Session {
-  csrfSecret?: string;
   user: UserDetails;
+  csrfSecret?: string;
   lang: string | undefined;
   draftId?: string;
   previousUrl: string;
@@ -50,7 +50,6 @@ export interface AppSession extends Session {
   fileUpload: string;
   fileUploadSource?: string;
   issuedAt: number;
-  authenticatedAt?: number;
   dashboard: Dashboard;
   history?: string[];
   qmShareConfirmed: boolean;

@@ -11,7 +11,7 @@ import {TTLCategory} from 'modules/draft-store/ttlConfig';
 import {CivilServiceClient} from '../app/client/civilServiceClient';
 import {Claim} from 'common/models/claim';
 import {Request} from 'express';
-import {RedisStore} from 'connect-redis';
+import {createSessionStore} from 'modules/sessionStore';
 import Redis from 'ioredis';
 import {BusinessProcess} from 'models/businessProcess';
 import {syncCaseReferenceCookie} from './cookie/caseReferenceCookie';
@@ -135,9 +135,5 @@ export const getRedisStoreForSession = () => {
   const connectionString = `${protocol}:${config.get('services.draftStore.redis.key')}@${config.get('services.session.redis.host')}:${config.get('services.session.redis.port')}`;
   const client = new Redis(connectionString);
   attachRedisClientLogging(client, 'Session store');
-  return new RedisStore({
-    client,
-    prefix: 'citizen-ui-session:',
-    ttl: 86400, //prune expired entries every 24h
-  });
+  return createSessionStore(client);
 };

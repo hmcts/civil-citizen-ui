@@ -1,8 +1,24 @@
-import {Router, Response} from 'express';
+import {NextFunction, Router, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
+import type {createSessionStore} from 'modules/sessionStore';
 import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
 
 const sessionTimeoutController = Router();
+
+// Handle the browser's status check before page middleware can roll or clear cookies.
+export const checkSessionStatus = (store: ReturnType<typeof createSessionStore>) => async (req: AppRequest, res: Response, next: NextFunction) => {
+  if (req.headers.accept !== 'application/json') return next();
+  const signedIn = !!req.session?.user;
+  req.session = null;
+  if (!signedIn) return res.json({expired: true});
+
+  const remainingMs = await store.remainingMs(req.sessionID).catch((): null => null);
+  // Redis distinguishes a missing key (-2) from a key with no expiry (-1).
+  if (remainingMs === -2) return res.json({expired: true});
+  if (remainingMs === null || remainingMs < 0) return res.sendStatus(503);
+  // Older pages still read expiresAt.
+  return res.status(409).json({expired: false, remainingMs, expiresAt: Date.now() + remainingMs});
+};
 
 sessionTimeoutController.post(SESSION_EXTEND_URL, (req: AppRequest, res: Response) => {
   if (!req.session?.user) {
@@ -17,7 +33,7 @@ sessionTimeoutController.post(SESSION_EXTEND_URL, (req: AppRequest, res: Respons
   req.session.touch();
   return req.session.save((error) => {
     if (error) {
-      return res.status(503).json({extended: false});
+      return res.status(401).json({extended: false});
     }
     const expiresAt = req.session.cookie.expires?.getTime()
       || Date.now() + (req.session.cookie.maxAge || 0);

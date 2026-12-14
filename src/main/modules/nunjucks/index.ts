@@ -40,7 +40,7 @@ import {PaymentOptionType} from 'common/form/models/admission/paymentOption/paym
 import config from 'config';
 import crypto from 'crypto';
 import {TaskStatus} from 'models/taskList/TaskStatus';
-import {AppRequest, AppSession} from 'models/AppRequest';
+import {AppRequest} from 'models/AppRequest';
 import {ApplicationTypeOption} from 'common/models/generalApplication/applicationType';
 import {HearingTypeOptions} from 'common/models/generalApplication/hearingArrangement';
 import { ProposedPaymentPlanOption } from 'common/models/generalApplication/response/acceptDefendantOffer';
@@ -169,18 +169,19 @@ export class Nunjucks {
       req.cookies.nonceDataLayer = nonceDataLayer;
       res.locals.user=req.session.user;
       res.locals.nonceWebChat = crypto.randomBytes(16).toString('base64');
-      res.locals.sessionTimeout = buildSessionTimeoutLocals(res.locals.lang || req.cookies.lang, req.session);
+      res.locals.sessionTimeout = buildSessionTimeoutLocals(res.locals.lang || req.cookies?.lang, req);
       next();
     });
   }
 }
 
-const buildSessionTimeoutLocals = (lang: string | undefined, session: AppSession) => {
+const buildSessionTimeoutLocals = (lang?: string, req?: AppRequest) => {
   const cookieMaxAgeMs = config.get<number>('cookieMaxAge');
   const minutesModalVisible = config.get<number>('sessionTimeout.minutesModalVisible');
   const totalMinutes = Math.max(1, Math.floor(cookieMaxAgeMs / 60000));
   const idleMinutesBeforeWarning = Math.max(1, totalMinutes - minutesModalVisible);
-  const expiry = session.cookie?.expires ? new Date(session.cookie.expires) : new Date(Date.now() + cookieMaxAgeMs);
+  // The response rolls the session even when the next automatic renewal is still on cooldown.
+  const expiry = new Date(Date.now() + cookieMaxAgeMs);
   const locale = lang === 'cy' ? 'cy-GB' : 'en-GB';
 
   return {
@@ -188,7 +189,7 @@ const buildSessionTimeoutLocals = (lang: string | undefined, session: AppSession
     minutesModalVisible,
     totalSeconds: Math.floor(cookieMaxAgeMs / 1000),
     expiresAt: expiry.getTime(),
-    sessionIdentity: session.authenticatedAt || session.issuedAt || '',
+    sessionIdentity: req?.session?.issuedAt || '',
     fallbackEndTime: expiry.toLocaleTimeString(locale, {
       hour: '2-digit',
       minute: '2-digit',

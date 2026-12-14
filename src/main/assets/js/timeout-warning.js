@@ -1,62 +1,52 @@
 import debounce from 'lodash/debounce';
 
-const lastSuccessfulRenewalKey = 'civilCitizenLastSuccessfulRenewal';
-
-function sessionStartMilliseconds(identity) {
-  // Older sessions store the ID token's issue time in seconds since the Unix epoch.
-  const timestamp = Number(identity) || 0;
-  return timestamp < 1e11 ? timestamp * 1000 : timestamp;
-}
+const lastAttemptKey = 'civilCitizenLastRenewalAt';
+const identityKey = 'civilCitizenSessionIdentity';
+const expiryKey = 'civilCitizenSessionExpiresAt';
+const signOutKey = 'civilCitizenSignedOutAt';
+const requestTimeoutMs = 30000;
 
 /**
  * Timeout warning based on the MoJ design pattern:
  * https://design-patterns.service.justice.gov.uk/components/timeout-warning/
  * (adapted from the accessible timeout warning prototype)
  */
+function readShared(key) {
+  try { return window.localStorage.getItem(key); } catch { return null; }
+}
+
+function writeShared(key, value) {
+  try {
+    if (value === undefined) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // The local warning still works when storage is unavailable.
+  }
+}
+
 function clearSharedTimeoutState() {
-  if (!window.localStorage) return;
-  window.localStorage.removeItem('timeUserLastInteractedWithPage');
-  window.localStorage.removeItem(lastSuccessfulRenewalKey);
-  window.localStorage.removeItem('civilCitizenSessionExpiresAt');
-  window.localStorage.removeItem('civilCitizenTimeoutWarning');
-  window.localStorage.removeItem('civilCitizenSignedOutAt');
-  window.localStorage.removeItem('civilCitizenSessionIdentity');
+  for (const key of [lastAttemptKey, expiryKey, signOutKey]) writeShared(key);
 }
 
 function TimeoutWarning($module) {
-  this.lastInteractionKey = 'timeUserLastInteractedWithPage';
-  this.signOutKey = 'civilCitizenSignedOutAt';
-  this.sessionExpiryKey = 'civilCitizenSessionExpiresAt';
-  this.sessionIdentityKey = 'civilCitizenSessionIdentity';
-  this.warningStateKey = 'civilCitizenTimeoutWarning';
   this.$module = $module;
   this.$lastFocusedEl = null;
   this.$closeButton = $module.querySelector('.js-dialog-close');
-  this.$renewalError = $module.querySelector('.js-renewal-error');
   this.overLayClass = 'govuk-timeout-warning-overlay';
   this.$fallBackElement = document.querySelector('.govuk-timeout-warning-fallback');
   this.timers = [];
   this.$countdown = $module.querySelector('.govuk-timeout-warning__timer') || $module.querySelector('.timer');
   this.$accessibleCountdown = $module.querySelector('.govuk-timeout-warning__at-timer') || $module.querySelector('.at-timer');
-  this.idleMinutesBeforeTimeOut = Number($module.getAttribute('data-minutes-idle-timeout')) || 25;
+  const idleMinutes = Number($module.getAttribute('data-minutes-idle-timeout')) || 25;
   this.minutesTimeOutModalVisible = Number($module.getAttribute('data-minutes-modal-visible')) || 5;
+  this.sessionLifetimeMs = (idleMinutes + this.minutesTimeOutModalVisible) * 60000;
   this.timeOutRedirectUrl = $module.getAttribute('data-url-redirect') || '/session-timeout';
   this.extendSessionUrl = $module.getAttribute('data-url-extend') || '/session/extend';
-  this.sessionExpiresAt = Number($module.getAttribute('data-session-expires-at')) || 0;
-  const pageIdentity = $module.dataset.sessionIdentity;
-  this.sessionIdentity = sessionStartMilliseconds(pageIdentity);
-  if (window.localStorage) {
-    // A page from an earlier session can finish loading after the user signs in again.
-    var storedIdentity = sessionStartMilliseconds(window.localStorage.getItem(this.sessionIdentityKey));
-    if (this.sessionIdentity > storedIdentity) {
-      clearSharedTimeoutState();
-      window.localStorage.setItem(this.sessionIdentityKey, pageIdentity);
-    }
-    if (this.isCurrentSession()) {
-      this.sessionExpiresAt = Math.max(this.sessionExpiresAt, this.readSharedExpiry());
-      this.publishExpiry(this.sessionExpiresAt);
-    }
-  }
+  this.sessionExpiresAt = Number($module.dataset.sessionExpiresAt) || Date.now() + this.sessionLifetimeMs;
+  this.sessionIdentity = Number($module.dataset.sessionIdentity) || 0;
+  this.retired = false;
+  this.$dashboardLink = $module.querySelector('.js-dialog-dashboard');
+  this.rejectedToken = null;
   this.timerText = $module.getAttribute('data-timer-text') || 'Your session will be reset in ';
   this.minuteText = $module.getAttribute('data-timer-minute') || 'minute';
   this.minutesText = $module.getAttribute('data-timer-minutes') || 'minutes';
@@ -66,35 +56,50 @@ function TimeoutWarning($module) {
   this.timerRedirectText = $module.getAttribute('data-timer-redirect-text') || 'You are about to be redirected';
   this.idleTimeoutId = null;
   this.renewalInFlight = false;
-  this.activityRenewalPending = false;
-  this.lastRenewalAt = 0;
-  this.lastManualRenewalAt = 0;
   this.minimumRenewalInterval = 60000;
-  this.debouncedRenewal = debounce(this.renewAfterActivity.bind(this), 3000, {maxWait: this.minimumRenewalInterval});
-  this.renewalCallbacks = [];
+  this.debouncedRenewal = debounce(() => this.renewAfterActivity(), 3000, {maxWait: this.minimumRenewalInterval});
   this.redirectInFlight = false;
+  this.expiryRetryId = null;
   this.previousAriaHidden = null;
+  this.publishExpiry(this.sessionExpiresAt);
 }
 
 TimeoutWarning.prototype.isCurrentSession = function () {
-  var storedIdentity = sessionStartMilliseconds(window.localStorage?.getItem(this.sessionIdentityKey));
-  return !window.localStorage || !this.sessionIdentity ||
-    (storedIdentity > 0 && this.sessionIdentity >= storedIdentity);
+  if (this.retired) return false;
+  const current = Number(readShared(identityKey));
+  // Retire open documents permanently. A fresh page can still recover if logout failed.
+  if (current > this.sessionIdentity ||
+      (current === this.sessionIdentity && Date.parse(readShared(signOutKey)) >= window.performance.timeOrigin)) {
+    this.retired = true;
+  }
+  return !this.retired;
 };
 
 TimeoutWarning.prototype.readSharedExpiry = function () {
-  if (!window.localStorage) return this.sessionExpiresAt;
-  return Number(window.localStorage.getItem(this.sessionExpiryKey)) || this.sessionExpiresAt;
+  return this.sessionIdentity === Number(readShared(identityKey)) ? Number(readShared(expiryKey)) : 0;
 };
 
 TimeoutWarning.prototype.publishExpiry = function (expiresAt) {
-  if (!expiresAt) return;
-  this.sessionExpiresAt = Number(expiresAt);
-  if (window.localStorage) window.localStorage.setItem(this.sessionExpiryKey, String(this.sessionExpiresAt));
+  if (!expiresAt || !this.isCurrentSession()) return;
+  this.sessionExpiresAt = Math.max(Number(expiresAt), this.sessionExpiresAt);
+  const publish = () => {
+    // A newer page can finish loading while this tab is waiting for the lock.
+    if (!this.isCurrentSession()) return;
+    if (this.sessionIdentity > Number(readShared(identityKey))) {
+      clearSharedTimeoutState();
+      writeShared(identityKey, String(this.sessionIdentity));
+    }
+    if (this.readSharedExpiry() > this.sessionExpiresAt) this.checkIfShouldHaveTimedOut();
+    else writeShared(expiryKey, String(this.sessionExpiresAt));
+  };
+  if (window.navigator.locks) return window.navigator.locks.request(lastAttemptKey, publish).catch(publish);
+  publish();
 };
 
 TimeoutWarning.prototype.clearWarningTimers = function () {
   clearTimeout(this.idleTimeoutId);
+  clearTimeout(this.expiryRetryId);
+  this.expiryRetryId = null;
   this.debouncedRenewal.cancel();
 };
 
@@ -103,46 +108,38 @@ TimeoutWarning.prototype.init = function () {
     return;
   }
 
-  this.countIdleTime();
   if (this.$closeButton) {
     this.$closeButton.addEventListener('click', this.closeDialog.bind(this));
   }
-  this.$module.addEventListener('cancel', function (event) {
+  this.$module.addEventListener('cancel', event => {
     event.preventDefault();
     this.closeDialog();
-  }.bind(this));
-  window.addEventListener('focus', this.checkIfShouldHaveTimedOut.bind(this));
+  });
   window.addEventListener('pageshow', event => {
     if (event.persisted) this.checkIfShouldHaveTimedOut();
   });
+  window.addEventListener('focus', this.checkIfShouldHaveTimedOut.bind(this));
   window.addEventListener('storage', this.handleStorageChange.bind(this));
+
+  if (!this.isCurrentSession()) return this.showDashboardRecovery();
+  this.countIdleTime();
 
   var signOutLink = document.querySelector('a[href="/logout"]');
   if (signOutLink) {
     signOutLink.addEventListener('click', function () {
-      // Let the explicit logout navigation win over any warning countdown
-      // that may already be scheduled on this page.
-      this.clearWarningTimers();
-      this.clearTimers();
-      clearSharedTimeoutState();
-      window.localStorage.setItem(this.signOutKey, new Date().toISOString());
+      if (!this.isCurrentSession()) return;
+      this.retired = true;
+      // Keep the owner and cooldown until a newer sign-in replaces them.
+      writeShared(signOutKey, new Date().toISOString());
+      writeShared(expiryKey);
+      // A 204 from IDAM leaves this document in place after logout.
+      this.showDashboardRecovery();
     }.bind(this));
   }
 };
 
 TimeoutWarning.prototype.handleStorageChange = function (event) {
-  if (event.storageArea && event.newValue !== event.storageArea.getItem(event.key)) return;
-  if (event.key === this.signOutKey && event.newValue) {
-    // By the time this sign-out event arrives, another tab may have started a new session.
-    if (!window.localStorage.getItem(this.sessionIdentityKey)) void this.redirect(true);
-    return;
-  }
-  if (!this.isCurrentSession()) return;
-  if (event.key === this.warningStateKey && event.newValue && !this.isDialogOpen()) {
-    // Keep the warning visible in every tab. This is only a UI signal;
-    // session validity still comes from the server expiry value.
-    this.openDialog(false);
-  } else if (event.key === this.sessionExpiryKey && Number(event.newValue) > this.sessionExpiresAt) {
+  if (event.key === signOutKey || event.key === expiryKey || event.key === identityKey) {
     this.checkIfShouldHaveTimedOut();
   }
 };
@@ -167,95 +164,108 @@ TimeoutWarning.prototype.dialogSupported = function () {
   return false;
 };
 
+TimeoutWarning.prototype.canRenewAutomatically = function () {
+  return !this.retired && !this.isDialogOpen() && !this.redirectInFlight && this.expiryRetryId === null;
+};
+
 TimeoutWarning.prototype.resetIdleTime = function (renewImmediately) {
-  if (this.isDialogOpen() || !this.isCurrentSession()) {
-    return;
-  }
+  if (!this.canRenewAutomatically()) return;
 
   // Keep the existing warning timer until renewal succeeds. If the request
   // fails, the old server-expiry warning remains the safety net.
-  if (this.idleTimeoutId === null) {
-    this.scheduleWarningFromExpiry();
-  }
-
-  // A radio/select change is often followed immediately by form navigation.
-  // Do not defer renewal in that case because navigation can cancel the timer
-  // before the request reaches the server.
-  if (renewImmediately) {
+  if (this.idleTimeoutId === null) this.scheduleWarningFromExpiry();
+  if (renewImmediately === true) {
     this.debouncedRenewal.cancel();
-    void this.renewAfterActivity();
+    this.renewAfterActivity();
   } else {
     this.debouncedRenewal();
   }
-
-  if (window.localStorage) {
-    window.localStorage.setItem(this.lastInteractionKey, new Date().toISOString());
-  }
 };
 
-TimeoutWarning.prototype.renewAfterActivity = async function () {
-  var renewIfDue = () => {
-    if (this.isDialogOpen() || !this.isCurrentSession()) return;
-    var lastSuccess = Number(window.localStorage?.getItem(lastSuccessfulRenewalKey)) || 0;
-    var now = Date.now();
-    var elapsed = now - Math.max(this.lastRenewalAt, lastSuccess <= now ? lastSuccess : 0);
-    if (elapsed >= 0 && elapsed < this.minimumRenewalInterval) return;
-    return new Promise(resolve => this.extendTimeOnServer(resolve));
+TimeoutWarning.prototype.renewAfterActivity = async function (explicit = false) {
+  const canRenew = () => {
+    const token = this.$module.dataset.csrfToken;
+    if (!token && explicit) this.showDashboardLink();
+    return token && this.isCurrentSession() && !this.renewalInFlight
+      && (explicit || (this.canRenewAutomatically() && token !== this.rejectedToken));
   };
-
-  // Check again after acquiring the lock. If another tab renewed the session,
-  // this tab can skip the request. If that renewal failed, this tab can still try.
-  if (this.activityRenewalPending) return;
-  try {
-    var locks = window.navigator.locks;
-    if (!locks) return renewIfDue();
-    this.activityRenewalPending = true;
-    await locks.request('civil-citizen-renewal-' + this.sessionIdentity, renewIfDue);
-  } catch (error) {
-    // A cancelled request or an inactive document should wait for fresh activity.
-    // If the lock service is unavailable, the per-tab cooldown still applies.
-    if (error.name !== 'AbortError' && error.name !== 'InvalidStateError') await renewIfDue();
-  } finally {
-    this.activityRenewalPending = false;
+  if (!canRenew()) return;
+  if (window.navigator.locks) {
+    try {
+      await window.navigator.locks.request(lastAttemptKey, () => {
+        if (!canRenew()) return;
+        const now = Date.now();
+        const storage = window.localStorage;
+        if (!explicit && now - Number(storage.getItem(lastAttemptKey)) < this.minimumRenewalInterval) return;
+        storage.setItem(lastAttemptKey, String(now));
+        if (explicit || storage.getItem(lastAttemptKey) === String(now)) this.extendTimeOnServer();
+      });
+      return;
+    } catch {
+      // Without a shared reservation the dialog still permits an explicit retry.
+    }
   }
+  if (explicit && canRenew()) this.extendTimeOnServer();
 };
 
 TimeoutWarning.prototype.scheduleWarningFromExpiry = function () {
   clearTimeout(this.idleTimeoutId);
-  var delay = this.sessionExpiresAt
-    ? Math.max(0, this.sessionExpiresAt - Date.now() - (this.minutesTimeOutModalVisible * 60000))
-    : this.idleMinutesBeforeTimeOut * 60000;
-  this.idleTimeoutId = setTimeout(this.checkIfShouldHaveTimedOut.bind(this), delay);
+  const delay = Math.max(0, this.sessionExpiresAt - Date.now() - this.minutesTimeOutModalVisible * 60000);
+  this.idleTimeoutId = setTimeout(function () {
+    this.idleTimeoutId = null;
+    this.checkIfShouldHaveTimedOut();
+  }.bind(this), Math.ceil(delay));
 };
 
 TimeoutWarning.prototype.countIdleTime = function () {
-  var resetIdleTime = this.resetIdleTime.bind(this, false);
+  var resetIdleTime = this.resetIdleTime.bind(this);
 
   ['load', 'mousemove', 'mousedown', 'click', 'scroll', 'keypress', 'keyup', 'touchstart'].forEach(function (eventName) {
     window.addEventListener(eventName, resetIdleTime, {passive: true});
   });
-  window.addEventListener('change', this.resetIdleTime.bind(this, true), {passive: true});
+  window.addEventListener('change', function () {
+    resetIdleTime(true);
+  }, {passive: true});
 
   resetIdleTime();
 };
 
-TimeoutWarning.prototype.openDialog = function (broadcast) {
+TimeoutWarning.prototype.showDashboardLink = function () {
+  this.$closeButton?.remove();
+  if (this.$dashboardLink) {
+    this.$dashboardLink.hidden = false;
+    this.$dashboardLink.focus();
+  }
+};
+
+TimeoutWarning.prototype.showDashboardRecovery = function () {
+  this.clearWarningTimers();
+  this.clearTimers();
+  const title = this.$module.querySelector('[data-recovery-title]');
+  if (title) title.textContent = title.dataset.recoveryTitle;
+  if (this.$countdown) this.$countdown.hidden = true;
+  if (this.$accessibleCountdown) this.$accessibleCountdown.hidden = true;
+  this.$module.removeAttribute('aria-describedby');
+  this.openDialog();
+  this.showDashboardLink();
+};
+
+TimeoutWarning.prototype.openDialog = function () {
   if (this.isDialogOpen()) {
     return;
   }
 
-  if (broadcast !== false && window.localStorage && this.isCurrentSession()) {
-    window.localStorage.setItem(this.warningStateKey, String(Date.now()));
-  }
-
-  this.clearWarningTimers();
+  this.debouncedRenewal.cancel();
+  clearTimeout(this.idleTimeoutId);
 
   document.body.classList.add(this.overLayClass);
   this.saveLastFocusedEl();
   this.makePageContentInert();
   this.$module.showModal();
-  if (this.isCurrentSession()) this.startUiCountdown();
-  else this.showRenewalError();
+  if (this.isCurrentSession()) {
+    if (!this.$module.dataset.csrfToken) this.showDashboardLink();
+    this.startUiCountdown();
+  }
 };
 
 TimeoutWarning.prototype.startUiCountdown = function () {
@@ -266,16 +276,14 @@ TimeoutWarning.prototype.startUiCountdown = function () {
   if (!$countdown || !$accessibleCountdown) {
     return;
   }
-  var seconds = this.sessionExpiresAt
-    ? Math.max(0, Math.ceil((this.sessionExpiresAt - Date.now()) / 1000))
-    : 60 * this.minutesTimeOutModalVisible;
+  var seconds = Math.max(0, Math.ceil((this.sessionExpiresAt - Date.now()) / 1000));
   var minutes = Math.ceil(seconds / 60);
   var timerRunOnce = false;
   var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   $countdown.textContent = minutes + ' ' + (minutes > 1 ? this.minutesText : this.minuteText);
 
   (function runTimer() {
-    if ($module.sessionExpiresAt) seconds = Math.max(0, Math.ceil(($module.sessionExpiresAt - Date.now()) / 1000));
+    seconds = Math.max(0, Math.ceil(($module.sessionExpiresAt - Date.now()) / 1000));
     var minutesLeft = parseInt(seconds / 60, 10);
     var secondsLeft = parseInt(seconds % 60, 10);
     var timerExpired = minutesLeft < 1 && secondsLeft < 1;
@@ -320,8 +328,6 @@ TimeoutWarning.prototype.startUiCountdown = function () {
       return;
     }
 
-    seconds--;
-
     var text = document.createElement('p');
     text.appendChild(document.createTextNode($module.timerText));
     var countdown = document.createElement('span');
@@ -343,12 +349,12 @@ TimeoutWarning.prototype.startUiCountdown = function () {
 
     if (!timerRunOnce) {
       timerRunOnce = true;
-      setTimeout(function () {
+      $module.timers.push(setTimeout(function () {
         // Read out extra content once after the modal opens (skipped on iOS VoiceOver).
         $accessibleCountdown.textContent = iOS
           ? atText
           : atText + ' ' + $module.timerExtraText;
-      }, 1000);
+      }, 1000));
     } else if (secondsLeft % 15 === 0) {
       $accessibleCountdown.textContent = atText;
     }
@@ -404,35 +410,18 @@ TimeoutWarning.prototype.isDialogOpen = function () {
 };
 
 TimeoutWarning.prototype.closeDialog = function () {
-  if (!this.isDialogOpen()) {
-    return;
-  }
-
-  // Track clicks on "Stay signed in" separately so the user can retry
-  // immediately after a background renewal fails.
-  var elapsed = Date.now() - this.lastManualRenewalAt;
-  if (elapsed >= 0 && elapsed < this.minimumRenewalInterval) return;
-  this.lastManualRenewalAt = Date.now();
-  this.extendTimeOnServer(function (response) {
-    if (!response && this.isDialogOpen()) this.showRenewalError();
-  }.bind(this));
-};
-
-TimeoutWarning.prototype.showRenewalError = function () {
-  if (this.$renewalError) this.$renewalError.hidden = false;
+  if (this.isDialogOpen()) return this.renewAfterActivity(true);
 };
 
 TimeoutWarning.prototype.completeRenewal = function () {
-  if (this.$renewalError) this.$renewalError.hidden = true;
   document.body.classList.remove(this.overLayClass);
   this.$module.close();
+  // A live page can have a usable token again at its next warning.
+  if (this.$closeButton && !this.$closeButton.isConnected) this.$dashboardLink?.before(this.$closeButton);
   this.setFocusOnLastFocusedEl();
   this.removeInertFromPageContent();
   this.clearTimers();
   this.scheduleWarningFromExpiry();
-  if (window.localStorage) {
-    window.localStorage.removeItem(this.warningStateKey);
-  }
 };
 
 TimeoutWarning.prototype.clearTimers = function () {
@@ -443,139 +432,91 @@ TimeoutWarning.prototype.clearTimers = function () {
 };
 
 TimeoutWarning.prototype.checkIfShouldHaveTimedOut = function () {
-  if (!this.isCurrentSession()) {
-    this.openDialog(false);
-    this.showRenewalError();
-    return;
-  }
-  if (!window.localStorage) {
-    return;
-  }
-
-  // When a tab resumes, its timer or focus handler may run before it receives a storage event.
-  var sharedExpiry = this.readSharedExpiry();
-  if (sharedExpiry > this.sessionExpiresAt && sharedExpiry > Date.now()) {
-    this.sessionExpiresAt = sharedExpiry;
-    if (this.isDialogOpen()) this.completeRenewal();
-    else this.scheduleWarningFromExpiry();
-    return;
-  }
-
-  var timeUserLastInteractedWithPage = new Date(window.localStorage.getItem(this.lastInteractionKey));
-  if (Number.isNaN(timeUserLastInteractedWithPage.getTime())) {
-    return;
-  }
-
-  // A timestamp written by another tab can be slightly ahead of this tab's
-  // clock. It must not be treated as elapsed idle time.
-  var seconds = Math.max(0, (new Date() - timeUserLastInteractedWithPage) / 1000);
-  var hasServerExpiry = Boolean(this.sessionExpiresAt);
-  var expirySeconds = hasServerExpiry ? (this.sessionExpiresAt - Date.now()) / 1000 : (this.idleMinutesBeforeTimeOut + this.minutesTimeOutModalVisible) * 60;
-  if (expirySeconds <= 0 || (!this.sessionExpiresAt && seconds > expirySeconds)) {
-    void this.redirect();
-  } else if (expirySeconds <= this.minutesTimeOutModalVisible * 60 || (!hasServerExpiry && seconds > this.idleMinutesBeforeTimeOut * 60)) {
-    this.openDialog();
-  } else if (this.isDialogOpen()) {
-    // Activity in another tab is not proof that the server session was
-    // renewed. Keep this warning open until a confirmed expiry is published.
-  }
-};
-
-TimeoutWarning.prototype.redirect = async function (signedOut) {
-  if (this.redirectInFlight) return;
-  const sharedIdentity = () => window.localStorage?.getItem(this.sessionIdentityKey);
-  const identity = sharedIdentity();
-  if (!this.isCurrentSession() && !(signedOut === true && !identity)) {
-    this.openDialog(false);
-    this.showRenewalError();
-    return;
-  }
-
-  const previousExpiry = this.sessionExpiresAt;
-  this.redirectInFlight = true;
-  try {
-    if (this.renewalInFlight && await new Promise(resolve => this.renewalCallbacks.push(resolve))) return;
-    if (identity !== sharedIdentity()) return;
-    const response = await fetch(this.timeOutRedirectUrl, {headers: {Accept: 'application/json'}, credentials: 'same-origin'});
-    const data = response.status === 409 ? await response.json().catch(() => null) : null;
-
-    // The user may have signed in again or renewed the session while this tab
-    // waited for the response.
-    if (this.renewalInFlight && await new Promise(resolve => this.renewalCallbacks.push(resolve))) return;
-    if (identity !== sharedIdentity() || Math.max(this.sessionExpiresAt, this.readSharedExpiry()) > previousExpiry) return;
-    if (response.status === 409) {
-      this.handleSessionExpiry(data?.expiresAt);
-    } else if (response.status === 200) {
-      window.location.replace(this.timeOutRedirectUrl);
-    }
-  } catch {
-    // The tab can check again when it next receives focus.
-  } finally {
-    this.redirectInFlight = false;
-  }
-};
-
-TimeoutWarning.prototype.handleSessionExpiry = function (expiresAt) {
-  if (!Number.isFinite(expiresAt)) {
-    this.showRenewalError();
-    return;
-  }
-  if (expiresAt <= Date.now()) {
-    this.redirectToTimeoutPage();
-    return;
-  }
-  this.publishExpiry(expiresAt);
-  if (this.isDialogOpen()) this.completeRenewal();
+  if (!this.isCurrentSession()) return this.showDashboardRecovery();
+  this.sessionExpiresAt = Math.max(this.sessionExpiresAt, this.readSharedExpiry());
+  const remainingMs = this.sessionExpiresAt - Date.now();
+  if (remainingMs <= 0) return this.redirect();
+  clearTimeout(this.expiryRetryId);
+  this.expiryRetryId = null;
+  if (remainingMs <= this.minutesTimeOutModalVisible * 60000) {
+    if (this.isDialogOpen()) this.startUiCountdown();
+    else this.openDialog();
+  } else if (this.isDialogOpen()) this.completeRenewal();
   else this.scheduleWarningFromExpiry();
 };
 
-TimeoutWarning.prototype.redirectToTimeoutPage = function () {
-  if (this.isCurrentSession()) window.location.replace(this.timeOutRedirectUrl + '?loggedOut=1');
-};
-
-TimeoutWarning.prototype.extendTimeOnServer = function (onSuccess) {
-  if (this.renewalInFlight) {
-    if (onSuccess) this.renewalCallbacks.push(onSuccess);
-    return;
-  }
-  var csrfToken = this.$module.dataset.csrfToken;
-  if (!this.isCurrentSession() || !csrfToken) {
-    if (onSuccess) onSuccess(null);
-    return;
-  }
-
-  this.renewalInFlight = true;
-  this.lastRenewalAt = Date.now();
-  if (onSuccess) this.renewalCallbacks.push(onSuccess);
+TimeoutWarning.prototype.redirect = async function () {
+  if (!this.isCurrentSession()) return this.showDashboardRecovery();
+  if (this.redirectInFlight || this.expiryRetryId !== null) return;
+  this.debouncedRenewal.cancel();
+  const previous = this.sessionExpiresAt;
+  const startedAt = Date.now();
+  this.redirectInFlight = true;
+  let status;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
   try {
-    var request = new XMLHttpRequest();
-    request.open('POST', this.extendSessionUrl, true);
-    request.timeout = 30000;
-    request.responseType = 'json';
-    request.onloadend = () => {
-      this.finishRenewal(request.status === 200 ? request.response : null);
-      if (request.status === 401 && this.isCurrentSession()) void this.redirect();
-    };
-    request.setRequestHeader('CSRF-Token', csrfToken);
-    request.setRequestHeader('Accept', 'application/json');
-    request.send();
+    const response = await fetch(this.timeOutRedirectUrl, {
+      headers: {Accept: 'application/json'}, credentials: 'same-origin', signal: controller.signal,
+    });
+    if (response.status === 409 || (response.ok && response.headers.get('content-type')?.includes('application/json'))) {
+      status = await response.json();
+    } else if (response.ok && (await response.text()).includes('data-session-timeout-page')) {
+      // During rollout an older server can still return the timeout page.
+      status = {expired: true};
+    }
   } catch {
-    this.finishRenewal(null);
+    // A failed status check cannot confirm expiry.
+  } finally {
+    clearTimeout(timeout);
+    this.redirectInFlight = false;
   }
+
+  if (!this.isCurrentSession() || Math.max(this.sessionExpiresAt, this.readSharedExpiry()) > previous) {
+    return this.checkIfShouldHaveTimedOut();
+  }
+  if (status?.expired === true) return window.location.replace(this.timeOutRedirectUrl);
+  if (status?.expired === false) {
+    const deadline = Number.isFinite(status.remainingMs) ? startedAt + status.remainingMs : status.expiresAt;
+    if (deadline > Date.now()) {
+      this.publishExpiry(deadline);
+      return this.checkIfShouldHaveTimedOut();
+    }
+  }
+
+  // An older server rolls the cookie on a live 409. Polling its stale timestamp
+  // every minute would keep an idle session alive throughout a rollback.
+  const legacyLive = status?.expired === false && status.remainingMs === undefined;
+  this.expiryRetryId = setTimeout(() => {
+    this.expiryRetryId = null;
+    this.checkIfShouldHaveTimedOut();
+  }, legacyLive ? this.sessionLifetimeMs + 1000 : this.minimumRenewalInterval);
 };
 
-TimeoutWarning.prototype.finishRenewal = function (response) {
-  this.renewalInFlight = false;
-  if (this.isCurrentSession() && response?.extended === true && Number.isFinite(response.expiresAt) && response.expiresAt > Date.now()) {
-    if (window.localStorage) window.localStorage.setItem(lastSuccessfulRenewalKey, String(Date.now()));
-    this.publishExpiry(Math.max(this.sessionExpiresAt, this.readSharedExpiry(), response.expiresAt));
-    if (this.isDialogOpen()) this.completeRenewal();
-    else this.scheduleWarningFromExpiry();
-  } else {
-    response = null;
-  }
-  var callbacks = this.renewalCallbacks.splice(0);
-  callbacks.forEach(function (callback) { callback(response); });
+TimeoutWarning.prototype.extendTimeOnServer = function () {
+  const token = this.$module.dataset.csrfToken;
+  if (!token || this.renewalInFlight) return;
+  this.renewalInFlight = true;
+  const request = new XMLHttpRequest();
+  request.onloadend = () => {
+    this.renewalInFlight = false;
+    if (!this.isCurrentSession()) return this.showDashboardRecovery();
+    if (request.status === 200 && request.response?.extended === true) {
+      this.rejectedToken = null;
+      if (this.$dashboardLink) this.$dashboardLink.hidden = true;
+      this.publishExpiry(request.response.expiresAt);
+      this.checkIfShouldHaveTimedOut();
+    } else {
+      if (request.status === 403 && request.response?.extended === false) this.rejectedToken = token;
+      if (this.isDialogOpen() && this.$dashboardLink) this.$dashboardLink.hidden = false;
+    }
+  };
+  request.open('POST', this.extendSessionUrl, true);
+  request.responseType = 'json';
+  request.timeout = requestTimeoutMs;
+  request.setRequestHeader('CSRF-Token', token);
+  request.setRequestHeader('Accept', 'application/json');
+  request.send();
 };
 
 TimeoutWarning.prototype.numberToWords = function (n) {
@@ -642,11 +583,7 @@ TimeoutWarning.prototype.numberToWords = function (n) {
 };
 
 function initTimeoutWarning() {
-  // A timeout page can finish loading after the user signs in again in another tab.
-  // Keep the new session's timeout details if that happens.
-  if (document.querySelector('[data-session-timeout-page]') && !window.localStorage?.getItem('civilCitizenSessionIdentity')) {
-    clearSharedTimeoutState();
-  }
+  if (document.querySelector('[data-session-timeout-page]') && !readShared(identityKey)) clearSharedTimeoutState();
 
   var $timeoutWarning = document.querySelector('[data-module="govuk-timeout-warning"]');
   if ($timeoutWarning) {

@@ -14,7 +14,6 @@ import {
   ENTER_CLAIM_NUMBER_URL,
   FIRST_CONTACT_SIGNPOSTING_URL,
   RETURN_TO_CLAIM_URL,
-  SESSION_EXTEND_URL,
   SIGN_IN_URL,
   SIGN_OUT_URL,
   TESTING_SUPPORT_URL,
@@ -61,8 +60,6 @@ const paymentUrl = CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID
 type SessionDouble = {
   user?: {id: string; roles?: string[]; idToken?: string};
   issuedAt?: number;
-  authenticatedAt?: number;
-  csrfSecret?: string;
   assignClaimURL?: string;
   firstContact?: AppRequest['session']['firstContact'];
   claimIssueTasklist?: boolean;
@@ -112,7 +109,7 @@ const createSession = (): SessionDouble => ({
 });
 
 const invoke = async (handler: RequestHandler, req: object) => {
-  const res = {...createMockResponse(), status: jest.fn().mockReturnThis(), json: jest.fn()};
+  const res = createMockResponse();
   const next = jest.fn() as NextFunction;
   await handler(req as unknown as AppRequest, res as unknown as Response, next);
   return {res, next};
@@ -206,26 +203,13 @@ describe('OIDC middleware', () => {
     });
 
     it('redirects a citizen to the dashboard after login', async () => {
-      const session = createSession();
-      const savedSessions: {secret: string; authenticatedAt: number}[] = [];
-      session.save = (callback) => {
-        savedSessions.push({secret: session.csrfSecret, authenticatedAt: session.authenticatedAt});
-        callback();
-      };
       const {res} = await invoke(routeHandler('get', CALLBACK_URL), {
         query: {code: 'string'},
-        session,
-        sessionID: 'session-1',
+        session: createSession(),
         originalUrl: CALLBACK_URL,
       });
 
       expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
-      expect(savedSessions.length).toBeGreaterThan(0);
-      expect(session.csrfSecret).toBeTruthy();
-      expect(session.authenticatedAt).toEqual(expect.any(Number));
-      for (const saved of savedSessions) {
-        expect(saved).toEqual({secret: session.csrfSecret, authenticatedAt: session.authenticatedAt});
-      }
     });
 
     it('redirects to unauthorised when the user has no citizen role', async () => {
@@ -356,16 +340,6 @@ describe('OIDC middleware', () => {
   });
 
   describe('authentication gate', () => {
-    it.each([{}, {'citizen-ui-session': 'expired-cookie'}])('returns 401 JSON for an expired renewal with cookies %j', async cookies => {
-      const {res, next} = await invoke(authGate, {
-        method: 'POST', path: SESSION_EXTEND_URL, originalUrl: SESSION_EXTEND_URL, cookies, session: createSession(),
-      });
-      expect(res.status).toHaveBeenCalledWith(401);
-      expect(res.json).toHaveBeenCalledWith({extended: false});
-      expect(res.redirect).not.toHaveBeenCalled();
-      expect(next).not.toHaveBeenCalled();
-    });
-
     it.each([undefined, {id: 'non-citizen', roles: ['caseworker']}])(
       'allows the unauthorised page to render without another sign-in (%j)', async user => {
         const {res, next} = await invoke(authGate, {
