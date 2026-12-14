@@ -212,6 +212,8 @@
     "src/main/common/models/ccdResponse/ccdWitnesses.ts",
     "src/main/common/models/chooseHowProceed.ts",
     "src/main/common/models/citizenBankAccount.ts",
+    "src/main/common/models/civilClaimResponse.ts",
+    "src/main/common/models/claim.ts",
     "src/main/common/models/claimBilingualLanguagePreference.ts",
     "src/main/common/models/claimResponseStatus.ts",
     "src/main/common/models/claimantResponse/ClaimantProposedPlan.ts",
@@ -283,6 +285,7 @@
     "src/main/common/models/gaEvents/eventDto.ts",
     "src/main/common/models/generalApplication/CaseLink.ts",
     "src/main/common/models/generalApplication/CourtResponseSummary.ts",
+    "src/main/common/models/generalApplication/GeneralApplication.ts",
     "src/main/common/models/generalApplication/QualifiedStatementOfTruth.ts",
     "src/main/common/models/generalApplication/application.ts",
     "src/main/common/models/generalApplication/applicationResponse.ts",
@@ -403,6 +406,7 @@
     "src/main/services/firstcontact/sessionValueCrypto.ts",
     "src/main/services/genericService.ts",
     "src/main/services/translation/claimantResponse/convertToCCDDJPaymentOption.ts",
+    "src/main/services/translation/convertToCUI/convertToCUIClaimDetails.ts",
     "src/main/services/translation/mediation/convertToCCDMediationUploadDocuments.ts"
   ]
 }
