@@ -1,4 +1,4 @@
-import {CallbackError, CallbackErrorResponseBody} from './callbackError';
+import {CallbackError, CallbackErrorResponseBody, extractCcdFieldErrors, extractCcdFieldMessagesWithoutId} from './callbackError';
 import {HTTPError} from '../../../../HttpError';
 
 export class ReviewUnavailableError extends HTTPError {
@@ -12,8 +12,11 @@ export function reconsiderationRejection(body?: CallbackErrorResponseBody | stri
   const nonblank = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
   const callbacks = Array.isArray(data?.callbackErrors) ? data.callbackErrors.filter(nonblank) : [];
   const fields = data?.details?.field_errors;
-  const messages = Array.isArray(fields) ? fields.map(field => field?.message).filter(nonblank) : [];
-  if (messages.length) return new CallbackError([...callbacks, ...messages]);
+  if (Array.isArray(fields)) {
+    const fieldErrors = extractCcdFieldErrors(data).filter(field => nonblank(field.message));
+    const messages = extractCcdFieldMessagesWithoutId(data).filter(nonblank);
+    if (fieldErrors.length || messages.length) return new CallbackError([...callbacks, ...messages], fieldErrors);
+  }
 
   const reasons = [...callbacks, typeof body === 'string' ? body : data?.message, data?.error].filter(nonblank)
     .filter(reason => reason !== 'Unprocessable Entity' && reason !== 'Unable to proceed because there are one or more callback Errors or Warnings');

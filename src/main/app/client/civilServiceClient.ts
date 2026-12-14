@@ -68,7 +68,13 @@ import {CCDGeneralApplication} from 'models/gaEvents/eventDto';
 import {roundOffTwoDecimals} from 'common/utils/dateUtils';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {assertHasData, assertNonEmpty} from 'client/common/error/eventSubmissionError';
-import {CallbackError, CallbackErrorResponseBody, extractCallbackErrorMessages} from 'client/common/error/callbackError';
+import {
+  CallbackError,
+  CallbackErrorResponseBody,
+  extractCallbackOnlyMessage,
+  extractCcdFieldErrors,
+  extractCcdFieldMessagesWithoutId,
+} from 'client/common/error/callbackError';
 import {reconsiderationRejection} from 'client/common/error/reconsiderationRejection';
 import {
   buildAuthenticatedConfig,
@@ -591,9 +597,13 @@ export class CivilServiceClient {
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
           if (event === CaseEvent.REQUEST_FOR_RECONSIDERATION) throw reconsiderationRejection(body);
-          const messages = extractCallbackErrorMessages(body);
-          if (messages.length) {
-            throw new CallbackError(messages);
+          const fieldErrors = extractCcdFieldErrors(body);
+          const callbackMessages = [
+            ...extractCallbackOnlyMessage(body),
+            ...extractCcdFieldMessagesWithoutId(body),
+          ];
+          if (callbackMessages.length || fieldErrors.length) {
+            throw new CallbackError(callbackMessages, fieldErrors);
           }
         }
       },
