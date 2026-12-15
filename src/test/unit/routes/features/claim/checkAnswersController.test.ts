@@ -22,6 +22,7 @@ import {CivilServiceClient} from 'client/civilServiceClient';
 import {CallbackError} from 'client/common/error/callbackError';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+import {failSessionSave, succeedSessionSave, trackSessionSave} from '../../../../utils/sessionSave';
 import * as ccdTranslationService from 'services/translation/claim/ccdTranslation';
 import {app} from '../../../../../main/app-instance';
 import {checkYourAnswersClaimGuard} from 'routes/guards/checkYourAnswersGuard';
@@ -115,7 +116,7 @@ describe('Claim - Check answers', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     req = {
-      session: createMockSession({user: {id: 'user-id'}, draftId: 'draft-123'}),
+      session: createMockSession({user: {id: 'user-id'}, draftId: 'draft-123', save: succeedSessionSave()}),
       body: {},
       query: {},
       cookies: {},
@@ -387,6 +388,56 @@ describe('Claim - Check answers', () => {
       );
     });
 
+    describe('session save after the claim is submitted', () => {
+      const submittedClaim = new Claim();
+      submittedClaim.id = '1790322528949860';
+      const confirmationUrl = constructResponseUrlWithIdParams(submittedClaim.id, CLAIM_CONFIRMATION_URL);
+
+      beforeEach(() => {
+        mockSubmitClaim.mockResolvedValue(submittedClaim);
+        req.body = signedBody;
+      });
+
+      it('should redirect to confirmation only after the session without the draft id is saved', async () => {
+        const {save, events} = trackSessionSave(res);
+        let draftIdWhenSaved: string | undefined = 'not saved';
+        req.session.save = jest.fn((callback) => {
+          draftIdWhenSaved = req.session.draftId;
+          return save(callback);
+        }) as never;
+
+        await postHandler(req as AppRequest, res as unknown as Response, next);
+
+        expect(events).toEqual(['saved', 'redirected']);
+        expect(draftIdWhenSaved).toBeUndefined();
+        expect(res.redirect).toHaveBeenCalledWith(confirmationUrl);
+      });
+
+      it('should still redirect to confirmation when the session save fails', async () => {
+        req.session.save = failSessionSave() as never;
+
+        await postHandler(req as AppRequest, res as unknown as Response, next);
+
+        expect(req.session.save).toHaveBeenCalledTimes(1);
+        expect(mockSubmitClaim).toHaveBeenCalledTimes(1);
+        expect(next).not.toHaveBeenCalled();
+        expect(res.redirect).toHaveBeenCalledTimes(1);
+        expect(res.redirect).toHaveBeenCalledWith(confirmationUrl);
+      });
+
+      it('should not save the session when the claim submission fails', async () => {
+        const error = new Error('unexpected submit failure');
+        mockSubmitClaim.mockRejectedValue(error);
+        req.session.save = jest.fn() as never;
+
+        await postHandler(req as AppRequest, res as unknown as Response, next);
+
+        expect(req.session.save).not.toHaveBeenCalled();
+        expect(next).toHaveBeenCalledWith(error);
+        expect(res.redirect).not.toHaveBeenCalled();
+      });
+    });
+
     describe('retry after the draft could not be linked to the CCD case', () => {
       const redisStore = new Map<string, string>();
 
@@ -432,7 +483,7 @@ describe('Claim - Check answers', () => {
         await postHandler(req as AppRequest, res as unknown as Response, next);
 
         const retryReq = {
-          session: createMockSession({user: {id: 'user-id'}}),
+          session: createMockSession({user: {id: 'user-id'}, save: succeedSessionSave()}),
           body: signedBody,
           query: {},
           cookies: {},
