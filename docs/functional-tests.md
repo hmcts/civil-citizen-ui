@@ -42,6 +42,42 @@ node bin/functional-baseline.js compare standard-baseline-results.json optimised
 
 Use [test-pyramid.md](test-pyramid.md) for unit and integration ownership. Keep migration plans, approval records and run-by-run evidence in Jira/PRs.
 
+## General Applications, Notice of Change, linking and Query Management
+
+OCCC-870 marks the journeys below with `@thin-full-stack`. They stay in their existing nightly or on-demand selection. They are not added to the PR or master baseline, and the nightly deployment is unchanged. Grouped `pr_ft_*` runs still require `pr-values:noWiremock` or `fullDeployment`, including the skipped case-offline scenario that is also tagged `@ui-noc`.
+
+These journeys still use real CUI, Redis, IDAM and test users, Civil Service, CCD, Camunda, role assignment and data stores. Fees, Payments/GovPay, Docmosis, CDAM and address lookup stay mocked. No journey in this set runs without those real services, so there is no additional host guard rejecting CCD or Camunda. The preview boundary check already rejects real Fees, Payments, Docmosis and deployed CDAM on the default preview. Work Allocation, service bus, XUI and hearing integrations stay off that preview. None of these scenarios call the Work Allocation helper.
+
+The five-working-day scenarios still read the deadline from Civil Service and compare it with the public `www.gov.uk` bank-holiday feed. That feed is an allowed reference, not a mocked business service.
+
+Already delivered on the baseline, and left unchanged:
+
+- `LipvLip Applicant GA creation e2e tests - Dismiss an Order: LipvLip Applicant GA creation e2e tests - Dismiss an Order`
+- `Lip v LR e2e Tests: LipVLR - NoC and DefendantLR respond as DefenceAll`
+- `QM - LIP - Follow up tests: Claimant and Defendant send message to court and follow up and admin closes query`
+
+Already marked, and still outside the baseline: `Defendant linking through CUI: Defendant links a LiP claim using claim number and security code through CUI`. Its selection remains on-demand `@ui-defendant-linking`.
+
+Retained without a new tag:
+
+- `Defendant linking through CUI: CTSC admin links a defendant to a LiP claim through Manage Case` stays skipped. It needs Manage Case / XUI, which `pr-values:fullDeployment` enables. The skip is not execution evidence.
+- The three `@ui-ga-welsh` scenarios stay with DTSCCI-6261.
+- The four `Query management - WLU Scenarios` identities stay on-demand and untagged. The preview definition store has Welsh translation disabled, and this change does not turn that flag on.
+
+Newly marked for the optimised preview, without a selection change:
+
+- GA orders that pay the existing £126 without-notice fee, including the defendant GA followed by Notice of Change, and the four GA upload rate-limit scenarios.
+- GA creation, with-notice deadline and applicant GA-then-Notice-of-Change scenarios. With-notice fees use the `GAOnNotice` lookup below.
+- `LipvLip Applicant GA creation e2e tests - without notice to with notice`, which pays the additional £184 fee.
+- The three remaining Lip v LR Notice of Change responses (AdmitAll, PartAdmit, CounterClaim) and the three post-response Notice of Change scenarios. Case online/offline, Camunda `APPLY_NOC_DECISION_DEFENDANT_LIP`, access checks and the notification audit stay real.
+- Hearing and non-hearing Query Management, both Notice of Change query scenarios, and the six Apply to Court scenarios. In-process coverage in `qm.integration.test.ts` and the Civil Service query Pact do not replace these browser assertions.
+
+Civil Service asks the fees register for `GET /fees-register/fees/lookup` with `service=general`, `event=general application` and a keyword. `GeneralAppWithoutNotice` still returns £126 (`FEE0442`) for the baseline dismiss-order and create-claim journeys. `GAOnNotice` returns £321 (`FEE0445`). `HACFOOnNotice`, the additional fee for making a without-notice application with notice, returns £184 (`FEE0448`). A with-notice lookup on any other event, and the additional-fee keyword on any other service, stay unmatched. Card payments for £321 and £184 use their own payment references and do not reset the existing £126 payment state.
+
+CUI does not call the fees register. The CUI fee call remains the existing Civil Service Pact for `POST /fees/general-application`, which uses a synthetic amount and does not prove this schedule. The new card amounts extend the existing payment client coverage; they are not a new Pact interaction. A passing stub is not fees-register or GovPay compatibility evidence. CCD, Camunda, Notice of Change / AAC, role assignment and the notification audit are retained real boundaries, so no new consumer contract is added for them.
+
+These tags are the execution boundary. They are not paired standard and optimised run evidence. Those runs must use the same revision and the same explicit scenario list, outside the baseline worker plan, before the journeys are treated as executed on the optimised preview. A green baseline run does not include them. The ten-first-attempt Jenkins bar is not triggered, because no journey was added to the PR selection.
+
 The baseline inventory check establishes scenario selection, not successful CodeceptJS startup. CodeceptJS 4 loads configured plugins through native module import: local plugin paths must include the filename extension. The enabled `failedAndNotExecutedTestFilesPlugin` entry in [codecept.conf.js](../codecept.conf.js) names its `.js` file explicitly. The offline [plugin-loading regression](../src/test/unit/bin/codeceptPluginLoading.test.ts) covers the native loader and scenario identities in failed, passed/retried and unexecuted file reports using Codecept-created tests. It awaits reporting handlers directly without launching workers or browsers. Full worker execution remains a separate check.
 
 ## Maintaining mocks and contracts
