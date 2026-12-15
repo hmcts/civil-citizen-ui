@@ -96,14 +96,14 @@ export async function getAgreedDeadlineResponseDate(
   req: AppRequest,
 ): Promise<Date> {
   const normalizedClaimId = normalizeRouteParam(claimId);
-  const response = await authenticatedGet(
+  const response = await authenticatedGet<string | undefined>(
     transport,
     CIVIL_SERVICE_AGREED_RESPONSE_DEADLINE_DATE.replace(':claimId', normalizedClaimId),
     req,
     `Error when getting agreed deadline response date for claimId: ${normalizedClaimId}`,
   );
   if (response.data) {
-    return new Date(response.data.toString());
+    return new Date(response.data);
   }
 }
 

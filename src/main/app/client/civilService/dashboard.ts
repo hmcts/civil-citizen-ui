@@ -24,13 +24,13 @@ export function filterDashboardNotificationItems(
   req: AppRequest,
 ): DashboardNotification[] {
   return dashboardNotifications.filter((notification) => {
-    const session = req?.session;
-    const actionUser = notification?.notificationAction?.createdBy;
+    const {session} = req;
+    const {notificationAction, timeToLive} = notification;
+    const actionUser = notificationAction?.createdBy;
     const sessionUser = session.user?.givenName + ' ' + session.user?.familyName;
     const sessionStart = new Date(session.issuedAt * 1000);
-    const actionPerformed = notification?.notificationAction?.actionPerformed;
-    const actionPerformedTime = new Date(notification?.notificationAction?.createdAt);
-    const timeToLive = notification.timeToLive;
+    const actionPerformed = notificationAction?.actionPerformed;
+    const actionPerformedTime = new Date(notificationAction?.createdAt);
 
     return !(actionUser === sessionUser && actionPerformed === 'Click'
         && (timeToLive === 'Click'
@@ -111,7 +111,7 @@ export async function retrieveDashboard(
 }
 
 export async function createDashboard(transport: CivilServiceTransport, req: AppRequest): Promise<void> {
-  const redisKey = req?.session?.user?.id;
+  const redisKey = req.session?.user?.id;
   const scenarioRef = 'Scenario.AAA6.ClaimIssue.ClaimSubmit.Required';
   await executeRequest(
     () => transport.client.post(

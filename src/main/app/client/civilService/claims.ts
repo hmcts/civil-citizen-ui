@@ -1,5 +1,5 @@
 import {Claim} from 'common/models/claim';
-import {AssertionError} from 'assert';
+import {AssertionError} from 'node:assert';
 import type {AppRequest, AppSession} from 'common/models/AppRequest';
 import {CivilClaimResponse} from 'common/models/civilClaimResponse';
 import {CIVIL_SERVICE_CASES_URL} from '../civilServiceUrls';
@@ -16,6 +16,17 @@ import type {ClassConstructor} from 'class-transformer/types/interfaces';
 import {CivilServiceTransport, authenticatedPost} from './transport';
 import {convertCaseToClaim} from './claimMapping';
 
+function dashboardPage(value: unknown): string | number {
+  if (typeof value === 'string' || typeof value === 'number') {
+    return value;
+  }
+  // Keep the existing comma-separated format for repeated query parameters.
+  if (Array.isArray(value) && value.every(item => typeof item === 'string')) {
+    return value.join(',');
+  }
+  return 1;
+}
+
 async function getPaginatedDashboardClaims<T>(
   transport: CivilServiceTransport,
   role: 'claimant' | 'defendant',
@@ -25,7 +36,7 @@ async function getPaginatedDashboardClaims<T>(
   onError: (submitterId: string | undefined, err: unknown) => string,
 ): Promise<{claims: T[]; totalPages: number}> {
   const submitterId = req.session?.user?.id;
-  const currentPage = req.query?.[pageQueryKey] ?? 1;
+  const currentPage = dashboardPage(req.query?.[pageQueryKey]);
   const response = await executeRequest(
     () => transport.client.get(`/cases/${role}/${submitterId}?page=${currentPage}`, transport.getConfig(req)),
     (err) => logCivilServiceFailure(onError(submitterId, err), err),
@@ -76,7 +87,7 @@ export async function retrieveByDefendantId(
     (err) => `Error when retrieving by defendant id - error - ${(err as Error).message} `,
   );
   return response.data.cases.map((claim: CivilClaimResponse) => {
-    //TODO Maybe we need to convert also CCD to CUI
+    // Search results retain CCD party fields. Full claim retrieval translates them into CUI party details.
     const caseData = Object.assign(new Claim(), claim.case_data);
     return new CivilClaimResponse(claim.id, caseData);
   });

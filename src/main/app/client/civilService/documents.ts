@@ -1,5 +1,5 @@
 import type {AxiosError, AxiosHeaderValue} from 'axios';
-import {AssertionError} from 'assert';
+import {AssertionError} from 'node:assert';
 import type {Readable} from 'node:stream';
 import type {AppRequest} from 'common/models/AppRequest';
 import {
