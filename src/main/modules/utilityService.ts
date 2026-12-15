@@ -81,7 +81,7 @@ async function refreshJourneyClaim(claimId: RouteParam, req: Request, useRedisKe
 
   const result = await updateJourneyClaim(key, cached => {
     const merged = Object.assign(new Claim(), latest);
-    merged.claimantResponse = cached?.claimantResponse ?? (mode === 'refresh' ? undefined : latest.claimantResponse);
+    merged.claimantResponse = cached?.claimantResponse ?? latest.claimantResponse;
     merged.generalApplication = cached?.generalApplication ?? (mode === 'refresh' ? undefined : latest.generalApplication);
     for (const field of ['requestForReviewClaimant', 'requestForReviewDefendant'] as const) {
       const draft = cached?.caseProgression?.[field];
