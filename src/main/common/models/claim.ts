@@ -449,26 +449,26 @@ export class Claim {
   }
 
   isFullAdmissionPaymentOptionExists(): boolean {
-    return (this.fullAdmission?.paymentIntention?.paymentOption?.length ?? 0) > 0;
+    return this.fullAdmission?.paymentIntention?.paymentOption?.length > 0;
   }
 
   isPartialAdmissionPaymentOptionExists(): boolean {
-    return (this.partialAdmission?.paymentIntention?.paymentOption?.length ?? 0) > 0;
+    return this.partialAdmission?.paymentIntention?.paymentOption?.length > 0;
   }
 
-  partialAdmissionPaymentAmount(): number | undefined {
+  partialAdmissionPaymentAmount(): number {
     return this.partialAdmission?.howMuchDoYouOwe?.amount;
   }
 
-  partialAdmissionPaidAmount(): number | undefined {
+  partialAdmissionPaidAmount(): number {
     return this.partialAdmission?.howMuchHaveYouPaid?.amount;
   }
 
-  isRejectAllOfClaimAlreadyPaid(): number | undefined {
+  isRejectAllOfClaimAlreadyPaid(): number {
     return this.rejectAllOfClaim?.howMuchHaveYouPaid?.amount;
   }
 
-  getPaidAmount(): number | undefined {
+  getPaidAmount(): number {
     if (this.hasConfirmedAlreadyPaid()) {
       return this.isRejectAllOfClaimAlreadyPaid();
     }
@@ -768,7 +768,7 @@ export class Claim {
   }
 
   isFinalGeneralOrderIssued(): boolean {
-    return (this.caseProgression?.finalOrderDocumentCollection?.length ?? 0) > 0;
+    return this.caseProgression?.finalOrderDocumentCollection?.length > 0;
   }
 
   getPriorityDebts(): PriorityDebts | undefined {
