@@ -1,7 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {
   DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL,
-  REQUEST_FOR_RECONSIDERATION_URL, REQUEST_FOR_RECONSIDERATION_CYA_URL, REVIEW_UNAVAILABLE_URL,
+  REQUEST_FOR_RECONSIDERATION_URL, REQUEST_FOR_RECONSIDERATION_CYA_URL,
 } from 'routes/urls';
 import {getClaimById} from 'modules/utilityService';
 import {Claim} from 'models/claim';
@@ -17,13 +17,10 @@ import {
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewContent';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
-import {checkReviewAvailability, showClosedReview} from './reconsiderationHandlers';
+import {checkReviewAvailability, requestForReviewViewPath} from './reconsiderationHandlers';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
-const requestForReviewViewPath = 'features/caseProgression/requestForReconsideration/request-for-review.njk';
 const requestForReviewController = Router();
-
-requestForReviewController.get(REVIEW_UNAVAILABLE_URL, showClosedReview);
 
 requestForReviewController.get(REQUEST_FOR_RECONSIDERATION_URL, checkReviewAvailability, (async (req, res, next: NextFunction) => {
   try {

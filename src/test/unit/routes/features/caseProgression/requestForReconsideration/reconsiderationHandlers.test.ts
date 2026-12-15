@@ -1,15 +1,14 @@
 import {Response} from 'express';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {ReviewUnavailableError} from 'client/common/error/reconsiderationRejection';
-import {applicationNoticeUrl} from 'common/utils/externalURLs';
 import {CaseRole} from 'form/models/caseRoles';
 import {CaseState} from 'form/models/claimDetails';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
-import {checkReviewAvailability, handleReviewSubmitError, showClosedReview, submitReview} from 'routes/features/caseProgression/requestForReconsideration/reconsiderationHandlers';
-import {DASHBOARD_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, REQUEST_FOR_RECONSIDERATION_CYA_URL, REQUEST_FOR_RECONSIDERATION_URL, REVIEW_UNAVAILABLE_URL} from 'routes/urls';
+import {checkReviewAvailability, handleReviewSubmitError, submitReview} from 'routes/features/caseProgression/requestForReconsideration/reconsiderationHandlers';
+import {DASHBOARD_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, REQUEST_FOR_RECONSIDERATION_CYA_URL, REQUEST_FOR_RECONSIDERATION_URL} from 'routes/urls';
 import {createMockResponse} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({getClaimById: jest.fn()}));
@@ -19,14 +18,14 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
 }));
 
 const id = '1645882162449409';
-const closedUrl = REVIEW_UNAVAILABLE_URL.replace(':id', id);
+const closedUrl = (entry: string) => entry.replace(':id', id) + '?reviewUnavailable=true';
 const req = (method: string, path: string, textArea?: string) =>
-  ({params: {id}, route: {path}, method, body: textArea === undefined ? undefined : {textArea}} as unknown as AppRequest);
+  ({params: {id}, route: {path}, method, query: {}, body: textArea === undefined ? undefined : {textArea}} as unknown as AppRequest);
 
 describe('reconsideration handlers', () => {
   let live: Claim;
   let cached: Partial<Claim>;
-  const res = createMockResponse();
+  const res = {...createMockResponse(), locals: {lang: 'en'}};
   const response = res as unknown as Response;
   const next = jest.fn();
 
@@ -54,7 +53,7 @@ describe('reconsideration handlers', () => {
   it('retains text entered after listing, even if the draft expired', async () => {
     await checkReviewAvailability(req('POST', REQUEST_FOR_RECONSIDERATION_URL, 'My reasons'), response, next);
     expect(cached).toMatchObject({ccdState: CaseState.HEARING_READINESS, caseProgression: {requestForReviewClaimant: {textArea: 'My reasons'}}});
-    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl);
+    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl(REQUEST_FOR_RECONSIDERATION_URL));
   });
 
   it('saves defendant comments alongside an existing claimant answer', async () => {
@@ -64,17 +63,24 @@ describe('reconsideration handlers', () => {
     expect(cached.caseProgression).toEqual({
       requestForReviewClaimant: {textArea: 'Their reasons'}, requestForReviewDefendant: {textArea: 'My comments'},
     });
-    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl);
+    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL));
+  });
+
+  it('shows the existing review page without a form when the case is closed', async () => {
+    await checkReviewAvailability(req('GET', REQUEST_FOR_RECONSIDERATION_URL), response, next);
+    expect(res.render).toHaveBeenCalledWith('features/caseProgression/requestForReconsideration/request-for-review.njk',
+      expect.objectContaining({claimId: id, dashboardUrl: DASHBOARD_URL}));
+    expect(res.render.mock.calls[0][1].form).toBeUndefined();
+    expect(updateJourneyClaim).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['GET', REQUEST_FOR_RECONSIDERATION_URL, undefined],
-    ['POST', REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, '   '],
-    ['POST', REQUEST_FOR_RECONSIDERATION_CYA_URL, 'Old answer'],
-  ])('redirects a closed %s %s without overwriting the draft', async (method, path, text) => {
-    await checkReviewAvailability(req(method, path, text), response, next);
+    [REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, '   ', REQUEST_FOR_RECONSIDERATION_COMMENTS_URL],
+    [REQUEST_FOR_RECONSIDERATION_CYA_URL, 'Old answer', REQUEST_FOR_RECONSIDERATION_URL],
+  ])('redirects a closed POST to %s without overwriting the draft', async (path, text, entry) => {
+    await checkReviewAvailability(req('POST', path, text), response, next);
     expect(updateJourneyClaim).not.toHaveBeenCalled();
-    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl);
+    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl(entry));
   });
 
   it('forwards a failed live claim read', async () => {
@@ -100,7 +106,7 @@ describe('reconsideration handlers', () => {
     expect(cached.caseProgression.requestForReviewDefendant.textArea).toBe('Their comments');
   });
 
-  it('keeps the draft and redirects a rejected submission to the guidance page', async () => {
+  it('keeps the draft and redirects a rejected submission to the review page', async () => {
     const error = new ReviewUnavailableError();
     const request = req('POST', REQUEST_FOR_RECONSIDERATION_CYA_URL);
     jest.mocked(getClaimById).mockResolvedValue(live);
@@ -108,10 +114,7 @@ describe('reconsideration handlers', () => {
     await expect(submitReview(id, request)).rejects.toBe(error);
     expect(updateJourneyClaim).not.toHaveBeenCalled();
     handleReviewSubmitError(error, request, response, next);
-    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl);
-    await showClosedReview(request, response, next);
-    expect(res.render).toHaveBeenCalledWith('features/caseProgression/requestForReconsideration/review-unavailable',
-      {claimId: id, applicationUrl: applicationNoticeUrl, dashboardUrl: DASHBOARD_URL});
+    expect(res.redirect).toHaveBeenCalledWith(303, closedUrl(REQUEST_FOR_RECONSIDERATION_URL));
   });
 
   it('leaves an expired draft empty after an optional request without reasons succeeds', async () => {

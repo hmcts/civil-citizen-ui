@@ -19,7 +19,6 @@ import {
   PAY_HEARING_FEE_UNSUCCESSFUL_URL,
   PAY_HEARING_FEE_URL,
   REQUEST_FOR_RECONSIDERATION_URL,
-  REVIEW_UNAVAILABLE_URL,
 } from '../../../main/routes/urls';
 import {civilServiceClientMock, paymentServiceMock} from '../../setup/sharedMocks';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
@@ -346,7 +345,7 @@ describe('Integration: hearing fee payment journey', () => {
         jest.spyOn(redis, 'get').mockImplementationOnce(async (key: string) => {
           const beforeEdit = await get(key);
           await request(app).post(route(REQUEST_FOR_RECONSIDERATION_URL)).send({textArea})
-            .expect(303).expect('Location', route(REVIEW_UNAVAILABLE_URL));
+            .expect(303).expect('Location', route(REQUEST_FOR_RECONSIDERATION_URL) + '?reviewUnavailable=true');
           return beforeEdit;
         });
       };

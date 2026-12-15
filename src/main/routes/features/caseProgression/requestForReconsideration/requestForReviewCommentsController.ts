@@ -22,10 +22,9 @@ import {
   getRequestForReviewCommentsContent,
   getButtonContent,
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewCommentsContent';
-import {checkReviewAvailability} from './reconsiderationHandlers';
+import {checkReviewAvailability, requestForReviewViewPath} from './reconsiderationHandlers';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
-const requestForReviewViewPath = 'features/caseProgression/requestForReconsideration/request-for-review.njk';
 const requestForReviewCommentsController = Router();
 
 requestForReviewCommentsController.get(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, checkReviewAvailability, (async (req, res, next: NextFunction) => {

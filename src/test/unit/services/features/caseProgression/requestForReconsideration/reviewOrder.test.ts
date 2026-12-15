@@ -21,12 +21,12 @@ describe('review deadline', () => {
     expect(isReviewClosed(claim)).toBe(true);
   });
 
-  it('keeps the review open when no SDO has a usable creation date', () => {
-    const claim = {systemGeneratedCaseDocuments: [
-      null, {value: null},
-      {value: {documentType: DocumentType.SDO_ORDER}}, {value: {documentType: DocumentType.SDO_ORDER, createdDatetime: 'invalid'}},
-      {value: {documentType: DocumentType.HEARING_NOTICE, createdDatetime: '2025-12-01T16:00:00'}},
-    ]} as unknown as Claim;
+  it('leaves eligibility to civil-service when CCD supplies an old order without a deadline', () => {
+    const claim = Object.assign(new Claim(), {
+      ccdState: CaseState.CASE_PROGRESSION,
+      systemGeneratedCaseDocuments: [{value: {documentType: DocumentType.SDO_ORDER, createdDatetime: '2026-03-01T16:00:00'}}],
+    });
+    jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-04-01T16:00:00Z'));
     expect(isReviewClosed(claim)).toBe(false);
   });
 
@@ -39,18 +39,6 @@ describe('review deadline', () => {
     const now = jest.spyOn(Date, 'now').mockReturnValue(Date.parse(instant));
     expect(isReviewClosed(claim)).toBe(false);
     now.mockReturnValue(Date.parse(instant) + 1);
-    expect(isReviewClosed(claim)).toBe(true);
-  });
-
-  it('uses seven London calendar days from the latest SDO across the clock change', () => {
-    const claim = {systemGeneratedCaseDocuments: [
-      {value: {documentType: DocumentType.SDO_ORDER, createdDatetime: '2026-03-25T16:00:00'}},
-      {value: {documentType: DocumentType.SDO_ORDER, createdDatetime: '2026-03-01T16:00:00'}},
-    ]} as unknown as Claim;
-    const cutoff = Date.parse('2026-04-01T15:00:00Z');
-    const now = jest.spyOn(Date, 'now').mockReturnValue(cutoff);
-    expect(isReviewClosed(claim)).toBe(false);
-    now.mockReturnValue(cutoff + 1);
     expect(isReviewClosed(claim)).toBe(true);
   });
 });

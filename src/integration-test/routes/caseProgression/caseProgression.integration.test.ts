@@ -14,7 +14,6 @@ import {
   REQUEST_FOR_RECONSIDERATION_CONFIRMATION_URL,
   REQUEST_FOR_RECONSIDERATION_CYA_URL,
   REQUEST_FOR_RECONSIDERATION_URL,
-  REVIEW_UNAVAILABLE_URL,
   UPLOAD_YOUR_DOCUMENTS_URL,
 } from '../../../main/routes/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
@@ -103,6 +102,7 @@ describe('Integration: case progression trial arrangements, documents and recons
     {entry: REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, summary: REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL, confirmation: REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL, role: CaseRole.DEFENDANT},
   ])('$entry', ({entry, summary, confirmation, role}) => {
     let live: Claim;
+    const closedUrl = route(entry) + '?reviewUnavailable=true';
     beforeEach(async () => {
       live = buildClaim();
       live.caseRole = role;
@@ -116,9 +116,13 @@ describe('Integration: case progression trial arrangements, documents and recons
     it.each(['hearing listed', 'deadline passed'])('closes the form and direct submit when %s', async reason => {
       if (reason === 'hearing listed') live.ccdState = CaseState.HEARING_READINESS;
       else live.caseProgression.requestForReconsiderationDeadline = new Date(Date.now() - 1);
-      await request(app).get(route(entry)).expect(303).expect('Location', route(REVIEW_UNAVAILABLE_URL));
-      await request(app).get(route(summary)).expect(303).expect('Location', route(REVIEW_UNAVAILABLE_URL));
-      await request(app).post(route(summary)).expect(303).expect('Location', route(REVIEW_UNAVAILABLE_URL));
+      for (const path of [entry, summary]) {
+        const page = await request(app).get(route(path)).expect(200);
+        const doc = new JSDOM(page.text).window.document;
+        expect(doc.querySelector('h1')?.textContent.trim()).toBe('You can no longer request a review of this order');
+        expect(doc.querySelector('main form')).toBeNull();
+      }
+      await request(app).post(route(summary)).expect(303).expect('Location', closedUrl);
       expect(civilServiceClientMock.submitRequestForReconsideration).not.toHaveBeenCalled();
     });
 
@@ -133,21 +137,24 @@ describe('Integration: case progression trial arrangements, documents and recons
       });
       civilServiceClientMock.submitRequestForReconsideration.mockImplementationOnce(client.submitRequestForReconsideration.bind(client));
       const rejected = await request(app).post(route(summary)).set(asUser('citizen'))
-        .expect(303).expect('Location', route(REVIEW_UNAVAILABLE_URL));
+        .expect(303).expect('Location', closedUrl);
       expect(post).toHaveBeenCalledTimes(1);
-      for (const [lang, heading, link] of [
-        ['en', 'You can no longer request a review of this order', 'Make an application to the court'],
-        ['cy', 'Ni allwch ofyn am adolygiad o’r gorchymyn hwn mwyach', 'Gwneud cais i’r llys'],
+      let location = rejected.header.location;
+      for (const [heading, link] of [
+        ['You can no longer request a review of this order', 'Make an application to the court'],
+        ['Ni allwch ofyn am adolygiad o’r gorchymyn hwn mwyach', 'Gwneud cais i’r llys'],
       ]) {
-        const page = await request(app).get(rejected.header.location).query({lang}).expect(200);
+        const page = await request(app).get(location).expect(200);
         const doc = new JSDOM(page.text).window.document;
         expect(doc.querySelector('h1')?.textContent.trim()).toBe(heading);
         expect(doc.title.trim()).toContain(heading);
         expect(doc.title).toContain(CLAIM_ID);
         const advice = Array.from(doc.querySelectorAll('a')).find(a => a.textContent.trim() === link);
         expect(advice?.getAttribute('href')).toBe(applicationNoticeUrl);
-        expect(doc.querySelector('textarea[name="textArea"]')).toBeNull();
+        expect(doc.querySelector('main form')).toBeNull();
+        location = route(entry) + doc.querySelector('a.language').getAttribute('href');
       }
+      expect((await request(app).get(location).expect(200)).text).toContain('You can no longer request a review of this order');
       expect((await request(app).get(route(entry)).expect(200)).text).toContain(textArea);
       expect(civilServiceClientMock.submitRequestForReconsideration).toHaveBeenCalledTimes(1);
     });
@@ -156,7 +163,7 @@ describe('Integration: case progression trial arrangements, documents and recons
       await request(app).get(route(entry)).expect(200);
       live.ccdState = CaseState.HEARING_READINESS;
       const textArea = 'I was still writing when the hearing was listed';
-      await request(app).post(route(entry)).send({textArea}).expect(303).expect('Location', route(REVIEW_UNAVAILABLE_URL));
+      await request(app).post(route(entry)).send({textArea}).expect(303).expect('Location', closedUrl);
       live.ccdState = CaseState.CASE_PROGRESSION;
       expect((await request(app).get(route(entry)).expect(200)).text).toContain(textArea);
       expect(civilServiceClientMock.submitRequestForReconsideration).not.toHaveBeenCalled();
@@ -184,7 +191,8 @@ describe('Integration: case progression trial arrangements, documents and recons
       expect(civilServiceClientMock.submitRequestForReconsideration).toHaveBeenCalledTimes(1);
     });
 
-    it('submits an eligible answer and redirects to the journey confirmation', async () => {
+    it.each([true, false])('submits an eligible answer and shows confirmation with a supplied deadline = %s', async hasDeadline => {
+      if (!hasDeadline) delete live.caseProgression.requestForReconsiderationDeadline;
       const textArea = 'Please review the directions';
       const ownDraft = role === CaseRole.CLAIMANT ? 'requestForReviewClaimant' : 'requestForReviewDefendant';
       const otherDraft = role === CaseRole.CLAIMANT ? 'requestForReviewDefendant' : 'requestForReviewClaimant';
@@ -199,8 +207,9 @@ describe('Integration: case progression trial arrangements, documents and recons
       const saved = await draftStoreService.getCaseDataFromStore('12345');
       expect(saved.caseProgression[ownDraft]).toBeUndefined();
       expect(saved.caseProgression[otherDraft].textArea).toBe('Other party’s draft');
-      expect(saved.caseProgression.requestForReconsiderationDeadline).toBeDefined();
+      expect(saved.caseProgression.requestForReconsiderationDeadline).toEqual(live.caseProgression.requestForReconsiderationDeadline?.toISOString());
       const receipt = await request(app).get(route(confirmation)).expect(200);
+      expect(receipt.text).not.toContain('Invalid DateTime');
       const heading = role === CaseRole.CLAIMANT ? 'You’ve asked the court to review order' : 'Your comments have been submitted successfully.';
       expect(new JSDOM(receipt.text).window.document.querySelector('h1')?.textContent.trim()).toBe(heading);
     });
