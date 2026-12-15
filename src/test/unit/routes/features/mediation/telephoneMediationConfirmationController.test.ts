@@ -190,26 +190,40 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
       }]);
     });
 
-    it('should use the company phone confirmation when the claimant party phone is missing', async () => {
+    it.each([
+      {option: YesNo.YES, expectedPhone: '555111', otherPhone: '555222'},
+      {option: YesNo.NO, expectedPhone: '555222', otherPhone: '555111'},
+    ])('should redisplay the selected company phone for claimant option $option', async ({option, expectedPhone, otherPhone}) => {
       const claim = claimantClaim();
       claim.applicant1 = {} as Claim['applicant1'];
       claim.claimantResponse = {
         mediation: {
           companyTelephoneNumber: {
-            option: YesNo.YES,
-            mediationPhoneNumberConfirmation: '555555',
+            option,
+            mediationPhoneNumberConfirmation: '555111',
+            mediationPhoneNumber: '555222',
           },
+          canWeUse: {mediationPhoneNumber: '333333'},
         },
       } as Claim['claimantResponse'];
       mockReadClaim.mockResolvedValue(claim);
 
-      const {res} = await invoke('post');
+      const {res, next} = await invoke('post');
 
-      expect(rendered(res).formatValues).toEqual([{
+      const view = rendered(res);
+      expect(view.form.hasErrors()).toBe(true);
+      expect(view.pageText).toContain(expectedPhone);
+      expect(view.pageText).not.toContain(otherPhone);
+      expect(view.pageText).not.toContain('333333');
+      expect(view.formatValues).toEqual([{
         keyError: 'ERRORS.MEDIATION_PHONE_CONFIRMATION_REQUIRED_CLAIMANT',
         keyToReplace: '[number]',
-        valueToReplace: '555555',
+        valueToReplace: expectedPhone,
       }]);
+      expect(res.render).toHaveBeenCalledTimes(1);
+      expect(mockSaveMediationCarm).not.toHaveBeenCalled();
+      expect(res.redirect).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
     });
 
     it('should return claimant validation error without a phone when no claimant phone source exists', async () => {

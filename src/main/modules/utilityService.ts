@@ -163,7 +163,8 @@ export const refreshDraftStoreClaimFrom = async (req: Request, useRedisKey = fal
         draftResponseApplied = draft.fromRedis !== true;
       }
     } else {
-      claim.claimantResponse = oldClaim?.case_data?.claimantResponse;
+      // An expired cache must not erase the response restored from CCD.
+      claim.claimantResponse = oldClaim?.case_data?.claimantResponse ?? claim.claimantResponse;
     }
     logger.info(`Setting claimant response: userId: ${userId} redisKey: ${redisKey}`);
     await deleteDraftClaimFromStore(redisKey);
