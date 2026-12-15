@@ -62,4 +62,4 @@ Scenario('LipvLip Applicant GA creation e2e tests - Order for Written Representa
 
   await verifyNotificationTitleAndContent(claimNumber, writtenRepresentationsNotif.title, writtenRepresentationsNotif.content);
   await I.click(writtenRepresentationsNotif.nextSteps);
-});
+}).tag('@thin-full-stack');

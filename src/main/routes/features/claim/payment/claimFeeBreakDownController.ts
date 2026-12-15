@@ -12,8 +12,10 @@ import {claimFeePaymentGuard} from 'routes/guards/claimFeePaymentGuard';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveUserId} from 'modules/draft-store/paymentSessionStoreService';
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
+import {Claim} from 'models/claim';
 import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';
 import {getClaimIssuePaymentClaim, saveClaimIssuePaymentClaim} from './claimIssuePaymentDraftService';
+import {HTTPError} from '../../../../HttpError';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('claimFeeBreakDownController');
@@ -76,39 +78,83 @@ claimFeeBreakDownController.post(CLAIM_FEE_BREAKUP, (async (req: AppRequest, res
       logger.info(`Saving payment information for claim id ${claimId}`);
       await saveClaimIssuePaymentClaim(req, claim, draftId);
       await saveUserId(claimId, FeeType.CLAIMISSUED, req.session.user.id);
-      try {
-        if (!isUsablePathSegment(paymentRedirectInformation?.paymentReference)) {
-          res.redirect(paymentRedirectInformation?.nextUrl);
-          return;
-        }
-        const paymentStatus = await getFeePaymentStatus(claimId, paymentRedirectInformation.paymentReference, FeeType.CLAIMISSUED, req);
-        logger.info(`Existing payment status for claim id ${claimId}: ${paymentStatus?.status}`);
-        if (paymentStatus?.status === success) {
-          logger.info(`Redirecting to claim fee payment confirmation url for claim id ${claimId}`);
-          res.redirect(constructResponseUrlWithIdParams(claimId, CLAIM_FEE_PAYMENT_CONFIRMATION_URL));
-        } else if (paymentStatus?.status === failed) {
-          paymentRedirectInformation = await getRedirectInformation(req);
-          logger.info(`New payment information requested after failed payment for claim id ${claimId}`);
-          if (!paymentRedirectInformation) {
-            res.redirect(constructResponseUrlWithIdParams(claimId, CLAIM_FEE_BREAKUP));
-          } else {
-            claim.claimDetails.claimFeePayment = paymentRedirectInformation;
-            await saveClaimIssuePaymentClaim(req, claim, draftId);
-            res.redirect(paymentRedirectInformation?.nextUrl);
-          }
-        } else {
-          res.redirect(paymentRedirectInformation?.nextUrl);
-        }
-      } catch (err: unknown) {
-        logger.info(`Error retrieving payment status for claim id ${claimId}`);
-        res.redirect(paymentRedirectInformation?.nextUrl);
+      if (!isUsablePathSegment(paymentRedirectInformation?.paymentReference)) {
+        redirectToPayment(res, paymentRedirectInformation?.nextUrl);
+        return;
       }
+      await redirectForExistingPaymentStatus(req, res, claim, draftId, claimId, paymentRedirectInformation);
     }
   } catch (error) {
     logger.error('Error from claim fee breakdown controller', error);
     next(error);
   }
 }) as RequestHandler);
+
+const redirectForExistingPaymentStatus = async (
+  req: AppRequest,
+  res: Response,
+  claim: Claim,
+  draftId: string | undefined,
+  claimId: string,
+  paymentRedirectInformation: PaymentInformation,
+): Promise<void> => {
+  let paymentStatus: PaymentInformation;
+  try {
+    paymentStatus = await getFeePaymentStatus(claimId, paymentRedirectInformation.paymentReference, FeeType.CLAIMISSUED, req);
+  } catch (err: unknown) {
+    logger.info(`Error retrieving payment status for claim id ${claimId}`, err);
+    redirectToPayment(res, paymentRedirectInformation?.nextUrl);
+    return;
+  }
+  logger.info(`Existing payment status for claim id ${claimId}: ${paymentStatus?.status}`);
+  if (paymentStatus?.status === success) {
+    logger.info(`Redirecting to claim fee payment confirmation url for claim id ${claimId}`);
+    res.redirect(constructResponseUrlWithIdParams(claimId, CLAIM_FEE_PAYMENT_CONFIRMATION_URL));
+    return;
+  }
+  if (paymentStatus?.status === failed) {
+    await redirectAfterFailedPayment(req, res, claim, draftId, claimId);
+    return;
+  }
+  if (['Initiated', 'Created'].includes(paymentStatus?.status) && !paymentRedirectInformation.nextUrl?.trim()) {
+    // The status endpoint cannot resume a pending payment restored from CCD.
+    // Keep its reference so retry can observe success or a confirmed failure.
+    claim.paymentSyncError = true;
+    await saveClaimIssuePaymentClaim(req, claim, draftId);
+    res.redirect(constructResponseUrlWithIdParams(claimId, CLAIM_FEE_BREAKUP));
+    return;
+  }
+  redirectToPayment(res, paymentRedirectInformation?.nextUrl);
+};
+
+const redirectAfterFailedPayment = async (
+  req: AppRequest,
+  res: Response,
+  claim: Claim,
+  draftId: string | undefined,
+  claimId: string,
+): Promise<void> => {
+  const replacement = await getRedirectInformation(req);
+  logger.info(`New payment information requested after failed payment for claim id ${claimId}`);
+  if (!replacement) {
+    res.redirect(constructResponseUrlWithIdParams(claimId, CLAIM_FEE_BREAKUP));
+    return;
+  }
+  claim.claimDetails.claimFeePayment = replacement;
+  await saveClaimIssuePaymentClaim(req, claim, draftId);
+  redirectToPayment(res, replacement?.nextUrl);
+};
+
+function redirectToPayment(res: Response, nextUrl?: string): void {
+  if (typeof nextUrl !== 'string' || nextUrl.trim().length === 0) {
+    // CCD can restore a reference without a provider URL. Surface the failure rather
+    // than looping back silently or creating another payment while one may be pending.
+    const error = new HTTPError('Payment provider continuation URL is unavailable');
+    error.status = 503;
+    throw error;
+  }
+  res.redirect(nextUrl);
+}
 
 async function getRedirectInformation(req: AppRequest) {
   try {
