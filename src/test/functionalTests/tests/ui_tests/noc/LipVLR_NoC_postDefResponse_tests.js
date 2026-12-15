@@ -66,7 +66,7 @@ Scenario('LipVLR - DefendantLip respond as DefenceAll and NoC - Case stays onlin
   const responseToTheClaimNotif = responseToTheClaimClaimant(defendantName);
   await verifyNotificationTitleAndContent(legacyCaseReference, responseToTheClaimNotif.title, responseToTheClaimNotif.content);
   await I.click(responseToTheClaimNotif.nextSteps);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LipVLR - DefendantLip respond as AdmitAll and NoC - Case goes offline', async ({
   I,
@@ -87,7 +87,7 @@ Scenario('LipVLR - DefendantLip respond as AdmitAll and NoC - Case goes offline'
 
   const nocForLipCaseGoesOfflineNotif = nocForLipCaseGoesOffline(defendantName);
   await verifyNotificationTitleAndContent(legacyCaseReference, nocForLipCaseGoesOfflineNotif.title, nocForLipCaseGoesOfflineNotif.content);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LipVLR - DefendantLR respond as PartAdmit and NoC - Case goes offline', async ({
   I,
@@ -108,4 +108,4 @@ Scenario('LipVLR - DefendantLR respond as PartAdmit and NoC - Case goes offline'
 
   const nocForLipCaseGoesOfflineNotif = nocForLipCaseGoesOffline(defendantName);
   await verifyNotificationTitleAndContent(legacyCaseReference, nocForLipCaseGoesOfflineNotif.title, nocForLipCaseGoesOfflineNotif.content);
-});
+}).tag('@thin-full-stack');
