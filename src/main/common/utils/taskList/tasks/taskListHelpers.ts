@@ -25,6 +25,11 @@ export const isPaymentOptionMissing = (caseData: Claim): boolean => {
   return !caseData?.fullAdmission?.paymentIntention?.paymentOption;
 };
 
+export const isFullAdmissionPaymentDateMissing = (caseData: Claim): boolean => {
+  const paymentIntention = caseData?.fullAdmission?.paymentIntention;
+  return paymentIntention?.paymentOption === PaymentOptionType.BY_SET_DATE && !paymentIntention.paymentDate;
+};
+
 export const isPaymentOptionExisting = (caseData: Claim): boolean => {
   if (caseData?.isFullAdmission()) {
     return !!caseData?.fullAdmission?.paymentIntention?.paymentOption;

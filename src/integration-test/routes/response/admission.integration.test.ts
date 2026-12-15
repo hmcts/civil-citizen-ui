@@ -20,6 +20,7 @@ import {
   CITIZEN_RESPONSE_TYPE_URL,
   CITIZEN_SEVERELY_DISABLED_URL,
   FINANCIAL_DETAILS_URL,
+  RESPONSE_INCOMPLETE_SUBMISSION_URL,
   RESPONSE_TASK_LIST_URL,
 } from '../../../main/routes/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
@@ -40,6 +41,7 @@ import {ResidenceType} from '../../../main/common/form/models/statementOfMeans/r
 const CLAIM_ID = '000MC123';
 const FUTURE_RESPONSE_DEADLINE = new Date('2050-05-15T00:00:00.000Z');
 const SUBMITTED_DATE = '2026-01-02T09:00:00.000Z';
+const DECIDE_HOW_TO_PAY_TASK = /<li>Decide how you(?:'|&#39;)ll pay<\/li>/;
 
 const route = (url: string): string => url.replace(':id', CLAIM_ID);
 
@@ -81,13 +83,14 @@ const buildBaseClaim = (): Claim => {
   return claim;
 };
 
-const buildFullAdmissionClaim = (paymentOption?: PaymentOptionType): Claim => {
+const buildFullAdmissionClaim = (paymentOption?: PaymentOptionType, paymentDate?: Date): Claim => {
   const claim = buildBaseClaim();
   claim.respondent1 = buildDefendant(ResponseType.FULL_ADMISSION);
   if (paymentOption) {
     claim.fullAdmission = new FullAdmission();
     claim.fullAdmission.paymentIntention = new PaymentIntention();
     claim.fullAdmission.paymentIntention.paymentOption = paymentOption;
+    claim.fullAdmission.paymentIntention.paymentDate = paymentDate;
   }
   return claim;
 };
@@ -176,7 +179,7 @@ describe('Integration: defendant admission and statement of means', () => {
       .expect(302)
       .expect('Location', route(RESPONSE_TASK_LIST_URL));
 
-    setDraftClaim(buildFullAdmissionClaim(PaymentOptionType.BY_SET_DATE));
+    setDraftClaim(buildFullAdmissionClaim(PaymentOptionType.BY_SET_DATE, new Date('9999-01-01T00:00:00.000Z')));
     await request(app)
       .get(route(RESPONSE_TASK_LIST_URL))
       .expect((res) => {
@@ -227,6 +230,31 @@ describe('Integration: defendant admission and statement of means', () => {
       .send({type: ResidenceType.OWN_HOME})
       .expect(302)
       .expect('Location', route(CITIZEN_PARTNER_URL));
+  });
+
+  it('keeps the payment task outstanding when full admission pay-by-date has no date', async () => {
+    setDraftClaim(buildFullAdmissionClaim(PaymentOptionType.BY_SET_DATE));
+    await request(app)
+      .get(route(RESPONSE_TASK_LIST_URL))
+      .expect((res) => {
+        expect(res.status).toBe(200);
+        expect(res.text).not.toContain('Share your financial details');
+      });
+
+    await request(app)
+      .get(route(RESPONSE_INCOMPLETE_SUBMISSION_URL))
+      .expect((res) => {
+        expect(res.status).toBe(200);
+        expect(res.text).toMatch(DECIDE_HOW_TO_PAY_TASK);
+      });
+
+    setDraftClaim(buildFullAdmissionClaim(PaymentOptionType.BY_SET_DATE, new Date('9999-01-01T00:00:00.000Z')));
+    await request(app)
+      .get(route(RESPONSE_INCOMPLETE_SUBMISSION_URL))
+      .expect((res) => {
+        expect(res.status).toBe(200);
+        expect(res.text).not.toMatch(DECIDE_HOW_TO_PAY_TASK);
+      });
   });
 
   it('walks part admission from already-paid through the admitted amount', async () => {

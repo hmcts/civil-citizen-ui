@@ -3,7 +3,7 @@ import {TaskStatus} from 'models/taskList/TaskStatus';
 import {getDecideHowYouPayTask} from 'common/utils/taskList/tasks/decideHowYouPay';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CITIZEN_PAYMENT_OPTION_URL} from 'routes/urls';
-import {isPaymentOptionMissing} from 'common/utils/taskList/tasks/taskListHelpers';
+import {isFullAdmissionPaymentDateMissing, isPaymentOptionMissing} from 'common/utils/taskList/tasks/taskListHelpers';
 
 jest.mock('../../../../../../main/modules/i18n');
 jest.mock('../../../../../../main/common/utils/taskList/tasks/taskListHelpers');
@@ -13,6 +13,7 @@ jest.mock('i18next', () => ({
 }));
 
 const isPaymentOptionMissingMock = isPaymentOptionMissing as jest.Mock;
+const isFullAdmissionPaymentDateMissingMock = isFullAdmissionPaymentDateMissing as jest.Mock;
 
 describe('Decide how you pay Task', () => {
   const claimId = '5129';
@@ -21,6 +22,7 @@ describe('Decide how you pay Task', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    isFullAdmissionPaymentDateMissingMock.mockReturnValue(false);
   });
 
   it('should return complete when payment option is present', () => {
@@ -35,6 +37,14 @@ describe('Decide how you pay Task', () => {
 
   it('should return incomplete when payment option is missing', () => {
     isPaymentOptionMissingMock.mockReturnValue(true);
+    const task = getDecideHowYouPayTask(new Claim(), claimId, lang);
+    expect(task.status).toEqual(TaskStatus.INCOMPLETE);
+    expect(task.url).toEqual(expectedUrl);
+  });
+
+  it('should return incomplete when payment option is present but the payment date is missing', () => {
+    isPaymentOptionMissingMock.mockReturnValue(false);
+    isFullAdmissionPaymentDateMissingMock.mockReturnValue(true);
     const task = getDecideHowYouPayTask(new Claim(), claimId, lang);
     expect(task.status).toEqual(TaskStatus.INCOMPLETE);
     expect(task.url).toEqual(expectedUrl);

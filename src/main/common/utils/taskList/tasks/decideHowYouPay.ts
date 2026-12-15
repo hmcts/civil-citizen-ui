@@ -3,7 +3,7 @@ import {Claim} from '../../../models/claim';
 import {TaskStatus} from '../../../models/taskList/TaskStatus';
 import {constructResponseUrlWithIdParams} from '../../../../common/utils/urlFormatter';
 import {CITIZEN_PAYMENT_OPTION_URL} from '../../../../routes/urls';
-import {isPaymentOptionMissing} from './taskListHelpers';
+import {isFullAdmissionPaymentDateMissing, isPaymentOptionMissing} from './taskListHelpers';
 import {getLng} from '../../../../common/utils/languageToggleUtils';
 import {t} from 'i18next';
 
@@ -13,7 +13,7 @@ export const getDecideHowYouPayTask = (caseData: Claim, claimId: string, lang: s
     url: constructResponseUrlWithIdParams(claimId, CITIZEN_PAYMENT_OPTION_URL),
     status: TaskStatus.COMPLETE,
   };
-  if (isPaymentOptionMissing(caseData)) {
+  if (isPaymentOptionMissing(caseData) || isFullAdmissionPaymentDateMissing(caseData)) {
     decideHowYouPayTask.status = TaskStatus.INCOMPLETE;
   }
   return decideHowYouPayTask;
