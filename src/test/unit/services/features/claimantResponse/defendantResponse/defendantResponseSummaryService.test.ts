@@ -5,6 +5,7 @@ import { PartyType } from 'common/models/partyType';
 import { Party } from 'common/models/party';
 import { PaymentOptionType } from 'common/form/models/admission/paymentOption/paymentOptionType';
 import {
+  getDefendantResponseLink,
   getDefendantsResponseContent,
   getResponseContentForHowTheyWantToPay,
 } from 'services/features/claimantResponse/defendantResponse/defendantResponseSummaryService';
@@ -15,6 +16,10 @@ import howMuchHaveYouPaidService from 'services/features/response/admission/howM
 import { HowMuchHaveYouPaid } from 'form/models/admission/howMuchHaveYouPaid';
 import { HowMuchDoYouOwe } from 'form/models/admission/partialAdmission/howMuchDoYouOwe';
 import { DocumentType } from 'models/document/documentType';
+import { CASE_DOCUMENT_DOWNLOAD_URL } from 'routes/urls';
+import { PartyDetails } from 'form/models/partyDetails';
+import { RejectAllOfClaim } from 'form/models/rejectAllOfClaim';
+import { RejectAllOfClaimType } from 'form/models/rejectAllOfClaimType';
 
 jest.mock('../../../../../../main/modules/i18n');
 jest.mock('i18next', () => ({
@@ -24,6 +29,47 @@ jest.mock('i18next', () => ({
 
 describe("Defendant's response summary service", () => {
   const lang = 'en';
+  describe('uploaded timeline document', () => {
+    jest.retryTimes(0);
+
+    it('links to the timeline document for this claim without substituting the evidence document', () => {
+      const claim = new Claim();
+      claim.id = '1645882162449409';
+      claim.respondent1 = new Party();
+      claim.respondent1.type = PartyType.INDIVIDUAL;
+      claim.respondent1.partyDetails = new PartyDetails({firstName: 'Bob', lastName: 'Defendant'});
+      claim.respondent1.responseType = ResponseType.FULL_DEFENCE;
+      claim.rejectAllOfClaim = new RejectAllOfClaim(RejectAllOfClaimType.DISPUTE);
+      claim.defendantResponseTimelineDocument = {
+        document_url: 'http://dm-store/documents/timeline-123',
+        document_binary_url: 'http://dm-store/documents/timeline-123/binary',
+        document_filename: 'timeline.pdf',
+      };
+      claim.defendantResponseDocuments = [{
+        id: 'evidence-collection-item',
+        value: {
+          documentType: DocumentType.DEFENDANT_DEFENCE,
+          documentName: 'evidence.pdf',
+          documentLink: {
+            document_url: 'http://dm-store/documents/evidence-456',
+            document_binary_url: 'http://dm-store/documents/evidence-456/binary',
+            document_filename: 'evidence.pdf',
+          },
+          createdBy: 'defendant',
+          documentSize: 123,
+          createdDatetime: new Date('2026-01-01T12:00:00Z'),
+        },
+      }];
+
+      const sections = getDefendantsResponseContent(claim, lang);
+      const timelineLink = sections.find(section => section.data?.text === 'PAGES.REVIEW_DEFENDANTS_RESPONSE.DOWNLOAD_TIMELINE');
+      const evidenceLink = sections.find(section => section.data?.text === 'PAGES.REVIEW_DEFENDANTS_RESPONSE.DOWNLOAD_EVIDENCE (PDF)');
+
+      expect(timelineLink?.data.href).toBe('/case/1645882162449409/documents/timeline-123');
+      expect(evidenceLink?.data.href).toBe('/case/1645882162449409/documents/evidence-456');
+    });
+  });
+
   describe('Full admission pay by date scenario', () => {
     const claim = new Claim();
     claim.fullAdmission = new FullAdmission();
@@ -381,5 +427,89 @@ describe("Defendant's response summary service", () => {
     expect(defendantsResponseContent[6].data?.text).toEqual('PAGES.REVIEW_DEFENDANTS_RESPONSE.DOWNLOAD_TIMELINE');
     expect(defendantsResponseContent[7].data?.text).toEqual('PAGES.REVIEW_DEFENDANTS_RESPONSE.THEIR_EVIDENCE');
     expect(defendantsResponseContent[8].data?.text).toEqual('PAGES.REVIEW_DEFENDANTS_RESPONSE.DOWNLOAD_EVIDENCE (PDF)');
+  });
+});
+
+describe('getDefendantResponseLink', () => {
+  it('should return the defendant defence document url when available', () => {
+    const claim = Object.assign(new Claim(), mockClaim);
+    claim.id = '111';
+
+    expect(getDefendantResponseLink(claim)).toEqual(
+      CASE_DOCUMENT_DOWNLOAD_URL.replace(':id', '111').replace(':documentId', '7f092465-658e-4ec1-af30-b5551b5260b4'),
+    );
+  });
+
+  it('should fall back to the defendant sealed claim when defence document is missing', () => {
+    const claim = new Claim();
+    claim.id = '222';
+    claim.systemGeneratedCaseDocuments = [{
+      id: '1',
+      value: {
+        createdBy: 'Civil',
+        documentLink: {
+          document_url: 'http://dm-store:8080/documents/sealed-response',
+          document_filename: 'defendant_response_form.pdf',
+          document_binary_url: 'http://dm-store:8080/documents/sealed-response/binary',
+        },
+        documentName: 'defendant_response_form.pdf',
+        documentSize: 100,
+        documentType: DocumentType.SEALED_CLAIM,
+        createdDatetime: new Date('2022-06-21'),
+      },
+    }];
+
+    expect(getDefendantResponseLink(claim)).toEqual(
+      CASE_DOCUMENT_DOWNLOAD_URL.replace(':id', '222').replace(':documentId', 'sealed-response'),
+    );
+  });
+
+  it('should fall back to the defendant sealed claim when defence document id is the null sentinel', () => {
+    const claim = new Claim();
+    claim.id = '444';
+    claim.systemGeneratedCaseDocuments = [
+      {
+        id: '1',
+        value: {
+          createdBy: 'Civil',
+          documentLink: {
+            document_url: 'http://dm-store:8080/documents/null',
+            document_filename: 'response.pdf',
+            document_binary_url: 'http://dm-store:8080/documents/null/binary',
+          },
+          documentName: 'response.pdf',
+          documentSize: 100,
+          documentType: DocumentType.DEFENDANT_DEFENCE,
+          createdDatetime: new Date('2022-06-21'),
+        },
+      },
+      {
+        id: '2',
+        value: {
+          createdBy: 'Civil',
+          documentLink: {
+            document_url: 'http://dm-store:8080/documents/sealed-response',
+            document_filename: 'defendant_response_form.pdf',
+            document_binary_url: 'http://dm-store:8080/documents/sealed-response/binary',
+          },
+          documentName: 'defendant_response_form.pdf',
+          documentSize: 100,
+          documentType: DocumentType.SEALED_CLAIM,
+          createdDatetime: new Date('2022-06-21'),
+        },
+      },
+    ];
+
+    expect(getDefendantResponseLink(claim)).toEqual(
+      CASE_DOCUMENT_DOWNLOAD_URL.replace(':id', '444').replace(':documentId', 'sealed-response'),
+    );
+  });
+
+  it('should return undefined when no response documents are available', () => {
+    const claim = new Claim();
+    claim.id = '333';
+    claim.systemGeneratedCaseDocuments = [];
+
+    expect(getDefendantResponseLink(claim)).toBeUndefined();
   });
 });

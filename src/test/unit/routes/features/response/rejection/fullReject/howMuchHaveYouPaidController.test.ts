@@ -124,6 +124,26 @@ describe('How Much Have You Paid', () => {
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 
+    it('should validate against the submitting user\'s own claim amount when another user has loaded the page in between', async () => {
+      const claimsByKey: Record<string, Claim> = {
+        'user-1-claim': claimWithTotal(1000),
+        'user-2-claim': claimWithTotal(50),
+      };
+      (generateRedisKey as jest.Mock).mockImplementation((req: AppRequest) => `${req.session.user.id}-claim`);
+      (getCaseDataFromStore as jest.Mock).mockImplementation(async (key: string) => claimsByKey[key]);
+
+      await invoke('get');
+      await invoke('get', {session: createMockSession({user: {id: 'user-2'}})});
+      const {res, next} = await invoke('post', {body: {...validPayment, amount: 500}});
+
+      expect(next).not.toHaveBeenCalled();
+      expect(res.render).not.toHaveBeenCalled();
+      expect(saveDraftClaim).toHaveBeenCalledWith('user-1-claim', expect.anything());
+      expect(res.redirect).toHaveBeenCalledWith(
+        constructResponseUrlWithIdParams(claimId, CITIZEN_FULL_REJECTION_YOU_PAID_LESS_URL),
+      );
+    });
+
     it('should return the error when saving the payment fails', async () => {
       const error = new Error('redis failure');
       await invoke('get');
@@ -132,6 +152,33 @@ describe('How Much Have You Paid', () => {
       const {next} = await invoke('post', {body: validPayment});
 
       expect(next).toHaveBeenCalledWith(error);
+    });
+  });
+
+  describe('claim total used for validation and routing', () => {
+    it('should validate and route against the submitting users claim total when the last page load was a smaller claim', async () => {
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(claimWithTotal(50));
+      await invoke('get');
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(claimWithTotal(110));
+
+      const {res} = await invoke('post', {body: {...validPayment, amount: 80}});
+
+      expect(saveDraftClaim).toHaveBeenCalled();
+      expect(res.redirect).toHaveBeenCalledWith(
+        constructResponseUrlWithIdParams(claimId, CITIZEN_FULL_REJECTION_YOU_PAID_LESS_URL),
+      );
+    });
+
+    it('should reject an amount above the submitting users claim total when the last page load was a larger claim', async () => {
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(claimWithTotal(5000));
+      await invoke('get');
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(claimWithTotal(110));
+
+      const {res} = await invoke('post', {body: {...validPayment, amount: 1000}});
+
+      expect(res.render.mock.calls[0][1].totalClaimAmount).toBe(110);
+      expect(res.render.mock.calls[0][1].form.errorFor('amount')).toBe('ERRORS.AMOUNT_LESS_THAN_CLAIMED');
+      expect(saveDraftClaim).not.toHaveBeenCalled();
     });
   });
 });

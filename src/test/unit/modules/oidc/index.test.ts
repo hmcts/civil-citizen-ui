@@ -11,7 +11,9 @@ import {
   CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID,
   CLAIMANT_TASK_LIST_URL,
   DASHBOARD_URL,
+  ENTER_CLAIM_NUMBER_URL,
   FIRST_CONTACT_SIGNPOSTING_URL,
+  RETURN_TO_CLAIM_URL,
   SIGN_IN_URL,
   SIGN_OUT_URL,
   TESTING_SUPPORT_URL,
@@ -59,6 +61,7 @@ type SessionDouble = {
   user?: {id: string; roles?: string[]; idToken?: string};
   issuedAt?: number;
   assignClaimURL?: string;
+  firstContact?: AppRequest['session']['firstContact'];
   claimIssueTasklist?: boolean;
   paymentConfirmationContext?: {claimId: string; feeType: FeeType};
   reload: (callback: (err?: Error) => void) => void;
@@ -127,7 +130,7 @@ describe('OIDC middleware', () => {
 
   describe('route handlers', () => {
     it('redirects sign-in to the IDAM authorise URL', async () => {
-      const {res} = await invoke(routeHandler('get', SIGN_IN_URL), {});
+      const {res} = await invoke(routeHandler('get', SIGN_IN_URL), {query: {}});
 
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('client_id='));
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('response_type=code'));
@@ -143,8 +146,31 @@ describe('OIDC middleware', () => {
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining(config.get<string>('services.idam.terminateSessionURL')));
     });
 
+    it('does not send an undefined ID token hint when signing out a partial session', async () => {
+      const session = createSession();
+      session.user = {id: userDetails.id, roles: [citizenRole]};
+
+      const {res} = await invoke(routeHandler('get', SIGN_OUT_URL), {session});
+      const redirect = res.redirect.mock.calls[0][0] as string;
+
+      expect(redirect).not.toContain('id_token_hint=undefined');
+      expect(redirect).toContain('post_logout_redirect_uri=');
+    });
+
     it('redirects the root path to the dashboard', async () => {
       const {res} = await invoke(routeHandler('get', '/'), {});
+
+      expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
+    });
+
+    it('redirects return to claim to the dashboard', async () => {
+      const {res} = await invoke(routeHandler('get', RETURN_TO_CLAIM_URL), {});
+
+      expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
+    });
+
+    it('redirects enter claim number to the dashboard', async () => {
+      const {res} = await invoke(routeHandler('get', ENTER_CLAIM_NUMBER_URL), {});
 
       expect(res.redirect).toHaveBeenCalledWith(DASHBOARD_URL);
     });
@@ -352,6 +378,39 @@ describe('OIDC middleware', () => {
       expect(firstContact.res.redirect).not.toHaveBeenCalled();
     });
 
+    it('allows first contact when an anonymous session cookie exists', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: '/first-contact/claim-reference/',
+        cookies: {'citizen-ui-session': 'anonymous-session'},
+        session: createSession(),
+      });
+
+      expect(next).toHaveBeenCalledWith();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
+    it('redirects a protected page with an expired session cookie to timeout', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('redirects an anonymous dashboard request to sign in', async () => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: DASHBOARD_URL,
+        cookies: {},
+        session: createSession(),
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+      expect(next).not.toHaveBeenCalled();
+    });
+
     it('stores the assign-claim URL and redirects an anonymous user to sign in', async () => {
       const session = createSession();
 
@@ -359,6 +418,66 @@ describe('OIDC middleware', () => {
 
       expect(session.assignClaimURL).toBe(ASSIGN_CLAIM_URL);
       expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+    });
+
+    it('redirects a verified anonymous first-contact session to sign in for claim assignment', async () => {
+      const session = createSession();
+      session.firstContact = {
+        claimId: paymentClaimId,
+        pin: 'encrypted-pin',
+      };
+
+      const {res, next} = await invoke(authGate, {
+        method: 'GET',
+        path: ASSIGN_CLAIM_URL,
+        originalUrl: ASSIGN_CLAIM_URL,
+        cookies: {'citizen-ui-session': 'anonymous-session'},
+        session,
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith(SIGN_IN_URL);
+      expect(session.assignClaimURL).toBe(ASSIGN_CLAIM_URL);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      undefined,
+      {},
+      {claimId: paymentClaimId},
+      {pin: 'encrypted-pin'},
+    ])('redirects incomplete first-contact sessions to timeout (%j)', async firstContact => {
+      const session = {...createSession(), firstContact};
+
+      const {res, next} = await invoke(authGate, {
+        method: 'GET',
+        path: ASSIGN_CLAIM_URL,
+        originalUrl: ASSIGN_CLAIM_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session,
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(session.assignClaimURL).toBeUndefined();
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('does not exempt other protected pages with first-contact data', async () => {
+      const session = createSession();
+      session.firstContact = {
+        claimId: paymentClaimId,
+        pin: 'encrypted-pin',
+      };
+
+      const {res, next} = await invoke(authGate, {
+        method: 'GET',
+        path: DASHBOARD_URL,
+        originalUrl: DASHBOARD_URL,
+        cookies: {'citizen-ui-session': 'expired-session'},
+        session,
+      });
+
+      expect(res.redirect).toHaveBeenCalledWith('/session-timeout');
+      expect(next).not.toHaveBeenCalled();
     });
 
     it('stores the task-list flag and redirects an anonymous user to sign in', async () => {

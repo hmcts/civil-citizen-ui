@@ -52,5 +52,29 @@ describe('FullNameValidator', () => {
       expect(result1).toEqual(false);
       expect(defaultMessage).toEqual('ERRORS.TEXT_TOO_MANY');
     });
+    it('should return empty string for default message when there are no error messages', () => {
+      //Given
+      const emptyValidator = new FullNameValidator();
+      //When
+      const defaultMessage = emptyValidator.defaultMessage();
+      //Then
+      expect(defaultMessage).toEqual('');
+    });
+    it('should return default messages in the order the fields were validated', async () => {
+      //Given
+      const orderedValidator = new FullNameValidator();
+      const titleArguments: ValidationArguments = {
+        constraints: ['nameLength', ' '], object: {nameLength: 71}
+        , property: 'title', targetName: '', value: ''};
+      const lastNameArguments: ValidationArguments = {
+        constraints: ['nameLength', 'ERRORS.TEXT_TOO_MANY'], object: {nameLength: 71}
+        , property: 'lastName', targetName: '', value: ''};
+      //When
+      await orderedValidator.validate(string36charLong, titleArguments);
+      await orderedValidator.validate('lastName', lastNameArguments);
+      //Then
+      expect(orderedValidator.defaultMessage()).toEqual('ERRORS.ENTER_VALID_TITLE');
+      expect(orderedValidator.defaultMessage()).toEqual('ERRORS.TEXT_TOO_MANY');
+    });
   });
 });

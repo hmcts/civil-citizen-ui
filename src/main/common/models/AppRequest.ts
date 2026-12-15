@@ -54,10 +54,15 @@ export interface AppSession extends Session {
   qmShareConfirmed: boolean;
   caseReference?: string;
   paymentConfirmationContext?: PaymentConfirmationContext;
+  cancelUnissuedClaimReason?: {claimId: string; reason: string};
   /** When the user was last sent to sign in after a civil-service 401 (DTSCCI-6600). */
   reauthOn401At?: number;
   /** Short-TTL session cache for /userCaseRoles (DTSCCI-5946). Key: ucr:userId:caseId */
   userCaseRolesCache?: Record<string, UserCaseRolesCacheEntry>;
+  /** Timestamp set when the client extends the session via timeout warning. */
+  sessionExtendedAt?: number;
+  breathingSpaceAppliedType?: string;
+  breathingSpaceAppliedStart?: string;
 }
 
 export interface UserDetails {

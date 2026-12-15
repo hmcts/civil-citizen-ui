@@ -158,7 +158,7 @@ describe('ErrorHandler', () => {
   it('renders the callback errors (422) and does not track App Insights (DTSCCI-5282)', () => {
     const errorMiddleware = appUse.mock.calls[1][0];
     const callbackErrors = ['There is a technical issue causing a delay. You do not need to do anything. Please come back later.'];
-    const err = new CallbackError(callbackErrors, []);
+    const err = new CallbackError(callbackErrors);
     const req = {originalUrl: '/case/123/qm/create-query-cya', method: 'POST'} as any;
     const res = {
       locals: {},
@@ -170,7 +170,64 @@ describe('ErrorHandler', () => {
 
     expect(getTrackExceptionMock()).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(422);
-    expect(res.render).toHaveBeenCalledWith('error', expect.objectContaining({callbackErrors}));
+    expect(res.render).toHaveBeenCalledWith('error', expect.objectContaining({
+      callbackErrors,
+    }));
+    expect(res.render).toHaveBeenCalledWith('error', expect.not.objectContaining({
+      showGoBackAndAmend: expect.anything(),
+      goBackAndAmendUrl: expect.anything(),
+    }));
+  });
+
+  it('renders field errors on the error page without go back and amend (AC6)', () => {
+    const errorMiddleware = appUse.mock.calls[1][0];
+    const err = new CallbackError([], [{id: 'email', message: 'Invalid email'}]);
+    const req = {originalUrl: '/some/other/submit', method: 'POST'} as any;
+    const res = {
+      locals: {},
+      status: jest.fn().mockReturnThis(),
+      render: jest.fn(),
+    } as any;
+
+    errorMiddleware(err, req, res, jest.fn());
+
+    expect(getTrackExceptionMock()).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(422);
+    expect(res.render).toHaveBeenCalledWith('error', expect.objectContaining({
+      callbackErrors: [],
+      fieldErrorMessages: ['Invalid email'],
+    }));
+    expect(res.render).toHaveBeenCalledWith('error', expect.not.objectContaining({
+      showGoBackAndAmend: expect.anything(),
+      goBackAndAmendUrl: expect.anything(),
+    }));
+  });
+
+  it('renders CCD field_errors on the error page when callbackErrors is empty without go back and amend', () => {
+    const errorMiddleware = appUse.mock.calls[1][0];
+    const err = new CallbackError(
+      [],
+      [{id: 'respondent1.partyEmail', message: 'notanemail is not a valid Email address'}],
+    );
+    const req = {originalUrl: '/case/123/response/check-answers', method: 'POST'} as any;
+    const res = {
+      locals: {},
+      status: jest.fn().mockReturnThis(),
+      render: jest.fn(),
+    } as any;
+
+    errorMiddleware(err, req, res, jest.fn());
+
+    expect(getTrackExceptionMock()).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(422);
+    expect(res.render).toHaveBeenCalledWith('error', expect.objectContaining({
+      callbackErrors: [],
+      fieldErrorMessages: ['notanemail is not a valid Email address'],
+    }));
+    expect(res.render).toHaveBeenCalledWith('error', expect.not.objectContaining({
+      showGoBackAndAmend: expect.anything(),
+      goBackAndAmendUrl: expect.anything(),
+    }));
   });
 
   describe('stacktrace disclosure (Sonar, DTSCCI-5282 regression)', () => {
@@ -198,7 +255,7 @@ describe('ErrorHandler', () => {
     });
 
     it('does not pass the Error itself to the callback error template', () => {
-      const err = new CallbackError(['Please come back later.'], []);
+      const err = new CallbackError(['Please come back later.']);
       err.stack = `Error: callback\n    ${STACK_MARKER}`;
 
       const res = invoke(err);

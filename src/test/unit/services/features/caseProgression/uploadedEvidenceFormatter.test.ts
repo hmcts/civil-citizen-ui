@@ -4,13 +4,14 @@ import {
   UploadDocumentTypes,
   UploadEvidenceDocumentType,
   UploadEvidenceExpert,
-  UploadEvidenceWitness, UploadOtherDocumentType,
+  UploadEvidenceWitness,
+  UploadOtherDocumentType, UploadPart36RejectionDocumentType,
 } from 'models/caseProgression/uploadDocumentsType';
 import {
   EvidenceUploadDisclosure,
   EvidenceUploadExpert,
   EvidenceUploadTrial,
-  EvidenceUploadWitness, OtherManageUpload,
+  EvidenceUploadWitness, OtherManageUpload, WithoutPrejudiceUpload,
 } from 'models/document/documentType';
 import {getMockDocument} from '../../../../utils/mockDocument';
 import * as documentUrlFormatter from 'common/utils/formatDocumentURL';
@@ -31,7 +32,7 @@ describe('UploadedEvidenceFormatter', () => {
     const documentTypeToNameMap = getDocumentTypeToName();
 
     //when-then
-    documentTypeToNameMap.forEach((key: string, value: EvidenceUploadWitness | EvidenceUploadDisclosure | EvidenceUploadExpert | EvidenceUploadTrial | OtherManageUpload) => {
+    documentTypeToNameMap.forEach((key: string, value: EvidenceUploadWitness | EvidenceUploadDisclosure | EvidenceUploadExpert | EvidenceUploadTrial | OtherManageUpload | WithoutPrejudiceUpload) => {
       //when
       const actualTypeName = UploadedEvidenceFormatter.getDocumentTypeName(value, lang);
 
@@ -55,7 +56,7 @@ describe('UploadedEvidenceFormatter', () => {
       UploadedEvidenceFormatter.getDocumentLink(uploadedDocument, claimId);
 
       //then
-      expect(urlSpy).toBeCalledWith(document.document_filename, claimId, document.document_binary_url);
+      expect(urlSpy).toHaveBeenCalledWith(document.document_filename, claimId, document.document_binary_url);
 
     });
 
@@ -72,7 +73,7 @@ describe('UploadedEvidenceFormatter', () => {
       UploadedEvidenceFormatter.getDocumentLink(uploadedDocument, claimId);
 
       //then
-      expect(urlSpy).toBeCalledWith(document.document_filename, claimId, document.document_binary_url);
+      expect(urlSpy).toHaveBeenCalledWith(document.document_filename, claimId, document.document_binary_url);
 
     });
 
@@ -86,7 +87,7 @@ describe('UploadedEvidenceFormatter', () => {
       UploadedEvidenceFormatter.getDocumentLink(uploadedDocument, claimId);
 
       //then
-      expect(urlSpy).toBeCalledWith(document.document_filename, claimId, document.document_binary_url);
+      expect(urlSpy).toHaveBeenCalledWith(document.document_filename, claimId, document.document_binary_url);
 
     });
 
@@ -100,7 +101,21 @@ describe('UploadedEvidenceFormatter', () => {
       UploadedEvidenceFormatter.getDocumentLink(uploadedDocument, claimId);
 
       //then
-      expect(urlSpy).toBeCalledWith(document.document_filename, claimId, document.document_binary_url);
+      expect(urlSpy).toHaveBeenCalledWith(document.document_filename, claimId, document.document_binary_url);
+
+    });
+
+    it('should find filename & binary from WithoutPrejudiceUpload files', () => {
+      //given
+      const caseDocument = new UploadPart36RejectionDocumentType('without-prejudice-document', document, date);
+      const uploadedDocument = new UploadDocumentTypes(false, caseDocument, WithoutPrejudiceUpload.WITHOUT_PREJUDICE_DOCUMENT, null);
+
+      //when
+      const urlSpy = jest.spyOn(documentUrlFormatter, 'formatDocumentViewURL');
+      UploadedEvidenceFormatter.getDocumentLink(uploadedDocument, claimId);
+
+      //then
+      expect(urlSpy).toHaveBeenCalledWith(document.document_filename, claimId, document.document_binary_url);
 
     });
   });

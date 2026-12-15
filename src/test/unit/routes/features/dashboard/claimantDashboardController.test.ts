@@ -1,15 +1,21 @@
 import {Response} from 'express';
+import i18next from 'i18next';
+import en from 'modules/i18n/locales/en.json';
 import claimantDashboardController from 'routes/features/dashboard/claimantDashboardController';
 import {
   APPLICATION_TYPE_URL,
   BREATHING_SPACE_INFO_URL,
+  CANCEL_UNISSUED_CLAIM_URL,
+  BREATHING_SPACE_LIFT_URL,
   DASHBOARD_CLAIMANT_URL,
   DATE_PAID_URL,
   GA_APPLICATION_SUMMARY_URL,
 } from 'routes/urls';
 import {getDashboardClaimById} from 'modules/utilityService';
 import {
+  isBreathingSpaceEnabled,
   isCarmEnabledForCase,
+  isEarlyClaimTerminationEnabled,
   isGaForLipsEnabled,
   isJudgmentBufferEnabled,
   isQueryManagementEnabled,
@@ -28,6 +34,7 @@ import {
   getNotifications,
 } from 'services/dashboard/dashboardService';
 import {GaServiceClient} from 'client/gaServiceClient';
+import {getViewMessagesLink} from 'services/features/queryManagement/viewMessagesService';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {CaseRole} from 'form/models/caseRoles';
@@ -40,10 +47,14 @@ import {DashboardTaskList} from 'models/dashboard/taskList/dashboardTaskList';
 import {DashboardTask} from 'models/dashboard/taskList/dashboardTask';
 import {DashboardNotificationList} from 'models/dashboard/dashboardNotificationList';
 import {DashboardNotification} from 'models/dashboard/dashboardNotification';
+import {BreathingSpaceEnterInfo} from 'models/breathingSpace/breathingSpaceEnterInfo';
+import {BreathingSpaceLiftInfo} from 'models/breathingSpace/breathingSpaceLiftInfo';
+import {BreathingSpaceType} from 'models/breathingSpace/breathingSpaceType';
 import {ApplicationResponse} from 'models/generalApplication/applicationResponse';
 import {ApplicationState} from 'models/generalApplication/applicationSummary';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
+import {feesHelpUrl} from 'common/utils/externalURLs';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
@@ -65,11 +76,13 @@ jest.mock('modules/draft-store/draftStoreManagerService', () => ({
   getDraftClaim: jest.fn(),
 }));
 jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({
+  isBreathingSpaceEnabled: jest.fn(),
   isCarmEnabledForCase: jest.fn(),
   isGaForLipsEnabled: jest.fn(),
   isQueryManagementEnabled: jest.fn(),
   isWelshEnabledForMainCase: jest.fn(),
   isJudgmentBufferEnabled: jest.fn(),
+  isEarlyClaimTerminationEnabled: jest.fn(),
 }));
 jest.mock('common/utils/carmToggleUtils', () => ({
   ...jest.requireActual('common/utils/carmToggleUtils'),
@@ -124,6 +137,7 @@ type DashboardViewModel = {
   isQMFlagEnabled: boolean;
   showWelshPartyBanner: boolean;
   showErrorAwaitingTranslation: boolean;
+  showErrorDocumentNotAvailable: boolean;
   draftClaimDeletionDate?: string;
   dashboardNotifications?: DashboardNotificationList;
   iWantToLinks: Array<{text?: string; url?: string}>;
@@ -169,22 +183,24 @@ const linkUrls = (model: DashboardViewModel): Array<string | undefined> =>
 describe('Claimant dashboard controller', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (getDashboardClaimById as jest.Mock).mockResolvedValue(buildClaim());
-    (getTotalAmountWithInterestAndFees as jest.Mock).mockResolvedValue(10);
-    (getDraftClaim as jest.Mock).mockResolvedValue(null);
-    (updateFieldDraftClaimFromStore as jest.Mock).mockResolvedValue(undefined);
-    (isCarmEnabledForCase as jest.Mock).mockResolvedValue(false);
-    (isGaForLipsEnabled as jest.Mock).mockResolvedValue(false);
-    (isQueryManagementEnabled as jest.Mock).mockResolvedValue(false);
-    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(false);
-    (isJudgmentBufferEnabled as jest.Mock).mockResolvedValue(false);
-    (isCarmApplicableAndSmallClaim as jest.Mock).mockReturnValue(false);
-    (getNotifications as jest.Mock).mockResolvedValue(undefined);
-    (getDashboardForm as jest.Mock).mockResolvedValue(mockDashboard);
-    (extractOrderDocumentIdFromNotification as jest.Mock).mockReturnValue('doc-id');
-    (getContactCourtLink as jest.Mock).mockResolvedValue({text: 'Contact the court', url: '/contact-court'});
-    (getHelpSupportTitle as jest.Mock).mockReturnValue('Help and support');
-    (getHelpSupportLinks as jest.Mock).mockReturnValue(helpSupportLinks);
+    (getDashboardClaimById as jest.Mock).mockReset().mockResolvedValue(buildClaim());
+    (getTotalAmountWithInterestAndFees as jest.Mock).mockReset().mockResolvedValue(10);
+    (getDraftClaim as jest.Mock).mockReset().mockResolvedValue(null);
+    (updateFieldDraftClaimFromStore as jest.Mock).mockReset().mockResolvedValue(undefined);
+    (isBreathingSpaceEnabled as jest.Mock).mockReset().mockResolvedValue(true);
+    (isCarmEnabledForCase as jest.Mock).mockReset().mockResolvedValue(false);
+    (isGaForLipsEnabled as jest.Mock).mockReset().mockResolvedValue(false);
+    (isQueryManagementEnabled as jest.Mock).mockReset().mockResolvedValue(false);
+    (isWelshEnabledForMainCase as jest.Mock).mockReset().mockResolvedValue(false);
+    (isJudgmentBufferEnabled as jest.Mock).mockReset().mockResolvedValue(false);
+    (isEarlyClaimTerminationEnabled as jest.Mock).mockReset().mockResolvedValue(true);
+    (isCarmApplicableAndSmallClaim as jest.Mock).mockReset().mockReturnValue(false);
+    (getNotifications as jest.Mock).mockReset().mockResolvedValue(undefined);
+    (getDashboardForm as jest.Mock).mockReset().mockResolvedValue(mockDashboard);
+    (extractOrderDocumentIdFromNotification as jest.Mock).mockReset().mockReturnValue('doc-id');
+    (getContactCourtLink as jest.Mock).mockReset().mockResolvedValue({text: 'Contact the court', url: '/contact-court'});
+    (getHelpSupportTitle as jest.Mock).mockReset().mockReturnValue('Help and support');
+    (getHelpSupportLinks as jest.Mock).mockReset().mockReturnValue(helpSupportLinks);
     gaServiceMethods.getApplicationsByCaseId.mockResolvedValue([]);
   });
 
@@ -281,7 +297,7 @@ describe('Claimant dashboard controller', () => {
     const urls = linkUrls(rendered(res));
 
     expect(urls).toContain(constructResponseUrlWithIdParams(claimId, DATE_PAID_URL));
-    expect(urls).toContain(constructResponseUrlWithIdParams(claimId, BREATHING_SPACE_INFO_URL));
+    expect(urls).not.toContain(constructResponseUrlWithIdParams(claimId, BREATHING_SPACE_INFO_URL));
   });
 
   it('should hide awaiting-response links when judgment is requested and the buffer is disabled', async () => {
@@ -324,6 +340,81 @@ describe('Claimant dashboard controller', () => {
     expect(urls).toContain('/contact-court');
     expect(urls).not.toContain(constructResponseUrlWithIdParams(claimId, DATE_PAID_URL));
     expect(urls).not.toContain(constructResponseUrlWithIdParams(claimId, BREATHING_SPACE_INFO_URL));
+  });
+
+  it('should show the cancel unissued claim link for a claimant when claim issue is pending', async () => {
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(buildClaim(CaseRole.CLAIMANT, CaseState.PENDING_CASE_ISSUED));
+
+    const {res} = await invoke();
+    const model = rendered(res);
+
+    expect(linkUrls(model)).toContain(constructResponseUrlWithIdParams(claimId, CANCEL_UNISSUED_CLAIM_URL));
+    expect(model.helpSupportLinks).toBe(helpSupportLinks);
+  });
+
+  it('should not show the cancel unissued claim link when early claim termination flag is off', async () => {
+    (isEarlyClaimTerminationEnabled as jest.Mock).mockResolvedValue(false);
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(buildClaim(CaseRole.CLAIMANT, CaseState.PENDING_CASE_ISSUED));
+
+    const {res} = await invoke();
+
+    expect(linkUrls(rendered(res))).not.toContain(constructResponseUrlWithIdParams(claimId, CANCEL_UNISSUED_CLAIM_URL));
+  });
+
+  it('should keep the existing contact court link behaviour when early claim termination flag is off', async () => {
+    (isEarlyClaimTerminationEnabled as jest.Mock).mockResolvedValue(false);
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(buildClaim(CaseRole.CLAIMANT, CaseState.PENDING_CASE_ISSUED));
+    (getContactCourtLink as jest.Mock).mockResolvedValue(undefined);
+    (getViewMessagesLink as jest.Mock).mockReturnValueOnce(undefined);
+
+    const {res} = await invoke();
+
+    expect(rendered(res).iWantToLinks).toEqual([undefined]);
+  });
+
+  it('should not show the cancel unissued claim link once the claim fee is paid and claim issue is still pending', async () => {
+    const claim = buildClaim(CaseRole.CLAIMANT, CaseState.PENDING_CASE_ISSUED);
+    claim.issueDate = new Date('2024-01-02');
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+
+    const {res} = await invoke();
+
+    expect(linkUrls(rendered(res))).not.toContain(constructResponseUrlWithIdParams(claimId, CANCEL_UNISSUED_CLAIM_URL));
+  });
+
+  it('should show no i want to links but keep help and support when the claim fee is paid and no contact court link', async () => {
+    const claim = buildClaim(CaseRole.CLAIMANT, CaseState.PENDING_CASE_ISSUED);
+    claim.issueDate = new Date('2024-01-02');
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+    (getContactCourtLink as jest.Mock).mockResolvedValue(undefined);
+    (getViewMessagesLink as jest.Mock).mockReturnValueOnce(undefined);
+
+    const {res} = await invoke();
+    const model = rendered(res);
+
+    expect(model.iWantToLinks).toEqual([]);
+    expect(model.helpSupportLinks).toBe(helpSupportLinks);
+  });
+
+  it('should not show the cancel unissued claim link once the claim has been issued', async () => {
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(buildClaim(CaseRole.CLAIMANT, CaseState.AWAITING_RESPONDENT_ACKNOWLEDGEMENT));
+
+    const {res} = await invoke();
+
+    expect(linkUrls(rendered(res))).not.toContain(constructResponseUrlWithIdParams(claimId, CANCEL_UNISSUED_CLAIM_URL));
+  });
+
+  it('should show no i want to links and hide help with fees when the unissued claim is cancelled', async () => {
+    const findMediationLink = {text: 'Find out more about mediation', url: '/mediation'};
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(buildClaim(CaseRole.CLAIMANT, CaseState.UNISSUED_CLAIM_CANCELLED));
+    (getHelpSupportLinks as jest.Mock).mockReturnValue([{text: 'Help with fees', url: feesHelpUrl}, findMediationLink]);
+
+    const {res} = await invoke();
+    const model = rendered(res);
+
+    expect(model.iWantToLinks).toEqual([]);
+    expect(getContactCourtLink).not.toHaveBeenCalled();
+    expect(model.helpSupportLinks).toEqual([findMediationLink]);
   });
 
   it('should add the view-all-applications link when general applications exist', async () => {
@@ -378,6 +469,17 @@ describe('Claimant dashboard controller', () => {
     expect(model.lang).toBe('en');
   });
 
+  it('should not show the Welsh party banner once the unissued claim is cancelled', async () => {
+    const claim = buildClaim(CaseRole.CLAIMANT, CaseState.UNISSUED_CLAIM_CANCELLED);
+    claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(true);
+
+    const {res} = await invoke();
+
+    expect(rendered(res).showWelshPartyBanner).toBe(false);
+  });
+
   it('should hide Welsh dashboard state when the Welsh feature is disabled', async () => {
     const claim = buildClaim(CaseRole.CLAIMANT, CaseState.CASE_ISSUED);
     claim.claimantBilingualLanguagePreference = ClaimBilingualLanguagePreference.WELSH;
@@ -387,6 +489,17 @@ describe('Claimant dashboard controller', () => {
     const model = rendered(res);
 
     expect(model.showWelshPartyBanner).toBe(false);
+    expect(model.showErrorAwaitingTranslation).toBe(false);
+  });
+
+  it('should show the missing-document warning regardless of the Welsh flag', async () => {
+    (getDashboardClaimById as jest.Mock).mockResolvedValue(buildClaim(CaseRole.CLAIMANT, CaseState.CASE_ISSUED));
+    (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(false);
+
+    const {res} = await invoke({query: {errorDocumentNotAvailable: ''}});
+    const model = rendered(res);
+
+    expect(model.showErrorDocumentNotAvailable).toBe(true);
     expect(model.showErrorAwaitingTranslation).toBe(false);
   });
 
@@ -502,5 +615,128 @@ describe('Claimant dashboard controller', () => {
 
     expect(next).toHaveBeenCalledWith(error);
     expect(res.render).not.toHaveBeenCalled();
+  });
+
+  describe('breathing space', () => {
+    const infoUrl = constructResponseUrlWithIdParams(claimId, BREATHING_SPACE_INFO_URL);
+    const liftUrl = constructResponseUrlWithIdParams(claimId, BREATHING_SPACE_LIFT_URL);
+
+    beforeAll(async () => {
+      if (!i18next.isInitialized) {
+        await i18next.init({lng: 'en', fallbackLng: 'en', resources: {en: {translation: en}}});
+      }
+    });
+
+    const notificationList = () => new DashboardNotificationList([
+      new DashboardNotification(
+        'keep-this',
+        'Keep this notification',
+        'Cadwch yr hysbysiad hwn',
+        'This notification should still be rendered',
+        'Dylai\'r hysbysiad hwn gael ei ddangos o hyd',
+        '',
+        undefined,
+        undefined,
+        '',
+        '',
+      ),
+    ]);
+
+    it('should show the enter link without a breathing space banner when the claim is not in breathing space', async () => {
+      (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+
+      const {res} = await invoke();
+      const model = rendered(res);
+
+      expect(linkUrls(model)).toContain(infoUrl);
+      expect(linkUrls(model)).not.toContain(liftUrl);
+      expect(model.dashboardNotifications?.items.map((item) => item.id)).toEqual(['keep-this']);
+    });
+
+    it('should hide debt respite links and the banner when the breathing space toggle is disabled', async () => {
+      (isBreathingSpaceEnabled as jest.Mock).mockResolvedValue(false);
+      (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+      const claim = buildClaim();
+      claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.STANDARD);
+      (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+
+      const {res} = await invoke();
+      const model = rendered(res);
+      const urls = linkUrls(model);
+
+      expect(urls).not.toContain(infoUrl);
+      expect(urls).not.toContain(liftUrl);
+      expect(model.dashboardNotifications?.items.map((item) => item.id)).toEqual(['keep-this']);
+    });
+
+    it('should show the lift link and claimant banner while breathing space is active', async () => {
+      (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+      const claim = buildClaim();
+      claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.STANDARD);
+      (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+
+      const {res} = await invoke();
+      const model = rendered(res);
+      const urls = linkUrls(model);
+
+      expect(urls).toContain(liftUrl);
+      expect(urls).not.toContain(infoUrl);
+      expect(model.dashboardNotifications?.items.map((item) => item.id)).toEqual([
+        'breathing-space-claimant',
+        'keep-this',
+      ]);
+      expect(model.dashboardNotifications?.items[0].descriptionEn).toContain('Case is in standard breathing space');
+      expect(model.dashboardNotifications?.items[0].descriptionEn).toContain('Breathing space usually lasts for 60 days.');
+      expect(model.dashboardNotifications?.items[0].descriptionEn).toContain(liftUrl);
+    });
+
+    it('should show the lift link for a mental health breathing space', async () => {
+      (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+      const claim = buildClaim();
+      claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.MENTAL_HEALTH);
+      (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+
+      const {res} = await invoke();
+      const model = rendered(res);
+
+      expect(linkUrls(model)).toContain(liftUrl);
+      expect(linkUrls(model)).not.toContain(infoUrl);
+      expect(model.dashboardNotifications?.items[0].descriptionEn).toContain('Case is in mental health crisis breathing space');
+      expect(model.dashboardNotifications?.items[0].descriptionEn).not.toContain('Breathing space usually lasts for 60 days.');
+    });
+
+    it('should keep the claimant banner without a lift or enter link when the end date is in the future', async () => {
+      (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+      const claim = buildClaim();
+      claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.STANDARD);
+      claim.liftBreathing = new BreathingSpaceLiftInfo(new Date(2099, 8, 10));
+      (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+
+      const {res} = await invoke();
+      const model = rendered(res);
+      const urls = linkUrls(model);
+
+      expect(urls).not.toContain(liftUrl);
+      expect(urls).not.toContain(infoUrl);
+      expect(model.dashboardNotifications?.items[0].id).toBe('breathing-space-claimant');
+      expect(model.dashboardNotifications?.items[0].descriptionEn).toContain('until 10 September 2099');
+      expect(model.dashboardNotifications?.items[0].descriptionEn).not.toContain(liftUrl);
+    });
+
+    it('should hide the enter link and banner after breathing space has ended', async () => {
+      (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+      const claim = buildClaim();
+      claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.STANDARD);
+      claim.liftBreathing = new BreathingSpaceLiftInfo(new Date('2020-08-10'));
+      (getDashboardClaimById as jest.Mock).mockResolvedValue(claim);
+
+      const {res} = await invoke();
+      const model = rendered(res);
+      const urls = linkUrls(model);
+
+      expect(urls).not.toContain(infoUrl);
+      expect(urls).not.toContain(liftUrl);
+      expect(model.dashboardNotifications?.items.map((item) => item.id)).toEqual(['keep-this']);
+    });
   });
 });

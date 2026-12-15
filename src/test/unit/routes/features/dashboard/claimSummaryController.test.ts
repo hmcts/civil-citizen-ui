@@ -1,8 +1,12 @@
 import {Response} from 'express';
+import i18next from 'i18next';
+import en from 'modules/i18n/locales/en.json';
 import claimSummaryController from 'routes/features/dashboard/claimSummaryController';
-import {DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
+import {DocumentType} from 'models/document/documentType';
 import {
+  isBreathingSpaceEnabled,
   isCarmEnabledForCase,
   isDashboardEnabledForCase,
   isGaForLipsEnabled,
@@ -34,6 +38,10 @@ import {Party} from 'models/party';
 import {CaseRole} from 'form/models/caseRoles';
 import {ClaimantOrDefendant} from 'models/partyType';
 import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePreference';
+import {DashboardNotification} from 'models/dashboard/dashboardNotification';
+import {DashboardNotificationList} from 'models/dashboard/dashboardNotificationList';
+import {BreathingSpaceEnterInfo} from 'models/breathingSpace/breathingSpaceEnterInfo';
+import {BreathingSpaceType} from 'models/breathingSpace/breathingSpaceType';
 import {CaseProgression} from 'models/caseProgression/caseProgression';
 import {TabId, TabLabel} from 'routes/tabs';
 import {AppRequest} from 'models/AppRequest';
@@ -46,6 +54,7 @@ jest.mock('client/civilServiceClient', () => {
   return {CivilServiceClient: jest.fn(() => methods)};
 });
 jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({
+  isBreathingSpaceEnabled: jest.fn(),
   isDashboardEnabledForCase: jest.fn(),
   isCarmEnabledForCase: jest.fn(),
   isGaForLipsEnabled: jest.fn(),
@@ -129,19 +138,16 @@ const invoke = async (overrides: Record<string, unknown> = {}) => {
   const session = createMockSession(
     (overrides.session as Record<string, unknown> | undefined) ?? {user: {id: 'user-1'}},
   );
-  await getRouteHandler(claimSummaryController, 'get', DEFENDANT_SUMMARY_URL)(
-    {
-      params: {id: claimId},
-      body: {},
-      query: {lang: 'en'},
-      cookies: {},
-      ...overrides,
-      session,
-    } as unknown as AppRequest,
-    res as unknown as Response,
-    next,
-  );
-  return {res, next, session};
+  const req = {
+    params: {id: claimId},
+    body: {},
+    query: {lang: 'en'},
+    cookies: {},
+    ...overrides,
+    session,
+  } as unknown as AppRequest;
+  await getRouteHandler(claimSummaryController, 'get', DEFENDANT_SUMMARY_URL)(req, res as unknown as Response, next);
+  return {res, next, session, req};
 };
 
 const tabContent = (res: {render: jest.Mock}): Array<{id: string; label: string; panels: unknown}> =>
@@ -154,6 +160,7 @@ describe('Claim Summary Controller Defendant', () => {
     jest.clearAllMocks();
     claim = buildClaim();
     civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+    (isBreathingSpaceEnabled as jest.Mock).mockResolvedValue(false);
     (isDashboardEnabledForCase as jest.Mock).mockResolvedValue(false);
     (isCarmEnabledForCase as jest.Mock).mockResolvedValue(true);
     (isCarmApplicableAndSmallClaim as jest.Mock).mockReturnValue(true);
@@ -201,6 +208,54 @@ describe('Claim Summary Controller Defendant', () => {
       expect(getBundlesContent).not.toHaveBeenCalled();
     });
 
+    it('renders a response details url when the defendant defence document exists', async () => {
+      claim.systemGeneratedCaseDocuments = [{
+        id: '1',
+        value: {
+          createdBy: 'Civil',
+          documentLink: {
+            document_url: 'http://dm-store:8080/documents/defence-doc',
+            document_filename: 'defence.pdf',
+            document_binary_url: 'http://dm-store:8080/documents/defence-doc/binary',
+          },
+          documentName: 'defence.pdf',
+          documentSize: 100,
+          documentType: DocumentType.DEFENDANT_DEFENCE,
+          createdDatetime: new Date('2022-06-21'),
+        },
+      }];
+
+      const {res} = await invoke();
+
+      expect(res.render).toHaveBeenCalledWith(legacyView, expect.objectContaining({
+        responseDetailsUrl: CASE_DOCUMENT_DOWNLOAD_URL.replace(':id', claimId).replace(':documentId', 'defence-doc'),
+      }));
+    });
+
+    it('omits the response details url when the defendant defence document id is missing', async () => {
+      claim.systemGeneratedCaseDocuments = [{
+        id: '1',
+        value: {
+          createdBy: 'Civil',
+          documentLink: {
+            document_url: 'http://dm-store:8080/documents/null',
+            document_filename: 'defence.pdf',
+            document_binary_url: 'http://dm-store:8080/documents/null/binary',
+          },
+          documentName: 'defence.pdf',
+          documentSize: 100,
+          documentType: DocumentType.DEFENDANT_DEFENCE,
+          createdDatetime: new Date('2022-06-21'),
+        },
+      }];
+
+      const {res} = await invoke();
+
+      expect(res.render).toHaveBeenCalledWith(legacyView, expect.objectContaining({
+        responseDetailsUrl: undefined,
+      }));
+    });
+
     it('renders updates, notices and evidence tabs when an SDO exists', async () => {
       claim.sdoOrderDocument = {id: 'sdo'} as unknown as Claim['sdoOrderDocument'];
 
@@ -239,10 +294,12 @@ describe('Claim Summary Controller Defendant', () => {
       expect(next).not.toHaveBeenCalled();
     });
 
-    it('renders the redesign dashboard and passes carm and the response track', async () => {
+    it.each([false, true])('renders the redesign dashboard and caches the response track (carm=%s)', async carm => {
       (isDashboardEnabledForCase as jest.Mock).mockResolvedValue(true);
 
-      const {res} = await invoke();
+      jest.mocked(isCarmEnabledForCase).mockResolvedValue(carm);
+      jest.mocked(isCarmApplicableAndSmallClaim).mockReturnValue(carm);
+      const {res, req, next} = await invoke();
 
       expect(res.render).toHaveBeenCalledWith(redesignView, expect.objectContaining({
         claim,
@@ -271,10 +328,14 @@ describe('Claim Summary Controller Defendant', () => {
         '1000',
         claimId,
         expect.anything(),
-        true,
+        carm,
         false,
       );
-      expect(updateFieldDraftClaimFromStore).toHaveBeenCalledWith(claimId, expect.anything(), 'responseClaimTrack', 'SMALL_CLAIM');
+      expect(updateFieldDraftClaimFromStore).toHaveBeenCalledTimes(1);
+      expect(updateFieldDraftClaimFromStore).toHaveBeenCalledWith(claimId, req, 'responseClaimTrack', 'SMALL_CLAIM');
+      expect(jest.mocked(updateFieldDraftClaimFromStore).mock.calls[0][1]).toBe(req);
+      expect(res.render).toHaveBeenCalledTimes(1);
+      expect(next).not.toHaveBeenCalled();
       expect(getContactCourtLink).toHaveBeenCalledWith(claimId, claim, false, 'en');
       expect(res.render).not.toHaveBeenCalledWith(legacyView, expect.anything());
     });
@@ -361,6 +422,18 @@ describe('Claim Summary Controller Defendant', () => {
       }));
     });
 
+    it('flags a missing-document error regardless of the Welsh flag', async () => {
+      (isDashboardEnabledForCase as jest.Mock).mockResolvedValue(true);
+      (isWelshEnabledForMainCase as jest.Mock).mockResolvedValue(false);
+
+      const {res} = await invoke({query: {lang: 'en', errorDocumentNotAvailable: '1'}});
+
+      expect(res.render).toHaveBeenCalledWith(redesignView, expect.objectContaining({
+        showErrorDocumentNotAvailable: true,
+        showErrorAwaitingTranslation: false,
+      }));
+    });
+
     it('calls next when the claim cannot be loaded', async () => {
       const error = new Error('ccd failure');
       civilServiceMethods.retrieveClaimDetails.mockRejectedValue(error);
@@ -369,6 +442,80 @@ describe('Claim Summary Controller Defendant', () => {
 
       expect(next).toHaveBeenCalledWith(error);
       expect(res.render).not.toHaveBeenCalled();
+    });
+
+    describe('breathing space', () => {
+      beforeAll(async () => {
+        if (!i18next.isInitialized) {
+          await i18next.init({lng: 'en', fallbackLng: 'en', resources: {en: {translation: en}}});
+        }
+      });
+
+      const notificationList = () => new DashboardNotificationList([
+        new DashboardNotification(
+          'keep-this',
+          'Keep this notification',
+          'Cadwch yr hysbysiad hwn',
+          'This notification should still be rendered',
+          'Dylai\'r hysbysiad hwn gael ei ddangos o hyd',
+          '',
+          undefined,
+          undefined,
+          '',
+          '',
+        ),
+      ]);
+
+      const renderedNotifications = (res: {render: jest.Mock}): DashboardNotificationList =>
+        (res.render.mock.calls[0][1] as {dashboardNotifications: DashboardNotificationList}).dashboardNotifications;
+
+      it('should show the defendant banner while standard breathing space is active', async () => {
+        claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.STANDARD);
+        (isDashboardEnabledForCase as jest.Mock).mockResolvedValue(true);
+        (isBreathingSpaceEnabled as jest.Mock).mockResolvedValue(true);
+        (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+
+        const {res} = await invoke();
+        const items = renderedNotifications(res).items;
+
+        expect(items.map((item) => item.id)).toEqual(['breathing-space-defendant', 'keep-this']);
+        expect(items[0].titleEn).toBe('Important');
+        expect(items[0].descriptionEn).toContain('Case is in breathing space');
+      });
+
+      it('should show the defendant banner for a mental health breathing space', async () => {
+        claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.MENTAL_HEALTH);
+        (isDashboardEnabledForCase as jest.Mock).mockResolvedValue(true);
+        (isBreathingSpaceEnabled as jest.Mock).mockResolvedValue(true);
+        (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+
+        const {res} = await invoke();
+        const items = renderedNotifications(res).items;
+
+        expect(items[0].id).toBe('breathing-space-defendant');
+        expect(items[0].descriptionEn).toContain('Case is in breathing space');
+      });
+
+      it('should not show a breathing space banner when the claim is not in breathing space', async () => {
+        (isDashboardEnabledForCase as jest.Mock).mockResolvedValue(true);
+        (isBreathingSpaceEnabled as jest.Mock).mockResolvedValue(true);
+        (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+
+        const {res} = await invoke();
+
+        expect(renderedNotifications(res).items.map((item) => item.id)).toEqual(['keep-this']);
+      });
+
+      it('should not show a breathing space banner when the feature is disabled', async () => {
+        claim.enterBreathing = new BreathingSpaceEnterInfo(BreathingSpaceType.STANDARD);
+        (isDashboardEnabledForCase as jest.Mock).mockResolvedValue(true);
+        (isBreathingSpaceEnabled as jest.Mock).mockResolvedValue(false);
+        (getNotifications as jest.Mock).mockResolvedValue(notificationList());
+
+        const {res} = await invoke();
+
+        expect(renderedNotifications(res).items.map((item) => item.id)).toEqual(['keep-this']);
+      });
     });
   });
 });

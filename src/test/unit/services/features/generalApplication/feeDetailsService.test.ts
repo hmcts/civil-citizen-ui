@@ -77,6 +77,12 @@ describe('GA fee details', () => {
 
   });
 
+  it.each([null, {}, {calculatedAmountInPence: ''}, {calculatedAmountInPence: -1}])('rejects an unusable fee without saving it: %p', async fee => {
+    jest.spyOn(CivilServiceClient.prototype, 'getGeneralApplicationFee').mockResolvedValueOnce(fee as Claim['generalApplication']['applicationFee']);
+    await expect(gaApplicationFeeDetails(claim, {} as AppRequest)).rejects.toMatchObject({status: 503});
+    expect(saveDraftClaim).not.toHaveBeenCalled();
+  });
+
   it('should fetch the fee details and save data', async () => {
     const gaFeeDetails = {
       calculatedAmountInPence: 1400,
@@ -104,6 +110,33 @@ describe('GA fee details', () => {
     expect(gaFeeDetails).toEqual(claim.generalApplication.applicationFee);
   });
 
+  it('does not return the fee until its draft write finishes', async () => {
+    const fee = {calculatedAmountInPence: 12000, code: 'fee', version: 1};
+    jest.spyOn(CivilServiceClient.prototype, 'getGeneralApplicationFee').mockResolvedValueOnce(fee);
+    let finishWrite: () => void;
+    let writeStarted: () => void;
+    const started = new Promise<void>(resolve => {writeStarted = resolve;});
+    const write = new Promise<void>(resolve => {finishWrite = resolve;});
+    (saveDraftClaim as jest.Mock).mockImplementationOnce(() => {writeStarted(); return write;});
+    let returned = false;
+    const result = gaApplicationFeeDetails(claim, {} as AppRequest).then(value => {returned = true; return value;});
+
+    await started;
+    await Promise.resolve();
+    expect(returned).toBe(false);
+    finishWrite();
+    await expect(result).resolves.toEqual(fee);
+  });
+
+  it('propagates a rejected draft save instead of reporting the fee as saved', async () => {
+    const fee = {calculatedAmountInPence: 12000, code: 'fee', version: 1};
+    jest.spyOn(CivilServiceClient.prototype, 'getGeneralApplicationFee').mockResolvedValueOnce(fee);
+    const failure = new Error('draft write failed');
+    (saveDraftClaim as jest.Mock).mockRejectedValueOnce(failure);
+    await expect(gaApplicationFeeDetails(claim, {} as AppRequest)).rejects.toBe(failure);
+    expect(saveDraftClaim).toHaveBeenCalledTimes(1);
+  });
+
   it('should reject invalid application types before getting fee details from civil-service', async () => {
     const getGeneralApplicationFeeMock = jest.spyOn(CivilServiceClient.prototype, 'getGeneralApplicationFee');
     const retrieveClaimDetailsMock = jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails');
@@ -111,9 +144,9 @@ describe('GA fee details', () => {
 
     await expect(gaApplicationFeeDetails(claim, {} as AppRequest)).rejects.toThrow('Invalid general application type selected');
 
-    expect(getGeneralApplicationFeeMock).not.toBeCalled();
-    expect(retrieveClaimDetailsMock).not.toBeCalled();
-    expect(saveDraftClaim).not.toBeCalled();
+    expect(getGeneralApplicationFeeMock).not.toHaveBeenCalled();
+    expect(retrieveClaimDetailsMock).not.toHaveBeenCalled();
+    expect(saveDraftClaim).not.toHaveBeenCalled();
   });
 
   it('should reject empty application types before getting fee details from civil-service', async () => {
@@ -122,8 +155,8 @@ describe('GA fee details', () => {
 
     await expect(gaApplicationFeeDetails(claim, {} as AppRequest)).rejects.toThrow('Invalid general application type selected');
 
-    expect(getGeneralApplicationFeeMock).not.toBeCalled();
-    expect(saveDraftClaim).not.toBeCalled();
+    expect(getGeneralApplicationFeeMock).not.toHaveBeenCalled();
+    expect(saveDraftClaim).not.toHaveBeenCalled();
   });
 
   it('should update the hearing date for adjourn hearing with consent', async () => {
@@ -225,7 +258,7 @@ describe('updateHearingDateForGAApplicationFee', () => {
 
     await expect(updateHearingDateForGAApplicationFee(claim, req)).rejects.toThrow('Invalid general application type selected');
 
-    expect(retrieveClaimDetailsMock).not.toBeCalled();
+    expect(retrieveClaimDetailsMock).not.toHaveBeenCalled();
   });
 
   it('should return the original claim if state is not HEARING_READINESS', async () => {

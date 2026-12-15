@@ -26,7 +26,54 @@ class LoginPage {
     const isSignedIn = await I.grabNumberOfVisibleElements('a[href="/logout"]');
 
     if (isSignedIn) {
-      await I.amOnPage('/logout');
+      // The timeout warning stores the expiry in localStorage, which survives
+      // cookie clearing and is shared by the whole Playwright context.
+      await I.executeScript(() => {
+        try {
+          window.localStorage.removeItem('civilCitizenSessionExpiresAt');
+          window.localStorage.removeItem('civilCitizenTimeoutWarning');
+          window.localStorage.removeItem('timeUserLastInteractedWithPage');
+        } catch (error) {
+          // Storage may be inaccessible on blank or restricted documents.
+          if (error.name !== 'SecurityError') throw error;
+          console.warn('Session localStorage is inaccessible');
+        }
+      });
+      await I.usePlaywrightTo('complete citizen sign-out', async ({page}) => {
+        const logoutUrl = await page.locator('a[href="/logout"]')
+          .first().evaluate(element => element.href);
+        let endSessionStatus;
+
+        const trackEndSession = response => {
+          if (new URL(response.url()).pathname === '/o/endSession') {
+            endSessionStatus = response.status();
+          }
+        };
+
+        page.on('response', trackEndSession);
+
+        try {
+          await page.goto(logoutUrl, {waitUntil: 'domcontentloaded'});
+        } catch (error) {
+          const cookies = await page.context().cookies(logoutUrl);
+          const sessionCleared = !cookies.some(
+            cookie => cookie.name === 'citizen-ui-session',
+          );
+
+          console.log(
+            `Logout diagnostics: endSessionStatus=${endSessionStatus}, sessionCleared=${sessionCleared}`,
+          );
+
+          if (!String(error).includes('ERR_ABORTED') ||
+              endSessionStatus !== 204 || !sessionCleared) {
+            throw error;
+          }
+
+          console.log('IDAM logout completed with HTTP 204');
+        } finally {
+          page.off('response', trackEndSession);
+        }
+      });
       await I.wait(2);
     }
   }

@@ -1,5 +1,6 @@
 import homeController from './homeController';
 import unauthorisedController from './unauthorisedController';
+import sessionTimeoutController from './sessionTimeoutController';
 import dashboardController from './features/dashboard/dashboardController';
 import phoneDetailsController from './features/response/citizenPhoneNumber/citizenPhoneController';
 import responseDobController from './features/response/citizenDob/citizenDobController';
@@ -163,6 +164,7 @@ import howMuchContinueClaimingController from './features/claim/interest/howMuch
 import helpWithFeesController from './features/claim/details/helpWithFeesController';
 import datePaidViewController from './features/claimantResponse/paidInFull/datePaidController';
 import claimSettledConfirmationController from './features/claimantResponse/claimSettledConfirmationController';
+import cancelUnissuedClaimController from './features/cancelUnissuedClaim/cancelUnissuedClaimController';
 import settleClaimController from './features/claimantResponse/settleClaimController';
 import acceptRepaymentPlanController from './features/claimantResponse/acceptRepaymentPlanController';
 import partPaymentReceivedController from './features/claimantResponse/partPaymentReceivedController';
@@ -362,6 +364,15 @@ import requestForReconsiderationConfirmationController
 import cancelRequestForReconsiderationController
   from 'routes/features/caseProgression/requestForReconsideration/cancelRequestForReconsiderationController';
 import viewBreathingSpaceInformationController from 'routes/features/dashboard/viewBreathingSpaceInformationController';
+import liftBreathingSpaceController from 'routes/features/breathingSpace/liftBreathingSpaceController';
+import liftBreathingSpaceCheckAnswersController from 'routes/features/breathingSpace/checkAnswersController';
+import liftBreathingSpaceExitController from 'routes/features/breathingSpace/liftBreathingSpaceExitController';
+import liftBreathingSpaceConfirmationController from 'routes/features/breathingSpace/liftBreathingSpaceConfirmationController';
+import breathingSpaceEntryController from 'routes/features/dashboard/breathingSpaceEntryController';
+import breathingSpaceStartDateController from 'routes/features/dashboard/breathingSpaceStartDateController';
+import breathingSpaceCancelController from 'routes/features/dashboard/breathingSpaceCancelController';
+import breathingSpaceCheckAnswersController from 'routes/features/dashboard/breathingSpaceCheckAnswersController';
+import breathingSpaceConfirmationController from 'routes/features/dashboard/breathingSpaceConfirmationController';
 import multiTrackDisclosureNonElectronicDocuments
   from 'routes/features/directionsQuestionnaire/mintiMultitrack/disclosureNonElectronicDocumentsController';
 import disclosureOfDocumentsController
@@ -450,6 +461,7 @@ export default [
   homeController,
   dashboardController,
   unauthorisedController,
+  sessionTimeoutController,
   responseDetailsController,
   phoneDetailsController,
   responseDobController,
@@ -598,6 +610,7 @@ export default [
   helpWithFeesController,
   datePaidViewController,
   claimSettledConfirmationController,
+  cancelUnissuedClaimController,
   settleClaimController,
   acceptRepaymentPlanController,
   partPaymentReceivedController,
@@ -747,6 +760,15 @@ export default [
   payApplicationFeeConfirmationController,
   viewApplicationController,
   viewBreathingSpaceInformationController,
+  liftBreathingSpaceController,
+  liftBreathingSpaceCheckAnswersController,
+  liftBreathingSpaceExitController,
+  liftBreathingSpaceConfirmationController,
+  breathingSpaceEntryController,
+  breathingSpaceStartDateController,
+  breathingSpaceCancelController,
+  breathingSpaceCheckAnswersController,
+  breathingSpaceConfirmationController,
   multiTrackDisclosureNonElectronicDocuments,
   disclosureOfDocumentsController,
   disclosureOfElectronicDocumentsIssues,
