@@ -15,6 +15,8 @@ import {formatEvidenceDocumentAlignedViewURL, formatDocumentViewURL} from 'commo
 import {alignText} from 'form/models/alignText';
 import {Document} from 'models/document/document';
 
+type UploadedEvidenceCaseDocument = UploadEvidenceWitness | UploadEvidenceExpert | UploadEvidenceDocumentType | UploadOtherDocumentType | UploadPart36RejectionDocumentType;
+
 export class UploadedEvidenceFormatter {
 
   static  getDocumentTypeName(documentType: EvidenceUploadDisclosure | EvidenceUploadWitness | EvidenceUploadExpert | EvidenceUploadTrial | OtherManageUpload | WithoutPrejudiceUpload, lang: string) {
@@ -94,7 +96,7 @@ export class UploadedEvidenceFormatter {
     return formatEvidenceDocumentAlignedViewURL(documentName, claimId, documentBinary, alignText.ALIGN_TO_THE_RIGHT);
   }
 
-  static getDocumentFilename(caseDocument: UploadEvidenceWitness | UploadEvidenceExpert | UploadEvidenceDocumentType | UploadOtherDocumentType | UploadPart36RejectionDocumentType) {
+  static getDocumentFilename(caseDocument: UploadedEvidenceCaseDocument) {
     const document = UploadedEvidenceFormatter.getDocument(caseDocument);
     return document?.document_filename;
   }

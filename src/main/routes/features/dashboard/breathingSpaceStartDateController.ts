@@ -22,7 +22,7 @@ import {
 const breathingSpaceStartDateViewPath = 'features/dashboard/breathing-space-start-date';
 const breathingSpaceStartDateController = Router();
 
-async function renderView(
+function renderView(
   res: Response,
   claimId: string,
   form: GenericForm<BreathingSpaceStartDate>,

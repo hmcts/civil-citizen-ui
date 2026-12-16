@@ -4,7 +4,7 @@ import {DocumentType} from 'models/document/documentType';
 import {isUsablePathSegment} from 'common/utils/routeParamUtils';
 
 export class CaseDocumentInfoExtractor {
-  static matchesDocumentType = (
+  static readonly matchesDocumentType = (
     document: SystemGeneratedCaseDocuments,
     documentType: DocumentType,
     defendantOrClaimant?: string,

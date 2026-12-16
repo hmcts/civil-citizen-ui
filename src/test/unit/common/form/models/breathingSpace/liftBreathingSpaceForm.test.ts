@@ -5,44 +5,28 @@ import {
 } from 'form/models/breathingSpace/liftBreathingSpaceForm';
 
 describe('LiftBreathingSpaceForm', () => {
-  it('should reject end date on or before start date', () => {
+  it.each([
+    ['should reject end date on or before start date', '2024', '06', '01', true],
+    ['should reject standard breathing space end date more than 60 days after start', '2024', '08', '02', true],
+    ['should accept standard breathing space end date exactly 60 days after start', '2024', '07', '31', false],
+  ])('%s', (_title, year, month, day, expectsDateError) => {
     const startDate = new Date('2024-06-01T00:00:00');
-    const form = new LiftBreathingSpaceForm('2024', '06', '01', 'Reason', startDate, STANDARD_BREATHING_SPACE);
+    const form = new LiftBreathingSpaceForm(year, month, day, 'Reason', startDate, STANDARD_BREATHING_SPACE);
     const genericForm = new GenericForm(form);
     genericForm.validateSync();
-    expect(genericForm.getErrors().some(e => e.property === 'date')).toBe(true);
+    expect(genericForm.getErrors().some(e => e.property === 'date')).toBe(expectsDateError);
   });
 
-  it('should reject standard breathing space end date more than 60 days after start', () => {
+  it.each([
+    ['should reject breathing space lift reason more than 1000 characters', 1001, true],
+    ['should accept breathing space lift reason exactly 1000 characters', 1000, false],
+    ['should accept breathing space lift reason less than 1000 characters', 999, false],
+  ])('%s', (_title, length, expectsTextError) => {
     const startDate = new Date('2024-06-01T00:00:00');
-    const form = new LiftBreathingSpaceForm('2024', '08', '02', 'Reason', startDate, STANDARD_BREATHING_SPACE);
+    const form = new LiftBreathingSpaceForm('2024', '06', '01', 'a'.repeat(length), startDate, STANDARD_BREATHING_SPACE);
     const genericForm = new GenericForm(form);
     genericForm.validateSync();
-    expect(genericForm.getErrors().some(e => e.property === 'date')).toBe(true);
-  });
-
-  it('should reject breathing space lift reason more than 1000 characters', () => {
-    const startDate = new Date('2024-06-01T00:00:00');
-    const form = new LiftBreathingSpaceForm('2024', '06', '01', 'a'.repeat(1001), startDate, STANDARD_BREATHING_SPACE);
-    const genericForm = new GenericForm(form);
-    genericForm.validateSync();
-    expect(genericForm.getErrors().some(e => e.property === 'text')).toBe(true);
-  });
-
-  it('should accept breathing space lift reason exactly 1000 characters', () => {
-    const startDate = new Date('2024-06-01T00:00:00');
-    const form = new LiftBreathingSpaceForm('2024', '06', '01', 'a'.repeat(1000), startDate, STANDARD_BREATHING_SPACE);
-    const genericForm = new GenericForm(form);
-    genericForm.validateSync();
-    expect(genericForm.getErrors().some(e => e.property === 'text')).toBe(false);
-  });
-
-  it('should accept breathing space lift reason less than 1000 characters', () => {
-    const startDate = new Date('2024-06-01T00:00:00');
-    const form = new LiftBreathingSpaceForm('2024', '06', '01', 'a'.repeat(999), startDate, STANDARD_BREATHING_SPACE);
-    const genericForm = new GenericForm(form);
-    genericForm.validateSync();
-    expect(genericForm.getErrors().some(e => e.property === 'text')).toBe(false);
+    expect(genericForm.getErrors().some(e => e.property === 'text')).toBe(expectsTextError);
   });
 
   it.each([
@@ -73,14 +57,6 @@ describe('LiftBreathingSpaceForm', () => {
     const genericForm = new GenericForm(form);
     genericForm.validateSync();
     expect(genericForm.getErrors().some(e => e.property === 'text')).toBe(false);
-  });
-
-  it('should accept standard breathing space end date exactly 60 days after start', () => {
-    const startDate = new Date('2024-06-01T00:00:00');
-    const form = new LiftBreathingSpaceForm('2024', '07', '31', 'Reason', startDate, STANDARD_BREATHING_SPACE);
-    const genericForm = new GenericForm(form);
-    genericForm.validateSync();
-    expect(genericForm.getErrors().some(e => e.property === 'date')).toBe(false);
   });
 
   it('should leave an empty non-standard breathing space end date blank', () => {

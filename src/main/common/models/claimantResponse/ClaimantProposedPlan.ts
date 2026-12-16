@@ -41,7 +41,7 @@ const getPaymentByDate = (paymentDate: Date | string | PaymentDate | undefined):
     return undefined;
   }
   const date = new Date(value);
-  return isNaN(date.getTime()) ? undefined : date;
+  return Number.isNaN(date.getTime()) ? undefined : date;
 };
 
 function toCCDRepaymentDate(suggestedPaymentIntention: PaymentIntention) {

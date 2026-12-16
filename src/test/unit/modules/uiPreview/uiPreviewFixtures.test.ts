@@ -375,7 +375,7 @@ describe('isolated preview scenarios', () => {
   });
   it('resolves every candidate route and distinguishes prerequisites/actions', () => {
     const groups = getUiPreviewPageCatalog(); expect(groups.length).toBeGreaterThan(8);
-    const pages = groups.flatMap(group => group.pages); expect(pages.length).toBe(316);
+    const pages = groups.flatMap(group => group.pages); expect(pages).toHaveLength(316);
     for (const page of pages) {
       expect(page.path).toMatch(/^\/(?!\/)/); expect(page.path).not.toMatch(/[:{}<>\\]/);
       if (page.status !== 'ready') expect(page.notes).toBeTruthy();

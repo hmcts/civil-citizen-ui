@@ -7,7 +7,6 @@ jest.mock('@hmcts/nodejs-logging', () => {
   const logger = {error: jest.fn()};
   return {Logger: {getLogger: () => logger}, mockLogger: logger};
 });
-jest.retryTimes(0);
 
 const {mockLogger} = jest.requireMock('@hmcts/nodejs-logging') as {mockLogger: {error: jest.Mock}};
 

@@ -68,10 +68,10 @@ const idFromCollection = (
   if (!collection?.length) {
     return undefined;
   }
-  const types = [documentType, ...fallbackTypes];
+  const types = new Set([documentType, ...fallbackTypes]);
   const match = [...collection]
     .reverse()
-    .find((doc) => types.includes(doc?.value?.documentType as DocumentType));
+    .find((doc) => types.has(doc?.value?.documentType as DocumentType));
   return idFromBinaryUrl(match?.value?.documentLink?.document_binary_url);
 };
 

@@ -12,7 +12,6 @@ import {YesNo} from 'form/models/yesNo';
 
 jest.mock('../../../../../../main/modules/i18n');
 jest.mock('i18next', () => ({t: (key: string) => key, use: jest.fn()}));
-jest.retryTimes(0);
 
 describe('claimant mediation summary contacts', () => {
   let claim: Claim;

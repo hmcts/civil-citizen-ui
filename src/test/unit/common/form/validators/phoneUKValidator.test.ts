@@ -18,32 +18,13 @@ describe('PhoneUKValidator', () => {
       expect(result).toEqual(true);
     });
 
-    it('should return true for empty string', () => {
-
-      const result = validator.validate('');
-
-      expect(result).toEqual(true);
-    });
-
-    it('should return true for valid UK landline', () => {
-
-      const result = validator.validate('02079460000');
-
-      expect(result).toEqual(true);
-    });
-
-    it('should return true for valid UK mobile', () => {
-
-      const result = validator.validate('07911123456');
-
-      expect(result).toEqual(true);
-    });
-
-    it('should return true for valid +44 format', () => {
-
-      const result = validator.validate('+442079460000');
-
-      expect(result).toEqual(true);
+    it.each([
+      ['empty string', ''],
+      ['valid UK landline', '02079460000'],
+      ['valid UK mobile', '07911123456'],
+      ['valid +44 format', '+442079460000'],
+    ])('should return true for %s', (_label, value) => {
+      expect(validator.validate(value)).toEqual(true);
     });
 
     it('should return false for invalid phone number', () => {

@@ -22,7 +22,7 @@ breathingSpaceConfirmationController.get(BREATHING_SPACE_CONFIRMATION_URL, (asyn
   try {
     const claimId = getRouteParam(req, 'id');
     const claim = await getClaimById(claimId, req, true);
-    const lang = req.query.lang ? String(req.query.lang) : req.cookies.lang;
+    const lang = typeof req.query.lang === 'string' && req.query.lang ? req.query.lang : req.cookies.lang;
     const appliedType = req.session.breathingSpaceAppliedType;
     const appliedStart = req.session.breathingSpaceAppliedStart;
     delete req.session.breathingSpaceAppliedType;

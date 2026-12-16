@@ -20,7 +20,7 @@ export const seedUiPreviewFixtures = async (
   if (!isUiPreviewEnabled()) throw new Error('UI preview fixtures are disabled');
   // Lazy require: production must not load additional synthetic data.
   const additional: Fixture[] = require('./uiPreviewRedisData.json');
-  const rows: Fixture[] = JSON.parse(JSON.stringify([...baseline, ...additional]));
+  const rows: Fixture[] = structuredClone([...baseline, ...additional]);
   const future = new Date(now.getTime() + 90 * 86400000).toISOString();
   for (const row of rows) {
     if (row.case_data) {
@@ -33,7 +33,7 @@ export const seedUiPreviewFixtures = async (
   if (!source?.case_data) throw new Error('Missing preview base claim');
   const draft = rows.find(row => row.id === 'someID');
   if (!draft) throw new Error('Missing preview user draft');
-  const draftData: Record<string, unknown> = JSON.parse(JSON.stringify(source.case_data));
+  const draftData: Record<string, unknown> = structuredClone(source.case_data);
   delete draftData.id;
   delete draftData.ccdState;
   delete draftData.submittedDate;
@@ -43,7 +43,7 @@ export const seedUiPreviewFixtures = async (
   source.case_data.mediationUploadDocuments = {
     typeOfDocuments: [{id: 1, type: 'YOUR_STATEMENT', checked: true, uploadDocuments: []}],
   };
-  const gaRows: Fixture[] = JSON.parse(JSON.stringify(gaBaseline));
+  const gaRows: Fixture[] = structuredClone(gaBaseline);
   // All writes and expiries finish before readiness. Any failure rejects startup.
   await Promise.all([...rows, ...gaRows].map(async row => {
     await client.set(row.id, JSON.stringify(row.value ?? row));

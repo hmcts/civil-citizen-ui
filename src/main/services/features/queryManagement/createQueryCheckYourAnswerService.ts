@@ -104,75 +104,72 @@ const withFragment = (url: string, fragment: string): string => {
   return `${url}#${fragment}`;
 };
 
-export const createQuery = async (claim: Claim, updatedClaim: Claim, req: AppRequest, isFollowUpQuery: boolean) => {
-  let queries: CaseQueries;
-  const date = new Date();
-  if (!updatedClaim.queries) {
-    queries = {
-      'partyName': 'All queries',
-      'caseMessages': [],
-    };
-  } else {
-    queries = updatedClaim.queries;
+const queryPartyName = (claim: Claim): string =>
+  claim.isClaimant() ? claim.getClaimantFullName() : claim.getDefendantFullName();
+
+const appendFollowUpQuery = (claim: Claim, queries: CaseQueries, req: AppRequest, createdOn: string): void => {
+  const followUpQuery = claim.queryManagement?.sendFollowUpQuery;
+  if (!followUpQuery) {
+    throw new Error('Follow up query draft not found.');
   }
-
-  if (isFollowUpQuery) {
-    const followUpQuery = claim.queryManagement?.sendFollowUpQuery;
-    if (!followUpQuery) {
-      throw new Error('Follow up query draft not found.');
-    }
-
-    const parent = queries.caseMessages
-      .find(query => query.value.id === followUpQuery.parentId);
-
-    if (!parent) {
-      throw new Error(`Parent query with ID ${followUpQuery.parentId} not found.`);
-    }
-
-    queries.caseMessages.push({
+  const parent = queries.caseMessages.find(query => query.value.id === followUpQuery.parentId);
+  if (!parent) {
+    throw new Error(`Parent query with ID ${followUpQuery.parentId} not found.`);
+  }
+  const hearingRelated = parent.value.isHearingRelated === 'Yes';
+  queries.caseMessages.push({
+    'id': uuidV4(),
+    'value': {
+      'parentId': parent.value.id,
       'id': uuidV4(),
-      'value': {
-        'parentId': parent.value.id,
-        'id': uuidV4(),
-        'body': followUpQuery.messageDetails,
-        'name': claim.isClaimant() ? claim.getClaimantFullName() : claim.getDefendantFullName(),
-        'subject': parent.value.subject,
-        'createdBy': req.session.user.id,
-        'createdOn': date.toISOString(),
-        'attachments': getDocAttachments(followUpQuery.uploadedFiles),
-        'isHearingRelated': parent.value.isHearingRelated === 'Yes' ? YesNoUpperCamelCase.YES : YesNoUpperCamelCase.NO,
-        'hearingDate': parent.value.isHearingRelated === 'Yes' ? parent.value.hearingDate  : undefined,
-      },
-    });
-    await civilServiceClient.submitQueryManagementRaiseQuery(req.params.id, {queries}, req).catch(error => {
-      throw error;
-    });
-    return;
-  }
+      'body': followUpQuery.messageDetails,
+      'name': queryPartyName(claim),
+      'subject': parent.value.subject,
+      'createdBy': req.session.user.id,
+      'createdOn': createdOn,
+      'attachments': getDocAttachments(followUpQuery.uploadedFiles),
+      'isHearingRelated': hearingRelated ? YesNoUpperCamelCase.YES : YesNoUpperCamelCase.NO,
+      'hearingDate': hearingRelated ? parent.value.hearingDate : undefined,
+    },
+  });
+};
 
+const appendNewQuery = (claim: Claim, queries: CaseQueries, req: AppRequest, createdOn: string): void => {
   const newQuery = claim.queryManagement?.createQuery;
   if (!newQuery) {
     throw new Error('Create query draft not found.');
   }
-
+  const hearingRelated = newQuery.isHearingRelated === YesNo.YES;
   queries.caseMessages.push({
     'id': uuidV4(),
     'value': {
       'id': uuidV4(),
       'body': newQuery.messageDetails,
-      'name': claim.isClaimant() ? claim.getClaimantFullName() : claim.getDefendantFullName(),
+      'name': queryPartyName(claim),
       'subject': newQuery.messageSubject,
       'createdBy': req.session.user.id,
-      createdOn: date.toISOString(),
+      createdOn,
       'attachments': getDocAttachments(newQuery.uploadedFiles),
-      'isHearingRelated': newQuery.isHearingRelated === YesNo.YES ? YesNoUpperCamelCase.YES : YesNoUpperCamelCase.NO,
-      'hearingDate': newQuery.isHearingRelated === YesNo.YES ? getStringDate(newQuery)  : undefined,
+      'isHearingRelated': hearingRelated ? YesNoUpperCamelCase.YES : YesNoUpperCamelCase.NO,
+      'hearingDate': hearingRelated ? getStringDate(newQuery) : undefined,
     },
   });
+};
+
+export const createQuery = async (claim: Claim, updatedClaim: Claim, req: AppRequest, isFollowUpQuery: boolean) => {
+  const queries: CaseQueries = updatedClaim.queries ?? {
+    'partyName': 'All queries',
+    'caseMessages': [],
+  };
+  const createdOn = new Date().toISOString();
+  if (isFollowUpQuery) {
+    appendFollowUpQuery(claim, queries, req, createdOn);
+  } else {
+    appendNewQuery(claim, queries, req, createdOn);
+  }
   await civilServiceClient.submitQueryManagementRaiseQuery(req.params.id, {queries}, req).catch(error => {
     throw error;
   });
-
 };
 
 const getDocAttachments = (uploadedFiles: UploadQMAdditionalFile[]): FormDocument[] => {

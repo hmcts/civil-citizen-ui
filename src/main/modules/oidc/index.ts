@@ -305,53 +305,19 @@ export class OidcMiddleware {
     app.use(async (req: Request, res: Response, next: NextFunction) => {
       try {
         const appReq: AppRequest = <AppRequest>req;
-        if (appReq.session?.user) {
-          if (appReq.session.user.roles?.includes(citizenRole)) {
-            return next();
-          }
+        if (hasCitizenRole(appReq, citizenRole)) {
+          return next();
         }
-
-        // A verified PIN in Post journey has an anonymous session before sign-in.
-        const isFirstContactClaimAssignment =
-          req.method === 'GET' &&
-          req.path === ASSIGN_CLAIM_URL &&
-          !appReq.session?.user &&
-          !!appReq.session?.firstContact?.claimId &&
-          !!appReq.session?.firstContact?.pin;
 
         // A session cookie with no authenticated session means the session
         // expired or was signed out in another tab. Show the timeout page so
         // form submissions do not silently send the user back to the
         // dashboard/sign-in journey.
-        // Logout must remain reachable when the browser has a stale session
-        // cookie. Otherwise an expired local session is redirected to the
-        // timeout page before the logout handler can clear the IDAM session.
-        if (
-          req.cookies?.['citizen-ui-session'] &&
-          // First-contact journeys can have valid anonymous sessions.
-          !requestIsForPinAndPost(req) &&
-          !isFirstContactClaimAssignment &&
-          !isSessionTimeoutPage(req.originalUrl) &&
-          !req.originalUrl.startsWith(SIGN_OUT_URL)
-        ) {
+        if (shouldShowSessionTimeout(req, appReq)) {
           return res.redirect(SESSION_TIMEOUT_URL);
         }
 
-        if (
-          req.path === UNAUTHORISED_URL ||
-          requestIsForPinAndPost(req) ||
-          requestIsForDownloadPdf(req) ||
-          isEligibilityPage(req.originalUrl) ||
-          isMakeClaimPage(req.originalUrl) ||
-          isTestingSupportDraftUrl(req.originalUrl) ||
-          isAccessibilityStatementPage(req.originalUrl) ||
-          isContactUsPage(req.originalUrl) ||
-          isTermAndConditionsPage(req.originalUrl) ||
-          isPrivacyPolicyPage(req.originalUrl) ||
-          isWebchatPage(req.originalUrl) ||
-          isSessionTimeoutPage(req.originalUrl) ||
-          isSessionExtendUrl(req.originalUrl)
-        ) {
+        if (isPublicPage(req)) {
           return next();
         }
 
@@ -363,23 +329,7 @@ export class OidcMiddleware {
         }
 
         logger.info('Processing authenticated redirect');
-        if (isPaymentConfirmationUrl(req)) {
-          logger.info('Payment confirmation redirect detected');
-
-          const paymentConfirmationContext = getPaymentConfirmationContextFromUrl(req.originalUrl);
-          if (paymentConfirmationContext) {
-            appReq.session.paymentConfirmationContext = paymentConfirmationContext;
-            const userIdExtracted = await getUserId(paymentConfirmationContext.claimId, paymentConfirmationContext.feeType);
-            if (userIdExtracted) {
-              await saveOriginalPaymentConfirmationUrl(paymentConfirmationContext.claimId, paymentConfirmationContext.feeType, userIdExtracted, req.originalUrl);
-              logger.info(`Saved Payment Confirmation URL for claimId: ${paymentConfirmationContext.claimId} userId: ${userIdExtracted}`);
-            } else {
-              logger.warn(`user id does not exist from claim id: ${paymentConfirmationContext.claimId} `);
-            }
-          } else {
-            logger.error('Claim id does not exist for payment confirmation URL');
-          }
-        }
+        await rememberPaymentConfirmation(req, appReq);
 
         return res.redirect(SIGN_IN_URL);
       } catch (err) {
@@ -389,6 +339,62 @@ export class OidcMiddleware {
     });
   }
 }
+
+const hasCitizenRole = (appReq: AppRequest, citizenRole: string): boolean =>
+  !!appReq.session?.user?.roles?.includes(citizenRole);
+
+// A verified PIN in Post journey has an anonymous session before sign-in.
+const isFirstContactClaimAssignment = (req: Request, appReq: AppRequest): boolean =>
+  req.method === 'GET' &&
+  req.path === ASSIGN_CLAIM_URL &&
+  !appReq.session?.user &&
+  !!appReq.session?.firstContact?.claimId &&
+  !!appReq.session?.firstContact?.pin;
+
+// Logout must remain reachable when the browser has a stale session cookie.
+// Otherwise an expired local session is redirected to the timeout page before
+// the logout handler can clear the IDAM session.
+const shouldShowSessionTimeout = (req: Request, appReq: AppRequest): boolean =>
+  !!req.cookies?.['citizen-ui-session'] &&
+  !requestIsForPinAndPost(req) &&
+  !isFirstContactClaimAssignment(req, appReq) &&
+  !isSessionTimeoutPage(req.originalUrl) &&
+  !req.originalUrl.startsWith(SIGN_OUT_URL);
+
+const isPublicPage = (req: Request): boolean =>
+  req.path === UNAUTHORISED_URL ||
+  requestIsForPinAndPost(req) ||
+  requestIsForDownloadPdf(req) ||
+  isEligibilityPage(req.originalUrl) ||
+  isMakeClaimPage(req.originalUrl) ||
+  isTestingSupportDraftUrl(req.originalUrl) ||
+  isAccessibilityStatementPage(req.originalUrl) ||
+  isContactUsPage(req.originalUrl) ||
+  isTermAndConditionsPage(req.originalUrl) ||
+  isPrivacyPolicyPage(req.originalUrl) ||
+  isWebchatPage(req.originalUrl) ||
+  isSessionTimeoutPage(req.originalUrl) ||
+  isSessionExtendUrl(req.originalUrl);
+
+const rememberPaymentConfirmation = async (req: Request, appReq: AppRequest): Promise<void> => {
+  if (!isPaymentConfirmationUrl(req)) {
+    return;
+  }
+  logger.info('Payment confirmation redirect detected');
+  const paymentConfirmationContext = getPaymentConfirmationContextFromUrl(req.originalUrl);
+  if (!paymentConfirmationContext) {
+    logger.error('Claim id does not exist for payment confirmation URL');
+    return;
+  }
+  appReq.session.paymentConfirmationContext = paymentConfirmationContext;
+  const userIdExtracted = await getUserId(paymentConfirmationContext.claimId, paymentConfirmationContext.feeType);
+  if (!userIdExtracted) {
+    logger.warn(`user id does not exist from claim id: ${paymentConfirmationContext.claimId} `);
+    return;
+  }
+  await saveOriginalPaymentConfirmationUrl(paymentConfirmationContext.claimId, paymentConfirmationContext.feeType, userIdExtracted, req.originalUrl);
+  logger.info(`Saved Payment Confirmation URL for claimId: ${paymentConfirmationContext.claimId} userId: ${userIdExtracted}`);
+};
 
 export const getClaimId = (originalUrl: string) => {
   const regex = /\/(\d{16})\//;

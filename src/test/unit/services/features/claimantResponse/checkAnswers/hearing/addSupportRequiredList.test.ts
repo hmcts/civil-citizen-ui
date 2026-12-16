@@ -16,8 +16,6 @@ jest.mock('i18next', () => ({
   use: jest.fn(),
 }));
 
-jest.retryTimes(0);
-
 describe('generateSupportDetails', () => {
   let item: SupportRequired;
   const lng = 'en';

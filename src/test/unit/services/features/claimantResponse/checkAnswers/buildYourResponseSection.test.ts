@@ -117,7 +117,7 @@ describe('Your response Section', () => {
     const yourResponseSection = buildYourResponseSection(claim, claimId, lng);
     //Then
     expect(yourResponseSection.title).toBe(t('PAGES.CHECK_YOUR_ANSWER.YOUR_RESPONSE', lng));
-    expect(yourResponseSection.summaryList.rows.length).toBe(5);
+    expect(yourResponseSection.summaryList.rows).toHaveLength(5);
   });
   it('should return Your response sections when claimant suggested payment plan option by installments', async () => {
     //Given

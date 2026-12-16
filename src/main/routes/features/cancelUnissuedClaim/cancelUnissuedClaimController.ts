@@ -84,7 +84,7 @@ cancelUnissuedClaimController.post(CANCEL_UNISSUED_CLAIM_URL, cancelUnissuedClai
   }
 }) as RequestHandler);
 
-cancelUnissuedClaimController.get(CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
+cancelUnissuedClaimController.get(CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL, ((req: AppRequest, res: Response, next: NextFunction) => {
   try {
     res.render(cancelUnissuedClaimConfirmationViewPath, {
       pageTitle: 'PAGES.CANCEL_UNISSUED_CLAIM.CONFIRMATION_PAGE_TITLE',

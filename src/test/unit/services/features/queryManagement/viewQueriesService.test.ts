@@ -83,7 +83,7 @@ describe('ViewQueriesService', () => {
 
   it('should build query list items with court received status for even-length threads', () => {
     const items = ViewQueriesService.buildQueryListItems(userId, buildClaimWithMessages(), 'en');
-    expect(items.length).toBe(2);
+    expect(items).toHaveLength(2);
     const first = items.find(i => i.id === 'q1');
     expect(first.status).toBe('PAGES.QM.VIEW_QUERY.STATUS_RECEIVED');
     expect(first.lastUpdatedBy).toBe('PAGES.QM.VIEW_QUERY.UPDATED_BY_COURT_STAFF');

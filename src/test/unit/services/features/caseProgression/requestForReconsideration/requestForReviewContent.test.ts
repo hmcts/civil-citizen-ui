@@ -15,7 +15,6 @@ import {
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewContent';
 
 jest.mock('../../../../../../main/modules/i18n');
-jest.retryTimes(0);
 
 describe('reconsideration ownership', () => {
   it.each([

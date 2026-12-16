@@ -7,9 +7,10 @@ const ROOT = '[data-module="cui-add-another"]';
 const ITEM = '.cui-add-another__item';
 const boundRoots = new WeakSet();
 
-export function initAddAnother(scope = document, initControls) {
-  const roots = [...scope.querySelectorAll(ROOT)];
-  if (scope.matches?.(ROOT)) roots.unshift(scope);
+export function initAddAnother(scope, initControls) {
+  const rootScope = scope === undefined ? document : scope;
+  const roots = [...rootScope.querySelectorAll(ROOT)];
+  if (rootScope.matches?.(ROOT)) roots.unshift(rootScope);
   roots.forEach(root => bindRoot(root, initControls));
 }
 

@@ -3,7 +3,6 @@ import {CaseRole} from 'form/models/caseRoles';
 import {getUploadYourDocumentsContents} from 'services/features/caseProgression/uploadYourDocumentsContents';
 
 jest.mock('../../../../../main/modules/i18n');
-jest.retryTimes(0);
 
 describe('upload introduction destinations', () => {
   describe.each([

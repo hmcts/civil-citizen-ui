@@ -14,6 +14,16 @@ import {getLiftExpectedEnd} from 'services/features/breathingSpace/liftBreathing
 const liftBreathingSpaceConfirmationViewPath = 'features/breathingSpace/lift-confirmation';
 const liftBreathingSpaceConfirmationController = Router();
 
+const liftConfirmationPageTitle = (breathingSpaceType: BreathingSpaceType | undefined): string => {
+  if (breathingSpaceType === BreathingSpaceType.MENTAL_HEALTH) {
+    return 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.MENTAL_HEALTH_PAGE_TITLE';
+  }
+  if (breathingSpaceType === BreathingSpaceType.STANDARD) {
+    return 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.STANDARD_PAGE_TITLE';
+  }
+  return 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.PAGE_TITLE';
+};
+
 liftBreathingSpaceConfirmationController.get(LIFT_BREATHING_SPACE_CONFIRMATION_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
@@ -24,11 +34,7 @@ liftBreathingSpaceConfirmationController.get(LIFT_BREATHING_SPACE_CONFIRMATION_U
     const breathingSpaceType = claim.enterBreathing?.type ?? claim.breathingSpace?.enterBreathing?.type;
     const expectedEnd = getLiftExpectedEnd(claim);
     const futureDatedExit = isDateAfterToday(expectedEnd);
-    const confirmationPageTitle = breathingSpaceType === BreathingSpaceType.MENTAL_HEALTH
-      ? 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.MENTAL_HEALTH_PAGE_TITLE'
-      : breathingSpaceType === BreathingSpaceType.STANDARD
-        ? 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.STANDARD_PAGE_TITLE'
-        : 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.PAGE_TITLE';
+    const confirmationPageTitle = liftConfirmationPageTitle(breathingSpaceType);
     const futurePanelTitleKey = breathingSpaceType === BreathingSpaceType.MENTAL_HEALTH
       ? 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.MENTAL_HEALTH_WILL_LIFT_ON'
       : 'PAGES.BREATHING_SPACE.LIFT.CONFIRMATION.STANDARD_WILL_LIFT_ON';

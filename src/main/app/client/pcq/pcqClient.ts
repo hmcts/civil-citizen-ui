@@ -18,7 +18,8 @@ export const isPcqHealthy = async (): Promise<boolean> => {
     return false;
   } catch (error: unknown) {
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
-    logger.error(`PCQ health check failed${status === undefined ? '' : ` with status ${status}`}`);
+    const statusDetail = status === undefined ? '' : ` with status ${status}`;
+    logger.error(`PCQ health check failed${statusDetail}`);
     return false;
   }
 };

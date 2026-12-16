@@ -26,13 +26,13 @@ function TimeoutWarning($module) {
   this.timers = [];
   this.$countdown = $module.querySelector('.govuk-timeout-warning__timer') || $module.querySelector('.timer');
   this.$accessibleCountdown = $module.querySelector('.govuk-timeout-warning__at-timer') || $module.querySelector('.at-timer');
-  this.idleMinutesBeforeTimeOut = Number($module.getAttribute('data-minutes-idle-timeout')) || 25;
-  this.minutesTimeOutModalVisible = Number($module.getAttribute('data-minutes-modal-visible')) || 5;
-  this.timeOutRedirectUrl = $module.getAttribute('data-url-redirect') || '/session-timeout';
-  this.extendSessionUrl = $module.getAttribute('data-url-extend') || '/session/extend';
-  this.sessionExpiresAt = Number($module.getAttribute('data-session-expires-at')) || 0;
-  this.sessionIdentity = $module.getAttribute('data-session-identity') || '';
-  this.csrfToken = $module.getAttribute('data-csrf-token') || '';
+  this.idleMinutesBeforeTimeOut = Number($module.dataset.minutesIdleTimeout) || 25;
+  this.minutesTimeOutModalVisible = Number($module.dataset.minutesModalVisible) || 5;
+  this.timeOutRedirectUrl = $module.dataset.urlRedirect || '/session-timeout';
+  this.extendSessionUrl = $module.dataset.urlExtend || '/session/extend';
+  this.sessionExpiresAt = Number($module.dataset.sessionExpiresAt) || 0;
+  this.sessionIdentity = $module.dataset.sessionIdentity || '';
+  this.csrfToken = $module.dataset.csrfToken || '';
   if (window.localStorage) {
     var storedIdentity = window.localStorage.getItem(this.sessionIdentityKey) || '';
     if (this.sessionIdentity && storedIdentity && storedIdentity !== this.sessionIdentity) {
@@ -42,13 +42,13 @@ function TimeoutWarning($module) {
     this.sessionExpiresAt = Math.max(this.sessionExpiresAt, this.readSharedExpiry());
     this.publishExpiry(this.sessionExpiresAt);
   }
-  this.timerText = $module.getAttribute('data-timer-text') || 'Your session will be reset in ';
-  this.minuteText = $module.getAttribute('data-timer-minute') || 'minute';
-  this.minutesText = $module.getAttribute('data-timer-minutes') || 'minutes';
-  this.secondText = $module.getAttribute('data-timer-second') || 'second';
-  this.secondsText = $module.getAttribute('data-timer-seconds') || 'seconds';
-  this.timerExtraText = $module.getAttribute('data-timer-extra-text') || 'This is to protect your data.';
-  this.timerRedirectText = $module.getAttribute('data-timer-redirect-text') || 'You are about to be redirected';
+  this.timerText = $module.dataset.timerText || 'Your session will be reset in ';
+  this.minuteText = $module.dataset.timerMinute || 'minute';
+  this.minutesText = $module.dataset.timerMinutes || 'minutes';
+  this.secondText = $module.dataset.timerSecond || 'second';
+  this.secondsText = $module.dataset.timerSeconds || 'seconds';
+  this.timerExtraText = $module.dataset.timerExtraText || 'This is to protect your data.';
+  this.timerRedirectText = $module.dataset.timerRedirectText || 'You are about to be redirected';
   this.idleTimeoutId = null;
   this.extendDebounceId = null;
   this.renewalInFlight = false;
@@ -172,7 +172,7 @@ TimeoutWarning.prototype.resetIdleTime = function (renewImmediately) {
     if (Date.now() - this.lastRenewalAt < this.minimumRenewalInterval) return;
     this.lastRenewalAt = Date.now();
     this.extendTimeOnServer(function (response) {
-      if (!response || response.extended !== true) {
+      if (response?.extended !== true) {
         this.lastRenewalAt = 0;
         return;
       }
@@ -240,9 +240,52 @@ TimeoutWarning.prototype.openDialog = function (broadcast) {
   this.startUiCountdown();
 };
 
+function pluralised(count, plural, singular) {
+  return count > 1 ? plural : singular;
+}
+
+function visibleCountdownMarkup(warning, minutesLeft, secondsLeft) {
+  const minuteLabel = pluralised(minutesLeft, warning.minutesText, warning.minuteText);
+  const secondLabel = pluralised(secondsLeft, warning.secondsText, warning.secondText);
+  const minutesText = minutesLeft > 0
+    ? '<span class="tabular-numbers">' + minutesLeft + '</span> ' + minuteLabel
+    : '';
+  const secondsText = secondsLeft >= 1
+    ? ' <span class="tabular-numbers">' + secondsLeft + '</span> ' + secondLabel
+    : '';
+  return ' ' + minutesText + secondsText + '.';
+}
+
+function accessibleCountdownText(warning, minutesLeft, secondsLeft, minutesAsWords, secondsAsWords) {
+  const minuteLabel = pluralised(minutesLeft, warning.minutesText, warning.minuteText);
+  const minutesText = minutesLeft > 0 ? minutesAsWords + ' ' + minuteLabel : '';
+  const secondsText = secondsLeft >= 1
+    ? ' ' + secondsAsWords + ' second' + (secondsLeft > 1 ? 's' : '')
+    : '';
+  let text = warning.timerText + minutesText;
+  if (secondsText) {
+    if (minutesLeft > 0) {
+      text += ' and';
+    }
+    return text + secondsText + '.';
+  }
+  return text + '.';
+}
+
+function wordsForRemainingTime(warning, minutesLeft, secondsLeft) {
+  try {
+    return {
+      minutes: warning.numberToWords(minutesLeft),
+      seconds: warning.numberToWords(secondsLeft),
+    };
+  } catch {
+    return {minutes: minutesLeft, seconds: secondsLeft};
+  }
+}
+
 TimeoutWarning.prototype.startUiCountdown = function () {
   this.clearTimers();
-  var $module = this;
+  var warning = this;
   var $countdown = this.$countdown;
   var $accessibleCountdown = this.$accessibleCountdown;
   if (!$countdown || !$accessibleCountdown) {
@@ -254,68 +297,37 @@ TimeoutWarning.prototype.startUiCountdown = function () {
   var minutes = Math.ceil(seconds / 60);
   var timerRunOnce = false;
   var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  $countdown.textContent = minutes + ' ' + (minutes > 1 ? this.minutesText : this.minuteText);
+  $countdown.textContent = minutes + ' ' + pluralised(minutes, this.minutesText, this.minuteText);
 
   (function runTimer() {
-    if ($module.sessionExpiresAt) seconds = Math.max(0, Math.ceil(($module.sessionExpiresAt - Date.now()) / 1000));
-    var minutesLeft = parseInt(seconds / 60, 10);
-    var secondsLeft = parseInt(seconds % 60, 10);
+    if (warning.sessionExpiresAt) seconds = Math.max(0, Math.ceil((warning.sessionExpiresAt - Date.now()) / 1000));
+    var minutesLeft = Number.parseInt(seconds / 60, 10);
+    var secondsLeft = Number.parseInt(seconds % 60, 10);
     var timerExpired = minutesLeft < 1 && secondsLeft < 1;
-    var minutesText = minutesLeft > 0
-      ? '<span class="tabular-numbers">' + minutesLeft + '</span> ' + ($module.minutesText && minutesLeft > 1 ? $module.minutesText : $module.minuteText)
-      : '';
-    var secondsText = secondsLeft >= 1
-      ? ' <span class="tabular-numbers">' + secondsLeft + '</span> ' + ($module.secondsText && secondsLeft > 1 ? $module.secondsText : $module.secondText)
-      : '';
-    var atMinutesNumberAsText;
-    var atSecondsNumberAsText;
-
-    try {
-      atMinutesNumberAsText = $module.numberToWords(minutesLeft);
-      atSecondsNumberAsText = $module.numberToWords(secondsLeft);
-    } catch {
-      atMinutesNumberAsText = minutesLeft;
-      atSecondsNumberAsText = secondsLeft;
-    }
-
-    var atMinutesText = minutesLeft > 0
-      ? atMinutesNumberAsText + ' ' + ($module.minutesText && minutesLeft > 1 ? $module.minutesText : $module.minuteText)
-      : '';
-    var atSecondsText = secondsLeft >= 1
-      ? ' ' + atSecondsNumberAsText + ' second' + (secondsLeft > 1 ? 's' : '')
-      : '';
-
-    var atText = $module.timerText + atMinutesText;
-    if (atSecondsText) {
-      if (minutesLeft > 0) {
-        atText += ' and';
-      }
-      atText += atSecondsText + '.';
-    } else {
-      atText += '.';
-    }
+    var spoken = wordsForRemainingTime(warning, minutesLeft, secondsLeft);
+    var atText = accessibleCountdownText(warning, minutesLeft, secondsLeft, spoken.minutes, spoken.seconds);
 
     if (timerExpired) {
-      $countdown.textContent = $module.timerRedirectText;
-      $accessibleCountdown.textContent = $module.timerRedirectText;
-      setTimeout($module.redirect.bind($module), 1000);
+      $countdown.textContent = warning.timerRedirectText;
+      $accessibleCountdown.textContent = warning.timerRedirectText;
+      setTimeout(warning.redirect.bind(warning), 1000);
       return;
     }
 
     seconds--;
 
     var text = document.createElement('p');
-    text.appendChild(document.createTextNode($module.timerText));
+    text.appendChild(document.createTextNode(warning.timerText));
     var countdown = document.createElement('span');
     countdown.setAttribute('class', 'countdown');
-    countdown.innerHTML = ' ' + minutesText + secondsText + '.';
+    countdown.innerHTML = visibleCountdownMarkup(warning, minutesLeft, secondsLeft);
     text.appendChild(countdown);
 
     $countdown.innerHTML = '';
     $countdown.appendChild(text);
-    if ($module.timerExtraText) {
+    if (warning.timerExtraText) {
       var extraText = document.createElement('p');
-      extraText.textContent = $module.timerExtraText;
+      extraText.textContent = warning.timerExtraText;
       $countdown.appendChild(extraText);
     }
 
@@ -329,13 +341,13 @@ TimeoutWarning.prototype.startUiCountdown = function () {
         // Read out extra content once after the modal opens (skipped on iOS VoiceOver).
         $accessibleCountdown.textContent = iOS
           ? atText
-          : atText + ' ' + $module.timerExtraText;
+          : atText + ' ' + warning.timerExtraText;
       }, 1000);
     } else if (secondsLeft % 15 === 0) {
       $accessibleCountdown.textContent = atText;
     }
 
-    $module.timers.push(setTimeout(runTimer, 1000));
+    warning.timers.push(setTimeout(runTimer, 1000));
   })();
 };
 
@@ -391,7 +403,7 @@ TimeoutWarning.prototype.closeDialog = function () {
   }
 
   this.extendTimeOnServer(function (response) {
-    if (!response || response.extended !== true) return;
+    if (response?.extended !== true) return;
     if (response.expiresAt) {
       this.publishExpiry(response.expiresAt);
     }
@@ -412,8 +424,8 @@ TimeoutWarning.prototype.completeRenewal = function () {
 };
 
 TimeoutWarning.prototype.clearTimers = function () {
-  for (var i = 0; i < this.timers.length; i++) {
-    clearTimeout(this.timers[i]);
+  for (const timer of this.timers) {
+    clearTimeout(timer);
   }
   this.timers = [];
 };
@@ -436,7 +448,7 @@ TimeoutWarning.prototype.checkIfShouldHaveTimedOut = function () {
 
   // A timestamp written by another tab can be slightly ahead of this tab's
   // clock. It must not be treated as elapsed idle time.
-  var seconds = Math.max(0, (new Date() - timeUserLastInteractedWithPage) / 1000);
+  var seconds = Math.max(0, (Date.now() - timeUserLastInteractedWithPage.getTime()) / 1000);
   var hasServerExpiry = Boolean(this.sessionExpiresAt);
   var expirySeconds = hasServerExpiry ? (this.sessionExpiresAt - Date.now()) / 1000 : (this.idleMinutesBeforeTimeOut + this.minutesTimeOutModalVisible) * 60;
   if (expirySeconds <= 0 || (!this.sessionExpiresAt && seconds > expirySeconds)) {
@@ -459,7 +471,7 @@ TimeoutWarning.prototype.redirect = function () {
         // only when the server provides a future expiry; otherwise the
         // timeout really has elapsed and must end the session.
         response.json().then(function (data) {
-          if (data && data.expiresAt && data.expiresAt > Date.now()) {
+          if (data?.expiresAt > Date.now()) {
             this.publishExpiry(data.expiresAt);
             if (this.isDialogOpen()) this.completeRenewal();
             else this.scheduleWarningFromExpiry();
@@ -530,67 +542,64 @@ TimeoutWarning.prototype.failRenewal = function (shouldRedirect, markCompleted) 
   if (shouldRedirect) this.redirect();
 };
 
-TimeoutWarning.prototype.numberToWords = function (n) {
-  var string = n.toString();
-  var units;
-  var tens;
-  var scales;
-  var start;
-  var end;
-  var chunks;
-  var chunksLen;
-  var chunk;
-  var ints;
-  var i;
-  var word;
-  var words;
+function nextNumberChunk(digits) {
+  const end = digits.start;
+  const start = Math.max(0, end - 3);
+  digits.start = start;
+  return digits.value.slice(start, end);
+}
 
-  if (parseInt(string, 10) === 0) {
+function wordsForChunk(chunk, scale, units, tens) {
+  const value = Number.parseInt(chunk, 10);
+  if (!value) {
+    return [];
+  }
+  const ints = chunk.split('').map(digit => Number.parseFloat(digit));
+  ints.reverse();
+  if (ints[1] === 1) {
+    ints[0] += 10;
+  }
+  const words = [];
+  if (scale) {
+    words.push(scale);
+  }
+  if (units[ints[0]]) {
+    words.push(units[ints[0]]);
+  }
+  if (tens[ints[1]]) {
+    words.push(tens[ints[1]]);
+  }
+  if (units[ints[2]]) {
+    words.push(units[ints[2]] + ' hundred');
+  }
+  return words;
+}
+
+TimeoutWarning.prototype.numberToWords = function (n) {
+  const string = n.toString();
+  if (Number.parseInt(string, 10) === 0) {
     return 'zero';
   }
 
-  units = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-  tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-  scales = ['', 'thousand', 'million', 'billion'];
-
-  start = string.length;
-  chunks = [];
-  while (start > 0) {
-    end = start;
-    chunks.push(string.slice((start = Math.max(0, start - 3)), end));
+  const units = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const scales = ['', 'thousand', 'million', 'billion'];
+  const digits = {value: string, start: string.length};
+  const chunks = [];
+  while (digits.start > 0) {
+    chunks.push(nextNumberChunk(digits));
   }
-
-  chunksLen = chunks.length;
-  if (chunksLen > scales.length) {
+  if (chunks.length > scales.length) {
     return '';
   }
 
-  words = [];
-  for (i = 0; i < chunksLen; i++) {
-    chunk = parseInt(chunks[i], 10);
-
-    if (chunk) {
-      ints = chunks[i].split('').reverse().map(parseFloat);
-
-      if (ints[1] === 1) {
-        ints[0] += 10;
-      }
-
-      if ((word = scales[i])) {
-        words.push(word);
-      }
-      if ((word = units[ints[0]])) {
-        words.push(word);
-      }
-      if ((word = tens[ints[1]])) {
-        words.push(word);
-      }
-      if ((word = units[ints[2]])) {
-        words.push(word + ' hundred');
-      }
+  const words = [];
+  for (let index = 0; index < chunks.length; index++) {
+    for (const word of wordsForChunk(chunks[index], scales[index], units, tens)) {
+      words.push(word);
     }
   }
-  return words.reverse().join(' ');
+  return words.toReversed().join(' ');
 };
 
 function initTimeoutWarning() {

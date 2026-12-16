@@ -39,7 +39,7 @@ describe('Trial ready summary details section', () => {
 
     const summarySections = buildIsCaseReadyForTrialOrHearing(claimWithoutArrangements, claimId, 'en');
 
-    expect(summarySections.summaryList.rows.length).toBe(2);
+    expect(summarySections.summaryList.rows).toHaveLength(2);
     expect(summarySections.summaryList.rows[0].actions?.items[0].href).toBe(IS_CASE_READY_URL.replace(':id', claimId));
   });
 });

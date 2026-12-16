@@ -103,6 +103,123 @@ function getRedirectUrlForViewHearing(claim: Claim, claimId: string, welshEnable
   return replaceId(VIEW_THE_HEARING_URL, claimId);
 }
 
+function viewHearingNoticeLink(claim: Claim, claimId: string, documentUrl: string | undefined, welshEnabled: boolean): string {
+  if (documentUrl) {
+    return documentUrl;
+  }
+  if (claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE
+    && partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)) {
+    return dashboardHomeWithTranslationError(claim, claimId);
+  }
+  return dashboardHomeWithMissingDocument(claim, claimId);
+}
+
+function sdoDocumentLink(claim: Claim, claimId: string, documentId: string | undefined, welshEnabled: boolean): string {
+  if (documentId) {
+    return caseDocViewUrlOrMissing(claim, claimId, documentId);
+  }
+  if (partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)) {
+    return dashboardHomeWithTranslationError(claim, claimId);
+  }
+  return dashboardHomeWithMissingDocument(claim, claimId);
+}
+
+function firstDocumentReference(documentId?: string, hiddenDocumentId?: string): string | undefined {
+  if (documentId?.length > 0) {
+    return documentId;
+  }
+  if (hiddenDocumentId?.length > 0) {
+    return hiddenDocumentId;
+  }
+  return undefined;
+}
+
+function extractedOrderDocumentId(
+  claim: Claim,
+  languageVariantId: string | undefined,
+  hiddenDocumentId: string,
+  documentId: string,
+  welshEnabled: boolean,
+): string {
+  if (languageVariantId) {
+    return languageVariantId;
+  }
+  if (hiddenDocumentId?.length > 0 && hiddenDocumentNowVisible(hiddenDocumentId, claim)) {
+    // Do not open the revealed English document for Welsh/BOTH when this order is
+    // identified but the preferred language/bilingual variant is still missing.
+    if (partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
+      && identifyOrderDocumentKind(claim, hiddenDocumentId)) {
+      return 'awaiting-translation';
+    }
+    return documentIdExtractor(hiddenDocumentId);
+  }
+  if (documentId?.length > 0) {
+    return documentIdExtractor(documentId) ?? 'awaiting-translation';
+  }
+  return 'awaiting-translation';
+}
+
+function addNotificationRedirects(
+  valuesMap: Map<string, string>,
+  claim: Claim,
+  claimId: string,
+  notification: DashboardNotification,
+  welshEnabled: boolean,
+): void {
+  const notificationId = notification.id;
+  valuesMap.set('{VIEW_BUNDLE_REDIRECT}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
+    .replace(':locationName', 'VIEW_BUNDLE')
+    .replace(':notificationId', notificationId));
+  valuesMap.set('{VIEW_ORDERS_AND_NOTICES_REDIRECT}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
+    .replace(':locationName', 'VIEW_ORDERS_AND_NOTICES')
+    .replace(':notificationId', notificationId));
+  valuesMap.set('{VIEW_HEARING_NOTICE_CLICK}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
+    .replace(':locationName', 'VIEW_HEARING_NOTICE')
+    .replace(':notificationId', notificationId));
+  valuesMap.set('{PAY_HEARING_FEE_URL_REDIRECT}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
+    .replace(':locationName', 'PAY_HEARING_FEE_URL')
+    .replace(':notificationId', notificationId));
+  // Preserve the notification's order document identity; resolve only that order's
+  // language variant (do not substitute FO for an SDO notification or vice versa).
+  const documentId = getDocumentIdFromParams(notification);
+  const hiddenDocumentId = getHiddenDocumentIdFromParams(notification);
+  const notificationDocumentRef = firstDocumentReference(documentId, hiddenDocumentId);
+  let languageVariantId = resolveLanguageVariantForOrderNotification(
+    claim,
+    claim.isClaimant(),
+    notificationDocumentRef,
+    welshEnabled,
+  );
+  // When orderDocument is a sentinel/unusable id, also try the hidden English document's identity.
+  if (!languageVariantId
+    && hiddenDocumentId?.length > 0
+    && hiddenDocumentId !== notificationDocumentRef) {
+    languageVariantId = resolveLanguageVariantForOrderNotification(
+      claim,
+      claim.isClaimant(),
+      hiddenDocumentId,
+      welshEnabled,
+    );
+  }
+  const extractedDocumentId = extractedOrderDocumentId(
+    claim,
+    languageVariantId,
+    hiddenDocumentId,
+    documentId,
+    welshEnabled,
+  );
+  valuesMap.set('{VIEW_FINAL_ORDER}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, claimId)
+    .replace(':locationName', 'VIEW_FINAL_ORDER')
+    .replace(':notificationId', notificationId)
+    .replace(':documentId', extractedDocumentId));
+  valuesMap.set('{VIEW_DECISION_RECONSIDERATION}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
+    .replace(':locationName', 'VIEW_DECISION_RECONSIDERATION')
+    .replace(':notificationId', notificationId));
+  valuesMap.set('{QM_VIEW_MESSAGES_URL_CLICK}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
+    .replace(':locationName', 'QM_VIEW_MESSAGES_URL_CLICK')
+    .replace(':notificationId', notificationId));
+}
+
 export const populateDashboardValues = async (claim: Claim, claimId: string, fullAdmitPayImmediatelyPaymentAmount: string, notification?: DashboardNotification, lng?: string, appId?: string): Promise<Map<string, string>> => {
 
   const valuesMap: Map<string, string> = new Map<string, string>();
@@ -143,11 +260,7 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
   // OCCC-647: awaiting-translation only while a hearing notice is in translation for
   // Welsh/BOTH; English (or Welsh with no translation in progress) → not available.
   // Mirrors hearingNoticeFallbackDashboardUrl used by the VIEW_HEARING_NOTICE redirect.
-  valuesMap.set('{VIEW_HEARING_NOTICE}', viewHearingNoticeUrl
-    ?? (claim?.preTranslationDocumentType === PreTranslationDocumentType.HEARING_NOTICE
-      && partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
-      ? dashboardHomeWithTranslationError(claim, claimId)
-      : dashboardHomeWithMissingDocument(claim, claimId)));
+  valuesMap.set('{VIEW_HEARING_NOTICE}', viewHearingNoticeLink(claim, claimId, viewHearingNoticeUrl, welshEnabled));
   valuesMap.set('{VIEW_DEFENDANT_HEARING_REQS}', caseDocViewUrlOrMissing(claim, claimId, getDQDocumentId(claim,DirectionQuestionnaireType.DEFENDANT)));
   valuesMap.set('{VIEW_CLAIMANT_HEARING_REQS}', caseDocViewUrlOrMissing(claim, claimId, getDQDocumentId(claim,DirectionQuestionnaireType.CLAIMANT)));
   valuesMap.set('{VIEW_SETTLEMENT_AGREEMENT}', caseDocViewUrlOrMissing(claim, claimId, getSettlementAgreementDocumentId(claim)));
@@ -183,12 +296,7 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
   valuesMap.set('{REQUEST_FOR_RECONSIDERATION_COMMENTS}', replaceId(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,claimId));
   // OCCC-827: EN / CY / bilingual stitched SDO by this party's language preference.
   const sdoDocumentId = resolveOrderDocumentId(claim, claim.isClaimant(), 'SDO', welshEnabled);
-  valuesMap.set('{VIEW_SDO_DOCUMENT}',
-    sdoDocumentId
-      ? caseDocViewUrlOrMissing(claim, claimId, sdoDocumentId)
-      : (partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
-        ? dashboardHomeWithTranslationError(claim, claimId)
-        : dashboardHomeWithMissingDocument(claim, claimId)));
+  valuesMap.set('{VIEW_SDO_DOCUMENT}', sdoDocumentLink(claim, claimId, sdoDocumentId, welshEnabled));
   valuesMap.set('{GENERAL_APPLICATIONS_INITIATION_PAGE_URL}', replaceId(APPLICATION_TYPE_URL, claimId) + `?linkFrom=${LinkFromValues.start}`);
   valuesMap.set('{VIEW_MEDIATION_DOCUMENTS}', replaceId(VIEW_MEDIATION_DOCUMENTS,claimId));
   valuesMap.set('{CONFIRM_YOU_HAVE_BEEN_PAID_URL}', replaceId(CONFIRM_YOU_HAVE_BEEN_PAID_URL,claimId));
@@ -210,75 +318,8 @@ export const populateDashboardValues = async (claim: Claim, claimId: string, ful
   }
   //Example of how to record click + open a document (target="_blank" will need adding in database <a> element)
   //Rest of the code example in: src/main/routes/features/dashboard/notificationRedirectController.ts
-  if(notificationId){
-    //TODO: Example case for draft claim - can be removed once a real view document is added.
-    valuesMap.set('{VIEW_BUNDLE_REDIRECT}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
-      .replace(':locationName', 'VIEW_BUNDLE')
-      .replace(':notificationId', notificationId));
-    valuesMap.set('{VIEW_ORDERS_AND_NOTICES_REDIRECT}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
-      .replace(':locationName', 'VIEW_ORDERS_AND_NOTICES')
-      .replace(':notificationId', notificationId));
-
-    valuesMap.set('{VIEW_HEARING_NOTICE_CLICK}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
-      .replace(':locationName', 'VIEW_HEARING_NOTICE')
-      .replace(':notificationId', notificationId));
-
-    valuesMap.set('{PAY_HEARING_FEE_URL_REDIRECT}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
-      .replace(':locationName', 'PAY_HEARING_FEE_URL')
-      .replace(':notificationId', notificationId));
-    // Preserve the notification's order document identity; resolve only that order's
-    // language variant (do not substitute FO for an SDO notification or vice versa).
-    const documentId = getDocumentIdFromParams(notification);
-    const hiddenDocumentId = getHiddenDocumentIdFromParams(notification);
-    const notificationDocumentRef = documentId?.length > 0
-      ? documentId
-      : (hiddenDocumentId?.length > 0 ? hiddenDocumentId : undefined);
-    let languageVariantId = resolveLanguageVariantForOrderNotification(
-      claim,
-      claim.isClaimant(),
-      notificationDocumentRef,
-      welshEnabled,
-    );
-    // When orderDocument is a sentinel/unusable id, also try the hidden English document's identity.
-    if (!languageVariantId
-      && hiddenDocumentId?.length > 0
-      && hiddenDocumentId !== notificationDocumentRef) {
-      languageVariantId = resolveLanguageVariantForOrderNotification(
-        claim,
-        claim.isClaimant(),
-        hiddenDocumentId,
-        welshEnabled,
-      );
-    }
-    let extractedDocumentId: string;
-    if (languageVariantId) {
-      extractedDocumentId = languageVariantId;
-    } else if (hiddenDocumentId?.length > 0 && hiddenDocumentNowVisible(hiddenDocumentId, claim)) {
-      // Do not open the revealed English document for Welsh/BOTH when this order is
-      // identified but the preferred language/bilingual variant is still missing.
-      if (partyPrefersTranslatedOrBilingualOrder(claim, claim.isClaimant(), welshEnabled)
-        && identifyOrderDocumentKind(claim, hiddenDocumentId)) {
-        extractedDocumentId = 'awaiting-translation';
-      } else {
-        extractedDocumentId = documentIdExtractor(hiddenDocumentId);
-      }
-    } else if (documentId?.length > 0) {
-      extractedDocumentId = documentIdExtractor(documentId) ?? 'awaiting-translation';
-    } else {
-      extractedDocumentId = 'awaiting-translation';
-    }
-    valuesMap.set('{VIEW_FINAL_ORDER}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, claimId)
-      .replace(':locationName', 'VIEW_FINAL_ORDER')
-      .replace(':notificationId', notificationId)
-      .replace(':documentId', extractedDocumentId));
-
-    valuesMap.set('{VIEW_DECISION_RECONSIDERATION}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
-      .replace(':locationName', 'VIEW_DECISION_RECONSIDERATION')
-      .replace(':notificationId', notificationId));
-
-    valuesMap.set('{QM_VIEW_MESSAGES_URL_CLICK}', replaceId(DASHBOARD_NOTIFICATION_REDIRECT, claimId)
-      .replace(':locationName', 'QM_VIEW_MESSAGES_URL_CLICK')
-      .replace(':notificationId', notificationId));
+  if (notificationId && notification) {
+    addNotificationRedirects(valuesMap, claim, claimId, notification, welshEnabled);
   }
 
   return valuesMap;

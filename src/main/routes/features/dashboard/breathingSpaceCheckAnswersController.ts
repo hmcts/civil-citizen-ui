@@ -29,7 +29,7 @@ const civilServiceClient: CivilServiceClient = new CivilServiceClient(civilServi
 
 async function renderView(req: AppRequest, res: Response, claimId: string) {
   const claim = await getClaimById(claimId, req, true);
-  const lang = req.query.lang ? String(req.query.lang) : req.cookies.lang;
+  const lang = typeof req.query.lang === 'string' && req.query.lang ? req.query.lang : req.cookies.lang;
   const startDateUrl = constructResponseUrlWithIdParams(claimId, BREATHING_SPACE_START_DATE_URL);
   res.render(breathingSpaceCheckAnswersViewPath, {
     pageTitle: 'PAGES.BREATHING_SPACE_ENTRY.CYA.PAGE_TITLE',

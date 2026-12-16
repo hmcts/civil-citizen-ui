@@ -11,7 +11,7 @@ function createPlainFileInput(originalInput, inputId) {
   input.type = 'file';
   input.id = inputId;
   input.className = originalInput
-    ? originalInput.className.replace(/\s*govuk-file-upload--error\s*/g, ' ').trim()
+    ? originalInput.className.split(/\s+/).filter(className => className && className !== 'govuk-file-upload--error').join(' ')
     : 'govuk-file-upload';
   const inputName = originalInput?.getAttribute('name');
   if (inputName) {

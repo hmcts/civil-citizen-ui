@@ -16,7 +16,7 @@ import {cancelBreathingSpaceEntry} from 'services/features/dashboard/breathingSp
 const breathingSpaceCancelViewPath = 'features/dashboard/breathing-space-cancel';
 const breathingSpaceCancelController = Router();
 
-async function renderView(res: Response, claimId: string, form: GenericForm<CancelDocuments>) {
+function renderView(res: Response, claimId: string, form: GenericForm<CancelDocuments>) {
   res.render(breathingSpaceCancelViewPath, {
     form,
     pageTitle: 'PAGES.BREATHING_SPACE_ENTRY.PAGE_TITLE',

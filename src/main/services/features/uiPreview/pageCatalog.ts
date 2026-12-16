@@ -469,6 +469,17 @@ const candidateCatalog = (): PreviewPageGroup[] => [
 // Verified against current real controllers. Non-ready entries remain discoverable
 // with their prerequisite, and are excluded from automatic read-only sweeps.
 const verification: Record<string, {view?: string; reason?: string; action?: boolean}> = require('./pageCatalogVerification.json');
+
+const previewPageStatus = (checked?: {view?: string; action?: boolean}): PreviewPageStatus => {
+  if (checked?.action) {
+    return 'action';
+  }
+  if (checked?.view) {
+    return 'ready';
+  }
+  return 'prerequisite';
+};
+
 export const getUiPreviewPageCatalog = (): PreviewPageGroup[] => candidateCatalog().map(group => ({
   ...group,
   pages: group.pages.map(entry => {
@@ -476,7 +487,7 @@ export const getUiPreviewPageCatalog = (): PreviewPageGroup[] => candidateCatalo
       throw new Error(`Invalid preview route: ${entry.path}`);
     }
     const checked = verification[entry.path];
-    return {...entry, status: checked?.action ? 'action' : checked?.view ? 'ready' : 'prerequisite',
+    return {...entry, status: previewPageStatus(checked),
       notes: checked?.reason || entry.notes || (checked?.view ? undefined : 'Requires prior journey answers or an unsupported service response.')};
   }),
 }));

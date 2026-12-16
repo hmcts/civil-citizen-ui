@@ -50,7 +50,7 @@ const getSafeReturnUrl = (claimId: string, returnUrl: unknown): string => {
   return defaultReturnUrl;
 };
 
-liftBreathingSpaceExitController.get(LIFT_BREATHING_SPACE_EXIT_URL, async (req: Request, res: Response, next: NextFunction) => {
+liftBreathingSpaceExitController.get(LIFT_BREATHING_SPACE_EXIT_URL, (req: Request, res: Response, next: NextFunction) => {
   try {
     const claimId = req.params.id as string;
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;

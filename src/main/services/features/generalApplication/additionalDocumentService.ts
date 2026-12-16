@@ -32,8 +32,10 @@ export const getSummaryList = (additionalDocumentsList: UploadAdditionalDocument
     });
   additionalDocumentsList.forEach((uploadDocument: UploadAdditionalDocument) => {
     index = index + 1;
-    formattedSummary.summaryList.rows.push(summaryRowWithTextValue(toc, uploadDocument.typeOfDocument));
-    formattedSummary.summaryList.rows.push(withDocumentId(summaryRowWithTextValue(uploadDocument.caseDocument.documentName, '', `${constructResponseUrlWithIdAndAppIdParams(claimId, gaId, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL)}?indexId=${index}`, 'Remove document'), uploadDocument));
+    formattedSummary.summaryList.rows.push(
+      summaryRowWithTextValue(toc, uploadDocument.typeOfDocument),
+      withDocumentId(summaryRowWithTextValue(uploadDocument.caseDocument.documentName, '', `${constructResponseUrlWithIdAndAppIdParams(claimId, gaId, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL)}?indexId=${index}`, 'Remove document'), uploadDocument),
+    );
   });
   return formattedSummary;
 };

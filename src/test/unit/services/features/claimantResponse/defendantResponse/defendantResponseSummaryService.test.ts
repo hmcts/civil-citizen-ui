@@ -30,8 +30,6 @@ jest.mock('i18next', () => ({
 describe("Defendant's response summary service", () => {
   const lang = 'en';
   describe('uploaded timeline document', () => {
-    jest.retryTimes(0);
-
     it('links to the timeline document for this claim without substituting the evidence document', () => {
       const claim = new Claim();
       claim.id = '1645882162449409';

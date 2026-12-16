@@ -156,6 +156,16 @@ function redirectToPayment(res: Response, nextUrl?: string): void {
   res.redirect(nextUrl);
 }
 
+const describePaymentRedirectFailure = (error: unknown): string => {
+  if (error instanceof Error) {
+    return error.stack || error.message;
+  }
+  if (typeof error === 'string' || typeof error === 'number' || typeof error === 'boolean' || typeof error === 'bigint') {
+    return error.toString();
+  }
+  return 'Unknown error';
+};
+
 async function getRedirectInformation(req: AppRequest) {
   try {
     return await getFeePaymentRedirectInformation(
@@ -165,7 +175,7 @@ async function getRedirectInformation(req: AppRequest) {
     );
   } catch (error: unknown) {
     const claimId = getRouteParam(req, 'id');
-    const cause = error instanceof Error ? error.stack || error.message : String(error);
+    const cause = describePaymentRedirectFailure(error);
     logger.error(`Claim issue fee payment redirect failed for claim ${claimId}\n${cause}`);
     const {claim, draftId} = await getClaimIssuePaymentClaim(req);
     claim.paymentSyncError = true;

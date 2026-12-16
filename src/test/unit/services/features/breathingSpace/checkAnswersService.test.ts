@@ -16,7 +16,7 @@ describe('Lift Breathing Space Check Answers Service', () => {
         },
       };
       const rows = getSummaryRows('123', claim, 'en');
-      expect(rows.length).toBe(2);
+      expect(rows).toHaveLength(2);
       expect(rows[0].key.text).toBe('PAGES.BREATHING_SPACE.LIFT.WHEN_END');
       expect(rows[0].value.html).toContain('20 May 2023');
       expect(rows[1].key.text).toBe('PAGES.BREATHING_SPACE.LIFT.WHY_LIFTED');

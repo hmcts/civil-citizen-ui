@@ -38,7 +38,7 @@ const getHeaders = (req: AppRequest) => {
 const safeDraftId = /^[A-Za-z0-9_-]+$/;
 
 const draftClaimUrl = (draftId: string): string => {
-  const match = draftId.match(safeDraftId);
+  const match = safeDraftId.exec(draftId);
   if (!match) {
     throw new Error('[draftStoreDbService] invalid draftId');
   }

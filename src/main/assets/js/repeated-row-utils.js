@@ -6,7 +6,7 @@ export function resetFields(item) {
     module.removeAttribute(`data-${module.dataset.module}-init`);
   });
   item.querySelectorAll('input[type="checkbox"][aria-controls], input[type="radio"][aria-controls]').forEach(input => {
-    input.setAttribute('data-aria-controls', input.getAttribute('aria-controls'));
+    input.dataset.ariaControls = input.getAttribute('aria-controls') || '';
     input.removeAttribute('aria-controls');
     input.removeAttribute('aria-expanded');
   });
@@ -91,8 +91,8 @@ export function reindex(root, items, addedItem) {
     });
     item.querySelectorAll('[data-row-number]').forEach(number => { number.textContent = String(index + 1); });
     item.querySelectorAll('[data-row-label-template]').forEach(label => { label.textContent = label.dataset.rowLabelTemplate.replaceAll('%row%', String(index + 1)); });
-    [item, ...item.querySelectorAll('[data-row-aria-label-template]')].filter(element => element.hasAttribute('data-row-aria-label-template')).forEach(field => { field.setAttribute('aria-label', field.dataset.rowAriaLabelTemplate.replaceAll('%row%', String(index + 1))); });
-    if (item.hasAttribute('data-row-index')) item.dataset.rowIndex = String(index);
+    [item, ...item.querySelectorAll('[data-row-aria-label-template]')].filter(element => element.dataset.rowAriaLabelTemplate !== undefined).forEach(field => { field.setAttribute('aria-label', field.dataset.rowAriaLabelTemplate.replaceAll('%row%', String(index + 1))); });
+    if (item.dataset.rowIndex !== undefined) item.dataset.rowIndex = String(index);
     if (item !== addedItem) ids.forEach((after, before) => summaryIds.set(before, after));
   });
   root.ownerDocument.querySelectorAll('.govuk-error-summary a[href^="#"]').forEach(link => {

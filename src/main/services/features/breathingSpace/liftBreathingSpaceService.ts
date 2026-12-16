@@ -21,7 +21,7 @@ export const getBreathingSpaceEnterStartDate = (claim: Claim): Date => {
   return today;
 };
 
-export const getLiftBreathingSpaceForm = async (claimId: string, claim: Claim): Promise<LiftBreathingSpaceForm> => {
+export const getLiftBreathingSpaceForm = (claimId: string, claim: Claim): LiftBreathingSpaceForm => {
   const liftBreathing = claim.breathingSpace?.liftBreathing;
   const startDate = getBreathingSpaceEnterStartDate(claim);
   const breathingSpaceType = claim.enterBreathing?.type ?? claim.breathingSpace?.enterBreathing?.type;

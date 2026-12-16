@@ -62,6 +62,62 @@ const getCommonInformationSolveProblems = (pageSection: PageSectionBuilder, clai
     .addLink(`${submitResponseClaimCommonInfo}.LINK_2.TEXT`, findCourtTribunalUrl, `${submitResponseClaimCommonInfo}.LINK_2.TEXT_BEFORE`, null, null, true);
 };
 
+const addClaimDocumentsContent = async (pageSection: PageSectionBuilder, claimId: string, claim: Claim, qualifySectionInfo: string): Promise<Version> => {
+  if (claim.isCaseProgressionCaseState()) {
+    pageSection
+      .addFullStopLink(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_1.TEXT`, constructResponseUrlWithIdParams(claimId, UPLOAD_YOUR_DOCUMENTS_URL), `${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_1.TEXT_BEFORE`)
+      .addParagraph(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.PARAGRAPH_1`)
+      .addFullStopLink(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_2.TEXT`, constructResponseUrlWithIdParams(claimId, await getGaRedirectionUrl(claim, true)), `${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_2.TEXT_BEFORE`);
+  } else {
+    pageSection
+      .addTitle(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.SUBTITLE_1`)
+      .addParagraph(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.PARAGRAPH_1`)
+      .addParagraph(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.PARAGRAPH_2`);
+  }
+  return Version.IF_YOU_STILL_NEED_HELP;
+};
+
+const addClaimNotPaidContent = (pageSection: PageSectionBuilder, claimId: string, claim: Claim, qualifySectionInfo: string, lang: string, judgmentBufferEnabled: boolean): Version => {
+  const isCCJLinkEnabled = claim.isClaimant()
+    && claim.isDeadLinePassed()
+    && claim.isDefendantNotResponded(judgmentBufferEnabled);
+  const isAwaitingDefendantResponse = claim.isDefendant() && claim.isDefendantNotResponded(judgmentBufferEnabled);
+  if (isAwaitingDefendantResponse) {
+    pageSection.addFullStopLink(`${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_1.TEXT`, constructResponseUrlWithIdParams(claimId, BILINGUAL_LANGUAGE_PREFERENCE_URL), `${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_1.TEXT_BEFORE`);
+  } else {
+    pageSection.addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.TEXT_1`);
+  }
+  pageSection
+    .addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.PARAGRAPH_1`)
+    .addRawHtml(`<ul class="govuk-list govuk-list--bullet">
+              <li>${t(`${qualifySectionInfo}.CLAIM_NOT_PAID.LI_1`, {lng: lang})}</li>
+              <li>${t(`${qualifySectionInfo}.CLAIM_NOT_PAID.LI_2`, {lng: lang})}</li>
+              <li>${t(`${qualifySectionInfo}.CLAIM_NOT_PAID.LI_3`, {lng: lang})}</li>
+            </ul>`)
+    .addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.PARAGRAPH_2`)
+    .addTitle(`${qualifySectionInfo}.CLAIM_NOT_PAID.SUBTITLE_1`);
+  if (isCCJLinkEnabled) {
+    pageSection.addLink(`${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_2.TEXT`, constructResponseUrlWithIdParams(claimId, CCJ_PAID_AMOUNT_URL), `${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_2.TEXT_BEFORE`, '.');
+  } else {
+    pageSection.addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.PARAGRAPH_WHEN_CCJ_IS_NOT_ENABLED`);
+  }
+  pageSection.addLink(`${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_2.TEXT`, countyCourtJudgmentsUri, `${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_3.TEXT_BEFORE`, '.', null, true);
+  return Version.IF_YOU_STILL_NEED_HELP;
+};
+
+const addSettleClaimContent = (pageSection: PageSectionBuilder, claimId: string, claim: Claim, qualifySectionInfo: string): Version => {
+  pageSection.addTitle(`${qualifySectionInfo}.SETTLE_CLAIM.SUBTITLE_1`);
+  if (claim.isClaimant() && !claim.isClaimSettled()) {
+    pageSection.addFullStopLink(`${qualifySectionInfo}.SETTLE_CLAIM.NOT_SETTLED.LINK_1.TEXT`, constructResponseUrlWithIdParams(claimId, DATE_PAID_URL), `${qualifySectionInfo}.SETTLE_CLAIM.NOT_SETTLED.LINK_1.TEXT_BEFORE`);
+  } else {
+    pageSection.addParagraph(`${qualifySectionInfo}.SETTLE_CLAIM.TEXT_UPDATE_WITHOUT_LINK`);
+  }
+  pageSection
+    .addTitle(`${qualifySectionInfo}.SETTLE_CLAIM.SUBTITLE_2`)
+    .addParagraph(`${qualifySectionInfo}.SETTLE_CLAIM.TEXT_1`);
+  return Version.IF_YOU_STILL_NEED_HELP;
+};
+
 const getContent = async (claimId: string, claim: Claim, isFollowUpScreen: boolean, qualifyQuestionType: QualifyingQuestionTypeOption, lang: string, judgmentBufferEnabled = false): Promise<{contents: ClaimSummarySection[], showAnythingElseSection: Version}> => {
 
   const qualifySectionInfo = 'PAGES.QM.QUALIFY_SECTIONS';
@@ -93,21 +149,9 @@ const getContent = async (claimId: string, claim: Claim, isFollowUpScreen: boole
           .addLink(`${qualifySectionInfo}.ENFORCEMENT_REQUESTS.LINK_6.TEXT`, feesHelpUrl, `${qualifySectionInfo}.ENFORCEMENT_REQUESTS.LINK_6.TEXT_BEFORE`, `${qualifySectionInfo}.ENFORCEMENT_REQUESTS.LINK_6.TEXT_AFTER`, null, true);
         break;
       }
-      case QualifyingQuestionTypeOption.CLAIM_DOCUMENTS_AND_EVIDENCE:{
-        showAnythingElseSection = Version.IF_YOU_STILL_NEED_HELP;
-        if(claim.isCaseProgressionCaseState()) {
-          pageSection
-            .addFullStopLink(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_1.TEXT`, constructResponseUrlWithIdParams(claimId,UPLOAD_YOUR_DOCUMENTS_URL), `${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_1.TEXT_BEFORE`)
-            .addParagraph(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.PARAGRAPH_1`)
-            .addFullStopLink(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_2.TEXT`, constructResponseUrlWithIdParams(claimId, await getGaRedirectionUrl(claim, true)), `${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.CP_STATE.LINK_2.TEXT_BEFORE`);
-        } else {
-          pageSection
-            .addTitle(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.SUBTITLE_1`)
-            .addParagraph(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.PARAGRAPH_1`)
-            .addParagraph(`${qualifySectionInfo}.CLAIM_DOCUMENTS_AND_EVIDENCE.PARAGRAPH_2`);
-        }
+      case QualifyingQuestionTypeOption.CLAIM_DOCUMENTS_AND_EVIDENCE:
+        showAnythingElseSection = await addClaimDocumentsContent(pageSection, claimId, claim, qualifySectionInfo);
         break;
-      }
       case QualifyingQuestionTypeOption.SUBMIT_RESPONSE_CLAIM:{
         showAnythingElseSection = undefined;
         pageSection
@@ -141,34 +185,9 @@ const getContent = async (claimId: string, claim: Claim, isFollowUpScreen: boole
           .addParagraph(`${qualifySectionInfo}.GENERAL_UPDATE.PARAGRAPH_4`);
         break;
       }
-      case QualifyingQuestionTypeOption.CLAIM_NOT_PAID: {
-        showAnythingElseSection = Version.IF_YOU_STILL_NEED_HELP;
-        const isCCJLinkEnabled = claim.isClaimant() &&
-          claim.isDeadLinePassed() &&
-          claim.isDefendantNotResponded(judgmentBufferEnabled);
-        const isAwaitingDefendantResponse = claim.isDefendant() && claim.isDefendantNotResponded(judgmentBufferEnabled);
-        if (isAwaitingDefendantResponse) {
-          pageSection.addFullStopLink(`${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_1.TEXT`, constructResponseUrlWithIdParams(claimId, BILINGUAL_LANGUAGE_PREFERENCE_URL), `${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_1.TEXT_BEFORE`);
-        } else {
-          pageSection.addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.TEXT_1`);
-        }
-        pageSection
-          .addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.PARAGRAPH_1`)
-          .addRawHtml(`<ul class="govuk-list govuk-list--bullet">
-              <li>${t(`${qualifySectionInfo}.CLAIM_NOT_PAID.LI_1`, {lng: lang})}</li>
-              <li>${t(`${qualifySectionInfo}.CLAIM_NOT_PAID.LI_2`, {lng: lang})}</li>
-              <li>${t(`${qualifySectionInfo}.CLAIM_NOT_PAID.LI_3`, {lng: lang})}</li>
-            </ul>`)
-          .addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.PARAGRAPH_2`)
-          .addTitle(`${qualifySectionInfo}.CLAIM_NOT_PAID.SUBTITLE_1`);
-        if (isCCJLinkEnabled) {
-          pageSection.addLink(`${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_2.TEXT`, constructResponseUrlWithIdParams(claimId, CCJ_PAID_AMOUNT_URL), `${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_2.TEXT_BEFORE`, '.');
-        } else {
-          pageSection.addParagraph(`${qualifySectionInfo}.CLAIM_NOT_PAID.PARAGRAPH_WHEN_CCJ_IS_NOT_ENABLED`);
-        }
-        pageSection.addLink(`${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_2.TEXT`, countyCourtJudgmentsUri, `${qualifySectionInfo}.CLAIM_NOT_PAID.LINK_3.TEXT_BEFORE`, '.', null, true);
+      case QualifyingQuestionTypeOption.CLAIM_NOT_PAID:
+        showAnythingElseSection = addClaimNotPaidContent(pageSection, claimId, claim, qualifySectionInfo, lang, judgmentBufferEnabled);
         break;
-      }
       case QualifyingQuestionTypeOption.CLAIM_NOT_PAID_AFTER_JUDGMENT: {
         showAnythingElseSection = Version.IF_YOU_STILL_NEED_HELP;
         pageSection
@@ -229,22 +248,9 @@ const getContent = async (claimId: string, claim: Claim, isFollowUpScreen: boole
           .addFullStopLink(`${qualifySectionInfo}.PAID_OR_PARTIALLY_PAID_JUDGMENT.LINK_1.TEXT`, enforceJudgementUrl, `${qualifySectionInfo}.PAID_OR_PARTIALLY_PAID_JUDGMENT.LINK_1.TEXT_BEFORE`, null, '', true);
         break;
       }
-      case QualifyingQuestionTypeOption.SETTLE_CLAIM: {
-        showAnythingElseSection = Version.IF_YOU_STILL_NEED_HELP;
-        pageSection
-          .addTitle(`${qualifySectionInfo}.SETTLE_CLAIM.SUBTITLE_1`);
-        if (claim.isClaimant() && !claim.isClaimSettled()) {
-          pageSection
-            .addFullStopLink(`${qualifySectionInfo}.SETTLE_CLAIM.NOT_SETTLED.LINK_1.TEXT`, constructResponseUrlWithIdParams(claimId, DATE_PAID_URL), `${qualifySectionInfo}.SETTLE_CLAIM.NOT_SETTLED.LINK_1.TEXT_BEFORE`);
-        } else {
-          pageSection
-            .addParagraph(`${qualifySectionInfo}.SETTLE_CLAIM.TEXT_UPDATE_WITHOUT_LINK`);
-        }
-        pageSection
-          .addTitle(`${qualifySectionInfo}.SETTLE_CLAIM.SUBTITLE_2`)
-          .addParagraph(`${qualifySectionInfo}.SETTLE_CLAIM.TEXT_1`);
+      case QualifyingQuestionTypeOption.SETTLE_CLAIM:
+        showAnythingElseSection = addSettleClaimContent(pageSection, claimId, claim, qualifySectionInfo);
         break;
-      }
       case QualifyingQuestionTypeOption.AMEND_CLAIM_DETAILS: {
         showAnythingElseSection = Version.IF_YOU_STILL_NEED_HELP;
         pageSection

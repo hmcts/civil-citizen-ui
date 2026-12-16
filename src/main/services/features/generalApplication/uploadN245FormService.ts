@@ -55,7 +55,7 @@ export const uploadSelectedFile = async (req: AppRequest, claim: Claim): Promise
   const documentName = currentN245?.caseDocument?.documentName;
   const documentId = documentIdOf(currentN245);
 
-  return Promise.resolve({ form, documentName, documentId });
+  return { form, documentName, documentId };
 };
 
 export const removeN245Form = async (req: AppRequest, claim: Claim, target: DeleteFileTarget): Promise<void> => {

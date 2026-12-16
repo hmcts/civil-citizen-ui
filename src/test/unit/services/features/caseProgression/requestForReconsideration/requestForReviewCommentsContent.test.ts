@@ -11,7 +11,6 @@ import {
 
 jest.mock('../../../../../../main/modules/i18n');
 jest.mock('i18next', () => ({t: (key: string) => key, use: jest.fn()}));
-jest.retryTimes(0);
 
 describe('reconsideration comments counterparty', () => {
   it.each([

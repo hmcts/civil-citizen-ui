@@ -21,7 +21,7 @@ import {AppRequest} from 'models/AppRequest';
 const breathingSpaceEnterViewPath = 'features/dashboard/breathing-space-enter';
 const breathingSpaceEntryController = Router();
 
-async function renderView(res: Response, claimId: string, form: GenericForm<BreathingSpaceEnterDraft>) {
+function renderView(res: Response, claimId: string, form: GenericForm<BreathingSpaceEnterDraft>) {
   res.render(breathingSpaceEnterViewPath, {
     form,
     pageTitle: 'PAGES.BREATHING_SPACE_ENTRY.TYPE_AND_REFERENCE.HEADING',
