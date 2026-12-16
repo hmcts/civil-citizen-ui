@@ -1,10 +1,6 @@
 import {Response} from 'express';
 import courtProposedPlanController from 'routes/features/claimantResponse/courtProposedPlanController';
-import {
-  CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL,
-  CLAIMANT_RESPONSE_REJECTION_REASON_URL,
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL, CLAIMANT_RESPONSE_REJECTION_REASON_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

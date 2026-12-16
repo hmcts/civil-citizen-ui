@@ -3,15 +3,7 @@ import {summarySection, SummarySection} from 'models/summaryList/summarySections
 import {t} from 'i18next';
 import {SummaryRow, summaryRow} from 'models/summaryList/summaryList';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL,
-  CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL,
-  CLAIMANT_RESPONSE_INTENTION_TO_PROCEED_URL,
-  CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL,
-  CLAIMANT_RESPONSE_REJECTION_REASON_URL,
-  CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL,
-  CLAIMANT_RESPONSE_SETTLE_CLAIM_URL,
-} from 'routes/urls';
+import {CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL, CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL, CLAIMANT_RESPONSE_INTENTION_TO_PROCEED_URL, CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, CLAIMANT_RESPONSE_REJECTION_REASON_URL, CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL, CLAIMANT_RESPONSE_SETTLE_CLAIM_URL} from 'routes/features/claimantResponse/urls';
 import {changeLabel} from 'common/utils/checkYourAnswer/changeButton';
 import {YesNo, YesNoUpperCase} from 'form/models/yesNo';
 import {

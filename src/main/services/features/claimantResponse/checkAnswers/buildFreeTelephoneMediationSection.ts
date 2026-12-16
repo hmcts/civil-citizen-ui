@@ -1,7 +1,7 @@
 import {Claim} from 'common/models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {summarySection, SummarySection} from 'models/summaryList/summarySections';
-import {CAN_WE_USE_COMPANY_URL, CAN_WE_USE_URL, CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/urls';
+import {CAN_WE_USE_COMPANY_URL, CAN_WE_USE_URL, CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {summaryRow} from 'models/summaryList/summaryList';
 import {t} from 'i18next';

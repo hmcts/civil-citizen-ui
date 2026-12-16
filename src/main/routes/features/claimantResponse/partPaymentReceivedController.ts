@@ -1,8 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-  CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL,
-} from '../../urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL, CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {

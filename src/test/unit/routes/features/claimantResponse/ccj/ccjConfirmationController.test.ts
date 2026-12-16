@@ -1,7 +1,7 @@
 import {Response} from 'express';
 import {t} from 'i18next';
 import ccjConfirmationController from 'routes/features/claimantResponse/ccj/ccjConfirmationController';
-import {CCJ_CONFIRMATION_URL} from 'routes/urls';
+import {CCJ_CONFIRMATION_URL} from 'routes/features/claimantResponse/urls';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {isJudgmentBufferEnabled} from '../../../../../../main/app/auth/launchdarkly/launchDarklyClient';
 import {Claim} from 'models/claim';

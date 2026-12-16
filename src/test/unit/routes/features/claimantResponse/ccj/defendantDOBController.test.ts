@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import defendantDOBController from 'routes/features/claimantResponse/ccj/defendantDOBController';
-import {CCJ_DEFENDANT_DOB_URL, CCJ_PAID_AMOUNT_URL} from 'routes/urls';
+import {CCJ_DEFENDANT_DOB_URL, CCJ_PAID_AMOUNT_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

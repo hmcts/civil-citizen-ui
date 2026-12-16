@@ -2,17 +2,8 @@ import {t} from 'i18next';
 import {Claim} from 'common/models/claim';
 import {TaskStatus} from 'common/models/taskList/TaskStatus';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  CCJ_EXTENDED_PAID_AMOUNT_URL,
-  CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
-  CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL,
-  CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL,
-  CLAIMANT_RESPONSE_INTENTION_TO_PROCEED_URL,
-  CLAIMANT_RESPONSE_PAYMENT_OPTION_URL,
-  CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL,
-  CLAIMANT_RESPONSE_SETTLE_CLAIM_URL,
-  CLAIMANT_SIGN_SETTLEMENT_AGREEMENT,
-} from 'routes/urls';
+import {CCJ_EXTENDED_PAID_AMOUNT_URL, CLAIMANT_RESPONSE_ACCEPT_REPAYMENT_PLAN_URL, CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL, CLAIMANT_RESPONSE_INTENTION_TO_PROCEED_URL, CLAIMANT_RESPONSE_PAYMENT_OPTION_URL, CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL, CLAIMANT_RESPONSE_SETTLE_CLAIM_URL, CLAIMANT_SIGN_SETTLEMENT_AGREEMENT} from 'routes/features/claimantResponse/urls';
+import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {Task} from 'models/taskList/task';
 import {YesNo} from 'common/form/models/yesNo';
 import {hasClaimantResponseContactPersonAndCompanyPhone} from 'common/utils/taskList/tasks/taskListHelpers';

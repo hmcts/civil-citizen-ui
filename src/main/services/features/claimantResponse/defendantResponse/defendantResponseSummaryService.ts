@@ -15,7 +15,7 @@ import {
   getSystemGeneratedCaseDocumentIdByType,
 } from 'models/document/systemGeneratedCaseDocuments';
 import {DocumentType} from 'models/document/documentType';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {isUsablePathSegment} from 'common/utils/routeParamUtils';
 
 export const getDefendantsResponseContent = (claim: Claim, lang: string): ClaimSummarySection[] => {

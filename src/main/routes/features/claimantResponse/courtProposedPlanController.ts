@@ -9,11 +9,7 @@ import {
   CourtProposedPlan,
   CourtProposedPlanOptions,
 } from 'common/form/models/claimantResponse/courtProposedPlan';
-import {
-  CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL,
-  CLAIMANT_RESPONSE_REJECTION_REASON_URL,
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+import {CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL, CLAIMANT_RESPONSE_REJECTION_REASON_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {
   getClaimantResponse,
   saveClaimantResponse,

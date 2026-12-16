@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import repaymentPlanInstalmentsController from 'routes/features/claimantResponse/ccj/repaymentPlanInstalmentsController';
-import {CCJ_CHECK_AND_SEND_URL, CCJ_REPAYMENT_PLAN_INSTALMENTS_URL} from 'routes/urls';
+import {CCJ_CHECK_AND_SEND_URL, CCJ_REPAYMENT_PLAN_INSTALMENTS_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

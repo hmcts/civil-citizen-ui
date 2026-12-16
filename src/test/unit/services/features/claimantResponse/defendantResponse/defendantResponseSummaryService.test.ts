@@ -16,7 +16,7 @@ import howMuchHaveYouPaidService from 'services/features/response/admission/howM
 import { HowMuchHaveYouPaid } from 'form/models/admission/howMuchHaveYouPaid';
 import { HowMuchDoYouOwe } from 'form/models/admission/partialAdmission/howMuchDoYouOwe';
 import { DocumentType } from 'models/document/documentType';
-import { CASE_DOCUMENT_DOWNLOAD_URL } from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 
 jest.mock('../../../../../../main/modules/i18n');
 jest.mock('i18next', () => ({

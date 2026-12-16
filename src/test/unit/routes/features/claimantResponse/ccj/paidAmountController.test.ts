@@ -1,11 +1,6 @@
 import {Response} from 'express';
 import paidAmountController from 'routes/features/claimantResponse/ccj/paidAmountController';
-import {
-  CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL,
-  CCJ_EXTENDED_PAID_AMOUNT_URL,
-  CCJ_PAID_AMOUNT_SUMMARY_URL,
-  CCJ_PAID_AMOUNT_URL,
-} from 'routes/urls';
+import {CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL, CCJ_EXTENDED_PAID_AMOUNT_URL, CCJ_PAID_AMOUNT_SUMMARY_URL, CCJ_PAID_AMOUNT_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

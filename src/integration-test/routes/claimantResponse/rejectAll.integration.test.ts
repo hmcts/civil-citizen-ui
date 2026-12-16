@@ -3,7 +3,7 @@ process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 
 import {app} from '../../../main/app';
-import {CLAIMANT_RESPONSE_TASK_LIST_URL} from '../../../main/routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {
   createClaimWithBasicApplicantDetails,
   createClaimWithFullRejection,

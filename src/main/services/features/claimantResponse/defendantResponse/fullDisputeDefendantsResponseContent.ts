@@ -7,7 +7,7 @@ import {TableCell} from 'models/summaryList/summaryList';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {convertToEvidenceTypeToTranslationKey} from 'models/evidence/evidenceType';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {
   buildSystemGeneratedCaseDocumentUrl,
   getSystemGeneratedCaseDocumentIdByType,

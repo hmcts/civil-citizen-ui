@@ -1,11 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  CLAIMANT_RESPONSE_PAYMENT_DATE_URL,
-  CLAIMANT_RESPONSE_PAYMENT_OPTION_URL,
-  CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CLAIMANT_RESPONSE_PAYMENT_DATE_URL, CLAIMANT_RESPONSE_PAYMENT_OPTION_URL, CLAIMANT_RESPONSE_PAYMENT_PLAN_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {
   saveClaimantResponse,

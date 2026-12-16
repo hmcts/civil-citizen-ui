@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import ccjCheckAnswersController from 'routes/features/claimantResponse/ccj/ccjCheckAnswersController';
-import {CCJ_CHECK_AND_SEND_URL} from 'routes/urls';
+import {CCJ_CHECK_AND_SEND_URL} from 'routes/features/claimantResponse/urls';
 import {getSummarySections} from 'services/features/claimantResponse/ccj/ccjCheckAnswersService';
 import {deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';

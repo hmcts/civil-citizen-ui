@@ -1,6 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {DATE_PAID_CONFIRMATION_URL, DATE_PAID_URL} from 'routes/urls';
+import {DATE_PAID_CONFIRMATION_URL, DATE_PAID_URL} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {ClaimantResponse} from 'common/models/claimantResponse';
 import {

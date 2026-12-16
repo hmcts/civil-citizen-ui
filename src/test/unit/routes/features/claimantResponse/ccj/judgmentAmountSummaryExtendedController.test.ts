@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import judgmentAmountSummaryExtendedController from 'routes/features/claimantResponse/ccj/judgmentAmountSummaryExtendedController';
-import {CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {isJudgmentBufferEnabled} from '../../../../../../main/app/auth/launchdarkly/launchDarklyClient';

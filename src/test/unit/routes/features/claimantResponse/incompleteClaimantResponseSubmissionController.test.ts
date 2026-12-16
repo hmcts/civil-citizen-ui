@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import incompleteClaimantResponseSubmissionController from 'routes/features/claimantResponse/incompleteClaimantResponseSubmissionController';
-import {CLAIMANT_RESPONSE_INCOMPLETE_SUBMISSION_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_INCOMPLETE_SUBMISSION_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {outstandingClaimantResponseTasks} from 'services/features/claimantResponse/claimantResponseTasklistService/claimantResponseTasklistService';
 import {getClaimById} from 'modules/utilityService';

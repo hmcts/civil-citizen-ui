@@ -2,7 +2,7 @@ import request from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
-import {DATE_PAID_CONFIRMATION_URL, DATE_PAID_URL} from '../../../main/routes/urls';
+import {DATE_PAID_CONFIRMATION_URL, DATE_PAID_URL} from 'routes/features/claimantResponse/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {civilServiceClientMock} from '../../setup/sharedMocks';

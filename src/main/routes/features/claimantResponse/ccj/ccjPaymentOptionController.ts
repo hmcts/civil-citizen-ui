@@ -1,10 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {
-  CCJ_PAYMENT_OPTIONS_URL,
-  CCJ_DEFENDANT_PAYMENT_DATE_URL,
-  CCJ_REPAYMENT_PLAN_INSTALMENTS_URL,
-  CCJ_CHECK_AND_SEND_URL,
-} from '../../../urls';
+import {CCJ_PAYMENT_OPTIONS_URL, CCJ_DEFENDANT_PAYMENT_DATE_URL, CCJ_REPAYMENT_PLAN_INSTALMENTS_URL, CCJ_CHECK_AND_SEND_URL} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';

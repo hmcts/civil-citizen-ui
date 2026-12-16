@@ -1,9 +1,6 @@
 import {NextFunction, Request, Response, Router} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  CLAIMANT_SIGN_SETTLEMENT_AGREEMENT,
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+import {CLAIMANT_SIGN_SETTLEMENT_AGREEMENT, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';

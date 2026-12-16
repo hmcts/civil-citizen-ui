@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimSettledConfirmationController from 'routes/features/claimantResponse/claimSettledConfirmationController';
-import {DATE_PAID_CONFIRMATION_URL} from 'routes/urls';
+import {DATE_PAID_CONFIRMATION_URL} from 'routes/features/claimantResponse/urls';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

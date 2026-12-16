@@ -1,9 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {
-  CLAIMANT_RESPONSE_REJECTION_REASON_URL,
-  CLAIMANT_RESPONSE_SETTLE_CLAIM_URL,
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+import {CLAIMANT_RESPONSE_REJECTION_REASON_URL, CLAIMANT_RESPONSE_SETTLE_CLAIM_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

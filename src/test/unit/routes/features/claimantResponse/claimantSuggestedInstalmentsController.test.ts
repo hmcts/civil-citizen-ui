@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantSuggestedInstalmentsController from 'routes/features/claimantResponse/claimantSuggestedInstalmentsController';
-import {CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL, CLAIMANT_RESPONSE_PAYMENT_PLAN_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL, CLAIMANT_RESPONSE_PAYMENT_PLAN_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getFinancialDetails, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {getDecisionOnClaimantProposedPlan} from 'services/features/claimantResponse/getDecisionOnClaimantProposedPlan';
