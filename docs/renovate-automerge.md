@@ -74,7 +74,6 @@ Each hold in `.github/renovate.json` gives its reason in `description`.
 
 These need checking:
 
-- `@types/node` is held below 25.0.0 to "keep Node types on the supported Node 24 runtime", but `.nvmrc` and `engines` are now Node 26.13.1, and `@types/node` is on 24.19.2. Raise the hold to below 27.0.0 so the types follow the runtime.
 - `@types/chai` is held to Chai 5 types, but `chai` is now 6.3.0. Check whether the test tooling still needs the Chai 5 types.
 
 When a Renovate PR fails the build on every rebase, find the cause and add a hold with its reason rather than leaving the PR open: with `rebaseWhen: behind-base-branch`, a PR that can never pass is rebuilt on every merge to `master`.

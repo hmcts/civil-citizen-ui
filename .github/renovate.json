@@ -244,11 +244,11 @@
       "allowedVersions": "<11.0.0"
     },
     {
-      "description": "Keep Node types on the supported Node 24 runtime.",
+      "description": "Keep Node types on the Node 26 runtime (.nvmrc, engines, Dockerfile).",
       "matchPackageNames": [
         "@types/node"
       ],
-      "allowedVersions": "<25.0.0"
+      "allowedVersions": "<27.0.0"
     },
     {
       "description": "Keep the Multer 2 types used by the integrated upload handlers.",
