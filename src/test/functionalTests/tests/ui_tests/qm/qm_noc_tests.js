@@ -36,7 +36,7 @@ Scenario('LR v LIP NOC defendant can follow up and see closed query after casewo
   await I.amOnPage('/dashboard');
   await I.click(claimNumber);
   await ResponseSteps.verifyClosedQuery('Defendant Query');
-});
+}).tag('@thin-full-stack');
 
 Scenario('LIP v LR NOC claimant can follow up and see closed query after caseworker closes thread', async ({noc, qm, I}) => {
   await noc.requestNoticeOfChangeForRespondent1Solicitor(claimRef, config.defendantSolicitorUser);
@@ -55,4 +55,4 @@ Scenario('LIP v LR NOC claimant can follow up and see closed query after casewor
   await I.amOnPage('/dashboard');
   await I.click(claimNumber);
   await ResponseSteps.verifyClosedQuery('Defendant Query');
-});
+}).tag('@thin-full-stack');
