@@ -5,9 +5,7 @@ import {
 import {QueryManagement, WhatToDoTypeOption} from 'form/models/queryManagement/queryManagement';
 import {getClaimById} from 'modules/utilityService';
 import {Request} from 'express';
-import {
-  CANCEL_URL,
-} from 'routes/urls';
+import {CANCEL_URL} from 'routes/common/urls';
 import {AppRequest} from 'models/AppRequest';
 import {SummarySection} from 'models/summaryList/summarySections';
 import {TypeOfDocumentSectionMapper} from 'services/features/caseProgression/TypeOfDocumentSectionMapper';

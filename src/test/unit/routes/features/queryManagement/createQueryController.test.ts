@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import createQueryController from '../../../../../main/routes/features/queryManagement/createQueryController';
-import {QM_CYA} from 'routes/urls';
+import {QM_CYA} from 'routes/features/queryManagement/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {

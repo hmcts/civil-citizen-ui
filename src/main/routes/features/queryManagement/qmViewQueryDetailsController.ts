@@ -1,8 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  QM_QUERY_DETAILS_URL,
-  BACK_URL, QM_FOLLOW_UP_MESSAGE,
-} from 'routes/urls';
+import {QM_QUERY_DETAILS_URL, QM_FOLLOW_UP_MESSAGE} from 'routes/features/queryManagement/urls';
+import {BACK_URL} from 'routes/common/urls';
 import { Claim } from 'models/claim';
 import { AppRequest } from 'models/AppRequest';
 import config from 'config';

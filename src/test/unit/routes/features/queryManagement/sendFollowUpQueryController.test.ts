@@ -10,7 +10,7 @@ import {
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {QueryManagement} from 'form/models/queryManagement/queryManagement';
 import {LinkFromValues} from 'models/generalApplication/applicationType';
-import {QM_FOLLOW_UP_CYA} from 'routes/urls';
+import {QM_FOLLOW_UP_CYA} from 'routes/features/queryManagement/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 

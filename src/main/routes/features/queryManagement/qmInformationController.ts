@@ -1,16 +1,9 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  QM_FOLLOW_UP_URL,
-  QM_INFORMATION_URL,
-  QM_VIEW_QUERY_URL,
-  CCJ_PAID_AMOUNT_URL,
-  DATE_PAID_URL,
-  QUERY_MANAGEMENT_CREATE_QUERY,
-  UPLOAD_YOUR_DOCUMENTS_URL,
-  BILINGUAL_LANGUAGE_PREFERENCE_URL,
-  QM_SHARE_QUERY_CONFIRMATION,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {QM_FOLLOW_UP_URL, QM_INFORMATION_URL, QM_VIEW_QUERY_URL, QUERY_MANAGEMENT_CREATE_QUERY, QM_SHARE_QUERY_CONFIRMATION} from 'routes/features/queryManagement/urls';
+import {CCJ_PAID_AMOUNT_URL, DATE_PAID_URL} from 'routes/features/claimantResponse/urls';
+import {UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
+import {BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/features/response/urls';
 
 import {
   QualifyingQuestionTypeOption,

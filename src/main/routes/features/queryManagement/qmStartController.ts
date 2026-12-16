@@ -1,9 +1,6 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  QM_FOLLOW_UP_URL, QM_SHARE_QUERY_CONFIRMATION,
-  QM_START_URL, QM_WHAT_DO_YOU_WANT_TO_DO_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {QM_FOLLOW_UP_URL, QM_SHARE_QUERY_CONFIRMATION, QM_START_URL, QM_WHAT_DO_YOU_WANT_TO_DO_URL} from 'routes/features/queryManagement/urls';
 
 import {GenericForm} from 'form/models/genericForm';
 import {

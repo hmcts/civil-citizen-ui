@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import qmViewQueriesController from '../../../../../main/routes/features/queryManagement/qmViewQueriesController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {ViewQueriesService} from 'services/features/queryManagement/viewQueriesService';
