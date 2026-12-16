@@ -571,6 +571,7 @@ describe('business process polling and scheduler triggers', () => {
 
 it('reads payment fields as the system user only in comparisons and preserves the submitting actor', () => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'progression-case-'));
+  const caseFile = path.join(dir, 'case.json');
   try {
     // Load the actual async Chai helpers in Node, replacing external calls before steps captures them.
     execFileSync(process.execPath, ['-e', `
@@ -642,7 +643,12 @@ it('reads payment fields as the system user only in comparisons and preserves th
         details = {id, case_data: {...data, claimIssuedPBADetails: {}}};
         await assert.rejects(() => steps.createSpecifiedClaim(actor), /Missing specified claim service/);
       })().catch(err => {console.error(err); process.exitCode = 1;});
-    `, path.join(dir, 'case.json')], {cwd: root, env: {...process.env, TEST_PASSWORD: 'synthetic'}});
+    `, caseFile], {cwd: root, env: {...process.env, TEST_PASSWORD: 'synthetic'}});
+    // Rejected payment lookups must leave the last valid evidence record intact.
+    expect(JSON.parse(fs.readFileSync(caseFile, 'utf8'))).toEqual({
+      id: '1111222233334444',
+      evidenceId: 'setup-pdf',
+    });
   } finally {
     fs.rmSync(dir, {recursive: true, force: true});
   }
