@@ -1,6 +1,6 @@
 import {RequestHandler} from 'express';
 import {isUiPreviewEnabled} from 'common/utils/uiPreviewConfig';
-import {UI_PREVIEW_URL} from 'routes/urls';
+import {UI_PREVIEW_URL} from 'routes/features/uiPreview/urls';
 
 /** Runs before cookie/session/OIDC middleware. No prefix authentication exemption. */
 export const uiPreviewBoundary: RequestHandler = (req, res, next) => {
