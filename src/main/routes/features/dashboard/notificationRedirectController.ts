@@ -1,12 +1,10 @@
 import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {RequestHandler, Router} from 'express';
-import {
-  BUNDLES_URL,
-  CASE_DOCUMENT_VIEW_URL, DASHBOARD_CLAIMANT_URL,
-  DASHBOARD_NOTIFICATION_REDIRECT,
-  DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, DEFENDANT_SUMMARY_URL, QM_VIEW_QUERY_URL, VIEW_ORDERS_AND_NOTICES_URL,
-} from 'routes/urls';
+import {BUNDLES_URL} from 'routes/features/caseProgression/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
+import {DASHBOARD_CLAIMANT_URL, DASHBOARD_NOTIFICATION_REDIRECT, DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, DEFENDANT_SUMMARY_URL, VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
+import {QM_VIEW_QUERY_URL} from 'routes/features/queryManagement/urls';
 import {AppRequest} from 'models/AppRequest';
 import {DocumentType} from 'models/document/documentType';
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/applyHelpFeeSelectionService';

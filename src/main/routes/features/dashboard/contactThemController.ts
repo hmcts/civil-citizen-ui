@@ -1,5 +1,6 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import { CITIZEN_CONTACT_THEM_URL, CLAIM_DETAILS_URL } from '../../urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/features/dashboard/urls';
+import {CLAIM_DETAILS_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getAddress, getSolicitorName} from 'services/features/response/contactThem/contactThemService';

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import ordersAndNoticesController from 'routes/features/dashboard/ordersAndNoticesController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_ORDERS_AND_NOTICES_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {getClaimantDocuments, getCourtDocuments, getDefendantDocuments} from 'services/features/dashboard/ordersAndNoticesService';
 import {Claim} from 'models/claim';

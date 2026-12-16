@@ -23,7 +23,8 @@ import {
 import {YesNo} from 'form/models/yesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {iWantToLinks} from 'common/models/dashboard/iWantToLinks';
-import {APPLICATION_TYPE_URL, QM_START_URL} from 'routes/urls';
+import {APPLICATION_TYPE_URL} from 'routes/features/generalApplication/urls';
+import {QM_START_URL} from 'routes/features/queryManagement/urls';
 import {
   isCuiGaNroEnabled,
   isGaForLipsEnabled,

@@ -6,7 +6,7 @@ import {
 import {CaseState} from 'form/models/claimDetails';
 import {PartyType} from 'models/partyType';
 import {ClaimSummaryType} from 'form/models/claimSummarySection';
-import {BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/urls';
+import {BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/features/response/urls';
 import {PaymentOptionType} from 'form/models/admission/paymentOption/paymentOptionType';
 import {ResponseType} from 'form/models/responseType';
 import {PaymentIntention} from 'form/models/admission/paymentIntention';

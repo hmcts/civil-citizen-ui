@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import dashboardController from 'routes/features/dashboard/dashboardController';
-import {CLAIMANT_TASK_LIST_URL, DASHBOARD_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {getDraftClaimData} from 'services/dashboard/draftClaimService';
 import {CASE_REFERENCE_COOKIE_NAME, setCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';

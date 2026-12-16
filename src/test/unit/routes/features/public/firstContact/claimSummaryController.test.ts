@@ -8,7 +8,7 @@ import {getFixedCost, getTotalAmountWithInterestAndFeesAndFixedCost} from 'modul
 import {getClaimTimeline} from 'services/features/common/claimTimelineService';
 import {encryptSessionValue} from 'services/firstcontact/sessionValueCrypto';
 import firstContactClaimSummaryController from 'routes/features/public/firstContact/claimSummaryController';
-import {FIRST_CONTACT_ACCESS_DENIED_URL, FIRST_CONTACT_CLAIM_SUMMARY_URL} from 'routes/urls';
+import {FIRST_CONTACT_ACCESS_DENIED_URL, FIRST_CONTACT_CLAIM_SUMMARY_URL} from 'routes/features/public/firstContact/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

@@ -1,6 +1,6 @@
 import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/latestUpdateSectionBuilder';
 import {Claim} from 'models/claim';
-import {DEFENDANT_DOCUMENTS_URL} from 'routes/urls';
+import {DEFENDANT_DOCUMENTS_URL} from 'routes/features/dashboard/urls';
 import {ClaimSummarySection} from 'form/models/claimSummarySection';
 
 export const getNewUpload = (claim: Claim) : ClaimSummarySection[] => {

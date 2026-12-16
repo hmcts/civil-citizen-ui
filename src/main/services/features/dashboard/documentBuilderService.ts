@@ -1,6 +1,6 @@
 import {CaseDocument} from 'models/document/caseDocument';
 import {ClaimSummarySection, ClaimSummaryType} from 'form/models/claimSummarySection';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {displayDocumentSizeInKB} from 'common/utils/documentSizeDisplayFormatter';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {documentIdExtractor} from 'common/utils/stringUtils';

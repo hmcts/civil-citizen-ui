@@ -6,7 +6,7 @@ import {
   DocumentsViewComponent,
 } from 'form/models/documents/DocumentsViewComponent';
 import { formatDateToFullDate } from 'common/utils/dateUtils';
-import { CASE_DOCUMENT_VIEW_URL } from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import { DirectionQuestionnaireType } from 'models/directionsQuestionnaire/directionQuestionnaireType';
 import { ClaimBilingualLanguagePreference } from 'models/claimBilingualLanguagePreference';
 import { Document } from 'models/document/document';

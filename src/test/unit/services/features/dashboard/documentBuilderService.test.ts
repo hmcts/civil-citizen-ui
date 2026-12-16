@@ -1,7 +1,7 @@
 import {ClaimSummarySection, ClaimSummaryType} from 'form/models/claimSummarySection';
 import {buildDownloadSectionTitle, generateDocumentSection} from 'services/features/dashboard/documentBuilderService';
 import {t} from 'i18next';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {documentIdExtractor} from 'common/utils/stringUtils';
 import {displayDocumentSizeInKB} from 'common/utils/documentSizeDisplayFormatter';
 import {formatDateToFullDate} from 'common/utils/dateUtils';

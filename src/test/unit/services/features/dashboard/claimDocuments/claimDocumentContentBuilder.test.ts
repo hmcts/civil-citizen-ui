@@ -8,7 +8,7 @@ import {
   buildSystemGeneratedDocumentSections,
   buildDownloadSealedResponseSection, buildTrialReadyDocumentSection,
 } from 'services/features/dashboard/claimDocuments/claimDocumentContentBuilder';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {getSystemGeneratedCaseDocumentIdByType} from 'models/document/systemGeneratedCaseDocuments';
 import {DocumentType} from 'models/document/documentType';
 import {DocumentUri} from 'common/models/document/documentType';

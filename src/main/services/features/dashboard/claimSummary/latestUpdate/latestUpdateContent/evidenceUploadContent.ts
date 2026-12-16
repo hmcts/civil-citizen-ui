@@ -1,6 +1,7 @@
 import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/latestUpdateSectionBuilder';
 import {Claim} from 'models/claim';
-import {CASE_DOCUMENT_DOWNLOAD_URL, UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
+import {UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {DocumentType} from 'models/document/documentType';
 import {ClaimSummarySection} from 'form/models/claimSummarySection';
 import {

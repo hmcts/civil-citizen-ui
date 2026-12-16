@@ -8,14 +8,8 @@ jest.mock('../../../main/services/dashboard/dashboardService', () =>
   jest.requireActual('../../setup/sharedMocks').dashboardServiceMock,
 );
 import {app} from '../../../main/app';
-import {
-  CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  START_MEDIATION_UPLOAD_FILES,
-  VIEW_MEDIATION_DOCUMENTS,
-  VIEW_MEDIATION_SETTLEMENT_AGREEMENT_DOCUMENT,
-} from '../../../main/routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL, START_MEDIATION_UPLOAD_FILES, VIEW_MEDIATION_DOCUMENTS, VIEW_MEDIATION_SETTLEMENT_AGREEMENT_DOCUMENT} from 'routes/features/mediation/urls';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
 import {Claim} from '../../../main/common/models/claim';
 import {CaseRole} from '../../../main/common/form/models/caseRoles';

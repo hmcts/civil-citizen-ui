@@ -1,6 +1,7 @@
 import {RequestHandler, Response, Router} from 'express';
 import config from 'config';
-import {DASHBOARD_URL, CLAIMANT_TASK_LIST_URL} from '../../urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {DashboardClaimantItem, DashboardDefendantItem} from 'common/models/dashboard/dashboardItem';
 import {CivilServiceClient} from 'client/civilServiceClient';

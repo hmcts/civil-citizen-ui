@@ -10,12 +10,7 @@ import {PartyDetails} from '../../../main/common/form/models/partyDetails';
 import {CaseRole} from '../../../main/common/form/models/caseRoles';
 import {DashboardDefendantItem} from '../../../main/common/models/dashboard/dashboardItem';
 import {asUser, installSessionUserInjector} from '../../setup/sessionHelper';
-import {
-  DASHBOARD_NOTIFICATION_REDIRECT,
-  DASHBOARD_URL,
-  VIEW_DEFENDANT_INFO,
-  VIEW_ORDERS_AND_NOTICES_URL,
-} from '../../../main/routes/urls';
+import {DASHBOARD_NOTIFICATION_REDIRECT, DASHBOARD_URL, VIEW_DEFENDANT_INFO, VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
 
 const claimId = '000MC6283';
 

@@ -4,7 +4,8 @@ import {
 } from 'form/models/claimSummarySection';
 import { t } from 'i18next';
 import {Claim} from 'models/claim';
-import {BILINGUAL_LANGUAGE_PREFERENCE_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/features/response/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 
 export const getResponseNotSubmittedTitle = (isResponseDeadlineExtended: boolean, lang : string): ClaimSummarySection => {
   return isResponseDeadlineExtended ? ({
