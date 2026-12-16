@@ -343,16 +343,16 @@ describe('Integration: reject-all response coverage', () => {
     claim.partialAdmission = partialAdmission;
     setDraftClaim(claim);
     for (const url of [CITIZEN_AMOUNT_YOU_PAID_URL, CITIZEN_OWED_AMOUNT_URL, CITIZEN_WHY_DO_YOU_DISAGREE_URL]) {
-      await request(app).get(route(url)).expect(302).expect('Location', route(RESPONSE_TASK_LIST_URL));
+      await request(app).get(route(url)).set(withUser()).expect(302).expect('Location', route(RESPONSE_TASK_LIST_URL));
     }
-    const taskList = await request(app).get(route(RESPONSE_TASK_LIST_URL)).expect(200);
+    const taskList = await request(app).get(route(RESPONSE_TASK_LIST_URL)).set(withUser()).expect(200);
     const document = new JSDOM(taskList.text);
     try {
       expect(document.window.document.querySelector(`a[href="${route(CITIZEN_RESPONSE_TYPE_URL)}"]`)).not.toBeNull();
     } finally {document.window.close();}
-    await request(app).post(route(CITIZEN_RESPONSE_TYPE_URL)).send({responseType: ResponseType.PART_ADMISSION})
+    await request(app).post(route(CITIZEN_RESPONSE_TYPE_URL)).set(withUser()).send({responseType: ResponseType.PART_ADMISSION})
       .expect(302).expect('Location', route(CITIZEN_ALREADY_PAID_URL));
-    const question = await request(app).get(route(CITIZEN_ALREADY_PAID_URL)).expect(200);
+    const question = await request(app).get(route(CITIZEN_ALREADY_PAID_URL)).set(withUser()).expect(200);
     const questionDocument = new JSDOM(question.text);
     try {
       expect(questionDocument.window.document.querySelector('input[name="option"]:checked')).toBeNull();
