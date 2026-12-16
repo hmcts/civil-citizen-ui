@@ -1,7 +1,5 @@
 import {NextFunction, Request, RequestHandler, Router} from 'express';
-import {
-  HEARING_FEE_PAYMENT_CONFIRMATION_URL, HEARING_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID,
-} from 'routes/urls';
+import {HEARING_FEE_PAYMENT_CONFIRMATION_URL, HEARING_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID} from 'routes/features/caseProgression/urls';
 
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/paymentConfirmationService';

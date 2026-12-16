@@ -1,11 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {getClaimById} from 'modules/utilityService';
-import {
-  CANCEL_TRIAL_ARRANGEMENTS,
-  IS_CASE_READY_URL,
-  HAS_ANYTHING_CHANGED_URL,
-  TRIAL_ARRANGEMENTS_HEARING_DURATION,
-} from 'routes/urls';
+import {CANCEL_TRIAL_ARRANGEMENTS, IS_CASE_READY_URL, HAS_ANYTHING_CHANGED_URL, TRIAL_ARRANGEMENTS_HEARING_DURATION} from 'routes/features/caseProgression/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

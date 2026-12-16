@@ -1,7 +1,5 @@
 import {NextFunction, Request, RequestHandler, Router} from 'express';
-import {
-  HEARING_FEE_MAKE_PAYMENT_AGAIN_URL,
-} from 'routes/urls';
+import {HEARING_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/features/caseProgression/urls';
 
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/makePaymentAgainService';
 import {AppRequest} from 'models/AppRequest';

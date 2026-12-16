@@ -1,11 +1,7 @@
 import {AppRequest} from 'models/AppRequest';
 
 import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
-import {
-  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
-  PAY_HEARING_FEE_SUCCESSFUL_URL,
-  PAY_HEARING_FEE_UNSUCCESSFUL_URL,
-} from 'routes/urls';
+import {HEARING_FEE_APPLY_HELP_FEE_SELECTION, PAY_HEARING_FEE_SUCCESSFUL_URL, PAY_HEARING_FEE_UNSUCCESSFUL_URL} from 'routes/features/caseProgression/urls';
 import {getFeePaymentStatus} from 'services/features/feePayment/feePaymentService';
 import {FeeType} from 'form/models/helpWithFees/feeType';
 import {Claim} from 'models/claim';

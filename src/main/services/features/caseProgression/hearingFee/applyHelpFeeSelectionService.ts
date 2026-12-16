@@ -2,7 +2,7 @@
 import {AppRequest} from 'models/AppRequest';
 import {YesNo} from 'form/models/yesNo';
 import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
-import {APPLY_HELP_WITH_FEES} from 'routes/urls';
+import {APPLY_HELP_WITH_FEES} from 'routes/features/caseProgression/urls';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

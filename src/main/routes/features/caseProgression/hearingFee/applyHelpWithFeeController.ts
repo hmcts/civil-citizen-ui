@@ -1,8 +1,6 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  APPLY_HELP_WITH_FEES, APPLY_HELP_WITH_FEES_REFERENCE, APPLY_HELP_WITH_FEES_START,
-  DASHBOARD_CLAIMANT_URL,
-} from 'routes/urls';
+import {APPLY_HELP_WITH_FEES, APPLY_HELP_WITH_FEES_REFERENCE, APPLY_HELP_WITH_FEES_START} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';

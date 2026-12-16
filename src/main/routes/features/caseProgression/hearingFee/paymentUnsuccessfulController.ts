@@ -1,8 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL, HEARING_FEE_MAKE_PAYMENT_AGAIN_URL,
-  PAY_HEARING_FEE_UNSUCCESSFUL_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {HEARING_FEE_MAKE_PAYMENT_AGAIN_URL, PAY_HEARING_FEE_UNSUCCESSFUL_URL} from 'routes/features/caseProgression/urls';
 import {getClaimById} from 'modules/utilityService';
 import {AppRequest} from 'common/models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

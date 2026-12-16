@@ -9,7 +9,7 @@ import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/urls';
+import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/features/caseProgression/urls';
 
 export const getRequestForReviewCommentsContent = (claim: Claim, claimId: string) => {
   const claimantOrDefendant = getClaimantOrDefendant(claim);

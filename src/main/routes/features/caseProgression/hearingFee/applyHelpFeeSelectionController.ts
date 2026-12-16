@@ -1,9 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_CANCEL_JOURNEY,
-  PAY_HEARING_FEE_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_CANCEL_JOURNEY, PAY_HEARING_FEE_URL} from 'routes/features/caseProgression/urls';
 import {
   getApplyHelpFeeSelectionContents,
 } from 'services/features/caseProgression/hearingFee/applyHelpFeeSelectionContents';

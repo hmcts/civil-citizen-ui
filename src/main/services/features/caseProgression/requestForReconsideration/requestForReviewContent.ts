@@ -8,7 +8,7 @@ import {ClaimSummarySection} from 'form/models/claimSummarySection';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
-import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/urls';
+import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/features/caseProgression/urls';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 

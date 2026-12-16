@@ -3,7 +3,7 @@ import {CaseRole} from 'form/models/caseRoles';
 import {DocumentType} from 'models/document/documentType';
 import {CaseProgressionHearing} from 'models/caseProgression/caseProgressionHearing';
 import {getFinaliseTrialArrangementContents} from 'services/features/caseProgression/trialArrangements/finaliseYourTrialStartScreenContent';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {ClaimSummaryType} from 'form/models/claimSummarySection';
 
 const claimId = '1234567890123456';

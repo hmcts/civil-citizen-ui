@@ -3,7 +3,7 @@ import {
   buildTitledSummaryRowValue,
 } from 'services/features/caseProgression/checkYourAnswers/titledSummaryRowValueBuilder';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {CP_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
+import {CP_UPLOAD_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';
 

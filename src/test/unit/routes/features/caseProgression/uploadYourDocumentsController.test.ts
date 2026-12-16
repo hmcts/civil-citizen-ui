@@ -8,7 +8,8 @@ import {isCuiGaNroEnabled} from '../../../../../main/app/auth/launchdarkly/launc
 import {getClaimById} from 'modules/utilityService';
 import {getUploadYourDocumentsContents} from 'services/features/caseProgression/uploadYourDocumentsContents';
 import uploadYourDocumentsController from 'routes/features/caseProgression/uploadYourDocumentsController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

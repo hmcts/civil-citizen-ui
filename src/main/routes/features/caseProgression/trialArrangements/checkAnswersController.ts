@@ -2,14 +2,7 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'common/models/claim';
 import {AppRequest} from 'common/models/AppRequest';
-import {
-  CANCEL_TRIAL_ARRANGEMENTS,
-  CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL,
-  HAS_ANYTHING_CHANGED_URL,
-  IS_CASE_READY_URL,
-  TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS,
-  TRIAL_ARRANGEMENTS_HEARING_DURATION,
-} from 'routes/urls';
+import {CANCEL_TRIAL_ARRANGEMENTS, CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL, HAS_ANYTHING_CHANGED_URL, IS_CASE_READY_URL, TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS, TRIAL_ARRANGEMENTS_HEARING_DURATION} from 'routes/features/caseProgression/urls';
 import {
   getCaseInfoContents,
   getSummarySections,

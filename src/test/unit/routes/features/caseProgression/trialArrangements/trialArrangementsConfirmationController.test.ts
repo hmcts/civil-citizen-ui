@@ -9,7 +9,8 @@ import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import trialArrangementsConfirmationController from 'routes/features/caseProgression/trialArrangements/trialArrangementsConfirmationController';
-import {CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL, DASHBOARD_URL} from 'routes/urls';
+import {CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

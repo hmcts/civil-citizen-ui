@@ -3,7 +3,7 @@ import {Claim} from 'models/claim';
 import {CaseProgression} from 'models/caseProgression/caseProgression';
 import {Bundle} from 'models/caseProgression/bundles/bundle';
 import {t} from 'i18next';
-import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import {UploadDocuments, UploadDocumentTypes, UploadEvidenceWitness} from 'models/caseProgression/uploadDocumentsType';
 import {
   EvidenceUploadDisclosure,

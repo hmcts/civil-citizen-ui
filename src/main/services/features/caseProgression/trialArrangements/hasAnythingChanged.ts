@@ -1,6 +1,6 @@
 import {Claim} from 'models/claim';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {DocumentType} from 'models/document/documentType';
 import {
   buildSystemGeneratedCaseDocumentUrl,

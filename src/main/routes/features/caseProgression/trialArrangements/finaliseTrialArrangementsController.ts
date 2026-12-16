@@ -1,7 +1,6 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {
-  CP_FINALISE_TRIAL_ARRANGEMENTS_URL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL,
-} from 'routes/urls';
+import {CP_FINALISE_TRIAL_ARRANGEMENTS_URL} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {getFinaliseTrialArrangementContents} from 'services/features/caseProgression/trialArrangements/finaliseYourTrialStartScreenContent';
 import {AppRequest} from 'models/AppRequest';
 import config from 'config';

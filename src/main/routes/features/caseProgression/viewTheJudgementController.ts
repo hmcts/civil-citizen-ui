@@ -1,7 +1,5 @@
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL, VIEW_ORDERS_AND_NOTICES_URL, VIEW_THE_JUDGMENT_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
+import {VIEW_THE_JUDGMENT_URL} from 'routes/features/caseProgression/urls';
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import config from 'config';

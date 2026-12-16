@@ -1,10 +1,5 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {
-  CANCEL_TRIAL_ARRANGEMENTS,
-  HAS_ANYTHING_CHANGED_URL,
-  TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS,
-  TRIAL_ARRANGEMENTS_HEARING_DURATION,
-} from 'routes/urls';
+import {CANCEL_TRIAL_ARRANGEMENTS, HAS_ANYTHING_CHANGED_URL, TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS, TRIAL_ARRANGEMENTS_HEARING_DURATION} from 'routes/features/caseProgression/urls';
 import {
   getHearingDurationAndOtherInformation,
 } from 'services/features/caseProgression/trialArrangements/hearingDurationAndOtherInformation';

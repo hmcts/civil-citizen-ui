@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import applyHelpWithFeeController from '../../../../../../main/routes/features/caseProgression/hearingFee/applyHelpWithFeeController';
-import {APPLY_HELP_WITH_FEES_REFERENCE, DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {APPLY_HELP_WITH_FEES_REFERENCE} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {Claim} from 'models/claim';

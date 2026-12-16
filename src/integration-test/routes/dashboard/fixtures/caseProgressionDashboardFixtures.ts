@@ -14,14 +14,8 @@ import {getCaseProgressionHearingMock} from '../../../../test/utils/caseProgress
 import civilClaimResponseMock from '../../../../test/utils/mocks/civilClaimResponseMock.json';
 import {CCDClaim} from 'models/civilClaimResponse';
 import {translateCCDCaseDataToCUIModel} from 'services/translation/convertToCUI/cuiTranslation';
-import {
-  BUNDLES_URL,
-  CP_FINALISE_TRIAL_ARRANGEMENTS_URL,
-  EVIDENCE_UPLOAD_DOCUMENTS_URL,
-  PAY_HEARING_FEE_URL,
-  VIEW_ORDERS_AND_NOTICES_URL,
-  VIEW_THE_HEARING_URL,
-} from 'routes/urls';
+import {BUNDLES_URL, CP_FINALISE_TRIAL_ARRANGEMENTS_URL, EVIDENCE_UPLOAD_DOCUMENTS_URL, PAY_HEARING_FEE_URL, VIEW_THE_HEARING_URL} from 'routes/features/caseProgression/urls';
+import {VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 
 export type CaseProgressionTrack = 'SMALL_CLAIM' | 'FAST_CLAIM';

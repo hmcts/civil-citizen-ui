@@ -2,11 +2,7 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'common/models/claim';
 import {AppRequest} from 'common/models/AppRequest';
-import {
-  REQUEST_FOR_RECONSIDERATION_CANCEL_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL,
-} from 'routes/urls';
+import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
 import {
   getSummarySectionsComments,
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewService';

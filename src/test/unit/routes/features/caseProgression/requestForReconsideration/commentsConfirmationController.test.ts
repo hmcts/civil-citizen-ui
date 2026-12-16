@@ -7,11 +7,8 @@ import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRequestForReconsiderationCommentsConfirmationContent} from 'services/features/caseProgression/requestForReconsideration/requestForReviewCommentsContent';
 import requestForReconsiderationCommentsConfirmationController from 'routes/features/caseProgression/requestForReconsideration/commentsConfirmationController';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

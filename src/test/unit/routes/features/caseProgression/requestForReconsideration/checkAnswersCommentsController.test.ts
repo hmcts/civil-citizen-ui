@@ -7,12 +7,7 @@ import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
 import * as checkAnswersService from 'services/features/caseProgression/requestForReconsideration/requestForReviewService';
 import requestForReconsiderationCommentsCheckAnswersController from 'routes/features/caseProgression/requestForReconsideration/checkAnswersCommentsController';
-import {
-  REQUEST_FOR_RECONSIDERATION_CANCEL_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,
-} from 'routes/urls';
+import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

@@ -1,5 +1,5 @@
 import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/latestUpdateSectionBuilder';
-import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import {Claim} from 'models/claim';
 import {documentIdExtractor} from 'common/utils/stringUtils';
 import {isUsablePathSegment} from 'common/utils/routeParamUtils';

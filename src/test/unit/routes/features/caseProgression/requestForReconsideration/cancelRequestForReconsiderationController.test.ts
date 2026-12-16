@@ -7,7 +7,8 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {deleteFieldDraftClaimFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
 import cancelRequestForReconsiderationController from 'routes/features/caseProgression/requestForReconsideration/cancelRequestForReconsiderationController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/draft-store/draftStoreService', () => ({

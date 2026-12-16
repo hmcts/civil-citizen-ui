@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import controller from 'routes/features/caseProgression/checkAnswersController';
-import {CP_EVIDENCE_UPLOAD_SUBMISSION_URL, CP_UPLOAD_DOCUMENTS_URL, TYPES_OF_DOCUMENTS_URL} from 'routes/urls';
+import {CP_EVIDENCE_UPLOAD_SUBMISSION_URL, CP_UPLOAD_DOCUMENTS_URL, TYPES_OF_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {getClaimById} from 'modules/utilityService';
 import {deleteDraftClaimFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {getBottomElements, getSummarySections, getTopElements, saveUploadedDocuments} from 'services/features/caseProgression/checkYourAnswers/checkAnswersService';

@@ -6,7 +6,7 @@ import {Claim} from 'models/claim';
 import {YesNo} from 'form/models/yesNo';
 import {DocumentType} from 'models/document/documentType';
 import {CaseRole} from 'form/models/caseRoles';
-import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 
 describe('test getViewTrialArrangements', () => {
   const VIEW_TRIAL_ARRANGEMENTS = 'PAGES.LATEST_UPDATE_CONTENT.CASE_PROGRESSION.VIEW_TRIAL_ARRANGEMENTS';

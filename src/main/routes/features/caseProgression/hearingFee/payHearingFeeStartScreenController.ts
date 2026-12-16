@@ -1,8 +1,6 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL,
-  PAY_HEARING_FEE_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {PAY_HEARING_FEE_URL} from 'routes/features/caseProgression/urls';
 import {AppRequest} from 'models/AppRequest';
 import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';

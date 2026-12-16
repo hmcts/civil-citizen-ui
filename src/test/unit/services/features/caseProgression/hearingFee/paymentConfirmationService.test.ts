@@ -5,11 +5,7 @@ import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {app} from '../../../../../../main/app';
 import {mockCivilClaim} from '../../../../../utils/mockDraftStore';
 import {TestMessages} from '../../../../../utils/errorMessageTestConstants';
-import {
-  PAY_HEARING_FEE_UNSUCCESSFUL_URL,
-  PAY_HEARING_FEE_SUCCESSFUL_URL,
-  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
-} from 'routes/urls';
+import {PAY_HEARING_FEE_UNSUCCESSFUL_URL, PAY_HEARING_FEE_SUCCESSFUL_URL, HEARING_FEE_APPLY_HELP_FEE_SELECTION} from 'routes/features/caseProgression/urls';
 import {Claim} from 'models/claim';
 import {CaseProgression} from 'common/models/caseProgression/caseProgression';
 import {Hearing} from 'models/caseProgression/hearing';

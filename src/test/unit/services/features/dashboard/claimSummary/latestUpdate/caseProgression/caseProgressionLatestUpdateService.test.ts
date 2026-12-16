@@ -18,7 +18,7 @@ import {YesNo} from 'form/models/yesNo';
 import {TrialArrangements, TrialArrangementsDocument} from 'models/caseProgression/trialArrangements/trialArrangements';
 import {DocumentType} from 'models/document/documentType';
 import {CaseRole} from 'form/models/caseRoles';
-import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 
 describe('Case Progression Latest Update Content service', () => {
   const claim = require('../../../../../../../utils/mocks/civilClaimResponseMock.json');

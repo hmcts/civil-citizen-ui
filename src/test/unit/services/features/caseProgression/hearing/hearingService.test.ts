@@ -1,7 +1,8 @@
 import {checkWelshHearingNotice, getHearingContent} from 'services/features/caseProgression/hearing/hearingService';
 import {Claim} from 'models/claim';
 import {CaseProgression} from 'models/caseProgression/caseProgression';
-import {CASE_DOCUMENT_VIEW_URL, DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {DocumentType} from 'models/document/documentType';
 import {documentIdExtractor} from 'common/utils/stringUtils';
 import {CaseProgressionHearing, CaseProgressionHearingDocuments} from 'models/caseProgression/caseProgressionHearing';

@@ -14,7 +14,7 @@ import {
 } from 'services/features/caseProgression/caseProgressionService';
 import {UploadDocuments} from 'models/caseProgression/uploadDocumentsType';
 import typeOfDocumentsController from 'routes/features/caseProgression/typeOfDocumentsController';
-import {CP_UPLOAD_DOCUMENTS_URL, TYPES_OF_DOCUMENTS_URL, UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/urls';
+import {CP_UPLOAD_DOCUMENTS_URL, TYPES_OF_DOCUMENTS_URL, UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

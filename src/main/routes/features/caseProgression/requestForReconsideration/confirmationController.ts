@@ -1,10 +1,7 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {
-  CASE_DOCUMENT_VIEW_URL,
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  REQUEST_FOR_RECONSIDERATION_CONFIRMATION_URL,
-} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {REQUEST_FOR_RECONSIDERATION_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
 import {AppRequest} from 'models/AppRequest';
 import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';

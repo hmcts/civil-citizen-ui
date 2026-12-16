@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import applyHelpFeeReferenceController from '../../../../../../main/routes/features/caseProgression/hearingFee/applyHelpFeeReferenceController';
-import {HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_CONFIRMATION_URL} from 'routes/urls';
+import {HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {YesNo} from 'form/models/yesNo';
 import {getClaimById} from 'modules/utilityService';

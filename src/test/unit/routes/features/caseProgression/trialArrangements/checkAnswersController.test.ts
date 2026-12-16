@@ -7,14 +7,7 @@ import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
 import * as checkAnswersService from 'services/features/caseProgression/trialArrangements/checkAnswersService';
 import trialCheckAnswersController from 'routes/features/caseProgression/trialArrangements/checkAnswersController';
-import {
-  CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL,
-  HAS_ANYTHING_CHANGED_URL,
-  IS_CASE_READY_URL,
-  TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS,
-  TRIAL_ARRANGEMENTS_HEARING_DURATION,
-  CANCEL_TRIAL_ARRANGEMENTS,
-} from 'routes/urls';
+import {CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL, HAS_ANYTHING_CHANGED_URL, IS_CASE_READY_URL, TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS, TRIAL_ARRANGEMENTS_HEARING_DURATION, CANCEL_TRIAL_ARRANGEMENTS} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

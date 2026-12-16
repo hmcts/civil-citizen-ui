@@ -7,12 +7,8 @@ import {AppRequest} from 'models/AppRequest';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {getJudgementContent} from 'services/features/caseProgression/judgement/judgementService';
 import viewTheJudgementController from 'routes/features/caseProgression/viewTheJudgementController';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  VIEW_ORDERS_AND_NOTICES_URL,
-  VIEW_THE_JUDGMENT_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
+import {VIEW_THE_JUDGMENT_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

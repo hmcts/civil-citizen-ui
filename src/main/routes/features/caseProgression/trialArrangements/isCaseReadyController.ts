@@ -1,10 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  CANCEL_TRIAL_ARRANGEMENTS,
-  CP_FINALISE_TRIAL_ARRANGEMENTS_URL,
-  HAS_ANYTHING_CHANGED_URL,
-  IS_CASE_READY_URL,
-} from 'routes/urls';
+import {CANCEL_TRIAL_ARRANGEMENTS, CP_FINALISE_TRIAL_ARRANGEMENTS_URL, HAS_ANYTHING_CHANGED_URL, IS_CASE_READY_URL} from 'routes/features/caseProgression/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

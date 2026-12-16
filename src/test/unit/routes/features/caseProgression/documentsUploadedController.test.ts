@@ -1,10 +1,6 @@
 import {Response} from 'express';
 import documentsUploadedController from 'routes/features/caseProgression/documentsUploadedController';
-import {
-  CP_EVIDENCE_UPLOAD_SUBMISSION_URL,
-  EVIDENCE_UPLOAD_DOCUMENTS_URL,
-  UPLOAD_YOUR_DOCUMENTS_URL,
-} from 'routes/urls';
+import {CP_EVIDENCE_UPLOAD_SUBMISSION_URL, EVIDENCE_UPLOAD_DOCUMENTS_URL, UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';

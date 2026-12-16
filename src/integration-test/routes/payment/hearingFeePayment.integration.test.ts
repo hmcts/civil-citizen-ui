@@ -2,21 +2,8 @@ import request from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
-import {
-  APPLY_HELP_WITH_FEES,
-  APPLY_HELP_WITH_FEES_REFERENCE,
-  APPLY_HELP_WITH_FEES_START,
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
-  HEARING_FEE_CANCEL_JOURNEY,
-  HEARING_FEE_CONFIRMATION_URL,
-  HEARING_FEE_MAKE_PAYMENT_AGAIN_URL,
-  HEARING_FEE_PAYMENT_CONFIRMATION_URL,
-  PAY_HEARING_FEE_SUCCESSFUL_URL,
-  PAY_HEARING_FEE_UNSUCCESSFUL_URL,
-  PAY_HEARING_FEE_URL,
-} from '../../../main/routes/urls';
+import {APPLY_HELP_WITH_FEES, APPLY_HELP_WITH_FEES_REFERENCE, APPLY_HELP_WITH_FEES_START, HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_CANCEL_JOURNEY, HEARING_FEE_CONFIRMATION_URL, HEARING_FEE_MAKE_PAYMENT_AGAIN_URL, HEARING_FEE_PAYMENT_CONFIRMATION_URL, PAY_HEARING_FEE_SUCCESSFUL_URL, PAY_HEARING_FEE_UNSUCCESSFUL_URL, PAY_HEARING_FEE_URL} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {civilServiceClientMock, paymentServiceMock} from '../../setup/sharedMocks';
 import {CaseRole} from '../../../main/common/form/models/caseRoles';
 import {FeeType} from '../../../main/common/form/models/helpWithFees/feeType';

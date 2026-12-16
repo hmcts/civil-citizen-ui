@@ -2,13 +2,7 @@ import request from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
-import {
-  HAS_ANYTHING_CHANGED_URL,
-  IS_CASE_READY_URL,
-  REQUEST_FOR_RECONSIDERATION_CYA_URL,
-  REQUEST_FOR_RECONSIDERATION_URL,
-  UPLOAD_YOUR_DOCUMENTS_URL,
-} from '../../../main/routes/urls';
+import {HAS_ANYTHING_CHANGED_URL, IS_CASE_READY_URL, REQUEST_FOR_RECONSIDERATION_CYA_URL, REQUEST_FOR_RECONSIDERATION_URL, UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';

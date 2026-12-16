@@ -14,7 +14,7 @@ jest.mock('../../../main/services/dashboard/dashboardService', () =>
   jest.requireActual('../../setup/sharedMocks').dashboardServiceMock,
 );
 import {app} from '../../../main/app';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from '../../../main/routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
 import {CaseRole} from '../../../main/common/form/models/caseRoles';
 import {

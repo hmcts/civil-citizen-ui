@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import cancelHearingFeeJourneyController from '../../../../../../main/routes/features/caseProgression/hearingFee/cancelHearingFeeJourneyController';
-import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
