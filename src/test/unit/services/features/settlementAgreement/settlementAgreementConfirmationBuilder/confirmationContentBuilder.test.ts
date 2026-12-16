@@ -11,7 +11,7 @@ import {
   buildNextStepsSection,
   buildPanelSection,
 } from 'services/features/settlementAgreement/settlementAgreementConfirmationBuilder/confirmationContentBuilder';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 
 jest.mock('i18next', () => ({
   t: (key: string) => key,

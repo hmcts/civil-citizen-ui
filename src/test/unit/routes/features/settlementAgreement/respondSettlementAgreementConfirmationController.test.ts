@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import respondSettlementAgreementConfirmationController from 'routes/features/settlementAgreement/respondSettlementAgreementConfirmationController';
-import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION} from 'routes/urls';
+import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION} from 'routes/features/settlementAgreement/urls';
 import {getClaimById} from 'modules/utilityService';
 import {deleteDraftClaimFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';

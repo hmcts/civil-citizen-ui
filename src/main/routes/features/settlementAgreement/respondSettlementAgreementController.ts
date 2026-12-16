@@ -1,8 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  DEFENDANT_SIGN_SETTLEMENT_AGREEMENT,
-  DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION,
-} from '../../urls';
+import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT, DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION} from 'routes/features/settlementAgreement/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

@@ -1,9 +1,6 @@
 import {Response} from 'express';
 import respondSettlementAgreementController from 'routes/features/settlementAgreement/respondSettlementAgreementController';
-import {
-  DEFENDANT_SIGN_SETTLEMENT_AGREEMENT,
-  DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION,
-} from 'routes/urls';
+import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT, DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION} from 'routes/features/settlementAgreement/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {getClaimById} from 'modules/utilityService';
