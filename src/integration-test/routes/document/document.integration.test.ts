@@ -2,7 +2,7 @@ import request from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
-import {VIEW_MEDIATION_DOCUMENTS} from '../../../main/routes/urls';
+import {VIEW_MEDIATION_DOCUMENTS} from 'routes/features/mediation/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
 import {Claim} from '../../../main/common/models/claim';

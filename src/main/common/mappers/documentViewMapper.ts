@@ -4,7 +4,7 @@ import {
   DocumentLinkInformation,
   DocumentsViewComponent,
 } from 'form/models/documents/DocumentsViewComponent';
-import { CASE_DOCUMENT_VIEW_URL } from 'routes/urls';
+import { CASE_DOCUMENT_VIEW_URL } from 'routes/features/document/urls';
 import { documentIdExtractor } from 'common/utils/stringUtils';
 import { formatDateToFullDate } from 'common/utils/dateUtils';
 import { Claim } from 'models/claim';
