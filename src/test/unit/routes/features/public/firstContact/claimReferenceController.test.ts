@@ -2,7 +2,8 @@ import {NextFunction, Response} from 'express';
 import {AppRequest, AppSession} from 'common/models/AppRequest';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import claimReferenceController from 'routes/features/public/firstContact/claimReferenceController';
-import {DASHBOARD_URL, FIRST_CONTACT_CLAIM_REFERENCE_URL, FIRST_CONTACT_PIN_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {FIRST_CONTACT_CLAIM_REFERENCE_URL, FIRST_CONTACT_PIN_URL} from 'routes/features/public/firstContact/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

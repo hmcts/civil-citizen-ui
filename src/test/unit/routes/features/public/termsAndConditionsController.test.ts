@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import termsAndConditionsController from 'routes/features/public/termsAndConditionsController';
-import {DASHBOARD_URL, TERMS_AND_CONDITIONS_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {TERMS_AND_CONDITIONS_URL} from 'routes/common/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 describe('Terms and conditions page', () => {

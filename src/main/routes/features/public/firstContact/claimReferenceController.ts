@@ -1,10 +1,7 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
-import {
-  FIRST_CONTACT_PIN_URL,
-  FIRST_CONTACT_CLAIM_REFERENCE_URL,
-  DASHBOARD_URL,
-} from '../../../../routes/urls';
+import {FIRST_CONTACT_PIN_URL, FIRST_CONTACT_CLAIM_REFERENCE_URL} from 'routes/features/public/firstContact/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {ClaimReference} from '../../../../common/models/firstContact/claimReference';
 import { AppSession } from 'common/models/AppRequest';
 import { saveFirstContactData } from 'services/firstcontact/firstcontactService';

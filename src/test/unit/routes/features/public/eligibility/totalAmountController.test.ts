@@ -3,10 +3,7 @@ import totalAmountController from '../../../../../../main/routes/features/public
 import {NotEligibleReason} from '../../../../../../main/common/form/models/eligibility/NotEligibleReason';
 import {TotalAmountOptions} from '../../../../../../main/common/models/eligibility/totalAmountOptions';
 import {constructUrlWithNotEligibleReason} from '../../../../../../main/common/utils/urlFormatter';
-import {
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-  ELIGIBILITY_SINGLE_DEFENDANT_URL,
-} from '../../../../../../main/routes/urls';
+import {NOT_ELIGIBLE_FOR_THIS_SERVICE_URL, ELIGIBILITY_SINGLE_DEFENDANT_URL} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from '../../../../../../main/common/form/models/genericForm';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

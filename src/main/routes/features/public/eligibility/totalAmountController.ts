@@ -1,10 +1,6 @@
 import {Request, Response, Router} from 'express';
 import {GenericForm} from '../../../../common/form/models/genericForm';
-import {
-  ELIGIBILITY_CLAIM_VALUE_URL,
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-  ELIGIBILITY_SINGLE_DEFENDANT_URL,
-} from '../../../../routes/urls';
+import {ELIGIBILITY_CLAIM_VALUE_URL, NOT_ELIGIBLE_FOR_THIS_SERVICE_URL, ELIGIBILITY_SINGLE_DEFENDANT_URL} from 'routes/features/public/eligibility/urls';
 import {TotalAmount} from '../../../../common/models/eligibility/totalAmount';
 import {TotalAmountOptions} from '../../../../common/models/eligibility/totalAmountOptions';
 import {constructUrlWithNotEligibleReason} from '../../../../common/utils/urlFormatter';

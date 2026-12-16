@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import accessibilityStatementController from 'routes/features/public/accessibilityStatementController';
-import {ACCESSIBILITY_STATEMENT_URL, DASHBOARD_URL} from 'routes/urls';
+import {ACCESSIBILITY_STATEMENT_URL} from 'routes/common/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 describe('Accessibility Statement page', () => {

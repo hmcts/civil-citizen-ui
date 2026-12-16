@@ -1,10 +1,6 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  BASE_ELIGIBILITY_URL,
-  MAKE_CLAIM,
-  CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL,
-  ELIGIBILITY_KNOWN_CLAIM_AMOUNT_URL,
-} from 'routes/urls';
+import {BASE_ELIGIBILITY_URL, ELIGIBILITY_KNOWN_CLAIM_AMOUNT_URL} from 'routes/features/public/eligibility/urls';
+import {MAKE_CLAIM, CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {t} from 'i18next';

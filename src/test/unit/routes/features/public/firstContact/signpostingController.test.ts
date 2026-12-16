@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import signpostingController from 'routes/features/public/firstContact/signpostingController';
-import {FIRST_CONTACT_CLAIM_REFERENCE_URL, FIRST_CONTACT_SIGNPOSTING_URL} from 'routes/urls';
+import {FIRST_CONTACT_CLAIM_REFERENCE_URL, FIRST_CONTACT_SIGNPOSTING_URL} from 'routes/features/public/firstContact/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 describe('Signposting Controller', () => {

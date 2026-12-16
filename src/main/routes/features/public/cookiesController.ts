@@ -1,10 +1,8 @@
 import {RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import {CookiesModel} from 'form/models/cookies';
-import {
-  COOKIES_URL,
-  DASHBOARD_URL,
-} from 'routes/urls';
+import {COOKIES_URL} from 'routes/common/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 
 const cookiesController = Router();
 const cookiesViewPath = 'features/public/cookies/cookies-view';

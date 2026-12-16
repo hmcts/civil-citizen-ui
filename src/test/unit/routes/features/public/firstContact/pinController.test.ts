@@ -5,11 +5,7 @@ import {YesNoUpperCamelCase} from 'form/models/yesNo';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import pinController from 'routes/features/public/firstContact/pinController';
-import {
-  FIRST_CONTACT_ACCESS_DENIED_URL,
-  FIRST_CONTACT_CLAIM_SUMMARY_URL,
-  FIRST_CONTACT_PIN_URL,
-} from 'routes/urls';
+import {FIRST_CONTACT_ACCESS_DENIED_URL, FIRST_CONTACT_CLAIM_SUMMARY_URL, FIRST_CONTACT_PIN_URL} from 'routes/features/public/firstContact/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

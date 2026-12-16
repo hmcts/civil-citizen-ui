@@ -4,10 +4,8 @@ import tryNewServiceController from '../../../../../../main/routes/features/publ
 jest.mock('i18next', () => ({
   t: (key: string) => key,
 }));
-import {
-  CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL,
-  ELIGIBILITY_KNOWN_CLAIM_AMOUNT_URL,
-} from '../../../../../../main/routes/urls';
+import {CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/features/claim/urls';
+import {ELIGIBILITY_KNOWN_CLAIM_AMOUNT_URL} from 'routes/features/public/eligibility/urls';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 describe('Try the new online service', () => {

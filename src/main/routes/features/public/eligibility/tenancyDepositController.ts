@@ -1,9 +1,5 @@
 import {Response, Router} from 'express';
-import {
-  ELIGIBILITY_GOVERNMENT_DEPARTMENT_URL,
-  ELIGIBILITY_TENANCY_DEPOSIT_URL,
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from 'routes/urls';
+import {ELIGIBILITY_GOVERNMENT_DEPARTMENT_URL, ELIGIBILITY_TENANCY_DEPOSIT_URL, NOT_ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';

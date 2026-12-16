@@ -1,5 +1,6 @@
 import {Request, RequestHandler, Response, Router} from 'express';
-import {ELIGIBLE_FOR_THIS_SERVICE_URL, SIGN_IN_URL} from 'routes/urls';
+import {ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
+import {SIGN_IN_URL} from 'routes/common/urls';
 
 const youCanUseServiceController = Router();
 const youCanUseServicePath = 'features/public/eligibility/you-can-use-service';

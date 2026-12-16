@@ -1,6 +1,6 @@
 import {ClaimSummarySection, ClaimSummaryType} from '../../../common/form/models/claimSummarySection';
 import {t} from 'i18next';
-import {ELIGIBILITY_HWF_ELIGIBLE_URL, ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL, ELIGIBLE_FOR_THIS_SERVICE_URL} from '../../../routes/urls';
+import {ELIGIBILITY_HWF_ELIGIBLE_URL, ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL, ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 
 export const getYouCanUseContent = (url: string, lang: string): ClaimSummarySection[] => {
   url = url.split('?')[0];

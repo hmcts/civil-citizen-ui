@@ -1,9 +1,5 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  ELIGIBILITY_DEFENDANT_AGE_URL,
-  ELIGIBILITY_CLAIMANT_AGE_URL,
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from 'routes/urls';
+import {ELIGIBILITY_DEFENDANT_AGE_URL, ELIGIBILITY_CLAIMANT_AGE_URL, NOT_ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from 'form/models/genericForm';
 
 import {DefendantAgeEligibility} from 'form/models/eligibility/defendant/DefendantAgeEligibility';

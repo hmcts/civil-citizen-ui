@@ -3,10 +3,7 @@ import claimTypeController from '../../../../../../main/routes/features/public/e
 import {NotEligibleReason} from '../../../../../../main/common/form/models/eligibility/NotEligibleReason';
 import {ClaimTypeOptions} from '../../../../../../main/common/models/eligibility/claimTypeOptions';
 import {constructUrlWithNotEligibleReason} from '../../../../../../main/common/utils/urlFormatter';
-import {
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-  ELIGIBILITY_CLAIMANT_ADDRESS_URL,
-} from '../../../../../../main/routes/urls';
+import {NOT_ELIGIBLE_FOR_THIS_SERVICE_URL, ELIGIBILITY_CLAIMANT_ADDRESS_URL} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from '../../../../../../main/common/form/models/genericForm';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

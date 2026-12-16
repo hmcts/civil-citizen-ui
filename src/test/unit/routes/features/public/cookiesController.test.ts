@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import cookiesController, {defaultCookiePreferences} from 'routes/features/public/cookiesController';
-import {COOKIES_URL, DASHBOARD_URL} from 'routes/urls';
+import {COOKIES_URL} from 'routes/common/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 

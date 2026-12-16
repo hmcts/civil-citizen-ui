@@ -1,9 +1,5 @@
 import {Response, Router} from 'express';
-import {
-  ELIGIBILITY_KNOWN_CLAIM_AMOUNT_URL,
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-  ELIGIBILITY_SINGLE_DEFENDANT_URL,
-} from '../../../../routes/urls';
+import {ELIGIBILITY_KNOWN_CLAIM_AMOUNT_URL, NOT_ELIGIBLE_FOR_THIS_SERVICE_URL, ELIGIBILITY_SINGLE_DEFENDANT_URL} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from '../../../../common/form/models/genericForm';
 import {YesNo} from '../../../../common/form/models/yesNo';
 import {constructUrlWithNotEligibleReason} from 'common/utils/urlFormatter';

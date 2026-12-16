@@ -1,11 +1,7 @@
 import {Request, Response} from 'express';
 import eligibleController from '../../../../../../main/routes/features/public/eligibility/eligibleController';
-import {
-  ELIGIBILITY_HWF_ELIGIBLE_URL,
-  ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL,
-  ELIGIBLE_FOR_THIS_SERVICE_URL,
-  CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL,
-} from '../../../../../../main/routes/urls';
+import {CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/features/claim/urls';
+import {ELIGIBILITY_HWF_ELIGIBLE_URL, ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL, ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 import {getYouCanUseContent} from '../../../../../../main/services/features/eligibility/eligibleService';
 

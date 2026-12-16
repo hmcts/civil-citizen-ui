@@ -1,10 +1,6 @@
 import {Request, Response, Router} from 'express';
-import {
-  ELIGIBILITY_HWF_ELIGIBLE_URL,
-  ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL,
-  ELIGIBLE_FOR_THIS_SERVICE_URL,
-  CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL,
-} from 'routes/urls';
+import {ELIGIBILITY_HWF_ELIGIBLE_URL, ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL, ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
+import {CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/features/claim/urls';
 import {getYouCanUseContent} from 'services/features/eligibility/eligibleService';
 import {getLng} from 'common/utils/languageToggleUtils';
 

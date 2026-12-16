@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import accessDeniedController from 'routes/features/public/firstContact/accessDeniedController';
-import {FIRST_CONTACT_ACCESS_DENIED_URL, FIRST_CONTACT_CLAIM_REFERENCE_URL} from 'routes/urls';
+import {FIRST_CONTACT_ACCESS_DENIED_URL, FIRST_CONTACT_CLAIM_REFERENCE_URL} from 'routes/features/public/firstContact/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 describe('First Contact Access Denied Controller', () => {

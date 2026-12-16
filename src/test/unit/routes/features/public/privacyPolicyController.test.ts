@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import privacyPolicyController from 'routes/features/public/privacyPolicyController';
-import {DASHBOARD_URL, PRIVACY_POLICY_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {PRIVACY_POLICY_URL} from 'routes/common/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 describe('Privacy policy page', () => {

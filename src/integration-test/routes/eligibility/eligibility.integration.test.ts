@@ -2,19 +2,7 @@ import request, {Response} from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/sharedMocks';
 import {app} from '../../../main/app';
-import {
-  ELIGIBILITY_CLAIM_VALUE_URL,
-  ELIGIBILITY_SINGLE_DEFENDANT_URL,
-  ELIGIBILITY_DEFENDANT_ADDRESS_URL,
-  ELIGIBILITY_CLAIM_TYPE_URL,
-  ELIGIBILITY_CLAIMANT_ADDRESS_URL,
-  ELIGIBILITY_TENANCY_DEPOSIT_URL,
-  ELIGIBILITY_GOVERNMENT_DEPARTMENT_URL,
-  ELIGIBILITY_DEFENDANT_AGE_URL,
-  ELIGIBILITY_CLAIMANT_AGE_URL,
-  ELIGIBILITY_HELP_WITH_FEES_URL,
-  ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from '../../../main/routes/urls';
+import {ELIGIBILITY_CLAIM_VALUE_URL, ELIGIBILITY_SINGLE_DEFENDANT_URL, ELIGIBILITY_DEFENDANT_ADDRESS_URL, ELIGIBILITY_CLAIM_TYPE_URL, ELIGIBILITY_CLAIMANT_ADDRESS_URL, ELIGIBILITY_TENANCY_DEPOSIT_URL, ELIGIBILITY_GOVERNMENT_DEPARTMENT_URL, ELIGIBILITY_DEFENDANT_AGE_URL, ELIGIBILITY_CLAIMANT_AGE_URL, ELIGIBILITY_HELP_WITH_FEES_URL, ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {TotalAmountOptions} from '../../../main/common/models/eligibility/totalAmountOptions';
 import {ClaimTypeOptions} from '../../../main/common/models/eligibility/claimTypeOptions';
 import {YesNo} from '../../../main/common/form/models/yesNo';
