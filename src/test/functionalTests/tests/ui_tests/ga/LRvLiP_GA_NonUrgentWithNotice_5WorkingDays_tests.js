@@ -99,7 +99,7 @@ Scenario('LRvLiP Positive - Pause claim GA (non-urgent, with notice) - defendant
   await verifyNotificationTitleAndContent(claimNumber, applicationBeingProcessedGANotif.title, applicationBeingProcessedGANotif.content);
 
   await verifyDeadlineIs5WorkingDays(gaID, submissionTime);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LRvLiP Positive - Sanction GA (non-urgent, with notice) - defendant LiP creates @nightly', async ({
   I,
@@ -114,7 +114,7 @@ Scenario('LRvLiP Positive - Sanction GA (non-urgent, with notice) - defendant Li
   gaID = await createGASteps.askCourtSanctionGA(claimRef, 'Test Inc v Sir John Doe', 'notice');
 
   await verifyDeadlineIs5WorkingDays(gaID, submissionTime);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LRvLiP Negative - Without notice GA should NOT have 5 working day deadline @nightly', async ({
   I,
@@ -131,7 +131,7 @@ Scenario('LRvLiP Negative - Without notice GA should NOT have 5 working day dead
   await verifyNotificationTitleAndContent(claimNumber, applicationBeingProcessedGANotif.title, applicationBeingProcessedGANotif.content);
 
   await verifyDeadlineIsNotFiveWorkingDays(gaID);
-});
+}).tag('@thin-full-stack');
 
 Scenario('LRvLiP Negative - Consent GA should NOT have 5 working day deadline @nightly', async ({
   I,
@@ -145,4 +145,4 @@ Scenario('LRvLiP Negative - Consent GA should NOT have 5 working day deadline @n
   gaID = await createGASteps.askCourtSummaryJudgmentGA(claimRef, 'Test Inc v Sir John Doe', 'consent');
 
   await verifyDeadlineIsNotFiveWorkingDays(gaID);
-});
+}).tag('@thin-full-stack');

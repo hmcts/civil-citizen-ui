@@ -244,11 +244,11 @@
       "allowedVersions": "<11.0.0"
     },
     {
-      "description": "Keep Node types on the supported Node 24 runtime.",
+      "description": "Keep Node types on the Node 26 runtime (.nvmrc, engines, Dockerfile).",
       "matchPackageNames": [
         "@types/node"
       ],
-      "allowedVersions": "<25.0.0"
+      "allowedVersions": "<27.0.0"
     },
     {
       "description": "Keep the Multer 2 types used by the integrated upload handlers.",
@@ -272,7 +272,7 @@
       "allowedVersions": "<6.0.0"
     },
     {
-      "description": "flat is only a resolutions pin (5.0.2 has the prototype-pollution fix). yargs-unparser 2 (via mocha) declares flat ^5 and calls the default export that flat 6 removed.",
+      "description": "flat is only a resolutions pin (5.0.2 has the prototype-pollution fix). webpack-merge 6 declares flat ^5 and calls the default export that flat 6 removed.",
       "matchPackageNames": [
         "flat"
       ],
