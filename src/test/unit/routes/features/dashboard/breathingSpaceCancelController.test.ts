@@ -10,11 +10,7 @@ import {
 } from 'modules/utilityService';
 import {Claim} from 'common/models/claim';
 import claim from '../../../../utils/mocks/civilClaimResponseMock.json';
-import {
-  BREATHING_SPACE_CANCEL_URL,
-  BREATHING_SPACE_ENTER_URL,
-  DASHBOARD_CLAIMANT_URL,
-} from 'routes/urls';
+import {BREATHING_SPACE_CANCEL_URL, BREATHING_SPACE_ENTER_URL, DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {BreathingSpaceType} from 'models/breathingSpace/breathingSpaceType';
 import {BreathingSpaceEnterDraft} from 'models/breathingSpace/breathingSpaceEnterDraft';
 import {YesNo} from 'form/models/yesNo';

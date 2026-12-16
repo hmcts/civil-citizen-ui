@@ -1,8 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  BREATHING_SPACE_ENTER_URL,
-  BREATHING_SPACE_INFO_URL, DASHBOARD_CLAIMANT_URL, QM_START_URL,
-} from '../../urls';
+import {BREATHING_SPACE_ENTER_URL, BREATHING_SPACE_INFO_URL, DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {QM_START_URL} from 'routes/features/queryManagement/urls';
 import {getBSGuidanceContent, getSupportLinks} from 'services/dashboard/breathingSpaceGuidanceContentBuilder';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';

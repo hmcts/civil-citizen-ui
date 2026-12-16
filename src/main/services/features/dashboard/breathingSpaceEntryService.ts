@@ -15,7 +15,7 @@ import {summaryRow, summaryRowWithTextValue, SummaryRow} from 'models/summaryLis
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {BREATHING_SPACE_ENTER_URL, BREATHING_SPACE_START_DATE_URL} from 'routes/urls';
+import {BREATHING_SPACE_ENTER_URL, BREATHING_SPACE_START_DATE_URL} from 'routes/features/dashboard/urls';
 
 const changeLabel = (lang: string): string => t('COMMON.BUTTONS.CHANGE', {lng: getLng(lang)});
 
