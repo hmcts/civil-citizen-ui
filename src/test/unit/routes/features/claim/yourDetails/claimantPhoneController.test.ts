@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantPhoneController from '../../../../../../main/routes/features/claim/yourDetails/claimantPhoneController';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {CitizenTelephoneNumber} from 'form/models/citizenTelephoneNumber';

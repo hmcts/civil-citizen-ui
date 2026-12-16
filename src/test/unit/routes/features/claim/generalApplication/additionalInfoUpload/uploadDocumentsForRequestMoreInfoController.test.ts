@@ -10,10 +10,7 @@ import {
   getGADocumentsFromDraftStore,
   saveGADocumentsInDraftStore,
 } from 'modules/draft-store/draftGADocumentService';
-import {
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL,
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL,
-} from 'routes/urls';
+import {GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL, GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL} from 'routes/features/generalApplication/urls';
 import uploadDocumentsForRequestMoreInfoController from '../../../../../../../main/routes/features/generalApplication/additionalInfoUpload/uploadDocumentsForRequestMoreInfoController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

@@ -1,7 +1,7 @@
 import express from 'express';
 import request from 'supertest';
 import cancelUnissuedClaimController from '../../../../../main/routes/features/cancelUnissuedClaim/cancelUnissuedClaimController';
-import {CLAIM_FEE_BREAKUP, CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/urls';
+import {CLAIM_FEE_BREAKUP, CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/features/claim/urls';
 import {Claim} from 'models/claim';
 import {CaseState} from 'form/models/claimDetails';
 import {getClaimById} from 'modules/utilityService';

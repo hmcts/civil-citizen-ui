@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import assignClaimController from 'routes/features/claimAssignment/assignClaimController';
-import {ASSIGN_CLAIM_URL, DASHBOARD_URL} from 'routes/urls';
+import {ASSIGN_CLAIM_URL} from 'routes/features/claim/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {getClaimById} from 'modules/utilityService';
 import {deleteDraftClaimFromStore} from 'modules/draft-store/draftStoreService';

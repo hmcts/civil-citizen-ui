@@ -3,7 +3,7 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import {getDraftClaim} from 'modules/draft-store/draftStoreManagerService';
 import {Claim} from 'models/claim';
-import {CLAIM_TOTAL_URL, CLAIMANT_TASK_LIST_URL} from '../../urls';
+import {CLAIM_TOTAL_URL, CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {convertToPoundsFilter} from 'common/utils/currencyFormat';
 import {saveClaimFee} from 'services/features/claim/amount/claimFeesService';

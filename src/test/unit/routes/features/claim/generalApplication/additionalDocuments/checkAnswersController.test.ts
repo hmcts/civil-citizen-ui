@@ -5,7 +5,7 @@ import {GeneralApplication} from 'common/models/generalApplication/GeneralApplic
 import {ApplicationEvent} from 'common/models/gaEvents/applicationEvent';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
-import {GA_UPLOAD_ADDITIONAL_DOCUMENTS_SUBMITTED_URL} from 'routes/urls';
+import {GA_UPLOAD_ADDITIONAL_DOCUMENTS_SUBMITTED_URL} from 'routes/features/generalApplication/urls';
 import {
   buildSummarySectionForAdditionalDoc,
   prepareCCDData,

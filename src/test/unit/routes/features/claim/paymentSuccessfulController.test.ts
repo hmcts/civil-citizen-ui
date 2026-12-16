@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import paymentSuccessfulController from '../../../../../main/routes/features/claim/paymentSuccessfulController';
-import {DASHBOARD_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';
 import {CivilServiceClient} from 'client/civilServiceClient';

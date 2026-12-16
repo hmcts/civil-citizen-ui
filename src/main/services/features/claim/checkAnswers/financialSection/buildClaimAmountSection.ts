@@ -3,15 +3,7 @@ import {Claim} from '../../../../../common/models/claim';
 import {summaryRow, summaryRowWithTextValue} from '../../../../../common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from '../../../../../common/utils/languageToggleUtils';
-import {
-  CLAIM_AMOUNT_URL,
-  CLAIM_HELP_WITH_FEES_URL,
-  CLAIM_INTEREST_DATE_URL,
-  CLAIM_INTEREST_TYPE_URL,
-  CLAIM_INTEREST_URL,
-  CLAIM_INTEREST_RATE_URL,
-  CLAIM_INTEREST_START_DATE_URL,
-} from 'routes/urls';
+import {CLAIM_AMOUNT_URL, CLAIM_HELP_WITH_FEES_URL, CLAIM_INTEREST_DATE_URL, CLAIM_INTEREST_TYPE_URL, CLAIM_INTEREST_URL, CLAIM_INTEREST_RATE_URL, CLAIM_INTEREST_START_DATE_URL} from 'routes/features/claim/urls';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {addClaimAmounts} from './addClaimAmounts';
 import {YesNo, YesNoUpperCase} from 'form/models/yesNo';

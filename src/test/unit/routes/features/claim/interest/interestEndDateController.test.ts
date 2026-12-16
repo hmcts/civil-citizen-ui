@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import interestEndDateController from '../../../../../../main/routes/features/claim/interest/interestEndDateController';
-import {CLAIM_HELP_WITH_FEES_URL} from 'routes/urls';
+import {CLAIM_HELP_WITH_FEES_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Interest} from 'form/models/interest/interest';

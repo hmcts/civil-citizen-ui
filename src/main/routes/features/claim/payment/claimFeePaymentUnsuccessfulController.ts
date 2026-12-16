@@ -1,5 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL, DASHBOARD_CLAIMANT_URL, PAY_CLAIM_FEE_UNSUCCESSFUL_URL} from 'routes/urls';
+import {CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL, PAY_CLAIM_FEE_UNSUCCESSFUL_URL} from 'routes/features/claim/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {AppRequest} from 'models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

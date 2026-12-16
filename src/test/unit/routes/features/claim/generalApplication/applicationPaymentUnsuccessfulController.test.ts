@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import applicationPaymentUnsuccessfulController from '../../../../../../main/routes/features/generalApplication/applicationPaymentUnsuccessfulController';
-import {GA_APPLY_HELP_WITH_FEE_SELECTION} from 'routes/urls';
+import {GA_APPLY_HELP_WITH_FEE_SELECTION} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

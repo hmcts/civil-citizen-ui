@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import additionalFeeController from '../../../../../../../main/routes/features/generalApplication/additionalFee/additionalFeeController';
-import {GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL, GA_VIEW_APPLICATION_URL} from 'routes/urls';
+import {GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL, GA_VIEW_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

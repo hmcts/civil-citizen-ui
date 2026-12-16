@@ -1,12 +1,7 @@
 import {Response} from 'express';
 import defendantPartyTypeController from '../../../../../main/routes/features/claim/yourDetails/defendantPartyTypeController';
 import {PartyType} from 'models/partyType';
-import {
-  DELAYED_FLIGHT_URL,
-  CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL,
-  CLAIM_DEFENDANT_ORGANISATION_DETAILS_URL,
-  CLAIM_DEFENDANT_SOLE_TRADER_DETAILS_URL,
-} from 'routes/urls';
+import {DELAYED_FLIGHT_URL, CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL, CLAIM_DEFENDANT_ORGANISATION_DETAILS_URL, CLAIM_DEFENDANT_SOLE_TRADER_DETAILS_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Party} from 'models/party';

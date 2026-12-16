@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import askProofOfDebtPaymentGuidanceController from '../../../../../../../main/routes/features/generalApplication/certOfSorC/askProofOfDebtPaymentGuidanceController';
-import {BACK_URL} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

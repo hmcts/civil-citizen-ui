@@ -1,5 +1,5 @@
 import {getSummarySections} from 'services/features/claim/checkAnswers/checkAnswersService';
-import {CLAIM_AMOUNT_URL} from 'routes/urls';
+import {CLAIM_AMOUNT_URL} from 'routes/features/claim/urls';
 import {
   claimWithClaimAmountBreakDown,
   claimWithClaimAmountOneBreakDown,

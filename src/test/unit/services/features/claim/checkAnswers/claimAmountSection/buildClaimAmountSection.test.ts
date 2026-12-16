@@ -1,11 +1,5 @@
 import {getSummarySections} from 'services/features/claim/checkAnswers/checkAnswersService';
-import {
-  CLAIM_INTEREST_DATE_URL,
-  CLAIM_INTEREST_TYPE_URL,
-  CLAIM_INTEREST_URL,
-  CLAIM_INTEREST_RATE_URL,
-  CLAIM_INTEREST_START_DATE_URL,
-} from 'routes/urls';
+import {CLAIM_INTEREST_DATE_URL, CLAIM_INTEREST_TYPE_URL, CLAIM_INTEREST_URL, CLAIM_INTEREST_RATE_URL, CLAIM_INTEREST_START_DATE_URL} from 'routes/features/claim/urls';
 import {
   claimWithClaimAmountDifferentRate,
   claimWithClaimAmountParticularDate,

@@ -1,9 +1,6 @@
 import {Response} from 'express';
 import helpWithApplicationFeeReferenceController from '../../../../../../../main/routes/features/generalApplication/applicationFee/helpWithApplicationFeeReferenceController';
-import {
-  GA_APPLICATION_FEE_CONFIRMATION_URL,
-  GA_APPLY_HELP_WITH_FEE_SELECTION,
-} from 'routes/urls';
+import {GA_APPLICATION_FEE_CONFIRMATION_URL, GA_APPLY_HELP_WITH_FEE_SELECTION} from 'routes/features/generalApplication/urls';
 import {ApplyHelpFeesReferenceForm} from 'form/models/caseProgression/hearingFee/applyHelpFeesReferenceForm';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {YesNo} from 'form/models/yesNo';

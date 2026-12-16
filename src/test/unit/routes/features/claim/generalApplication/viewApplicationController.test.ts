@@ -1,11 +1,7 @@
 import {Response} from 'express';
 import viewApplicationController from '../../../../../../main/routes/features/generalApplication/viewApplicationController';
-import {
-  GA_APPLICATION_SUMMARY_URL,
-  GA_APPLY_HELP_WITH_FEE_SELECTION,
-  GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL,
-  UPLOAD_YOUR_DOCUMENTS_URL,
-} from 'routes/urls';
+import {GA_APPLICATION_SUMMARY_URL, GA_APPLY_HELP_WITH_FEE_SELECTION, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
+import {UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {CaseState} from 'form/models/claimDetails';

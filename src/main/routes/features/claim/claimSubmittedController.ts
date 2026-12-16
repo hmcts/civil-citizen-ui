@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CLAIM_CONFIRMATION_URL, CLAIM_FEE_BREAKUP} from '../../urls';
+import {CLAIM_CONFIRMATION_URL, CLAIM_FEE_BREAKUP} from 'routes/features/claim/urls';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {AppRequest} from 'models/AppRequest';
 import {CivilServiceClient} from 'client/civilServiceClient';

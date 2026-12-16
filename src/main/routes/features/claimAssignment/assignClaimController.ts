@@ -1,5 +1,6 @@
 import {Router} from 'express';
-import {ASSIGN_CLAIM_URL, DASHBOARD_URL} from 'routes/urls';
+import {ASSIGN_CLAIM_URL} from 'routes/features/claim/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {AppRequest} from 'models/AppRequest';

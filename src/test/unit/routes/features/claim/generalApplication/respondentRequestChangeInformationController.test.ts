@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import respondentRequestChangeInformationController from '../../../../../../main/routes/features/generalApplication/respondentRequestChangeInformationController';
-import {DASHBOARD_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

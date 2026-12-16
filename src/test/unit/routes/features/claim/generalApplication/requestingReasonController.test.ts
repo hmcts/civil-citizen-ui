@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import requestingReasonController from '../../../../../../main/routes/features/generalApplication/requestingReasonController';
-import {GA_ADD_ANOTHER_APPLICATION_URL, GA_CHECK_ANSWERS_URL} from 'routes/urls';
+import {GA_ADD_ANOTHER_APPLICATION_URL, GA_CHECK_ANSWERS_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

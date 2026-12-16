@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import timelineController from '../../../../../../main/routes/features/claim/yourDetails/timelineController';
-import {CLAIM_EVIDENCE_URL} from 'routes/urls';
+import {CLAIM_EVIDENCE_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {ClaimDetails} from 'form/models/claim/details/claimDetails';

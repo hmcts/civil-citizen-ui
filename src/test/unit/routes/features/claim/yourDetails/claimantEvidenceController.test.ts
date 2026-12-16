@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantEvidenceController from '../../../../../../main/routes/features/claim/yourDetails/claimantEvidenceController';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {ClaimDetails} from 'form/models/claim/details/claimDetails';

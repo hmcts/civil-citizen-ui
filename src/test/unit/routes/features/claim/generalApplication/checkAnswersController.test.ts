@@ -12,10 +12,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {submitApplication} from 'services/features/generalApplication/submitApplication';
-import {
-  GA_APPLICATION_SUBMITTED_URL,
-  GENERAL_APPLICATION_CONFIRM_URL,
-} from 'routes/urls';
+import {GA_APPLICATION_SUBMITTED_URL, GENERAL_APPLICATION_CONFIRM_URL} from 'routes/features/generalApplication/urls';
 import gaCheckAnswersController from '../../../../../../main/routes/features/generalApplication/checkAnswersController';
 import {CallbackError} from 'client/common/error/callbackError';
 import {GenericForm} from 'form/models/genericForm';

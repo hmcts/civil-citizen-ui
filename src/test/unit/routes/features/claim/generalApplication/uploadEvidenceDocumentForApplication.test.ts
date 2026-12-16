@@ -8,13 +8,8 @@ import {FILE_UPLOAD_SOURCE} from 'common/utils/fileUploadUtils';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
-import {
-  BACK_URL,
-  GA_CHECK_YOUR_ANSWERS_COSC_URL,
-  GA_HEARING_ARRANGEMENTS_GUIDANCE_URL,
-  GA_UPLOAD_DOCUMENTS_COSC_URL,
-  GA_UPLOAD_DOCUMENTS_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_CHECK_YOUR_ANSWERS_COSC_URL, GA_HEARING_ARRANGEMENTS_GUIDANCE_URL, GA_UPLOAD_DOCUMENTS_COSC_URL, GA_UPLOAD_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import uploadEvidenceDocumentsForApplicationController from '../../../../../../main/routes/features/generalApplication/uploadEvidenceDocumentForApplication';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import claimSubmittedController from '../../../../../main/routes/features/claim/claimSubmittedController';
-import {CLAIM_FEE_BREAKUP} from 'routes/urls';
+import {CLAIM_FEE_BREAKUP} from 'routes/features/claim/urls';
 import {Claim} from 'models/claim';
 import {YesNo} from 'form/models/yesNo';
 import {CivilServiceClient} from 'client/civilServiceClient';

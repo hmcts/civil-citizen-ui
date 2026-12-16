@@ -3,16 +3,8 @@ import {Claim} from '../../../../../common/models/claim';
 import {summaryRow, summaryRowHtml} from '../../../../../common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from '../../../../../common/utils/languageToggleUtils';
-import {
-  CLAIM_DEFENDANT_COMPANY_DETAILS_URL,
-  CLAIM_DEFENDANT_EMAIL_URL,
-  CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL,
-  CLAIM_DEFENDANT_ORGANISATION_DETAILS_URL,
-  CLAIM_DEFENDANT_PHONE_NUMBER_URL,
-  CLAIM_DEFENDANT_SOLE_TRADER_DETAILS_URL,
-  DOB_URL,
-  DELAYED_FLIGHT_URL, FLIGHT_DETAILS_URL,
-} from '../../../../../routes/urls';
+import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL, CLAIM_DEFENDANT_EMAIL_URL, CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL, CLAIM_DEFENDANT_ORGANISATION_DETAILS_URL, CLAIM_DEFENDANT_PHONE_NUMBER_URL, CLAIM_DEFENDANT_SOLE_TRADER_DETAILS_URL, DELAYED_FLIGHT_URL, FLIGHT_DETAILS_URL} from 'routes/features/claim/urls';
+import {DOB_URL} from 'routes/features/response/urls';
 import {formatDateToFullDate} from '../../../../../common/utils/dateUtils';
 import {PartyType} from '../../../../../common/models/partyType';
 import {addressToHtml} from '../../../../../common/utils/addressUtils';

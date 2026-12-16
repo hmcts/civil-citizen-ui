@@ -6,10 +6,7 @@ import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatte
 import {getClaimById} from 'modules/utilityService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {getDraftGARespondentResponse} from 'services/features/generalApplication/response/generalApplicationResponseStoreService';
-import {
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL,
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL,
-} from 'routes/urls';
+import {GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL, GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL} from 'routes/features/generalApplication/urls';
 import respondAddInfoController from '../../../../../../../main/routes/features/generalApplication/additionalInfoUpload/respondController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

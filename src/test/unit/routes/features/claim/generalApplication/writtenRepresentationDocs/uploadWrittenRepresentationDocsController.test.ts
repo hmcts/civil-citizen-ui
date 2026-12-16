@@ -10,10 +10,7 @@ import {
   getGADocumentsFromDraftStore,
   saveGADocumentsInDraftStore,
 } from 'modules/draft-store/draftGADocumentService';
-import {
-  GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_CYA_URL,
-  GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL,
-} from 'routes/urls';
+import {GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_CYA_URL, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL} from 'routes/features/generalApplication/urls';
 import uploadDocumentsForRequestWrittenRepresentation from '../../../../../../../main/routes/features/generalApplication/writtenRepresentationDocs/uplodWrittenRepresentationDocsController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

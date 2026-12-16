@@ -1,10 +1,6 @@
 import {getSummarySections} from '../../../../../../../main/services/features/claim/checkAnswers/checkAnswersService';
-import {
-  CLAIM_DEFENDANT_EMAIL_URL,
-  CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL,
-  CLAIM_DEFENDANT_PHONE_NUMBER_URL,
-  DOB_URL,
-} from '../../../../../../../main/routes/urls';
+import {CLAIM_DEFENDANT_EMAIL_URL, CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL, CLAIM_DEFENDANT_PHONE_NUMBER_URL} from 'routes/features/claim/urls';
+import {DOB_URL} from 'routes/features/response/urls';
 import {
   createClaimWithBasicRespondentDetails,
   createClaimWithContactPersonDetails,

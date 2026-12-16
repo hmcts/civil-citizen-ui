@@ -1,8 +1,7 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  DASHBOARD_URL, PAY_HEARING_FEE_SUCCESSFUL_URL,
-} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {PAY_HEARING_FEE_SUCCESSFUL_URL} from 'routes/features/caseProgression/urls';
 import {
   getPaymentSuccessfulBodyContent, getPaymentSuccessfulButtonContent,
   getPaymentSuccessfulPanelContent,

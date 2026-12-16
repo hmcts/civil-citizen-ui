@@ -11,10 +11,7 @@ import {
   getGADocumentsFromDraftStore,
   saveGADocumentsInDraftStore,
 } from 'modules/draft-store/draftGADocumentService';
-import {
-  GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CYA_URL,
-  GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL,
-} from 'routes/urls';
+import {GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CYA_URL, GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL} from 'routes/features/generalApplication/urls';
 import uploadDocumentsDirectionsOrderController from '../../../../../../../main/routes/features/generalApplication/directionsOrderUpload/uploadDocumentsDirectionsOrderController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

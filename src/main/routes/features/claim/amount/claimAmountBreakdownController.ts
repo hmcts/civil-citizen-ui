@@ -1,6 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 
-import {CLAIM_AMOUNT_URL, CLAIM_INTEREST_URL} from 'routes/urls';
+import {CLAIM_AMOUNT_URL, CLAIM_INTEREST_URL} from 'routes/features/claim/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {AmountBreakdown} from 'form/models/claim/amount/amountBreakdown';
 

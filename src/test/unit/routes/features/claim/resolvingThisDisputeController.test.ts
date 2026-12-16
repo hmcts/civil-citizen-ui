@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import resolvingThisDisputeController from '../../../../../main/routes/features/claim/resolvingThisDisputeController';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {saveResolvingDispute} from 'services/features/claim/resolvingDisputeService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';

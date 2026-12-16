@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import submitApplicationOfflineController from '../../../../../../main/routes/features/generalApplication/submitApplicationOfflineController';
-import {BACK_URL, DASHBOARD_URL} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {isQueryManagementEnabled} from 'app/auth/launchdarkly/launchDarklyClient';

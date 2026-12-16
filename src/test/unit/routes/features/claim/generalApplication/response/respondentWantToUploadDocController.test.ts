@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import respondentWantToUploadDocumentsController from '../../../../../../../main/routes/features/generalApplication/response/respondentWantToUploadDocumentsController';
-import {GA_RESPONDENT_HEARING_PREFERENCE_URL, GA_RESPONDENT_UPLOAD_DOCUMENT_URL} from 'routes/urls';
+import {GA_RESPONDENT_HEARING_PREFERENCE_URL, GA_RESPONDENT_UPLOAD_DOCUMENT_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';

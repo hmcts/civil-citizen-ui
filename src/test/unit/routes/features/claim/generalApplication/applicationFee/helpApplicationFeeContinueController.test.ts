@@ -1,9 +1,6 @@
 import {Response} from 'express';
 import helpWithApplicationFeeContinueController from '../../../../../../../main/routes/features/generalApplication/applicationFee/helpWithApplicationFeeContinueController';
-import {
-  GA_APPLY_HELP_WITH_FEE_SELECTION,
-  GA_APPLY_HELP_WITH_FEES_START,
-} from 'routes/urls';
+import {GA_APPLY_HELP_WITH_FEE_SELECTION, GA_APPLY_HELP_WITH_FEES_START} from 'routes/features/generalApplication/urls';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {YesNo} from 'form/models/yesNo';
 import {Claim} from 'models/claim';

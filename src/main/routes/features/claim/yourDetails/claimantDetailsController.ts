@@ -1,12 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  CLAIMANT_COMPANY_DETAILS_URL,
-  CLAIMANT_DOB_URL,
-  CLAIMANT_INDIVIDUAL_DETAILS_URL,
-  CLAIMANT_ORGANISATION_DETAILS_URL,
-  CLAIMANT_PHONE_NUMBER_URL,
-  CLAIMANT_SOLE_TRADER_DETAILS_URL,
-} from 'routes/urls';
+import {CLAIMANT_COMPANY_DETAILS_URL, CLAIMANT_DOB_URL, CLAIMANT_INDIVIDUAL_DETAILS_URL, CLAIMANT_ORGANISATION_DETAILS_URL, CLAIMANT_PHONE_NUMBER_URL, CLAIMANT_SOLE_TRADER_DETAILS_URL} from 'routes/features/claim/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {
   getClaimantInformation,

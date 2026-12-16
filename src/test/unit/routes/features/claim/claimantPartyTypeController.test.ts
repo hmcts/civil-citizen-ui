@@ -1,12 +1,7 @@
 import {Response} from 'express';
 import claimantPartyTypeController from '../../../../../main/routes/features/claim/yourDetails/claimantPartyTypeController';
 import {PartyType} from 'models/partyType';
-import {
-  CLAIMANT_COMPANY_DETAILS_URL,
-  CLAIMANT_INDIVIDUAL_DETAILS_URL,
-  CLAIMANT_ORGANISATION_DETAILS_URL,
-  CLAIMANT_SOLE_TRADER_DETAILS_URL,
-} from 'routes/urls';
+import {CLAIMANT_COMPANY_DETAILS_URL, CLAIMANT_INDIVIDUAL_DETAILS_URL, CLAIMANT_ORGANISATION_DETAILS_URL, CLAIMANT_SOLE_TRADER_DETAILS_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Party} from 'models/party';

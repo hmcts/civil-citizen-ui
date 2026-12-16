@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import gaUnavailabilityDatesResponseConfirmationController from '../../../../../../../main/routes/features/generalApplication/response/unavailableHearingDatesControllerResponseConfirmation';
-import {GA_RESPONSE_HEARING_SUPPORT_URL, GA_RESPONSE_UNAVAILABLE_HEARING_DATES_URL} from 'routes/urls';
+import {GA_RESPONSE_HEARING_SUPPORT_URL, GA_RESPONSE_UNAVAILABLE_HEARING_DATES_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';

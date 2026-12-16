@@ -26,16 +26,8 @@ jest.mock('routes/guards/pcqGuardClaim', () => ({
 }));
 
 import {app} from '../../../main/app';
-import {
-  BASE_ELIGIBILITY_URL,
-  CLAIM_AMOUNT_URL,
-  CLAIM_CHECK_ANSWERS_URL,
-  CLAIM_COMPLETING_CLAIM_URL,
-  CLAIM_CONFIRMATION_URL,
-  CLAIMANT_INDIVIDUAL_DETAILS_URL,
-  CLAIMANT_PARTY_TYPE_SELECTION_URL,
-  CLAIMANT_TASK_LIST_URL,
-} from '../../../main/routes/urls';
+import {CLAIM_AMOUNT_URL, CLAIM_CHECK_ANSWERS_URL, CLAIM_COMPLETING_CLAIM_URL, CLAIM_CONFIRMATION_URL, CLAIMANT_INDIVIDUAL_DETAILS_URL, CLAIMANT_PARTY_TYPE_SELECTION_URL, CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
+import {BASE_ELIGIBILITY_URL} from 'routes/features/public/eligibility/urls';
 import {civilServiceClientMock, draftStoreServiceMock} from '../../setup/sharedMocks';
 import {getActiveDraftFromDraftStoreDb} from '../../../main/modules/draft-store/draftStoreDbService';
 import {asUser, installSessionUserInjector} from '../../setup/sessionHelper';

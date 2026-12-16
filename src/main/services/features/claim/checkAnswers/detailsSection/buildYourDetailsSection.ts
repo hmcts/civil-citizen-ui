@@ -3,14 +3,7 @@ import {Claim} from 'models/claim';
 import {summaryRow, summaryRowHtml} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {
-  CLAIMANT_COMPANY_DETAILS_URL,
-  CLAIMANT_DOB_URL,
-  CLAIMANT_INDIVIDUAL_DETAILS_URL,
-  CLAIMANT_ORGANISATION_DETAILS_URL,
-  CLAIMANT_PHONE_NUMBER_URL,
-  CLAIMANT_SOLE_TRADER_DETAILS_URL,
-} from 'routes/urls';
+import {CLAIMANT_COMPANY_DETAILS_URL, CLAIMANT_DOB_URL, CLAIMANT_INDIVIDUAL_DETAILS_URL, CLAIMANT_ORGANISATION_DETAILS_URL, CLAIMANT_PHONE_NUMBER_URL, CLAIMANT_SOLE_TRADER_DETAILS_URL} from 'routes/features/claim/urls';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {PartyType} from 'models/partyType';
 import {addressToHtml} from 'common/utils/addressUtils';

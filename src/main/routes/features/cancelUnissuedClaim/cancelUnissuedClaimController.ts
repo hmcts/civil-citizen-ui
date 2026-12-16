@@ -1,12 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import config from 'config';
-import {
-  CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL,
-  CANCEL_UNISSUED_CLAIM_URL,
-  CLAIM_FEE_BREAKUP,
-  CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL,
-  DASHBOARD_CLAIMANT_URL,
-} from 'routes/urls';
+import {CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL, CANCEL_UNISSUED_CLAIM_URL, CLAIM_FEE_BREAKUP, CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/features/claim/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {AppRequest} from 'models/AppRequest';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {ClaimUpdate} from 'models/events/eventDto';

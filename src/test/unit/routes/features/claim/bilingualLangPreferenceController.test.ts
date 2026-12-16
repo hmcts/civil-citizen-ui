@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimBilingualLangPreferenceController from '../../../../../main/routes/features/claim/bilingualLangPreferenceController';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {ClaimBilingualLanguagePreference} from 'common/models/claimBilingualLanguagePreference';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';

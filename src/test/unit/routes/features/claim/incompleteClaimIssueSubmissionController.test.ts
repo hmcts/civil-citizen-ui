@@ -2,7 +2,7 @@ import {Response} from 'express';
 import incompleteClaimIssueSubmissionController from '../../../../../main/routes/features/claim/incompleteClaimIssueSubmissionController';
 import {getDraftClaim} from 'modules/draft-store/draftStoreManagerService';
 import {outstandingTasksFromCase} from 'services/features/claim/taskListService';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {TaskStatus} from 'models/taskList/TaskStatus';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';

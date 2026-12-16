@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import flightDetailsController from '../../../../../../main/routes/features/claim/airlines/flightDetailsController';
-import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL} from 'routes/urls';
+import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {FlightDetails} from 'common/models/flightDetails';

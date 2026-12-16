@@ -8,7 +8,7 @@ import {getClaimById} from 'modules/utilityService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {getGADocumentsFromDraftStore} from 'modules/draft-store/draftGADocumentService';
 import {getDraftGARespondentResponse} from 'services/features/generalApplication/response/generalApplicationResponseStoreService';
-import {GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_SUBMITTED_URL} from 'routes/urls';
+import {GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_SUBMITTED_URL} from 'routes/features/generalApplication/urls';
 import gaWrittenRepresentationCheckAnswersController from '../../../../../../../main/routes/features/generalApplication/writtenRepresentationDocs/checkAnswerController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

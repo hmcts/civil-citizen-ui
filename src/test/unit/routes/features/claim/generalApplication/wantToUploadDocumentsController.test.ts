@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import wantToUploadDocumentsController from '../../../../../../main/routes/features/generalApplication/wantToUploadDocuments';
-import {GA_HEARING_ARRANGEMENTS_GUIDANCE_URL, GA_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
+import {GA_HEARING_ARRANGEMENTS_GUIDANCE_URL, GA_UPLOAD_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import {YesNo} from 'form/models/yesNo';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';

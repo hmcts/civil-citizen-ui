@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import applicationResponseConfirmationController from '../../../../../../../main/routes/features/generalApplication/response/applicationResponseConfirmationController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {CaseRole} from 'form/models/caseRoles';

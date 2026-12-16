@@ -1,12 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from '../../../../common/models/AppRequest';
-import {
-  CLAIM_DEFENDANT_COMPANY_DETAILS_URL,
-  CLAIM_DEFENDANT_EMAIL_URL,
-  CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL,
-  CLAIM_DEFENDANT_ORGANISATION_DETAILS_URL,
-  CLAIM_DEFENDANT_SOLE_TRADER_DETAILS_URL,
-} from '../../../urls';
+import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL, CLAIM_DEFENDANT_EMAIL_URL, CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL, CLAIM_DEFENDANT_ORGANISATION_DETAILS_URL, CLAIM_DEFENDANT_SOLE_TRADER_DETAILS_URL} from 'routes/features/claim/urls';
 import {
   getDefendantInformationFromDraft,
   saveDefendantPropertyToDraft,

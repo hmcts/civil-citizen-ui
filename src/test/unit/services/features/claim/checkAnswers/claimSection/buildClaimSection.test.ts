@@ -1,5 +1,5 @@
 import {getSummarySections} from 'services/features/claim/checkAnswers/checkAnswersService';
-import {CLAIM_EVIDENCE_URL, CLAIM_REASON_URL, CLAIM_TIMELINE_URL} from 'routes/urls';
+import {CLAIM_EVIDENCE_URL, CLAIM_REASON_URL, CLAIM_TIMELINE_URL} from 'routes/features/claim/urls';
 import {
   claimWithClaimAmountParticularDate,
   claimWithClaimTimeLineAndEvents,

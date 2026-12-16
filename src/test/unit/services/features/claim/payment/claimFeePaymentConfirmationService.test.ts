@@ -10,7 +10,8 @@ import {ClaimDetails} from 'form/models/claim/details/claimDetails';
 import {ClaimBilingualLanguagePreference} from 'models/claimBilingualLanguagePreference';
 import {FeeType} from 'form/models/helpWithFees/feeType';
 import {TestMessages} from '../../../../../utils/errorMessageTestConstants';
-import {PAY_CLAIM_FEE_SUCCESSFUL_URL, PAY_CLAIM_FEE_UNSUCCESSFUL_URL, DASHBOARD_URL} from 'routes/urls';
+import {PAY_CLAIM_FEE_SUCCESSFUL_URL, PAY_CLAIM_FEE_UNSUCCESSFUL_URL} from 'routes/features/claim/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 
 jest.mock('services/features/feePayment/feePaymentService');
 jest.mock('app/auth/launchdarkly/launchDarklyClient');

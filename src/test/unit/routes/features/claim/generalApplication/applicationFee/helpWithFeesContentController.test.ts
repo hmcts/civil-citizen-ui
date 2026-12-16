@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import helpWithFeesContentController from '../../../../../../../main/routes/features/generalApplication/applicationFee/helpWithFeesContentController';
-import {DASHBOARD_CLAIMANT_URL, GA_APPLY_HELP_WITH_FEES} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {GA_APPLY_HELP_WITH_FEES} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getApplicationFeeContentPageDetails} from 'services/features/generalApplication/applicationFee/helpWithApplicationFeeContent';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';

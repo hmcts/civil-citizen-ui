@@ -4,15 +4,7 @@ import {TaskList} from 'common/models/taskList/taskList';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {Claim} from 'common/models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  CLAIMANT_PARTY_TYPE_SELECTION_URL,
-  CLAIM_AMOUNT_URL,
-  CLAIM_CHECK_ANSWERS_URL,
-  CLAIM_COMPLETING_CLAIM_URL,
-  CLAIM_DEFENDANT_PARTY_TYPE_URL,
-  CLAIM_REASON_URL,
-  CLAIM_RESOLVING_DISPUTE_URL,
-} from 'routes/urls';
+import {CLAIMANT_PARTY_TYPE_SELECTION_URL, CLAIM_AMOUNT_URL, CLAIM_CHECK_ANSWERS_URL, CLAIM_COMPLETING_CLAIM_URL, CLAIM_DEFENDANT_PARTY_TYPE_URL, CLAIM_REASON_URL, CLAIM_RESOLVING_DISPUTE_URL} from 'routes/features/claim/urls';
 import {YesNo} from 'common/form/models/yesNo';
 import {Task} from 'models/taskList/task';
 

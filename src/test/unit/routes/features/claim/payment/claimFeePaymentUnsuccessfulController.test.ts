@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import paymentUnsuccessfulController from '../../../../../../main/routes/features/claim/payment/claimFeePaymentUnsuccessfulController';
-import {CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/urls';
+import {CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';
 import {getClaimById} from 'modules/utilityService';

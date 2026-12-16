@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimFeePaymentConfirmationController from '../../../../../../main/routes/features/claim/payment/claimFeePaymentConfirmationController';
-import {CLAIM_FEE_PAYMENT_CONFIRMATION_URL, CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID} from 'routes/urls';
+import {CLAIM_FEE_PAYMENT_CONFIRMATION_URL, CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {getRedirectUrl} from 'services/features/claim/payment/claimFeePaymentConfirmationService';
 import {deleteUserId} from 'modules/draft-store/paymentSessionStoreService';

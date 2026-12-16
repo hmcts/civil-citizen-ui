@@ -1,6 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
-import {CLAIM_INTEREST_RATE_URL,CLAIM_INTEREST_DATE_URL} from 'routes/urls';
+import {CLAIM_INTEREST_RATE_URL, CLAIM_INTEREST_DATE_URL} from 'routes/features/claim/urls';
 import {
   getInterestRateForm,
 } from 'services/features/claim/interest/claimantInterestRateService';

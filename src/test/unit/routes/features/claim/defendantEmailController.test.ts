@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import defendantEmailController from '../../../../../main/routes/features/claim/yourDetails/defendantEmailController';
-import {CLAIM_DEFENDANT_PHONE_NUMBER_URL} from 'routes/urls';
+import {CLAIM_DEFENDANT_PHONE_NUMBER_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {DefendantEmail} from 'common/form/models/claim/yourDetails/defendantEmail';
