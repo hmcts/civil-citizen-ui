@@ -5,7 +5,7 @@ import {AppRequest} from 'models/AppRequest';
 import {Party} from 'models/party';
 import {PartyType} from 'models/partyType';
 import freeTelephoneMediationController from 'routes/features/mediation/freeTelephoneMediationController';
-import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/urls';
+import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('modules/draft-store/draftStoreService', () => ({

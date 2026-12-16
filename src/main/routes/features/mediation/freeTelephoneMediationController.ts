@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from '../../urls';
+import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {getCaseDataFromStore} from '../../../modules/draft-store/draftStoreService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';

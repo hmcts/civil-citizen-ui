@@ -1,9 +1,4 @@
-import {
-  MEDIATION_TYPE_OF_DOCUMENTS,
-  MEDIATION_UPLOAD_DOCUMENTS,
-  MEDIATION_UPLOAD_DOCUMENTS_CANCEL,
-  MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND,
-} from 'routes/urls';
+import {MEDIATION_TYPE_OF_DOCUMENTS, MEDIATION_UPLOAD_DOCUMENTS, MEDIATION_UPLOAD_DOCUMENTS_CANCEL, MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND} from 'routes/features/mediation/urls';
 import {AppRequest} from 'models/AppRequest';
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

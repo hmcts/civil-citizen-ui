@@ -1,9 +1,6 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {
-  CANCEL_URL,
-  MEDIATION_TYPE_OF_DOCUMENTS,
-  START_MEDIATION_UPLOAD_FILES,
-} from 'routes/urls';
+import {CANCEL_URL} from 'routes/common/urls';
+import {MEDIATION_TYPE_OF_DOCUMENTS, START_MEDIATION_UPLOAD_FILES} from 'routes/features/mediation/urls';
 import {Claim} from 'models/claim';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';

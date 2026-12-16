@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import {CONTACT_MEDIATION_URL} from '../../urls';
+import {CONTACT_MEDIATION_URL} from 'routes/features/mediation/urls';
 import config from 'config';
 import {WebChat} from 'routes/features/contact/contactCNBCController';
 

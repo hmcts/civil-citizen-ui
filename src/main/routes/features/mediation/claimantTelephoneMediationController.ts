@@ -1,8 +1,5 @@
 import {NextFunction, Router, Response, Request, RequestHandler} from 'express';
-import {
-  MEDIATION_CLAIMANT_PHONE_URL,
-  MEDIATION_PHONE_CONFIRMATION_URL,
-} from '../../urls';
+import {MEDIATION_CLAIMANT_PHONE_URL, MEDIATION_PHONE_CONFIRMATION_URL} from 'routes/features/mediation/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {t} from 'i18next';

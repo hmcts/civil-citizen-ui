@@ -11,7 +11,9 @@ import {Mediation} from 'models/mediation/mediation';
 import {Party} from 'models/party';
 import {PartyPhone} from 'models/PartyPhone';
 import mediationIndividualPhoneController from 'routes/features/mediation/mediationIndividualPhoneController';
-import {CAN_WE_USE_URL, CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CAN_WE_USE_URL} from 'routes/features/mediation/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {getMediation, saveMediation} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 

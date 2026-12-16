@@ -1,7 +1,9 @@
 import {NextFunction, RequestHandler, Router} from 'express';
 
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
-import {CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL, TELEPHONE_MEDIATION_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
+import {TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {t} from 'i18next';
 
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

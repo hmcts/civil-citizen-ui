@@ -11,7 +11,7 @@ import {
   UploadDocuments,
 } from 'models/mediation/uploadDocuments/uploadDocuments';
 import mediationUploadDocumentsController from 'routes/features/mediation/uploadDocuments/uploadDocumentsController';
-import {MEDIATION_UPLOAD_DOCUMENTS, MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND} from 'routes/urls';
+import {MEDIATION_UPLOAD_DOCUMENTS, MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND} from 'routes/features/mediation/urls';
 import {saveUploadDocument} from 'services/features/mediation/uploadDocuments/uploadDocumentsService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

@@ -1,7 +1,9 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
 import {CompanyTelephoneNumber} from 'form/models/mediation/companyTelephoneNumber';
-import {CAN_WE_USE_COMPANY_URL, CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL} from '../../urls';
+import {CAN_WE_USE_COMPANY_URL} from 'routes/features/mediation/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
   getCompanyTelephoneNumberData,

@@ -1,6 +1,6 @@
 import {NextFunction, RequestHandler, Response} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {MEDIATION_CLAIMANT_PHONE_URL} from 'routes/urls';
+import {MEDIATION_CLAIMANT_PHONE_URL} from 'routes/features/mediation/urls';
 import {AppRequest} from 'models/AppRequest';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 

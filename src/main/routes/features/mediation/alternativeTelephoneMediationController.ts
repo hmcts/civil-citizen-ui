@@ -1,8 +1,5 @@
 import {NextFunction, Router, Response, Request, RequestHandler} from 'express';
-import {
-  MEDIATION_ALTERNATIVE_PHONE_URL,
-  MEDIATION_EMAIL_CONFIRMATION_URL,
-} from '../../urls';
+import {MEDIATION_ALTERNATIVE_PHONE_URL, MEDIATION_EMAIL_CONFIRMATION_URL} from 'routes/features/mediation/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {
   getMediationCarm,

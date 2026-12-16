@@ -1,10 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  CAN_WE_USE_COMPANY_URL,
-  CAN_WE_USE_URL,
-  DONT_WANT_FREE_MEDIATION_URL,
-  MEDIATION_DISAGREEMENT_URL,
-} from '../../urls';
+import {CAN_WE_USE_COMPANY_URL, CAN_WE_USE_URL, DONT_WANT_FREE_MEDIATION_URL, MEDIATION_DISAGREEMENT_URL} from 'routes/features/mediation/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {getMediation, saveMediation} from 'services/features/response/mediation/mediationService';

@@ -3,7 +3,7 @@ import {SummaryList, SummaryRow, summaryRowHtml} from 'models/summaryList/summar
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {MEDIATION_UPLOAD_DOCUMENTS} from 'routes/urls';
+import {MEDIATION_UPLOAD_DOCUMENTS} from 'routes/features/mediation/urls';
 import {formatStringDateSlash} from 'common/utils/dateUtils';
 import {
   buildTitledSummaryRowValue,

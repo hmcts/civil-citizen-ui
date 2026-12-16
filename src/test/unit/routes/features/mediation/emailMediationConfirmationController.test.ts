@@ -8,11 +8,7 @@ import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {MediationCarm} from 'models/mediation/mediationCarm';
 import emailMediationConfirmationController from 'routes/features/mediation/emailMediationConfirmationController';
-import {
-  MEDIATION_ALTERNATIVE_EMAIL_URL,
-  MEDIATION_EMAIL_CONFIRMATION_URL,
-  MEDIATION_NEXT_3_MONTHS_URL,
-} from 'routes/urls';
+import {MEDIATION_ALTERNATIVE_EMAIL_URL, MEDIATION_EMAIL_CONFIRMATION_URL, MEDIATION_NEXT_3_MONTHS_URL} from 'routes/features/mediation/urls';
 import {getMediationCarm, saveMediationCarm} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 

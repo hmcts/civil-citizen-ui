@@ -6,11 +6,8 @@ import {CaseRole} from 'form/models/caseRoles';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import mediationCancelUploadController from 'routes/features/mediation/uploadDocuments/mediationCancelUploadController';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  MEDIATION_UPLOAD_DOCUMENTS_CANCEL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {MEDIATION_UPLOAD_DOCUMENTS_CANCEL} from 'routes/features/mediation/urls';
 import {cancelMediationDocumentUpload} from 'services/features/mediation/uploadDocuments/mediationCancelUploadService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
