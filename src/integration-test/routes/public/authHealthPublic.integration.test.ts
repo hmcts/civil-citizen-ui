@@ -6,19 +6,10 @@ process.env.NODE_ENV = 'test';
 import '../../setup/sharedMocks';
 import {launchDarklyClientMock} from '../../setup/sharedMocks';
 import {app} from '../../../main/app';
-import {
-  ACCESSIBILITY_STATEMENT_URL,
-  CONTACT_CNBC_URL,
-  CONTACT_MEDIATION_URL,
-  CONTACT_US_URL,
-  COOKIES_URL,
-  FIRST_CONTACT_CLAIM_REFERENCE_URL,
-  FIRST_CONTACT_SIGNPOSTING_URL,
-  PRIVACY_POLICY_URL,
-  SIGN_IN_URL,
-  SIGN_OUT_URL,
-  TERMS_AND_CONDITIONS_URL,
-} from '../../../main/routes/urls';
+import {CONTACT_MEDIATION_URL} from 'routes/features/mediation/urls';
+import {CONTACT_CNBC_URL} from 'routes/features/contact/urls';
+import {FIRST_CONTACT_CLAIM_REFERENCE_URL, FIRST_CONTACT_SIGNPOSTING_URL} from 'routes/features/public/firstContact/urls';
+import {ACCESSIBILITY_STATEMENT_URL, CONTACT_US_URL, COOKIES_URL, PRIVACY_POLICY_URL, SIGN_IN_URL, SIGN_OUT_URL, TERMS_AND_CONDITIONS_URL} from 'routes/common/urls';
 
 const HMCTS_ACCESS_URL = 'http://localhost:9002';
 

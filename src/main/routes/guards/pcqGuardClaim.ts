@@ -8,7 +8,7 @@ import {generatePcqId} from 'client/pcq/generatePcqId';
 import {Claim} from 'common/models/claim';
 import {PartyType} from 'common/models/partyType';
 import {NextFunction, Response} from 'express';
-import {CLAIM_CHECK_ANSWERS_URL} from 'routes/urls';
+import {CLAIM_CHECK_ANSWERS_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {savePcqIdClaim} from 'client/pcq/savePcqIdClaim';
 import {getClaimantIdamDetails} from 'services/translation/response/claimantIdamDetails';

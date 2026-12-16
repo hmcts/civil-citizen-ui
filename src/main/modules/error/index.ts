@@ -7,7 +7,7 @@ const logger = Logger.getLogger('errorHandler');
 import {HTTPError} from '../../HttpError';
 import {CallbackError} from 'client/common/error/callbackError';
 import {AppRequest} from 'models/AppRequest';
-import {SIGN_IN_URL} from 'routes/urls';
+import {SIGN_IN_URL} from 'routes/common/urls';
 import {isAppInsightsExceptionTracked} from 'modules/appinsights/trackedException';
 
 const env = process.env.NODE_ENV || 'development';

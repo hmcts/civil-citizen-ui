@@ -4,21 +4,11 @@ import config from 'config';
 import {AxiosError, AxiosHeaders} from 'axios';
 import {AppRequest} from 'models/AppRequest';
 import {FeeType} from 'form/models/helpWithFees/feeType';
-import {
-  ASSIGN_CLAIM_URL,
-  BASE_ELIGIBILITY_URL,
-  CALLBACK_URL,
-  CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID,
-  CLAIMANT_TASK_LIST_URL,
-  DASHBOARD_URL,
-  ENTER_CLAIM_NUMBER_URL,
-  FIRST_CONTACT_SIGNPOSTING_URL,
-  RETURN_TO_CLAIM_URL,
-  SIGN_IN_URL,
-  SIGN_OUT_URL,
-  TESTING_SUPPORT_URL,
-  UNAUTHORISED_URL,
-} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {ASSIGN_CLAIM_URL, CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID, CLAIMANT_TASK_LIST_URL, ENTER_CLAIM_NUMBER_URL, RETURN_TO_CLAIM_URL, TESTING_SUPPORT_URL} from 'routes/features/claim/urls';
+import {BASE_ELIGIBILITY_URL} from 'routes/features/public/eligibility/urls';
+import {FIRST_CONTACT_SIGNPOSTING_URL} from 'routes/features/public/firstContact/urls';
+import {CALLBACK_URL, SIGN_IN_URL, SIGN_OUT_URL, UNAUTHORISED_URL} from 'routes/common/urls';
 import {getOidcResponse, getSessionIssueTime, getUserDetails} from 'app/auth/user/oidc';
 import {
   deletePaymentConfirmationUrl,

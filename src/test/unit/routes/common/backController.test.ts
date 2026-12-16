@@ -1,7 +1,7 @@
 import {NextFunction, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import backController from 'routes/common/backController';
-import {BACK_URL, ROOT_URL} from 'routes/urls';
+import {BACK_URL, ROOT_URL} from 'routes/common/urls';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../utils/getRouteHandler';
 
 const invoke = async (history: string[]) => {

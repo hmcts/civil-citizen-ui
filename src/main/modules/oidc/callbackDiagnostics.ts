@@ -1,7 +1,9 @@
 import {createHash} from 'crypto';
 import {Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
-import {ASSIGN_CLAIM_URL, CLAIMANT_TASK_LIST_URL, DASHBOARD_URL, SIGN_IN_URL, UNAUTHORISED_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {ASSIGN_CLAIM_URL, CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
+import {SIGN_IN_URL, UNAUTHORISED_URL} from 'routes/common/urls';
 
 type GrantOutcome = 'accepted' | 'invalid_grant' | 'failed';
 type Log = (message: string, details: Record<string, unknown>) => void;

@@ -3,7 +3,7 @@ import {AppRequest} from 'models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {isUnissuedClaimCancelled} from 'services/features/cancelUnissuedClaim/cancelUnissuedClaimService';
 
 // Stops claim fee payment once the unissued claim has been cancelled

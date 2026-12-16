@@ -15,7 +15,8 @@ import {Dependants} from 'form/models/statementOfMeans/dependants/dependants';
 import {Unemployment} from 'form/models/statementOfMeans/unemployment/unemployment';
 import {UnemploymentDetails} from 'form/models/statementOfMeans/unemployment/unemploymentDetails';
 import {OtherDetails} from 'form/models/statementOfMeans/unemployment/otherDetails';
-import {BASE_ELIGIBILITY_URL, CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
+import {BASE_ELIGIBILITY_URL} from 'routes/features/public/eligibility/urls';
 
 const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
 const cells = (document: Document) => Array.from(document.querySelectorAll('tbody tr')).map(row => Array.from(row.querySelectorAll('td')).map(text));

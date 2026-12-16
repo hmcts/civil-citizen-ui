@@ -2,7 +2,7 @@ import {EventEmitter} from 'events';
 import {Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import {recordCallbackDiagnostics} from 'modules/oidc/callbackDiagnostics';
-import {DASHBOARD_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 
 const createRequest = (sessionID = 'private-session-id') => ({
   query: {code: 'private-authorisation-code'},

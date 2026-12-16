@@ -10,7 +10,7 @@ import {PartyType} from 'common/models/partyType';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {NextFunction, Request, Response} from 'express';
 import {getStashedClaimOrFromStore, stashClaimOnRequest} from 'common/utils/claimRequestLocals';
-import {RESPONSE_CHECK_ANSWERS_URL} from 'routes/urls';
+import {RESPONSE_CHECK_ANSWERS_URL} from 'routes/features/response/urls';
 import {savePcqId} from 'client/pcq/savePcqIdClaim';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 

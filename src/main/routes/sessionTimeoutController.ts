@@ -1,6 +1,6 @@
 import {Router, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
-import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
+import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/common/urls';
 
 const sessionTimeoutController = Router();
 

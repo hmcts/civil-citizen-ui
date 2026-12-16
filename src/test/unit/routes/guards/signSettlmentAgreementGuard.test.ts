@@ -1,6 +1,6 @@
 import {Request, Response, NextFunction} from 'express';
 import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
-import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {Claim} from 'models/claim';
 import {ResponseType} from 'form/models/responseType';
 import {SignSettlmentAgreementGuard} from 'routes/guards/signSettlmentAgreementGuard';

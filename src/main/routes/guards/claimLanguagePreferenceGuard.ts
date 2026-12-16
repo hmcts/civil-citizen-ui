@@ -2,7 +2,7 @@ import {NextFunction, Response} from 'express';
 import {getDraftClaim} from 'modules/draft-store/draftStoreManagerService';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {CLAIMANT_TASK_LIST_URL} from '../urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'common/models/AppRequest';
 
 export const claimLanguagePreferenceGuard = (req: AppRequest, res: Response, next: NextFunction) => {

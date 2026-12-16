@@ -1,7 +1,7 @@
 import {NextFunction, Request, Response} from 'express';
 import {generateRedisKey, getCaseDataFromStore} from '../../modules/draft-store/draftStoreService';
 import {constructResponseUrlWithIdParams} from '../../common/utils/urlFormatter';
-import {RESPONSE_TASK_LIST_URL} from '../urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {AppRequest} from 'common/models/AppRequest';
 
 export const languagePreferenceGuard = (req: Request, res: Response, next: NextFunction) => {

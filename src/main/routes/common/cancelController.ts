@@ -1,4 +1,4 @@
-import {CANCEL_URL} from 'routes/urls';
+import {CANCEL_URL} from 'routes/common/urls';
 import {RequestHandler, Router} from 'express';
 import {
   deleteFieldDraftClaimFromStore, generateRedisKey,

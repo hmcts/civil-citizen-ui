@@ -6,7 +6,9 @@ import {AxiosError, AxiosHeaders} from 'axios';
 const {OidcMiddleware} = jest.requireActual('modules/oidc') as typeof import('modules/oidc');
 import {AppRequest} from 'models/AppRequest';
 import {getOidcResponse, getUserDetails, getSessionIssueTime} from 'app/auth/user/oidc';
-import {ASSIGN_CLAIM_URL, CALLBACK_URL, DASHBOARD_URL, SIGN_IN_URL, UNAUTHORISED_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {ASSIGN_CLAIM_URL} from 'routes/features/claim/urls';
+import {CALLBACK_URL, SIGN_IN_URL, UNAUTHORISED_URL} from 'routes/common/urls';
 
 jest.mock('app/auth/user/oidc');
 jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({

@@ -2,7 +2,7 @@ import request from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
-import {TOTAL_AMOUNT_CALCULATION_URL} from '../../../main/routes/urls';
+import {TOTAL_AMOUNT_CALCULATION_URL} from 'routes/common/urls';
 
 describe('Integration: monthly income and expense calculation', () => {
   it('returns the monthly total for the posted amounts', async () => {

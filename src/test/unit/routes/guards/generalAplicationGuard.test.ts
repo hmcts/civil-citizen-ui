@@ -3,7 +3,7 @@ import {Claim} from 'common/models/claim';
 import {Request, Response} from 'express';
 import * as utilityService from 'modules/utilityService';
 import {isGAForLiPEnabled} from 'routes/guards/generalAplicationGuard';
-import {CANCEL_URL} from 'routes/urls';
+import {CANCEL_URL} from 'routes/common/urls';
 
 jest.mock('../../../../main/app/auth/launchdarkly/launchDarklyClient');
 jest.mock('../../../../main/modules/draft-store/draftStoreService');

@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';
-import {QM_SHARE_QUERY_CONFIRMATION, SESSION_EXTEND_URL} from 'routes/urls';
+import {SESSION_EXTEND_URL} from 'routes/common/urls';
+import {QM_SHARE_QUERY_CONFIRMATION} from 'routes/features/queryManagement/urls';
 import { AppRequest } from 'models/AppRequest';
 
 export const shareQueryConfirmationGuard = (req: AppRequest, res: Response, next: NextFunction): void => {

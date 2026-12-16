@@ -1,6 +1,6 @@
 import {Request, Response, NextFunction} from 'express';
 import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
-import {RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {YesNo} from 'form/models/yesNo';
 import {ResponseType} from 'form/models/responseType';

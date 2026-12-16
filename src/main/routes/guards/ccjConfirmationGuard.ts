@@ -1,6 +1,6 @@
 import {NextFunction, Request, Response} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {AppRequest} from 'models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {isJudgmentBufferEnabled} from '../../app/auth/launchdarkly/launchDarklyClient';

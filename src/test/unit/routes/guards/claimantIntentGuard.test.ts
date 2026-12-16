@@ -3,7 +3,8 @@ import { Request, Response } from 'express';
 import { Claim } from 'common/models/claim';
 import { getClaimById } from 'modules/utilityService';
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';
-import { CLAIMANT_RESPONSE_CONFIRMATION_URL, DASHBOARD_CLAIMANT_URL } from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {CLAIMANT_RESPONSE_CONFIRMATION_URL} from 'routes/features/claimantResponse/urls';
 import { getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
 
 jest.mock('../../../../main/modules/utilityService', () => ({

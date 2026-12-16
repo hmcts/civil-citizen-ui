@@ -1,6 +1,6 @@
 import express, {NextFunction} from 'express';
 import {getCaseDataFromStore} from '../../../../main/modules/draft-store/draftStoreService';
-import {RESPONSE_TASK_LIST_URL} from '../../../../main/routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from '../../../../main/common/models/claim';
 import {PartAdmitGuard} from '../../../../main/routes/guards/partAdmitGuard';
 import {HowMuchDoYouOwe} from '../../../../main/common/form/models/admission/partialAdmission/howMuchDoYouOwe';

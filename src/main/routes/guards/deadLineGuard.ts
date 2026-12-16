@@ -5,7 +5,7 @@ import {isPastDeadline} from '../../common/utils/dateUtils';
 import {getViewOptionsBeforeDeadlineTask} from '../../common/utils/taskList/tasks/viewOptionsBeforeDeadline';
 import {TaskStatus} from '../../common/models/taskList/TaskStatus';
 import {constructResponseUrlWithIdParams} from '../../common/utils/urlFormatter';
-import {RESPONSE_TASK_LIST_URL} from '../../routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {stashClaimOnRequest} from 'common/utils/claimRequestLocals';

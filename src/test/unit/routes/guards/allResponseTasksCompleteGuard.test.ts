@@ -1,4 +1,4 @@
-import {RESPONSE_INCOMPLETE_SUBMISSION_URL} from 'routes/urls';
+import {RESPONSE_INCOMPLETE_SUBMISSION_URL} from 'routes/features/response/urls';
 import {AllResponseTasksCompletedGuard} from 'routes/guards/allResponseTasksCompletedGuard';
 import express from 'express';
 import {TaskStatus} from 'models/taskList/TaskStatus';

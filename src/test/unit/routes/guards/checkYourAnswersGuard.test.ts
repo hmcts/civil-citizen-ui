@@ -1,5 +1,6 @@
 import express from 'express';
-import {BASE_ELIGIBILITY_URL, CLAIM_INCOMPLETE_SUBMISSION_URL} from 'routes/urls';
+import {CLAIM_INCOMPLETE_SUBMISSION_URL} from 'routes/features/claim/urls';
+import {BASE_ELIGIBILITY_URL} from 'routes/features/public/eligibility/urls';
 import {TaskStatus} from 'models/taskList/TaskStatus';
 import {TaskList} from 'models/taskList/taskList';
 import {Task} from 'models/taskList/task';

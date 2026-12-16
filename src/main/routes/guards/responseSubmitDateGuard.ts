@@ -1,7 +1,7 @@
 import {NextFunction, Request, Response} from 'express';
 import {AppRequest} from '../../common/models/AppRequest';
 import {CivilServiceClient} from '../../app/client/civilServiceClient';
-import {DASHBOARD_URL} from '../../routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import config from 'config';
 
 export const responseSubmitDateGuard = async (req: Request, res: Response, next: NextFunction) => {

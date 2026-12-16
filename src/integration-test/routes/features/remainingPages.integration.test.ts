@@ -2,11 +2,8 @@ import request from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
-import {
-  APPLY_HELP_WITH_FEES,
-  CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL,
-  CONFIRM_YOU_HAVE_BEEN_PAID_URL,
-} from '../../../main/routes/urls';
+import {APPLY_HELP_WITH_FEES} from 'routes/features/caseProgression/urls';
+import {CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL, CONFIRM_YOU_HAVE_BEEN_PAID_URL} from 'routes/features/judgmentOnline/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';
