@@ -12,6 +12,7 @@ import {
   updateDraftResponseInDb,
 } from 'modules/draft-store/response/responseDraftStoreDbService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
+import {TTLCategory} from 'modules/draft-store/ttlConfig';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {isDraftDefendantResponseDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
 import {AppRequest} from 'models/AppRequest';
@@ -165,6 +166,7 @@ describe('responseDraftStoreService Unit Tests', () => {
         }),
         true,
         mockUserId,
+        TTLCategory.JOURNEY_CACHE,
       );
       expect(mockGetDraftForCaseFromDb).not.toHaveBeenCalled();
       expect(result?.rawResponse.payload).toEqual(expect.objectContaining({claimAmount: 500}));
@@ -232,6 +234,7 @@ describe('responseDraftStoreService Unit Tests', () => {
         expect.objectContaining({id: mockCaseId, claimAmount: 900}),
         true,
         mockUserId,
+        TTLCategory.JOURNEY_CACHE,
       );
       expect(mockGetDraftForCaseFromDb).not.toHaveBeenCalled();
       expect(mockCreateOrLoadDraftInDb).not.toHaveBeenCalled();
@@ -346,17 +349,17 @@ describe('responseDraftStoreService Unit Tests', () => {
           id: redisKey,
           case_data: {...mockClaim, id: mockCaseId},
         }));
-      (draftStoreService.createDraftClaimInStoreWithExpiryTime as jest.Mock).mockResolvedValueOnce(undefined);
       (draftStoreService.saveDraftClaim as jest.Mock).mockResolvedValueOnce(undefined);
 
       const result = await createOrLoadResponse(mockReq, mockCaseId, mockClaim);
 
-      expect(draftStoreService.createDraftClaimInStoreWithExpiryTime).toHaveBeenCalledWith(redisKey);
+      expect(draftStoreService.createDraftClaimInStoreWithExpiryTime).not.toHaveBeenCalled();
       expect(draftStoreService.saveDraftClaim).toHaveBeenCalledWith(
         redisKey,
         expect.objectContaining({id: mockCaseId}),
         true,
         mockUserId,
+        TTLCategory.JOURNEY_CACHE,
       );
       expect(mockCreateOrLoadDraftInDb).not.toHaveBeenCalled();
       expect(result.isNew).toBe(true);
@@ -401,6 +404,7 @@ describe('responseDraftStoreService Unit Tests', () => {
         expect.objectContaining({id: mockCaseId, claimAmount: 1200}),
         true,
         mockUserId,
+        TTLCategory.JOURNEY_CACHE,
       );
       expect(mockUpdateDraftInDb).not.toHaveBeenCalled();
       expect(result.claimResponse.id).toBe(redisKey);
@@ -439,6 +443,7 @@ describe('responseDraftStoreService Unit Tests', () => {
         expect.objectContaining({id: mockCaseId}),
         true,
         mockUserId,
+        TTLCategory.JOURNEY_CACHE,
       );
       expect(mockUpdateDraftInDb).not.toHaveBeenCalled();
     });

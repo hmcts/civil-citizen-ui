@@ -12,6 +12,7 @@ import {
   updateDraftResponseInDb,
 } from './responseDraftStoreDbService';
 import * as draftStoreService from '../draftStoreService';
+import {TTLCategory} from '../ttlConfig';
 
 const civilServiceApiBaseUrl = config.get<string>('services.civilService.url');
 const civilServiceClient: CivilServiceClient = new CivilServiceClient(civilServiceApiBaseUrl);
@@ -77,8 +78,16 @@ export const createOrLoadResponse = async (req: AppRequest, caseId: string, clai
 
   const stored = await getRedisResponseDraft(caseId, userId);
   const isNew = !stored;
-  if (isNew) {
-    await draftStoreService.createDraftClaimInStoreWithExpiryTime(responseRedisKey(caseId, userId));
+  // Keep Redis journey-cache TTL (180 days), matching master utilityService / Jira.
+  // Do not use createDraftClaimInStoreWithExpiryTime (DRAFT_CLAIM / 30 days).
+  if (isNew && !claimToSave) {
+    await draftStoreService.saveDraftClaim(
+      responseRedisKey(caseId, userId),
+      withCaseId(undefined, caseId),
+      true,
+      userId,
+      TTLCategory.JOURNEY_CACHE,
+    );
   }
   return continueOnRedis(caseId, userId, claimToSave, isNew);
 };
@@ -176,7 +185,7 @@ const withCaseId = (claim: Claim | undefined, caseId: string): Claim => {
 const continueOnRedis = async (caseId: string, userId: string, claim?: Claim, isNew = false): Promise<DraftClaimManagerResult> => {
   const redisKey = responseRedisKey(caseId, userId);
   if (claim) {
-    await draftStoreService.saveDraftClaim(redisKey, claim, true, userId);
+    await draftStoreService.saveDraftClaim(redisKey, claim, true, userId, TTLCategory.JOURNEY_CACHE);
   }
   const latest = await draftStoreService.getDraftClaimFromStore(redisKey, true);
   return buildManagerResultFromRedis(latest, isNew);
@@ -222,7 +231,13 @@ const migrateLegacyRedisDraft = async (
   }
 
   const draftKey = responseRedisKey(caseId, userId);
-  await draftStoreService.saveDraftClaim(draftKey, withCaseId(claim, caseId), true, userId);
+  await draftStoreService.saveDraftClaim(
+    draftKey,
+    withCaseId(claim, caseId),
+    true,
+    userId,
+    TTLCategory.JOURNEY_CACHE,
+  );
   const migrated = await draftStoreService.getDraftClaimFromStore(draftKey, true);
   return migrated?.case_data ? migrated : null;
 };
