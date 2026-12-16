@@ -198,7 +198,7 @@ describe('Witness service', () => {
     const actualContent = getWitnessContent(witnessSection.case_data, genericForm);
 
     //Then
-    expect(actualContent[0].length).toEqual(2);
+    expect(actualContent[0]).toHaveLength(2);
   });
 
   it('should return multiple of section 2 if selected', () => {
@@ -208,7 +208,7 @@ describe('Witness service', () => {
     ).selected = true;
 
     const form = new UploadDocumentsUserForm();
-    form.witnessSummary = getMockWitnessSectionArray(EvidenceUploadWitness.DOCUMENTS_REFERRED);
+    form.witnessSummary = getMockWitnessSectionArray(EvidenceUploadWitness.DOCUMENTS_REFERRED) as WitnessSummarySection[];
     const genericForm = new GenericForm<UploadDocumentsUserForm>(form);
     genericForm.validateSync();
 
@@ -216,7 +216,7 @@ describe('Witness service', () => {
     const actualContent = getWitnessContent(witnessSection.case_data, genericForm);
 
     //Then
-    expect(actualContent[0].length).toEqual(2);
+    expect(actualContent[0]).toHaveLength(2);
   });
 
   it('should return multiple of section 3 if selected', () => {
@@ -234,7 +234,7 @@ describe('Witness service', () => {
     const actualContent = getWitnessContent(witnessSection.case_data, genericForm);
 
     //Then
-    expect(actualContent[0].length).toEqual(2);
+    expect(actualContent[0]).toHaveLength(2);
   });
 
   it('should return multiple of section 4 if selected', () => {
@@ -252,7 +252,7 @@ describe('Witness service', () => {
     const actualContent = getWitnessContent(witnessSection.case_data, genericForm);
 
     //Then
-    expect(actualContent[0].length).toEqual(2);
+    expect(actualContent[0]).toHaveLength(2);
   });
 
   it('should render an empty newly added witness summary without throwing', () => {
@@ -266,7 +266,7 @@ describe('Witness service', () => {
 
     expect(() => getWitnessContent(witnessSection.case_data, genericForm)).not.toThrow();
     const actualContent = getWitnessContent(witnessSection.case_data, genericForm);
-    expect(actualContent[0].length).toEqual(2);
+    expect(actualContent[0]).toHaveLength(2);
   });
 
   it('should render an empty newly added witness statement without throwing', () => {
@@ -280,7 +280,7 @@ describe('Witness service', () => {
 
     expect(() => getWitnessContent(witnessSection.case_data, genericForm)).not.toThrow();
     const actualContent = getWitnessContent(witnessSection.case_data, genericForm);
-    expect(actualContent[0].length).toEqual(2);
+    expect(actualContent[0]).toHaveLength(2);
   });
 
 });

@@ -49,9 +49,9 @@ export const buildTheirDetailsSection = (claim: Claim, claimId: string, lang: st
     yourDetailsSection.summaryList.rows.push(summaryRow(t('PAGES.CHECK_YOUR_ANSWER.CONTACT_PERSON', {lng}), claim.respondent1.partyDetails.contactPerson, theirDetailsHref, changeLabel(lng), title));
   }
   const primaryAddressRow = summaryRowHtml(t('COMMON.ADDRESS', {lng}), addressToHtml(claim.respondent1?.partyDetails?.primaryAddress), theirDetailsHref, changeLabel(lng), title);
-  primaryAddressRow.ccdFieldId = 'respondent1.primaryAddress.AddressLine2';
+  primaryAddressRow.ccdFieldId = 'respondent1.primaryAddress';
   const correspondenceAddressRow = summaryRowHtml(t('PAGES.CHECK_YOUR_ANSWER.CORRESPONDENCE_ADDRESS', {lng}), claim.respondent1?.partyDetails?.correspondenceAddress ? addressToHtml(claim.respondent1?.partyDetails.correspondenceAddress) : escapeHtml(t('PAGES.CHECK_YOUR_ANSWER.SAME_ADDRESS', {lng})), theirDetailsHref, changeLabel(lng), title);
-  correspondenceAddressRow.ccdFieldId = 'respondent1AdditionalLipPartyDetails.correspondenceAddress.AddressLine2';
+  correspondenceAddressRow.ccdFieldId = 'respondent1AdditionalLipPartyDetails.correspondenceAddress';
   yourDetailsSection.summaryList.rows.push(...[primaryAddressRow, correspondenceAddressRow]);
   if (!claim.isBusiness() && claim.respondent1?.dateOfBirth?.date) {
     const yourDOBHref = DOB_URL.replace(':id', claimId);

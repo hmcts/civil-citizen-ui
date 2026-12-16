@@ -48,9 +48,9 @@ export const buildYourDetailsSection = (claim: Claim, claimId: string, lang: str
     yourDetailsSection.summaryList.rows.push(summaryRow(t('PAGES.CHECK_YOUR_ANSWER.CONTACT_PERSON', {lng}), claim.applicant1.partyDetails.contactPerson, yourDetailsHref, changeLabel(lng), title));
   }
   const primaryAddressRow = summaryRowHtml(t('COMMON.ADDRESS', {lng}), addressToHtml(claim.applicant1?.partyDetails.primaryAddress), yourDetailsHref, changeLabel(lng), title);
-  primaryAddressRow.ccdFieldId = 'applicant1.primaryAddress.AddressLine2';
+  primaryAddressRow.ccdFieldId = 'applicant1.primaryAddress';
   const correspondenceAddressRow = summaryRowHtml(t('PAGES.CHECK_YOUR_ANSWER.CORRESPONDENCE_ADDRESS', {lng}), claim.applicant1?.partyDetails.correspondenceAddress ? addressToHtml(claim.applicant1?.partyDetails.correspondenceAddress) : escapeHtml(t('PAGES.CHECK_YOUR_ANSWER.SAME_ADDRESS', {lng})), yourDetailsHref, changeLabel(lng), title);
-  correspondenceAddressRow.ccdFieldId = 'applicant1AdditionalLipPartyDetails.correspondenceAddress.AddressLine2';
+  correspondenceAddressRow.ccdFieldId = 'applicant1AdditionalLipPartyDetails.correspondenceAddress';
   yourDetailsSection.summaryList.rows.push(...[primaryAddressRow, correspondenceAddressRow]);
   if (!claim.isClaimantBusiness() && claim.applicant1?.dateOfBirth?.date) {
     yourDetailsSection.summaryList.rows.push(summaryRow(t('PAGES.CHECK_YOUR_ANSWER.DOB', {lng}), formatDateToFullDate(claim.applicant1.dateOfBirth.date, lng), CLAIMANT_DOB_URL, changeLabel(lng), title));

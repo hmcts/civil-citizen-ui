@@ -58,6 +58,18 @@ export function extractCcdFieldErrors(body?: CallbackErrorResponseBody): CcdFiel
     .map(fe => ({id: fe.id, message: fe.message}));
 }
 
+export function extractCcdFieldMessagesWithoutId(body?: CallbackErrorResponseBody): string[] {
+  if (!body?.details?.field_errors?.length) {
+    return [];
+  }
+  return body.details.field_errors
+    .filter(fe =>
+      !(typeof fe?.id === 'string' && fe.id.length > 0)
+      && typeof fe?.message === 'string'
+      && fe.message.length > 0)
+    .map(fe => fe.message as string);
+}
+
 /**
  * Raised when civil-service returns a 422 with callback errors for a citizen
  * event. Carries the user-actionable messages so they can be surfaced instead
