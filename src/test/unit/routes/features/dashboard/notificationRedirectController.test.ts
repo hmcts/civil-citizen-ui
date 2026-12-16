@@ -97,6 +97,22 @@ const invoke = async (
   return {res, next};
 };
 
+const reconsiderationDocument = (documentId: string, documentType: DocumentType, createdDatetime: string) => ({
+  id: `collection-${documentId}`,
+  value: {
+    createdBy: 'Civil',
+    documentLink: {
+      document_url: `http://dm-store:8080/documents/${documentId}`,
+      document_filename: `${documentId}.pdf`,
+      document_binary_url: `http://dm-store:8080/documents/${documentId}/binary`,
+    },
+    documentName: `${documentId}.pdf`,
+    documentSize: 100,
+    documentType,
+    createdDatetime: new Date(createdDatetime),
+  },
+});
+
 const redirectParams = (locationName: string): Record<string, string> => ({
   id: claimId,
   locationName,
@@ -687,7 +703,7 @@ describe('Notification redirect controller', () => {
     );
   });
 
-  it('should redirect a decision reconsideration notification with documentId to the document view url', async () => {
+  it('should ignore the documentId in a decision reconsideration link when the claim has no matching document', async () => {
     const claim = buildClaim();
     claim.id = '999';
     civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
@@ -698,7 +714,61 @@ describe('Notification redirect controller', () => {
     });
 
     expect(res.redirect).toHaveBeenCalledWith(
-      CASE_DOCUMENT_VIEW_URL.replace(':id', '999').replace(':documentId', 'custom-decision-doc'),
+      `${constructResponseUrlWithIdParams(claimId, DEFENDANT_SUMMARY_URL)}?errorDocumentNotAvailable`,
+    );
+  });
+
+  it('should redirect a decision reconsideration link carrying the original SDO id to the latest SDO', async () => {
+    const claim = buildClaim();
+    claim.systemGeneratedCaseDocuments = [
+      reconsiderationDocument('original-sdo', DocumentType.SDO_ORDER, '2022-06-20'),
+      reconsiderationDocument('new-sdo', DocumentType.SDO_ORDER, '2022-06-22'),
+    ];
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_DECISION_RECONSIDERATION'),
+      documentId: 'original-sdo',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      CASE_DOCUMENT_VIEW_URL.replace(':id', claimId).replace(':documentId', 'new-sdo'),
+    );
+  });
+
+  it('should redirect an awaiting-translation decision reconsideration link to the latest SDO', async () => {
+    const claim = buildClaim();
+    claim.systemGeneratedCaseDocuments = [
+      reconsiderationDocument('original-sdo', DocumentType.SDO_ORDER, '2022-06-20'),
+      reconsiderationDocument('new-sdo', DocumentType.SDO_ORDER, '2022-06-22'),
+    ];
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_DECISION_RECONSIDERATION'),
+      documentId: 'awaiting-translation',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      CASE_DOCUMENT_VIEW_URL.replace(':id', claimId).replace(':documentId', 'new-sdo'),
+    );
+  });
+
+  it('should prefer the decision document over a newer SDO for a decision reconsideration link', async () => {
+    const claim = buildClaim();
+    claim.systemGeneratedCaseDocuments = [
+      reconsiderationDocument('decision-doc', DocumentType.DECISION_MADE_ON_APPLICATIONS, '2022-06-21'),
+      reconsiderationDocument('new-sdo', DocumentType.SDO_ORDER, '2022-06-22'),
+    ];
+    civilServiceMethods.retrieveClaimDetails.mockResolvedValue(claim);
+
+    const {res} = await invoke(DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT, {
+      ...redirectParams('VIEW_DECISION_RECONSIDERATION'),
+      documentId: 'new-sdo',
+    });
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      CASE_DOCUMENT_VIEW_URL.replace(':id', claimId).replace(':documentId', 'decision-doc'),
     );
   });
 

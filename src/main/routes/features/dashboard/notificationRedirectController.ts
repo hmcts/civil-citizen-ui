@@ -145,18 +145,13 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
       break;
     }
     case 'VIEW_DECISION_RECONSIDERATION': {
-      const documentId = getRouteParam(req, 'documentId');
-      if (documentId && documentId !== 'awaiting-translation') {
-        redirectUrl = CASE_DOCUMENT_VIEW_URL.replace(':id', claim.id).replace(':documentId', documentId);
-      } else {
-        const decisionDocumentId = getLatestSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.DECISION_MADE_ON_APPLICATIONS)
-          || getLatestSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.SDO_ORDER);
-        redirectUrl = buildSystemGeneratedCaseDocumentUrl(
-          claimId,
-          decisionDocumentId,
-          CASE_DOCUMENT_VIEW_URL,
-        ) ?? missingDocumentDashboardUrl(claimId, claim.isClaimant());
-      }
+      // The documentId in the link is never the decision: civil-service sends no orderDocument for
+      // this notification, so the interpolated id is an unrelated final order or the original SDO.
+      // Resolve from the claim instead: decision document, else the latest SDO (new SDO after reconsideration).
+      const documentId = getLatestSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.DECISION_MADE_ON_APPLICATIONS)
+        || getLatestSystemGeneratedCaseDocumentIdByType(claim.systemGeneratedCaseDocuments, DocumentType.SDO_ORDER);
+      redirectUrl = buildSystemGeneratedCaseDocumentUrl(claim.id || claimId, documentId, CASE_DOCUMENT_VIEW_URL)
+        ?? missingDocumentDashboardUrl(claimId, claim.isClaimant());
       break;
     }
   }
