@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import supportRequiredController from '../../../../../main/routes/features/directionsQuestionnaire/supportRequiredController';
-import {DQ_COURT_LOCATION_URL} from 'routes/urls';
+import {DQ_COURT_LOCATION_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';

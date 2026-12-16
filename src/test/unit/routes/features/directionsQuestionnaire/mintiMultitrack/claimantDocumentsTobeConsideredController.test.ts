@@ -1,9 +1,6 @@
 import {Response} from 'express';
 import documentsTobeConsideredController from '../../../../../../main/routes/features/directionsQuestionnaire/mintiMultitrack/documentsTobeConsideredController';
-import {
-  DQ_DEFENDANT_EXPERT_EVIDENCE_URL,
-  DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_DETAILS_URL,
-} from 'routes/urls';
+import {DQ_DEFENDANT_EXPERT_EVIDENCE_URL, DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_DETAILS_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {CaseRole} from 'form/models/caseRoles';

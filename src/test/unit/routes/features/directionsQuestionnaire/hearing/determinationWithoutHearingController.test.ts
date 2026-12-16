@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import determinationWithoutHearingController from '../../../../../../main/routes/features/directionsQuestionnaire/hearing/determinationWithoutHearingController';
-import {DQ_EXPERT_SMALL_CLAIMS_URL} from 'routes/urls';
+import {DQ_EXPERT_SMALL_CLAIMS_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';

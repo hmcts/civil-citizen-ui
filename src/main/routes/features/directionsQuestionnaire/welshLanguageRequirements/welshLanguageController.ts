@@ -1,5 +1,7 @@
 import * as express from 'express';
-import {CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL, DQ_WELSH_LANGUAGE_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
+import {DQ_WELSH_LANGUAGE_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {
   getDirectionQuestionnaire,

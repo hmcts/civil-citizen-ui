@@ -2,12 +2,7 @@ import {Claim} from 'models/claim';
 import {summaryRow, summaryRowWithTextValue, SummaryRow} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {changeLabel} from 'common/utils/checkYourAnswer/changeButton';
-import {
-  DQ_EXPERT_CAN_STILL_EXAMINE_URL,
-  DQ_EXPERT_DETAILS_URL,
-  DQ_EXPERT_REPORT_DETAILS_URL,
-  PERMISSION_FOR_EXPERT_URL,
-} from 'routes/urls';
+import {DQ_EXPERT_CAN_STILL_EXAMINE_URL, DQ_EXPERT_DETAILS_URL, DQ_EXPERT_REPORT_DETAILS_URL, PERMISSION_FOR_EXPERT_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {DirectionQuestionnaire} from 'models/directionsQuestionnaire/directionQuestionnaire';
 

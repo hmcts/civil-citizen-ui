@@ -1,10 +1,6 @@
 import {Response} from 'express';
 import disclosureOfDocumentsController from '../../../../../../main/routes/features/directionsQuestionnaire/mintiMultitrack/disclosureOfDocumentsController';
-import {
-  DQ_MULTITRACK_AGREEMENT_REACHED_URL,
-  DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL,
-  DQ_MULTITRACK_DISCLOSURE_NON_ELECTRONIC_DOCUMENTS_URL,
-} from 'routes/urls';
+import {DQ_MULTITRACK_AGREEMENT_REACHED_URL, DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL, DQ_MULTITRACK_DISCLOSURE_NON_ELECTRONIC_DOCUMENTS_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {TypeOfDisclosureDocument} from 'models/directionsQuestionnaire/hearing/disclosureOfDocuments';

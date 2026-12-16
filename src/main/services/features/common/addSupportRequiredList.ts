@@ -1,7 +1,7 @@
 import {Claim} from 'models/claim';
 import {SummarySection} from 'models/summaryList/summarySections';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {SUPPORT_REQUIRED_URL} from 'routes/urls';
+import {SUPPORT_REQUIRED_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {YesNo, YesNoUpperCase} from 'form/models/yesNo';
 import {t} from 'i18next';
 import {changeLabel} from 'common/utils/checkYourAnswer/changeButton';

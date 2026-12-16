@@ -1,9 +1,5 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  DQ_EXPERT_DETAILS_URL,
-  DQ_EXPERT_GUIDANCE_URL,
-  DQ_EXPERT_REPORT_DETAILS_URL,
-} from 'routes/urls';
+import {DQ_EXPERT_DETAILS_URL, DQ_EXPERT_GUIDANCE_URL, DQ_EXPERT_REPORT_DETAILS_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {YesNo} from 'form/models/yesNo';

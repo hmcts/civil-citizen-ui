@@ -1,5 +1,5 @@
 import {RequestHandler, Response, Router} from 'express';
-import {DQ_SENT_EXPERT_REPORTS_URL, DQ_SHARE_AN_EXPERT_URL} from 'routes/urls';
+import {DQ_SENT_EXPERT_REPORTS_URL, DQ_SHARE_AN_EXPERT_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {SentExpertReports} from 'models/directionsQuestionnaire/experts/sentExpertReports';
 import {

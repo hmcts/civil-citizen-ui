@@ -1,8 +1,7 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
-import {
-  ASSIGN_FRC_BAND_URL, BACK_URL, REASON_FOR_FRC_BAND_URL,
-} from 'routes/urls';
+import {ASSIGN_FRC_BAND_URL, REASON_FOR_FRC_BAND_URL} from 'routes/features/directionsQuestionnaire/urls';
+import {BACK_URL} from 'routes/common/urls';
 import {
   getDirectionQuestionnaire,
   saveDirectionQuestionnaire,

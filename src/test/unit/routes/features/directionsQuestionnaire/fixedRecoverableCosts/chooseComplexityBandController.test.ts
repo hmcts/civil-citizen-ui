@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import chooseComplexityBandController from '../../../../../../main/routes/features/directionsQuestionnaire/fixedRecoverableCosts/chooseComplexityBandController';
-import {REASON_FOR_FRC_BAND_URL} from 'routes/urls';
+import {REASON_FOR_FRC_BAND_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {ComplexityBandOptions} from 'models/directionsQuestionnaire/fixedRecoverableCosts/complexityBandOptions';

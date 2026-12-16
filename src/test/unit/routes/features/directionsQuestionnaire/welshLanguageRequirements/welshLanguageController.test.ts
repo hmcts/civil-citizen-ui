@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import welshLanguageController from '../../../../../../main/routes/features/directionsQuestionnaire/welshLanguageRequirements/welshLanguageController';
-import {CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {CaseState} from 'form/models/claimDetails';

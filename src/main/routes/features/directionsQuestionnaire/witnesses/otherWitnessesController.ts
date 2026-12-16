@@ -1,9 +1,6 @@
 import {NextFunction, Response, Router} from 'express';
 import {GenericForm} from '../../../../common/form/models/genericForm';
-import {
-  DQ_DEFENDANT_WITNESSES_URL,
-  DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL,
-} from '../../../urls';
+import {DQ_DEFENDANT_WITNESSES_URL, DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {OtherWitnesses} from '../../../../common/models/directionsQuestionnaire/witnesses/otherWitnesses';
 import {constructResponseUrlWithIdParams} from '../../../../common/utils/urlFormatter';
 import {

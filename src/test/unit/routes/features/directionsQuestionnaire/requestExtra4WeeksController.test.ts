@@ -1,10 +1,6 @@
 import {Response} from 'express';
 import requestExtra4WeeksController from '../../../../../main/routes/features/directionsQuestionnaire/requestExtra4WeeksController';
-import {
-  DQ_CONSIDER_CLAIMANT_DOCUMENTS_URL,
-  DQ_DISCLOSURE_OF_DOCUMENTS_URL,
-  SUBJECT_TO_FRC_URL,
-} from 'routes/urls';
+import {DQ_CONSIDER_CLAIMANT_DOCUMENTS_URL, DQ_DISCLOSURE_OF_DOCUMENTS_URL, SUBJECT_TO_FRC_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';

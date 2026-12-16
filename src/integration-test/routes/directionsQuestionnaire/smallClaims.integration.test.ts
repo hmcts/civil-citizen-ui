@@ -3,16 +3,7 @@ process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 
 import {app} from '../../../main/app';
-import {
-  DETERMINATION_WITHOUT_HEARING_URL,
-  DQ_EXPERT_SMALL_CLAIMS_URL,
-  DQ_GIVE_EVIDENCE_YOURSELF_URL,
-  DQ_DEFENDANT_WITNESSES_URL,
-  DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL,
-  DQ_PHONE_OR_VIDEO_HEARING_URL,
-  VULNERABILITY_URL,
-  SUPPORT_REQUIRED_URL,
-} from '../../../main/routes/urls';
+import {DETERMINATION_WITHOUT_HEARING_URL, DQ_EXPERT_SMALL_CLAIMS_URL, DQ_GIVE_EVIDENCE_YOURSELF_URL, DQ_DEFENDANT_WITNESSES_URL, DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL, DQ_PHONE_OR_VIDEO_HEARING_URL, VULNERABILITY_URL, SUPPORT_REQUIRED_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';
