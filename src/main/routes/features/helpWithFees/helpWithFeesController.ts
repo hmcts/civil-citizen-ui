@@ -1,10 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  APPLY_HELP_WITH_FEES,
-  APPLY_HELP_WITH_FEES_START,
-  DASHBOARD_CLAIMANT_URL,
-  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
-} from '../../urls';
+import {APPLY_HELP_WITH_FEES, APPLY_HELP_WITH_FEES_START, HEARING_FEE_APPLY_HELP_FEE_SELECTION} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {getClaimById} from 'modules/utilityService';

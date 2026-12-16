@@ -2,7 +2,7 @@ import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {Claim} from 'models/claim';
 import {FeeType} from 'form/models/helpWithFees/feeType';
 import {HearingFeeInformation} from 'models/caseProgression/hearingFee/hearingFee';
-import {HELP_WITH_FEES_ELIGIBILITY} from 'routes/urls';
+import {HELP_WITH_FEES_ELIGIBILITY} from 'routes/features/helpWithFees/urls';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
 

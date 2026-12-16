@@ -1,9 +1,6 @@
 import {Request, Response} from 'express';
 import helpWithFeesReferenceEligibilityController from '../../../../../../main/routes/features/public/eligibility/helpWithFeesReferenceEligibilityController';
-import {
-  ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL,
-  ELIGIBILITY_HWF_ELIGIBLE_URL,
-} from '../../../../../../main/routes/urls';
+import {ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL, ELIGIBILITY_HWF_ELIGIBLE_URL} from 'routes/features/public/eligibility/urls';
 import {YesNo} from '../../../../../../main/common/form/models/yesNo';
 import {GenericForm} from '../../../../../../main/common/form/models/genericForm';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';

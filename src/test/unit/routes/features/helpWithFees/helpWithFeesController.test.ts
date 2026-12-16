@@ -1,11 +1,7 @@
 import {Response} from 'express';
 import applyHelpWithFeesController from 'routes/features/helpWithFees/helpWithFeesController';
-import {
-  APPLY_HELP_WITH_FEES,
-  APPLY_HELP_WITH_FEES_START,
-  DASHBOARD_CLAIMANT_URL,
-  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
-} from 'routes/urls';
+import {APPLY_HELP_WITH_FEES, APPLY_HELP_WITH_FEES_START, HEARING_FEE_APPLY_HELP_FEE_SELECTION} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';

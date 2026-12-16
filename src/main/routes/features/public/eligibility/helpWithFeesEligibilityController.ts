@@ -1,9 +1,5 @@
 import {Request, Response, Router} from 'express';
-import {
-  ELIGIBILITY_HELP_WITH_FEES_URL,
-  ELIGIBILITY_INFORMATION_ABOUT_HELP_WITH_FEES_URL,
-  ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from 'routes/urls';
+import {ELIGIBILITY_HELP_WITH_FEES_URL, ELIGIBILITY_INFORMATION_ABOUT_HELP_WITH_FEES_URL, ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
