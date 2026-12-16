@@ -35,6 +35,19 @@ describe('saveSession', () => {
     expect(logError).toHaveBeenCalledWith('Session save failed (name=ReplyError, code=OOM)');
   });
 
+  it('should reject and log without exposing session data when the save throws', async () => {
+    const serialisationError = Object.assign(new TypeError('401 cannot serialise secret-access-token'), {code: 'ERR_SERIALISE'});
+
+    const error = await saveSession(requestWithSave(() => {
+      throw serialisationError;
+    })).catch(caught => caught);
+
+    expect(error).toEqual(new Error(SESSION_SAVE_FAILED_MESSAGE));
+    expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain('secret-access-token');
+    expect(logError).toHaveBeenCalledTimes(1);
+    expect(logError).toHaveBeenCalledWith('Session save failed (name=TypeError, code=ERR_SERIALISE)');
+  });
+
   describe('with a real session', () => {
     class ControllableStore extends MemoryStore {
       failing = false;
@@ -73,6 +86,24 @@ describe('saveSession', () => {
       await agent.post('/form?answer=first').expect(302).expect('Location', '/next');
 
       await agent.get('/next').expect(200, 'first');
+    });
+
+    it('should reject with the fixed message when the session cannot be serialised', async () => {
+      const app = express();
+      app.use(session({store: new MemoryStore(), secret: 'test', resave: false, saveUninitialized: false}));
+      app.post('/form', async (req, res) => {
+        const sessionData = req.session as unknown as {answer?: unknown};
+        sessionData.answer = {toJSON: () => {
+          throw new Error('secret-access-token');
+        }};
+        const error = await saveSession(req).catch(caught => caught);
+        delete sessionData.answer;
+        res.send(error.message);
+      });
+
+      await request(app).post('/form').expect(200, SESSION_SAVE_FAILED_MESSAGE);
+
+      expect(logError).toHaveBeenCalledWith('Session save failed (name=Error, code=none)');
     });
 
     it('should show the error instead of redirecting and keep the previous data when the save fails', async () => {
