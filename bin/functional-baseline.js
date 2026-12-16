@@ -34,7 +34,7 @@ async function collect(root = repoRoot) {
     const fullTitle = test.fullTitle();
     rows.push({file: testPath(test.file), title: normalise(fullTitle), tags: [...new Set(fullTitle.match(/@[\w-]+/g) || [])].sort(), skipped: Boolean(test.isPending())});
   });
-  return rows.sort((a, b) => identity(a).localeCompare(identity(b)));
+  return rows;
 }
 
 function selection(rows, pipeline) {
@@ -92,6 +92,31 @@ function reconcile(expected, reports) {
 async function main() {
   const [command, ...args] = process.argv.slice(2);
   const baseline = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  if (command === 'inventory') {
+    // Ignore local credentials and rerun settings for this standalone source review.
+    process.env = {PATH: process.env.PATH, NODE_ENV: 'test', TEST_PASSWORD: 'synthetic'};
+    require('dotenv').config = () => ({parsed: {}});
+    require('node:net').Socket.prototype.connect = () => { throw new Error('Unexpected network request during discovery'); };
+    const current = await collect();
+    const store = require('codeceptjs/lib/store').default;
+    assert.ok(!store.featureOnly && !store.scenarioOnly, 'Exclusive functional declaration');
+    // Pipeline grep also matches longer tags. Worker plans use exact membership.
+    for (const pipeline of ['pr', 'master']) {
+      const prefix = '@civil-citizen-' + pipeline;
+      const matched = current.filter(row => row.tags.some(tag => tag.startsWith(prefix)));
+      assert.deepEqual(matched.map(identity), selection(current, pipeline).map(identity),
+        `Pipeline grep matches additional scenarios for ${prefix}`);
+    }
+    verifySelection(baseline, current);
+    const {scenarios} = require('../docs/functional-inventory.json');
+    // File discovery order can vary. Keep registration order within each shared case.
+    const byFile = rows => rows.map(({file, title, tags, skipped}) => ({file, title, tags, skipped}))
+      .sort((a, b) => a.file.localeCompare(b.file));
+    assert.equal(new Set(current.map(identity)).size, current.length, 'Duplicate scenario identity');
+    assert.deepEqual(byFile(current), byFile(scenarios), 'Review changed declarations, tags, ordering or skips');
+    console.log(`Verified ${current.length} functional declarations and the PR/master baseline.`);
+    return;
+  }
   if (command === 'worker-plan') {
     console.log(JSON.stringify(workerPlan(baseline, args[0])));
     return;
@@ -126,7 +151,7 @@ async function main() {
     console.log('Standard and optimised baseline identities and outcomes match on the same revision.');
     return;
   }
-  throw new Error('Usage: functional-baseline.js check | worker-plan pr|master | results pr|master DIRECTORY PREFIX | compare STANDARD OPTIMISED');
+  throw new Error('Usage: functional-baseline.js check | inventory | worker-plan pr|master | results pr|master DIRECTORY PREFIX | compare STANDARD OPTIMISED');
 }
 
 if (require.main === module) main().catch(error => {

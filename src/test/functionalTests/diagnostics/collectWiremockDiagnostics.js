@@ -7,7 +7,7 @@ const { sanitize } = require('./functionalFailureDiagnostics');
 const wiremockUrl = process.env.WIREMOCK_URL;
 const diagnosticsEnabled = process.env.FUNCTIONAL_WIREMOCK_DIAGNOSTICS === 'true' || Boolean(wiremockUrl);
 const outputDir = process.env.WIREMOCK_DIAGNOSTICS_OUTPUT_DIR || 'test-results/functional/wiremock';
-const wiremockPayloadKey = /^(?:body|bodyAsBase64|bodyPatterns|jsonBody|base64Body|formParams|formParameters|multipartPatterns|queryParams|queryParameters)$/i;
+const wiremockPayloadKey = /^(?:headers|requestHeaders|responseHeaders|body|bodyAsBase64|bodyPatterns|jsonBody|base64Body|formParams|formParameters|multipartPatterns|queryParams|queryParameters)$/i;
 
 function sanitizeWiremockUrl(value) {
   return sanitize(value.replace(/([?&][^=&#]+)=([^&#]*)/g, '$1=[REDACTED]'));

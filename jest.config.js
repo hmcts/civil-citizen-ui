@@ -6,6 +6,8 @@ module.exports = {
   testRegex: '(/src/test/.*|\\.(test|spec))\\.(ts|js)$',
   testEnvironment: 'node',
   transform: {
+    // The real functional claim orchestrator imports Chai dynamically.
+    '^.+/src/test/functionalTests/specClaimHelpers/api/steps\\.js$': 'babel-jest',
     '^.+/src/main/assets/js/.+\\.js$': 'babel-jest',
     '^.+\\.ts?$': ['ts-jest', {"isolatedModules": true}],
     // Client assets use ESM exports; transform so Jest can require them in unit tests

@@ -87,9 +87,12 @@ describe('functional failure diagnostics', () => {
           url: '/cases/draft?name=Jane%20Citizen&postcode=AA1%201AA',
           body: '{"name":"Jane Citizen","dateOfBirth":"1990-01-01"}',
           bodyAsBase64: Buffer.from('{"phone":"07123456789"}').toString('base64'),
-          headers: {Authorization: 'Bearer private-token'},
+          headers: {Authorization: 'Bearer private-token', key: 'opaque-postcode', ServiceAuthorization: 'opaque-service'},
+          requestHeaders: {key: 'opaque-request-key'},
+          responseHeaders: [{name: 'Set-Cookie', values: ['opaque-response-cookie']}],
           responseDefinition: {
             status: 200,
+            headers: [{name: 'key', values: ['opaque-postcode']}],
             jsonBody: {address: '1 Private Street'},
           },
           stubMapping: {
@@ -109,8 +112,10 @@ describe('functional failure diagnostics', () => {
         url: '/cases/draft?name=[REDACTED]&postcode=[REDACTED]',
         body: '[REDACTED]',
         bodyAsBase64: '[REDACTED]',
-        headers: {Authorization: '[REDACTED]'},
-        responseDefinition: {status: 200, jsonBody: '[REDACTED]'},
+        headers: '[REDACTED]',
+        requestHeaders: '[REDACTED]',
+        responseHeaders: '[REDACTED]',
+        responseDefinition: {status: 200, headers: '[REDACTED]', jsonBody: '[REDACTED]'},
         stubMapping: {request: {
           method: 'POST',
           bodyPatterns: '[REDACTED]',
@@ -128,6 +133,7 @@ describe('functional failure diagnostics', () => {
       expect(serialized).not.toContain('AA1 1AA');
       expect(serialized).not.toContain('private document');
       expect(serialized).not.toContain('private-token');
+      expect(serialized).not.toContain('opaque-');
     });
   });
 

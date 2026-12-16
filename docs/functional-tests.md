@@ -14,13 +14,13 @@ Configure the environment URLs and credentials as described in the [README](../R
 | Full baseline rerun | Rebuild without `pr_ft_*` group labels; no `runAllFunctionalTests` label is needed |
 | Selected functional group | Add `pr-values:noWiremock` (or `fullDeployment`) with the existing `pr_ft_ui-*` / `pr_ft_api-*` labels |
 | Nightly suite | `yarn test:civil-citizen-nightly` |
-| Local mocked create-claim journey | `yarn test:mocked-functional` (requires Java and `yarn playwright install chromium`) |
+| Local mocked claim and response journeys | `yarn test:mocked-functional` (requires Java and `yarn playwright install chromium`) |
 
 The local mocked runner starts CUI, WireMock and in-memory session/draft stores. Logs go to `${TMPDIR:-/tmp}/civil-citizen-ui-mocked-functional`. It is separate from the optimised preview baseline.
 
 ## Optimised PR preview
 
-Both modes run the same baseline journeys and assertions. Optimised execution loads only baseline files and gives each file its own worker: 18 for PRs and 16 for master, compared with 13 standard workers. PR previews use optimised execution by default. `pr-values:noWiremock` restores the previous standard deployment and complete baseline selection; it does not enable extra Work Allocation or messaging services. Both modes run the complete baseline again on reruns. Master and nightly deployment remain unchanged.
+Both modes run the same baseline journeys and assertions. The optimised plan allocates one worker per baseline file (21 for PRs and 16 for master). Standard runs use 13 workers. PR previews use optimised execution by default. `pr-values:noWiremock` restores the previous standard deployment and complete baseline selection; it does not enable extra Work Allocation or messaging services. Both modes run the complete baseline again on reruns. Master and nightly deployment remain unchanged.
 
 | Real boundaries | Mocked boundaries |
 | --- | --- |
@@ -30,7 +30,7 @@ Real services supply persisted case/workflow state, notifications and access cha
 
 ## Baseline and coverage checks
 
-[functional-baseline.json](functional-baseline.json) records the pre-migration source revision, exact scenario identities and existing skips. PR selects 19 scenarios (14 active, five skips); master selects 17 (12 active, five skips). Nightly/on-demand coverage, including bundles and defendant linking, is outside this baseline.
+[functional-baseline.json](functional-baseline.json) records the historical source revision, current baseline identities and existing skips. The pre-epic selection was 19 PR scenarios (14 active, five skips). Four later additions bring PR to 23 (18 active, five skips). Master remains at 17 (12 active, five skips). See the [setup and coverage review](functional-setup.md) for the complete source inventory, including nightly, on-demand and local journeys.
 
 ```sh
 yarn test:functional-baseline
@@ -44,7 +44,7 @@ node bin/functional-baseline.js compare standard-baseline-results.json optimised
 
 Use [test-pyramid.md](test-pyramid.md) for unit and integration ownership. Keep migration plans, approval records and run-by-run evidence in Jira/PRs.
 
-The baseline check verifies scenario selection. It does not start CodeceptJS or its workers.
+The baseline check loads the CodeceptJS declarations without executing scenarios or starting workers.
 
 CodeceptJS 4 imports plugins through the native module loader. Keep the `.js` extension on the reporting plugin path in [codecept.conf.js](../codecept.conf.js). The [plugin-loading regression](../src/test/unit/bin/codeceptPluginLoading.test.ts) checks loading and failed, passed/retried and unexecuted reports using Codecept-created scenario identities. It awaits the reporting handlers directly, without starting workers or browsers.
 
@@ -52,9 +52,9 @@ CodeceptJS 4 imports plugins through the native module loader. Keep the `.js` ex
 
 OCCC-870 marks the journeys below with `@thin-full-stack`. They stay in their existing nightly or on-demand selection. They are not added to the PR or master baseline, and the nightly deployment is unchanged. Grouped `pr_ft_*` runs still require `pr-values:noWiremock` or `fullDeployment`, including the skipped case-offline scenario that is also tagged `@ui-noc`.
 
-These journeys still use real CUI, Redis, IDAM and test users, Civil Service, CCD, Camunda, role assignment and data stores. Fees, Payments/GovPay, Docmosis, CDAM and address lookup stay mocked. No journey in this set runs without those real services, so there is no additional host guard rejecting CCD or Camunda. The preview boundary check already rejects real Fees, Payments, Docmosis and deployed CDAM on the default preview. Work Allocation, service bus, XUI and hearing integrations stay off that preview. None of these scenarios call the Work Allocation helper.
+These journeys still use real CUI, Redis, IDAM and test users, Civil Service, CCD, Camunda, role assignment and data stores. Optimised preview mocks Fees, Payments/GovPay, Docmosis, CDAM and address lookup. The thin tag alone does not select this deployment. No journey in this set runs without those real services, so there is no additional host guard rejecting CCD or Camunda. The preview boundary check already rejects real Fees, Payments, Docmosis and deployed CDAM on the default preview. Work Allocation, service bus, XUI and hearing integrations stay off that preview. None of these scenarios call the Work Allocation helper.
 
-The five-working-day scenarios still read the deadline from Civil Service and compare it with the public `www.gov.uk` bank-holiday feed. That feed is an allowed reference, not a mocked business service.
+The five-working-day scenarios read the GA deadline through the CCD caseworker endpoint. Shared setup fetches the public `www.gov.uk` bank-holiday feed. Seven positive cases use that calendar when the deadline exists. Six negative cases only log the deadline. They do not verify the negative condition.
 
 Already delivered on the baseline, and left unchanged:
 
@@ -68,17 +68,18 @@ Retained without a new tag:
 
 - `Defendant linking through CUI: CTSC admin links a defendant to a LiP claim through Manage Case` stays skipped. It needs Manage Case / XUI, which `pr-values:fullDeployment` enables. The skip is not execution evidence.
 - The three `@ui-ga-welsh` scenarios stay with DTSCCI-6261.
-- The four `Query management - WLU Scenarios` identities stay on-demand and untagged. The preview definition store has Welsh translation disabled, and this change does not turn that flag on.
+- The four `Query management - WLU Scenarios` identities retain `@ui-qm` for on-demand selection and lack `@thin-full-stack`. Preview has Welsh translation disabled. These checks cover WLU access and query history. Their language fixtures do not establish translation processing.
 
-Newly marked for the optimised preview, without a selection change:
+OCCC-870 added the thin tag to the following journeys and kept their existing selections.
 
-- GA orders that pay the existing £126 without-notice fee, including the defendant GA followed by Notice of Change, and the four GA upload rate-limit scenarios.
-- GA creation, with-notice deadline and applicant GA-then-Notice-of-Change scenarios. With-notice fees use the `GAOnNotice` lookup below.
+- GA orders that pay the existing £126 fee, including the applicant's consent application followed by Notice of Change.
+- Four GA upload rate-limit scenarios that use a draft application.
+- GA creation and with-notice deadline scenarios. The defendant's with-notice application followed by Notice of Change uses the £321 `GAOnNotice` lookup below.
 - `LipvLip Applicant GA creation e2e tests - without notice to with notice`, which pays the additional £184 fee.
 - The three remaining Lip v LR Notice of Change responses (AdmitAll, PartAdmit, CounterClaim) and the three post-response Notice of Change scenarios. Case online/offline, Camunda `APPLY_NOC_DECISION_DEFENDANT_LIP`, access checks and the notification audit stay real.
 - Hearing and non-hearing Query Management, both Notice of Change query scenarios, and the six Apply to Court scenarios. In-process coverage in `qm.integration.test.ts` and the Civil Service query Pact do not replace these browser assertions.
 
-Civil Service asks the fees register for `GET /fees-register/fees/lookup` with `service=general`, `event=general application` and a keyword. `GeneralAppWithoutNotice` still returns £126 (`FEE0442`) for the baseline dismiss-order and create-claim journeys. `GAOnNotice` returns £321 (`FEE0445`). `HACFOOnNotice`, the additional fee for making a without-notice application with notice, returns £184 (`FEE0448`). A with-notice lookup on any other event, and the additional-fee keyword on any other service, stay unmatched. Card payments for £321 and £184 use their own payment references and do not reset the existing £126 payment state.
+Civil Service asks the fees register for `GET /fees-register/fees/lookup` with `service=general`, `event=general application` and a keyword. `GeneralAppWithoutNotice` still returns £126 (`FEE0442`) for the baseline dismiss-order and create-claim journeys. `GAOnNotice` returns £321 (`FEE0445`). `HACFOOnNotice`, the additional fee for making a without-notice application with notice, returns £184 (`FEE0448`). The specific notice rules check the service and event. Other rules may still accept contradictory parameters. For example, `event=issue&keyword=GAOnNotice` can match the issue-fee rule. Card payments for £321 and £184 use their own payment references and do not reset the existing £126 payment state.
 
 CUI does not call the fees register. The CUI fee call remains the existing Civil Service Pact for `POST /fees/general-application`, which uses a synthetic amount and does not prove this schedule. The new card amounts extend the existing payment client coverage; they are not a new Pact interaction. A passing stub is not fees-register or GovPay compatibility evidence. CCD, Camunda, Notice of Change / AAC, role assignment and the notification audit are retained real boundaries, so no new consumer contract is added for them.
 
@@ -104,4 +105,4 @@ Start with `test-results/functional/functional-failure-summary.json`, then follo
 
 If no reports exist, first inspect the earlier startup error. A plugin import failure can stop execution before any scenario runs; a subsequent `No functional reports found` assertion then describes the missing output, not a second journey failure. Deprecation warnings alone do not establish that cause.
 
-Optimised runs archive sanitised unmatched requests, near misses and request journals under `test-results/functional/wiremock/`. Any unmatched request fails verification, even if the browser passed. Raw logs may contain credentials or personal data; use the sanitised artefacts when sharing evidence.
+Optimised runs archive unmatched requests, near misses and request journals under `test-results/functional/wiremock/`. Inspect the sanitised requests for the execution being reviewed. The journal can include earlier attempts on the same preview. CodeceptJS can log a helper error without failing the run, so a green browser report alone does not establish zero unmatched requests. Keep raw logs private.
