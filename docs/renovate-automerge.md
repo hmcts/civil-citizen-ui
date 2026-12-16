@@ -58,9 +58,6 @@ Each hold in `.github/renovate.json` gives its reason in `description`.
 | Package | Held below | In use | Reason |
 |---|---|---|---|
 | `typescript` | 6.1.0 | 6.0.3 | typescript-eslint 8 only supports TypeScript below 6.1.0 |
-| `@types/config` | 4.0.0 | 3.3.5 | Version 4 is an empty stub; `config` ships its own types |
-| `@types/glob` | 9.0.0 | 8.1.0 | Version 9 is an empty stub; `glob` ships its own types |
-| `@types/uuid` | 11.0.0 | 10.0.0 | Version 11 is an empty stub; `uuid` ships its own types |
 | `@types/multer` | 3.0.0 | 2.3.0 | Matches Multer 2 |
 | `@types/supertest` | 8.0.0 | 7.2.1 | Matches Supertest 7 |
 | `@types/chai` | 6.0.0 | 5.2.3 | Matches the Chai 5 test tooling |
