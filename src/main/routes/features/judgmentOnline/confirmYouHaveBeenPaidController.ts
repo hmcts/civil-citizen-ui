@@ -1,9 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL,
-  CONFIRM_YOU_HAVE_BEEN_PAID_URL,
-  DASHBOARD_CLAIMANT_URL, VIEW_THE_JUDGMENT_URL,
-} from '../../urls';
+import {CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL, CONFIRM_YOU_HAVE_BEEN_PAID_URL} from 'routes/features/judgmentOnline/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {VIEW_THE_JUDGMENT_URL} from 'routes/features/caseProgression/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {AppRequest} from 'models/AppRequest';
 import {t} from 'i18next';

@@ -1,7 +1,7 @@
 import {ClaimSummarySection} from 'form/models/claimSummarySection';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
-import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 
 export const getConfirmYouHaveBeenPaidConfirmationContent = (claimId: string): ClaimSummarySection[] => {
   const claimantDashboardUrl = constructResponseUrlWithIdParams(claimId,DASHBOARD_CLAIMANT_URL);

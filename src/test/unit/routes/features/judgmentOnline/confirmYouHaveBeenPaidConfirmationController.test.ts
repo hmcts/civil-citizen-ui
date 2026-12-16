@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import confirmYouHaveBeenPaidConfirmationController from 'routes/features/judgmentOnline/confirmYouHaveBeenPaidConfirmationController';
-import {CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL, DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL} from 'routes/features/judgmentOnline/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
