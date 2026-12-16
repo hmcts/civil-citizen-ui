@@ -87,6 +87,7 @@ module.exports = {
         sdoOrderDocument: {
           documentLink: {
             document_url: document.document_url,
+            document_hash: document.document_hash,
             document_binary_url: document.document_binary_url,
             document_filename: 'small_claims_sdo_000MC037.pdf',
             category_id: 'sdo',
@@ -231,6 +232,7 @@ module.exports = {
         sdoOrderDocument: {
           documentLink: {
             document_url: document.document_url,
+            document_hash: document.document_hash,
             document_binary_url: document.document_binary_url,
             document_filename: 'disposal_hearing_sdo_000MC038.pdf',
             category_id: 'sdo',

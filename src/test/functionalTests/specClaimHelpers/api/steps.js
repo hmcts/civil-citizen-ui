@@ -89,6 +89,27 @@ const data = {
 let caseId, eventName, payload;
 let caseData = {};
 
+// The opt-in run has one case per process. Keep its ID in the private
+// report directory for correlating the mock journal, never in the summary.
+function recordComparisonCase(id, details = {}) {
+  if (process.env.PROGRESSION_CASE_FILE) {
+    const fs = require('node:fs');
+    const file = process.env.PROGRESSION_CASE_FILE;
+    const previous = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+    if (previous.id && previous.id !== String(id)) throw new Error('Comparison changed case');
+    fs.writeFileSync(file, JSON.stringify({...previous, id: String(id), ...details}), {mode: 0o600});
+  }
+}
+
+// The actor scheduling a hearing may see its due date without the internal payment fields.
+async function comparisonPaymentData(id) {
+  const details = await apiRequest.fetchCaseDetailsAsSystemUser(id);
+  if (String(details.id) !== String(id) || !details.case_data?.legacyCaseReference) {
+    throw new Error('Missing or mismatched comparison case');
+  }
+  return details.case_data;
+}
+
 module.exports = {
 
   makeOrderGA: async (gaCaseId, courtResponseType, user = config.judgeUserWithRegionId2) => {
@@ -179,12 +200,14 @@ module.exports = {
 
   setCaseId: async (id) => {
     caseId = id;
+    recordComparisonCase(id);
   },
 
   performEvidenceUpload: async (user, caseId, claimType) => {
     console.log('This is inside performEvidenceUpload() : ' + caseId);
     eventName = 'EVIDENCE_UPLOAD_APPLICANT';
     const document = await uploadDocument();
+    recordComparisonCase(caseId, {evidenceId: document.document_url?.split('/').pop()});
     let payload;
     if (claimType === 'FastTrack') {
       payload = evidenceUpload.evidenceUploadFastTrack(document);
@@ -206,6 +229,7 @@ module.exports = {
     console.log('This is inside performEvidenceUploadCitizen() : ' + caseId);
     eventName = 'EVIDENCE_UPLOAD_RESPONDENT';
     const document = await uploadDocument();
+    recordComparisonCase(caseId, {evidenceId: document.document_url?.split('/').pop()});
     let payload;
     if (claimType === 'FastTrack') {
       payload = evidenceUpload.evidenceUploadFastClaimsLipRespondent(document);
@@ -270,6 +294,13 @@ module.exports = {
     caseData = payload['caseDataUpdate'];
     await waitForFinishedBusinessProcess(caseId);
     await assertSubmittedSpecEvent(config.claimState.HEARING_READINESS);
+    if (process.env.PROGRESSION_CASE_FILE) {
+      const data = await comparisonPaymentData(caseId);
+      const hearing = data.hearingFeePBADetails;
+      const reference = hearing?.serviceReqReference || hearing?.serviceRequestReference;
+      if (!data.hearingDueDate || !reference) throw new Error('Missing hearing service after scheduling');
+      recordComparisonCase(caseId, {hearing: reference, legacy: data.legacyCaseReference});
+    }
     console.log('End of performCaseProgressedToHearingInitiated()');
   },
 
@@ -456,11 +487,23 @@ module.exports = {
 
     await assertSubmittedSpecEvent('PENDING_CASE_ISSUED');
 
-    // Wait for CREATE_SERVICE_REQUEST_CLAIM before payment callback to avoid race where
-    // CREATE_CLAIM_SPEC_AFTER_PAYMENT is blocked by an ongoing business process.
-    await waitForFinishedBusinessProcess(caseId);
-    await apiRequest.paymentUpdate(caseId, '/service-request-update-claim-issued',
-      claimSpecData.serviceUpdateDto(caseId, 'paid'));
+    const callback = claimSpecData.serviceUpdateDto(caseId, 'paid');
+    if (process.env.PROGRESSION_CASE_FILE) {
+      const data = await comparisonPaymentData(caseId);
+      const issue = data.claimIssuedPBADetails;
+      const pence = Number(issue?.fee?.calculatedAmountInPence);
+      const reference = issue?.serviceReqReference || issue?.serviceRequestReference;
+      if (!reference || !Number.isSafeInteger(pence) || pence <= 0) {
+        throw new Error('Missing specified claim service or fee');
+      }
+      callback.service_request_reference = reference;
+      callback.service_request_amount = (pence / 100).toFixed(2);
+      callback.payment.payment_amount = pence / 100;
+      callback.payment.payment_reference = 'RC-' + require('node:crypto').randomUUID();
+      callback.payment.case_reference = data.legacyCaseReference;
+      recordComparisonCase(caseId, {issue: reference, legacy: data.legacyCaseReference});
+    }
+    await apiRequest.paymentUpdate(caseId, '/service-request-update-claim-issued', callback);
     console.log('Service request update sent to callback URL');
     await waitForFinishedBusinessProcess(caseId);
 
@@ -523,6 +566,7 @@ module.exports = {
       payload = data.CREATE_LIP_CLAIM(user, userId, totalClaimAmount, language);
     }
     caseId = await apiRequest.startEventForLiPCitizen(payload);
+    recordComparisonCase(caseId);
     await waitForFinishedBusinessProcess(caseId, user);
 
     console.log('qmEnabled flag .. ', qmEnabled);
@@ -596,7 +640,6 @@ module.exports = {
 
     await assertSubmittedSpecEvent('PENDING_CASE_ISSUED');
 
-    await waitForFinishedBusinessProcess(caseId);
     await apiRequest.paymentUpdate(caseId, '/service-request-update-claim-issued',
       claimSpecData.serviceUpdateDto(caseId, 'paid'));
     console.log('Service request update sent to callback URL');
@@ -1253,10 +1296,12 @@ const assertSubmittedSpecEvent = async (expectedState, submittedCallbackResponse
   }
   if (eventName === 'CREATE_CLAIM_SPEC') {
     caseId = responseBody.id;
+    recordComparisonCase(caseId);
     await addUserCaseMapping(caseId, config.applicantSolicitorUser);
     console.log('Case created: ' + caseId);
   }
-  await waitForFinishedBusinessProcess(targetCaseId);
+  // Claim creation must finish on the newly issued case before the payment callback.
+  await waitForFinishedBusinessProcess(eventName === 'CREATE_CLAIM_SPEC' ? caseId : targetCaseId);
   if (expectedState) {
     assert.equal(responseBody.state, expectedState);
   }

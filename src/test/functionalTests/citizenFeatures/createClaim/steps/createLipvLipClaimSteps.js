@@ -169,9 +169,9 @@ class CreateClaimSteps {
 
   async verifyAndPayClaimFee(claimAmount, claimFee, interestAmount = 0) {
     await createClaim.verifyAndInputPayYourClaimFee(claimAmount, claimFee, interestAmount);
-    await createClaim.verifyAndInputCardDetails();
-    await createClaim.verifyConfirmYourPayment();
-    await createClaim.verifyYourPaymentWasSuccessfull();
+    await createClaim.verifyAndInputCardDetails(claimFee);
+    await createClaim.verifyConfirmYourPayment(claimFee);
+    await createClaim.verifyYourPaymentWasSuccessfull(claimFee);
   }
 
   async verifyDashboardLoaded() {

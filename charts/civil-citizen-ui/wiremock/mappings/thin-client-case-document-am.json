@@ -6,19 +6,51 @@
       "request": {
         "method": "POST",
         "urlPath": "/cases/documents",
+        "customMatcher": {"name": "cui-contract"},
         "headers": {
+          "Authorization": {"matches": "(?i)Bearer\\s+\\S+"}, "ServiceAuthorization": {"matches": "\\S+"},
           "Content-Type": {
-            "matches": "multipart/form-data.*"
+            "matches": "(?i)multipart/form-data(?:;.*)?"
           }
-        }
+        },
+        "multipartPatterns": [
+          {
+            "headers": {"Content-Disposition": {"matches": "(?i)form-data\\s*;(?:[^;]*;)*\\s*name=\"classification\"(?:\\s*;.*)?"}},
+            "bodyPatterns": [{"equalTo": "RESTRICTED"}]
+          },
+          {
+            "headers": {"Content-Disposition": {"matches": "(?i)form-data\\s*;(?:[^;]*;)*\\s*name=\"caseTypeId\"(?:\\s*;.*)?"}},
+            "bodyPatterns": [{"equalTo": "CIVIL"}]
+          },
+          {
+            "headers": {"Content-Disposition": {"matches": "(?i)form-data\\s*;(?:[^;]*;)*\\s*name=\"jurisdictionId\"(?:\\s*;.*)?"}},
+            "bodyPatterns": [{"equalTo": "CIVIL"}]
+          },
+          {
+            "headers": {"Content-Type": {"matches": "[^/\\s]+/[^;\\s]+(?:;.*)?"}, "Content-Disposition": {
+              "and": [
+                {"matches": "(?i)form-data\\s*;(?:[^;]*;)*\\s*name=\"files\"(?:\\s*;.*)?"},
+                {"matches": "(?i)form-data\\s*;(?:[^;]*;)*\\s*filename=\"[^\"]+\"(?:\\s*;.*)?"}
+              ]
+            }},
+            "bodyPatterns": [{"matches": "(?s).+"}]
+          }
+        ]
       },
+      "serveEventListeners": [{
+        "name": "recordState",
+        "parameters": {
+          "context": "{{jsonPath response.body '$.documents[0].hashToken'}}",
+          "state": {"mime": "{{request.parts.files.headers.Content-Type}}", "documentId": "{{regexExtract (jsonPath response.body '$.documents[0]._links.self.href') '[0-9a-f-]{36}$'}}"}
+        }
+      }],
       "response": {
         "status": 200,
         "headers": {
           "Content-Type": "application/json"
         },
         "transformers": ["response-template"],
-        "body": "{{#assign 'documentId'}}{{randomValue type='UUID'}}{{/assign}}{\"documents\":[{\"classification\":\"RESTRICTED\",\"size\":321,\"mimeType\":\"application/pdf\",\"originalDocumentName\":\"thin-client-document.pdf\",\"createdOn\":\"2026-01-01T00:00:00.000+0000\",\"modifiedOn\":\"2026-01-01T00:00:00.000+0000\",\"createdBy\":\"thin-client\",\"lastModifiedBy\":\"thin-client\",\"hashToken\":\"thin-client-{{documentId}}\",\"_links\":{\"self\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{documentId}}\"},\"binary\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{documentId}}/binary\"}}}]}"
+        "body": "{{#assign 'timestamp'}}{{now format=\"yyyy-MM-dd'T'HH:mm:ss.SSSZ\" timezone='UTC'}}{{/assign}}{{#assign 'documentId'}}{{randomValue type='UUID'}}{{/assign}}{\"documents\":[{\"classification\":\"RESTRICTED\",\"size\":321,\"mimeType\":\"{{request.parts.files.headers.Content-Type}}\",\"originalDocumentName\":\"thin-client-document.pdf\",\"createdOn\":\"{{timestamp}}\",\"modifiedOn\":\"{{timestamp}}\",\"createdBy\":\"thin-client\",\"lastModifiedBy\":\"thin-client\",\"hashToken\":\"token-{{documentId}}\",\"_links\":{\"self\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{documentId}}\"},\"binary\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{documentId}}/binary\"}}}]}"
       }
     },
     {
@@ -26,9 +58,64 @@
       "priority": 3,
       "request": {
         "method": "PATCH",
-        "urlPath": "/cases/documents/attachToCase"
+        "urlPath": "/cases/documents/attachToCase",
+        "headers": {"Authorization": {"matches": "(?i)Bearer\\s+\\S+"}, "ServiceAuthorization": {"matches": "\\S+"},
+          "Content-Type": {"matches": "(?i)application/json(?:\\s*;.*)?"}},
+        "bodyPatterns": [
+          {
+            "matchesJsonSchema": {
+              "type": "object",
+              "required": [
+                "caseId",
+                "caseTypeId",
+                "jurisdictionId",
+                "documentHashTokens"
+              ],
+              "properties": {
+                "caseId": {"type": "string", "pattern": "^[0-9]{16}$"},
+                "caseTypeId": {"enum": ["CIVIL", "GENERALAPPLICATION"]},
+                "jurisdictionId": {"const": "CIVIL"},
+                "documentHashTokens": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "hashToken"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "hashToken": {
+                        "type": "string",
+                        "pattern": "^token-[0-9a-f-]{36}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "customMatcher": {
+          "name": "state-matcher",
+          "parameters": {
+            "hasContext": "{{jsonPath request.body '$.documentHashTokens[0].hashToken'}}",
+            "property": {
+              "documentId": {
+                "equalTo": "{{jsonPath request.body '$.documentHashTokens[0].id'}}{{#each (jsonPath request.body '$.documentHashTokens')}}{{#unless (eq (state context=this.hashToken property='documentId') this.id)}}invalid{{/unless}}{{/each}}"
+              }
+            }
+          }
+        }
       },
       "response": {
+        "transformers": ["cui-document-owners"],
         "status": 200,
         "headers": {
           "Content-Type": "application/json"
@@ -42,8 +129,13 @@
       "name": "thin-client-case-document-metadata",
       "priority": 4,
       "request": {
+        "headers": {"Authorization": {"matches": "(?i)Bearer\\s+\\S+"}, "ServiceAuthorization": {"matches": "\\S+"}},
         "method": "GET",
-        "urlPathPattern": "/cases/documents/[0-9a-fA-F-]{36}"
+        "customMatcher": {"name": "state-matcher", "parameters": {
+          "hasContext": "token-{{request.pathSegments.[2]}}",
+          "property": {"documentId": {"equalTo": "{{request.pathSegments.[2]}}"}}
+        }},
+        "urlPathPattern": "/cases/documents/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
       },
       "response": {
         "status": 200,
@@ -51,15 +143,20 @@
           "Content-Type": "application/json"
         },
         "transformers": ["response-template"],
-        "body": "{\"classification\":\"RESTRICTED\",\"size\":321,\"mimeType\":\"application/pdf\",\"originalDocumentName\":\"thin-client-document.pdf\",\"createdOn\":\"2026-01-01T00:00:00.000+0000\",\"modifiedOn\":\"2026-01-01T00:00:00.000+0000\",\"createdBy\":\"thin-client\",\"lastModifiedBy\":\"thin-client\",\"hashToken\":\"thin-client-{{request.pathSegments.[2]}}\",\"_links\":{\"self\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{request.pathSegments.[2]}}\"},\"binary\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{request.pathSegments.[2]}}/binary\"}}}"
+        "body": "{{#assign 'timestamp'}}{{now format=\"yyyy-MM-dd'T'HH:mm:ss.SSSZ\" timezone='UTC'}}{{/assign}}{\"classification\":\"RESTRICTED\",\"size\":321,\"mimeType\":\"{{#assign 'token'}}token-{{request.pathSegments.[2]}}{{/assign}}{{state context=token property='mime'}}\",\"originalDocumentName\":\"thin-client-document.pdf\",\"createdOn\":\"{{timestamp}}\",\"modifiedOn\":\"{{timestamp}}\",\"createdBy\":\"thin-client\",\"lastModifiedBy\":\"thin-client\",\"hashToken\":\"token-{{request.pathSegments.[2]}}\",\"_links\":{\"self\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{request.pathSegments.[2]}}\"},\"binary\":{\"href\":\"http://dm-store-aat.service.core-compute-aat.internal/documents/{{request.pathSegments.[2]}}/binary\"}}}"
       }
     },
     {
       "name": "thin-client-case-document-binary",
       "priority": 3,
       "request": {
+        "headers": {"Authorization": {"matches": "(?i)Bearer\\s+\\S+"}, "ServiceAuthorization": {"matches": "\\S+"}},
         "method": "GET",
-        "urlPathPattern": "/cases/documents/[0-9a-fA-F-]{36}/binary"
+        "customMatcher": {"name": "state-matcher", "parameters": {
+          "hasContext": "token-{{request.pathSegments.[2]}}",
+          "property": {"documentId": {"equalTo": "{{request.pathSegments.[2]}}"}}
+        }},
+        "urlPathPattern": "/cases/documents/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/binary"
       },
       "response": {
         "status": 200,
@@ -74,8 +171,13 @@
       "name": "thin-client-case-document-delete",
       "priority": 3,
       "request": {
+        "headers": {"Authorization": {"matches": "(?i)Bearer\\s+\\S+"}, "ServiceAuthorization": {"matches": "\\S+"}},
         "method": "DELETE",
-        "urlPathPattern": "/cases/documents/[0-9a-fA-F-]{36}",
+        "customMatcher": {"name": "state-matcher", "parameters": {
+          "hasContext": "token-{{request.pathSegments.[2]}}",
+          "property": {"documentId": {"equalTo": "{{request.pathSegments.[2]}}"}}
+        }},
+        "urlPathPattern": "/cases/documents/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
         "queryParameters": {
           "permanent": {
             "matches": "true|false"

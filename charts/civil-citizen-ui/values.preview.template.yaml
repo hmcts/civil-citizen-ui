@@ -717,7 +717,7 @@ civil-service:
 wiremock:
   # Shared mock state is isolated by payment reference, so keep one replica.
   enabled: true
-  image: wiremock/wiremock:3.13.2
+  image: eclipse-temurin:21-jdk-jammy
   command:
     - sh
     - /opt/wiremock/start.sh

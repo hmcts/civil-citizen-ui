@@ -1,0 +1,1262 @@
+{
+  "sourceRevision": "4f5da110fc108cbb5787f5c929a4d887bd1f7e3c",
+  "historicalDelivery": {
+    "ticket": "DTSCCI-6133",
+    "revision": "40da6308186ed1dc6968714e5ca518a72c64405a",
+    "pr": {"active": 14, "skipped": 5},
+    "master": {"active": 12, "skipped": 5}
+  },
+  "scopeDirectories": ["bundles", "case-offline", "case-progression", "case-struck-out", "hearings", "rfr", "upload-evidence"],
+  "realServices": [
+    "CUI and browser",
+    "IDAM, S2S and test-user support",
+    "Redis/session and required data stores",
+    "Civil Service and its notification audit",
+    "CCD",
+    "Camunda",
+    "access and role assignment as exercised"
+  ],
+  "preview": "DTSCCI-6134. Real services supply case, workflow and roles. Fees, Payments/GovPay, Docmosis, CDAM and CUI address lookup use preview mocks. Work Allocation, settlement, document persistence and scheduling cannot be established by a fixture.",
+  "evidence": {
+    "delivered": "Exact historical manifest identity. Existing skips supply no successful execution evidence.",
+    "existing-skip": "Keep the source skip and the stated real execution boundary. Exclude from comparison and successful migration counts. The owner records this decision. The reason cites the available source or history.",
+    "retain-real": "Keep current selection and real boundary. Feature owners retain existing coverage.",
+    "thin-comparison": "Opt-in standard/optimised candidate. OCCC-869 owns evaluation. Current evidence is source and client tests only. Paired green runs and provider results are outstanding."
+  },
+  "contractEvidence": "CUI consumer tests are in src/test/contract/consumers. The local Civil Service provider source at e36ef7be58 includes CivilCitizenUiProviderSupport states for hearing help, documents, trial and reconsideration. A provider state definition alone is not a successful provider verification. Link the matching provider result in the ticket. Referred-document and negative trial consumer examples use private local Pact files pending corresponding provider states. No new service-free execution is claimed.",
+  "boundaries": {
+    "orders": {
+      "retain": "Assisted order and document upload, CREATE_SDO where present in setup, finished business process, notification dismissal across sign-ins and role-specific tasks.",
+      "interactions": ["claim-setup", "documents", "render", "dashboard", "assisted-order"],
+      "coverage": ["dashboard"]
+    },
+    "strike-out": {
+      "retain": "Real hearing setup, the unpaid-fee trigger, dismissal notification and inactive tasks. Triggering a single case does not exercise clock-based scheduling.",
+      "interactions": ["claim-setup", "hearing-fee", "documents", "render", "dashboard", "unpaid-trigger", "sdo"],
+      "coverage": ["dashboard"]
+    },
+    "help-with-fees": {
+      "retain": "HEARING_SCHEDULED, real HWF submission, finished business process and the task changing to In progress. The branch has no card payment.",
+      "interactions": ["claim-setup", "hearing-fee", "hwf", "documents", "render", "dashboard", "sdo"],
+      "coverage": ["dashboard", "hearing-fee"]
+    },
+    "hearing-payment": {
+      "retain": "Hearing setup, payment and the paid dashboard notification. Retain the Civil notification audit where asserted; GovPay settlement is outside thin execution.",
+      "interactions": ["claim-setup", "hearing-fee", "payment", "documents", "render", "dashboard", "sdo"],
+      "coverage": ["dashboard", "hearing-fee", "payment-retry"]
+    },
+    "trial-arrangements": {
+      "retain": "Case-specific trial notification trigger, individual citizen readiness events, finished business process and resulting dashboard state.",
+      "interactions": ["claim-setup", "hearing-fee", "trial", "documents", "render", "dashboard", "trial-trigger", "sdo"],
+      "coverage": ["dashboard", "progression", "trial-no", "client", "submission"]
+    },
+    "evidence": {
+      "retain": "The other party uploads during setup. The browser uploads, submits, and checks View documents. Keep cross-party case/document metadata and roles real. CDAM transport can use the preview adapter.",
+      "interactions": ["claim-setup", "evidence", "documents", "render", "dashboard", "sdo"],
+      "requiredMappings": ["thin-client-attach-documents-to-case"],
+      "coverage": ["dashboard", "progression", "upload-metadata", "client", "submission"]
+    },
+    "bundles": {
+      "retain": "Retain the real trial-bundle trigger, EM CCD orchestration, stitching, CCD and document services. The page checks bundle metadata and, for LR v LiP, the link. There is no binary-content assertion.",
+      "interactions": ["claim-setup", "hearing-fee", "evidence", "documents", "render", "real-bundle", "dashboard", "sdo"],
+      "coverage": ["dashboard"]
+    },
+    "offline": {
+      "retain": "Keep caseworker/solicitor events, NoC assignment where applicable, workflow and resulting role-specific visibility.",
+      "interactions": ["claim-setup", "documents", "render"]
+    },
+    "reconsideration": {
+      "retain": "Keep the event, persisted initial request/comments and notifications across parties.",
+      "interactions": ["claim-setup", "documents", "render", "reconsideration", "dashboard", "sdo"],
+      "coverage": ["dashboard", "progression"]
+    },
+    "combined": {
+      "retain": "Keep the hearing, evidence submitted by the other party, trial trigger, readiness events and document listing.",
+      "interactions": ["claim-setup", "hearing-fee", "trial-trigger", "evidence", "trial", "documents", "render", "dashboard", "sdo"],
+      "coverage": ["dashboard", "progression"]
+    },
+    "judgment-buffer": {
+      "retain": "Preserve the real toggle, case updates, persisted judgment reads and Camunda processing. The PR grant remains in the ordinary baseline. Dismissal needs a successful trigger and case-specific state evidence. A disabled toggle gives no comparison credit.",
+      "interactions": ["claim-setup", "judgment-state", "documents", "render"]
+    },
+    "breathing-space": {
+      "retain": "Keep the existing PR journey. CREATE_SDO uploads a test document and progresses the case. The claimant enters a mental health moratorium, both parties check their own notifications and the claimant submits a future exit date. These checks require real CCD state, assignment and Camunda processing.",
+      "interactions": ["claim-setup", "documents", "render", "breathing-space-events", "dashboard", "sdo"],
+      "coverage": ["breathing-entry", "breathing-exit"]
+    },
+    "noc-offline": {
+      "retain": "DTSCCI-3497 exercises a citizen claim and claim-fee card payment, then a real notice of change after admission or part admission. Both scenarios assert removal of citizen access, grant of solicitor access and the offline dashboard notification. Keep the standard nightly deployment and current on-demand group. The optimised profile also retains assignment and CCD. Compare both offline outcomes on demand, leaving the online sibling out.",
+      "interactions": ["claim-setup", "payment", "notice-of-change", "dashboard", "documents", "render"],
+      "coverage": ["dashboard"],
+      "requiredMappings": ["thin-client-create-claim-card-payment", "thin-client-successful-claim-card-payment-status"]
+    },
+    "response-sdo": {
+      "retain": "Both reject-all journeys use real linking, citizen defence, mediation, judicial SDO and the CASE_PROGRESSION assertion. Compare the AlreadyPaid outcome directly. The DisputeAll path also makes a real GA extension and pays its without-notice fee through the selected gateway. Keep the original nightly group.",
+      "interactions": ["claim-setup", "sdo", "documents", "render", "dashboard", "mediation", "postcode"],
+      "requiredMappings": ["response-claim-address-validation"],
+      "coverage": ["postcode", "validator"]
+    },
+    "admission-offline": {
+      "retain": "The two full admissions link a citizen to an LR claim. The solicitor responds to the payment proposal and asserts the actual offline CCD event result. Keep linking, Civil, CCD and workflow processing real. No browser card payment occurs. Record any setup adapter calls only when observed.",
+      "interactions": ["claim-setup", "offline-response", "dashboard", "render", "documents", "postcode"],
+      "requiredMappings": ["response-claim-address-validation"],
+      "coverage": ["postcode", "validator"]
+    },
+    "noc-response": {
+      "retain": "The citizen pays the claim fee. Real NoC and CCD permission checks precede the solicitor response. Verify the specific response and the persisted offline state after processing, independently of the earlier assignment. Keep the nightly selector.",
+      "interactions": ["claim-setup", "payment", "notice-of-change", "dashboard", "offline-response", "documents", "render"],
+      "coverage": ["dashboard"],
+      "requiredMappings": ["thin-client-create-claim-card-payment", "thin-client-successful-claim-card-payment-status"]
+    },
+    "judgment-stay": {
+      "retain": "Keep the stay, lifted state, second request, real grant scheduler and both dashboard notices.",
+      "interactions": [
+        "claim-setup",
+        "judgment-state",
+        "documents",
+        "render",
+        "citizen-judgment",
+        "judgment-stay",
+        "judgment-grant",
+        "dashboard"
+      ],
+      "coverage": ["dashboard"]
+    },
+    "judgment-offline": {
+      "retain": "The enabled judgment buffer, caseworker events and notifications need the real case. Controls have no scheduler invocation.",
+      "interactions": ["claim-setup", "documents", "render", "judgment-state"]
+    }
+  },
+  "interactions": {
+    "dashboard": {
+      "service": "CUI to Civil Service, retained real",
+      "endpoints": [
+        "GET /dashboard/taskList/{caseId}/role/{role}",
+        "GET /dashboard/notifications/{caseId}/role/{role}",
+        "PUT /dashboard/notifications/{notificationId}",
+        "PUT /dashboard/taskList/{taskId}"
+      ],
+      "decision": "No new mock. CivilServiceDashboard.test.ts covers role reads and mutations."
+    },
+    "hwf": {
+      "service": "CUI to Civil Service, retained real",
+      "endpoints": ["POST /cases/{caseId}/citizen/{userId}/event [APPLY_HELP_WITH_HEARING_FEE]"],
+      "decision": "No new mock. CivilServicePaymentsAndHelpWithFees.test.ts and the Hearing Help with Fees can be submitted provider state cover the wire interaction."
+    },
+    "trial": {
+      "service": "CUI to Civil Service, retained real",
+      "endpoints": ["POST /cases/{caseId}/citizen/{userId}/event [TRIAL_READINESS]"],
+      "decision": "CivilServiceDocumentsAndProgression.test.ts covers trial readiness. The claimant No example is private pending a matching Civil provider state. Keep respondent setup and claimant submission on Civil and CCD."
+    },
+    "reconsideration": {
+      "service": "CUI to Civil Service, retained real",
+      "endpoints": ["POST /cases/{caseId}/citizen/{userId}/event [REQUEST_FOR_RECONSIDERATION]"],
+      "decision": "CivilServiceDocumentsAndProgression.test.ts covers citizen submissions for requests and comments. Mock compatibility is inapplicable to the retained event, legal adviser order and cross-party history."
+    },
+    "evidence": {
+      "service": "CUI to Civil Service, retained real",
+      "endpoints": [
+        "POST /case/document/generateAnyDoc",
+        "POST /cases/{caseId}/citizen/{userId}/event [EVIDENCE_UPLOAD_APPLICANT or EVIDENCE_UPLOAD_RESPONDENT]",
+        "GET /testing-support/case/{caseId}/business-process"
+      ],
+      "decision": "CivilServiceDocumentsAndProgression.test.ts covers witness metadata. progressionSubmissions.test.ts checks both party collections, dates and hashes. Referred-document Pact examples are private pending Civil provider states. Confirmation and listing remain browser assertions. Civil may rename the uploaded JPEG."
+    },
+    "hearing-fee": {
+      "assets": ["thin-client-fees-register.json", "thin-client-payments.json"],
+      "endpoints": ["GET /fees-register/fees/lookup", "POST /service-request"],
+      "decision": "Civil HearingFeesServiceTest and FeesLookupApiConsumerTest cover both tracks. Check the hearing lookup amount against the claim and the distinct service request against the scheduled case, CCD reference and fee. Civil and Payments still need provider verification of service creation."
+    },
+    "payment": {
+      "asset": "thin-client-payments.json",
+      "serviceRequests": "Civil PaymentsService uses the application CCD ID for both GA references. Certificate of satisfaction (FEE0459) and variation (FEE0447) have service creation probes only. Civil and Payments own provider verification.",
+      "endpoints": [
+        "POST /service-request",
+        "POST /service-request/{reference}/card-payments",
+        "GET /card-payments/{reference}/statuses",
+        "GET /thin-pay/card",
+        "GET /thin-pay/confirm",
+        "GET /thin-pay/complete"
+      ],
+      "decision": "CivilServicePaymentsAndHelpWithFees.test.ts and CivilServiceFeePayment.test.ts cover CUI initiation and status. Civil and Payments own downstream service, card and status verification. The locally owned card pages have no provider contract. Exercise them through the complete harness with interleaved payments. A dashboard retry may reuse or replace a pending payment on the same hearing service."
+    },
+    "documents": {
+      "asset": "thin-client-case-document-am.json",
+      "endpoints": [
+        "POST /cases/documents",
+        "PATCH /cases/documents/attachToCase",
+        "GET /cases/documents/{documentId}",
+        "GET /cases/documents/{documentId}/binary",
+        "DELETE /cases/documents/{documentId}?permanent={boolean}"
+      ],
+      "decision": "CaseDocumentAmApiConsumerTest needs CDAM verification for upload, binary and permanent deletion. The CCD client defines DocumentHashToken and CaseDocumentsMetadata. CCD owns provider checks for attachment and metadata. Use synthetic file metadata and PDF bytes only for transport. Attachment checks bind issued tokens to one case and type.",
+      "setup": "CREATE_SDO and translated issue setup call POST /testing-support/upload/test-document through real Civil Service. The optimised preview mocks the downstream document adapter. Synthetic responses cannot prove storage or case association.",
+      "operations": {
+        "upload": "Civil multipart and issued hash, downstream verification pending",
+        "attachment": "CCD ownership and token pairing, downstream verification pending",
+        "metadata": "Conditional issued-ID lookup only",
+        "binary": "Conditional synthetic PDF transport only",
+        "delete": "Conditional transport only, no simulated deletion"
+      }
+    },
+    "render": {
+      "asset": "thin-client-docmosis.json",
+      "endpoints": ["POST /rs/render"],
+      "decision": "Civil DocumentGeneratorServiceTest and DocmosisApiConsumerTest cover PDF requests. Docmosis provider verification is outstanding. The PDF is opaque. Rendering fidelity and DOCX downloads require real services."
+    },
+    "real-bundle": {
+      "service": "Real Civil Service testing support, CCD, EM and document services",
+      "endpoints": ["GET /testing-support/{caseId}/trigger-trial-bundle", "GET /testing-support/case/{caseId}/business-process"],
+      "decision": "Mock compatibility is inapplicable. The assertion depends on generated bundle data."
+    },
+    "claim-setup": {
+      "assets": ["thin-client-fees-register.json", "thin-client-payments.json"],
+      "endpoints": ["GET /fees-register/fees/lookup [issue]", "POST /service-request"],
+      "decision": "Civil FeesLookupApiConsumerTest covers the issue lookup. Check the lookup amount in pounds from the journey or setup profile. The system user reads the CCD payment fields for specified claims and scheduled hearings. Specified claims use a unique synthetic paid callback. Direct LiP setup supplies its fee. The Fees and Payments providers must verify their own interactions. The callback proves no settlement."
+    },
+    "notice-of-change": {
+      "service": "Case Assignment Service and CCD, retained real",
+      "endpoints": [
+        "GET /noc/noc-questions?case_id={caseId}",
+        "POST /noc/verify-noc-answers",
+        "POST /noc/noc-requests",
+        "GET /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}"
+      ],
+      "decision": "Retain real organisation assignment and the existing post-operation access assertions. No adapter contract applies to that transition."
+    },
+    "breathing-space-events": {
+      "service": "CUI to Civil Service, retained real",
+      "endpoints": [
+        "POST /cases/{caseId}/citizen/{userId}/event [ENTER_BREATHING_SPACE_SPEC]",
+        "POST /cases/{caseId}/citizen/{userId}/event [LIFT_BREATHING_SPACE_SPEC]"
+      ],
+      "decision": "Mock compatibility is inapplicable. The entry and lift controller tests check submission and redirects with client spies. Real events and role-specific dashboard reads establish the outcome."
+    },
+    "judgment-state": {
+      "service": "Civil Service testing support, CCD and Camunda, retained real",
+      "endpoints": [
+        "GET /testing-support/feature-toggle/judgment-buffer",
+        "PUT /testing-support/case/{caseId}",
+        "GET /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}",
+        "GET /testing-support/case/{caseId}/business-process"
+      ],
+      "decision": "Civil and CCD remain real. Comparisons fail if the buffer is disabled. Each scenario below identifies its own case and notification assertions."
+    },
+    "citizen-judgment": {
+      "service": "CUI to Civil Service, retained real",
+      "endpoints": ["POST /cases/{caseId}/citizen/{userId}/event [DEFAULT_JUDGEMENT_SPEC]"],
+      "decision": "CivilServiceJudgmentEvents.test.ts covers the citizen event payload. Mock compatibility is inapplicable to the retained workflow. The event contract alone cannot establish judgment issue or cancellation."
+    },
+    "solicitor-judgment": {
+      "service": "CCD, retained real",
+      "endpoints": ["POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [DEFAULT_JUDGEMENT_SPEC]"],
+      "decision": "Mock compatibility is inapplicable. The solicitor files the default judgment request through CCD before the caseworker takes the claim offline."
+    },
+    "caseman": {
+      "service": "CCD, retained real",
+      "endpoints": [
+        "POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [CASE_PROCEEDS_IN_CASEMAN]"
+      ],
+      "decision": "The caseworker event and resulting offline state require real CCD and Civil. No adapter contract applies."
+    },
+    "translated-issue": {
+      "service": "Civil Service testing support and CCD, retained real",
+      "endpoints": [
+        "POST /testing-support/upload/test-document",
+        "POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [UPLOAD_TRANSLATED_DOCUMENT]"
+      ],
+      "decision": "Mock compatibility is inapplicable to the Welsh admin event. Keep the translated issue document, subsequent assignment and bilingual notifications on the standard deployment."
+    },
+    "judgment-grant": {
+      "service": "Civil Service scheduler, retained real",
+      "endpoints": ["GET /testing-support/run-scheduler/JudgementBuffer"],
+      "decision": "After the backdate, the stay comparison requires HTTP 202 for each scheduler trigger. It polls joIsLiveJudgmentExists for Yes, waits for the business process to finish and checks both notices without identifying a specific completed workflow event."
+    },
+    "judgment-dismissal": {
+      "service": "Civil Service scheduler, retained real",
+      "endpoints": ["GET /testing-support/trigger-case-dismissal-scheduler"],
+      "decision": "Mock compatibility is inapplicable. The processor must clear the judgment for a past claimDismissedDeadline and leave PENDING_ISSUE for a future deadline."
+    },
+    "judgment-stay": {
+      "service": "CCD, retained real",
+      "endpoints": ["POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [STAY_CASE, MANAGE_STAY]"],
+      "decision": "Mock compatibility is inapplicable. The re-request depends on the stay being lifted and the case returning to AWAITING_RESPONDENT_ACKNOWLEDGEMENT before grant."
+    },
+    "solicitor-reconsideration": {
+      "service": "CCD, retained real",
+      "endpoints": [
+        "POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [REQUEST_FOR_RECONSIDERATION]"
+      ],
+      "decision": "Mock compatibility is inapplicable. The solicitor submits the CCD event to initiate a review or to respond to the citizen request. The defendant checks both entries in CUI."
+    },
+    "email-audit": {
+      "service": "Civil Service testing support, retained real",
+      "endpoints": ["GET /testing-support/notifications/sent"],
+      "decision": "Mock compatibility is inapplicable. Query Civil Service by case and recipient. The LR judgment journey also filters by notification reference and checks the template ID. The audit proves a send record only."
+    },
+    "unpaid-trigger": {
+      "service": "Real Civil Service and CCD",
+      "endpoints": ["GET /testing-support/{caseId}/trigger-hearing-fee-unpaid", "GET /testing-support/case/{caseId}/business-process"],
+      "decision": "Civil handles the unpaid-fee trigger and resulting dismissal. The browser checks notices and tasks. No external adapter replaces the event."
+    },
+    "trial-trigger": {
+      "service": "Real Civil Service and CCD",
+      "endpoints": ["GET /testing-support/{caseId}/trigger-trial-arrangements"],
+      "decision": "Mock compatibility is inapplicable. Keep notifications and the readiness state transition real."
+    },
+    "sdo": {
+      "service": "Real Civil Service and CCD",
+      "endpoints": ["POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [CREATE_SDO]"],
+      "decision": "Mock compatibility is inapplicable. Keep the CCD transition and the resulting workflow. Setup uses the document adapter."
+    },
+    "assisted-order": {
+      "service": "Real Civil Service and CCD",
+      "endpoints": [
+        "POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [GENERATE_DIRECTIONS_ORDER]"
+      ],
+      "decision": "Mock compatibility is inapplicable. Keep the judge event, persisted notices and their dismissal."
+    },
+    "ga-extension": {
+      "service": "Civil Service and CCD, retained real in the reject-all journey",
+      "asset": "thin-client-fees-register.json",
+      "endpoints": ["GET /fees-register/fees/lookup [general application]"],
+      "contracts": {
+        "GeneralAppWithoutNotice": {
+          "evidence": "FeesLookupApiConsumerTest.verifyFeeForConsentWithOrWithout",
+          "decision": "The Civil Pact protects the keyword with a synthetic response. Verify FEE0442 and £126 with the provider."
+        },
+        "GAOnNotice": {
+          "evidence": "FeesLookupApiConsumerTest.verifyFeeForGAWithNotice",
+          "decision": "The Civil Pact protects the keyword with a synthetic response. Verify FEE0445 and £321 with the provider."
+        },
+        "HACFOOnNotice": {
+          "evidence": "application.yaml uncloakFee",
+          "decision": "Civil configuration and CUI probes cover the keyword. Civil needs a dedicated consumer interaction and provider verification for FEE0448 and £184."
+        }
+      },
+      "decision": "DisputeAll uses the £126 GeneralAppWithoutNotice lookup. The other two families remain shared with OCCC-870. Civil owns the lookup contract and provider pricing verification."
+    },
+    "offline-response": {
+      "service": "Civil Service and CCD with real access and processing",
+      "endpoints": [
+        "POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events",
+        "GET /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}"
+      ],
+      "decision": "Mock contract inapplicable. Full admission checks the CCD response and NoC checks the persisted state after the solicitor response. Both require PROCEEDS_IN_HERITAGE_SYSTEM."
+    },
+    "mediation": {
+      "service": "Real Civil Service and CCD",
+      "endpoints": ["POST /caseworkers/{userId}/jurisdictions/CIVIL/case-types/CIVIL/cases/{caseId}/events [MEDIATION_UNSUCCESSFUL]"],
+      "decision": "Retain the unsuccessful mediation event before judicial referral and SDO. The synthetic document is transport evidence only."
+    },
+    "postcode": {
+      "asset": "create-claim-address.json",
+      "service": "CUI to Ordnance Survey",
+      "endpoints": ["GET /search/places/v1/postcode?postcode=IG6%201JD&dataset=DPA,LPI"],
+      "decision": "OsPostcodeSchema.test.ts checks both WireMock responses against the CUI schema. postcodeValidator.test.ts covers validation. The harness checks IG6 1JD, the dataset and key. The external provider must confirm compatibility."
+    }
+  },
+  "previewMocks": ["Fees", "Payments/GovPay", "Docmosis", "CDAM", "CUI address lookup"],
+  "supplementaryCoverage": {
+    "dashboard": "src/integration-test/routes/dashboard/caseProgressionDashboard.integration.test.ts",
+    "progression": "src/integration-test/routes/caseProgression/caseProgression.integration.test.ts",
+    "hearing-fee": "src/integration-test/routes/payment/hearingFeePayment.integration.test.ts",
+    "breathing-entry": "src/test/unit/routes/features/dashboard/breathingSpaceCheckAnswersController.test.ts",
+    "breathing-exit": "src/test/unit/routes/features/breathingSpace/checkAnswersController.test.ts",
+    "trial-no": "src/test/unit/services/translation/caseProgression/trialArrangements/convertToCCDTrialArrangements.test.ts",
+    "upload-metadata": "src/test/unit/services/translation/caseProgression/convertToCCDEvidenceUpload.test.ts",
+    "client": "src/test/unit/app/client/civilServiceClient.test.ts",
+    "payment-retry": "src/test/unit/services/features/caseProgression/hearingFee/paymentServiceUtils.test.ts",
+    "submission": "src/test/unit/app/client/progressionSubmissions.test.ts",
+    "postcode": "src/test/contract/consumers/OsPostcodeSchema.test.ts",
+    "validator": "src/test/unit/common/form/validators/postcodeValidator.test.ts"
+  },
+  "setupNote": "Issue lookups apply to browser and specified claims. Direct LiP claims supply the issue fee. Both admissions and both reject-all journeys submit IG6 1JD. A comparison uses a dedicated preview and a separate request interval for each scenario. Fee and postcode calls carry no case identifier.",
+  "scenarios": [
+    {
+      "file": "breathing-space/LipvLip_fast_track_breathingSpace_tests.js",
+      "title": "Breathing Space - Lip v Lip - Fast Track: Claimant Lip enters and exit from Mental Health Breathing Space when case is in Case Progression",
+      "tags": ["@civil-citizen-pr", "@thin-full-stack", "@ui-breathing-space"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "breathing-space",
+      "note": "OCCC-869 owns this overlap decision. The current PR manifest includes this journey from #7977 (569b16f053), after the historical baseline.",
+      "prerequisites": ["existing-pr-gate", "breathing-space-events"]
+    },
+    {
+      "file": "bundles/cp_LiPvLiP_bundles_fast_track_tests.js",
+      "title": "Case progression journey - Verify Bundle - Fast Track: Case progression journey - Fast Track - Verify Bundles tab",
+      "tags": ["@civil-citizen-nightly", "@ui-bundles"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "bundles",
+      "prerequisites": ["bundle-generation", "document-stitching"]
+    },
+    {
+      "file": "bundles/cp_LiPvLiP_bundles_small_claims_tests.js",
+      "title": "Case progression journey - Verify Bundle - Small Claims: Case progression journey - Small Claims - Verify Bundles tab",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-bundles"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "bundles",
+      "related": ["DTSCCI-5974"],
+      "note": "Existing DTSCCI-5974 thin tag, outside the DTSCCI-6133 selections. No paired runs for this follow-up.",
+      "additionalInteractions": ["mediation"],
+      "prerequisites": ["bundle-generation", "document-stitching"]
+    },
+    {
+      "file": "bundles/cp_bundles_fast_track_tests.js",
+      "title": "Case progression journey - Verify Bundle Page - Fast Track: Case progression journey - Fast Track - Verify Bundles tab",
+      "tags": ["@civil-citizen-nightly", "@ui-bundles"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "bundles",
+      "condition": "Only demo or aat enters the browser assertion block; setup can run in preview.",
+      "prerequisites": ["bundle-generation", "document-stitching"],
+      "assertionEnvironments": ["demo", "aat"]
+    },
+    {
+      "file": "bundles/cp_bundles_small_claims_tests.js",
+      "title": "Case progression journey - Verify Bundle Page - Small Claims: Case progression journey - Small Claims - Verify Bundles Page",
+      "tags": ["@civil-citizen-nightly", "@ui-bundles"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "bundles",
+      "additionalInteractions": ["mediation"],
+      "prerequisites": ["bundle-generation", "document-stitching"]
+    },
+    {
+      "file": "case-offline/LRvLiP_case_offline_tests.js",
+      "title": "LR v Lip - Case Offline Tests: 01 Case is offline after caseworker performs Case proceeds in caseman event",
+      "tags": ["@civil-citizen-master", "@civil-citizen-nightly", "@civil-citizen-pr", "@ui-case-offline"],
+      "skipped": true,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "offline",
+      "additionalInteractions": ["caseman", "dashboard"]
+    },
+    {
+      "file": "case-offline/LRvLiP_case_offline_tests.js",
+      "title": "LR v Lip - Case Offline Tests: 02 Case is taken offline after SDO for non early adopters",
+      "tags": ["@civil-citizen-master", "@civil-citizen-nightly", "@civil-citizen-pr", "@ui-case-offline"],
+      "skipped": true,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "offline",
+      "additionalInteractions": ["dashboard", "caseman", "sdo", "mediation"]
+    },
+    {
+      "file": "case-offline/LiPvLiP_case_offline_tests.js",
+      "title": "Lip v Lip - Case Offline Tests: 01 Case is offline after caseworker performs Case proceeds in caseman event",
+      "tags": ["@civil-citizen-master", "@civil-citizen-nightly", "@civil-citizen-pr", "@ui-case-offline"],
+      "skipped": true,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "offline",
+      "additionalInteractions": ["caseman", "dashboard"]
+    },
+    {
+      "file": "case-offline/LiPvLiP_case_offline_tests.js",
+      "title": "Lip v Lip - Case Offline Tests: 02 Case is offline after solicitor performs notice of change on behalf of defendant",
+      "tags": ["@civil-citizen-nightly", "@ui-case-offline", "@ui-noc"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "offline",
+      "skipReason": "The full-defence source comment says the case stays online. The NoC helper checks the new solicitor organisation in CCD, but the notification assertion is commented out. Preserve the skip pending investigation of the expected outcome.",
+      "additionalInteractions": ["notice-of-change"]
+    },
+    {
+      "file": "case-offline/LiPvLiP_case_offline_tests.js",
+      "title": "Lip v Lip - Case Offline Tests: 03 Case is taken offline after SDO for non early adopters",
+      "tags": ["@civil-citizen-nightly", "@ui-case-offline", "@ui-case-progression"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "offline",
+      "skipReason": "The source flags this for investigation. The non-early-adopter path requires failed mediation, CREATE_SDO and offline notifications for both parties before the Caseman event. Keep the real workflow.",
+      "additionalInteractions": ["dashboard", "caseman", "sdo", "mediation"]
+    },
+    {
+      "file": "case-progression/cp_LiPvLiP_orders_fast_track_tests.js",
+      "title": "Case progression journey - Lip v Lip - Verify Dashboard For an Order being Created - Fast Track: Case progression journey - Fast Track - Claimant and Defendant verify Dashboard an Order being Created",
+      "tags": ["@civil-citizen-master", "@civil-citizen-nightly", "@civil-citizen-pr", "@ui-orders"],
+      "skipped": true,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "orders"
+    },
+    {
+      "file": "case-progression/cp_LiPvLiP_orders_small_claims_tests.js",
+      "title": "Case progression journey - Lip v Lip - Verify Dashboard For an Order being Created - Small Claims: Case progression journey - Small Claims - Claimant and Defendant verify Dashboard an Order being Created",
+      "tags": ["@civil-citizen-nightly", "@ui-orders"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "orders",
+      "skipReason": "The source reports final order document failures during Camunda order notification generation. Each party must see and dismiss its own notification. Retain real order processing.",
+      "additionalInteractions": ["sdo", "mediation"]
+    },
+    {
+      "file": "case-progression/cp_latest_update_orders_fast_track_tests.js",
+      "title": "Case progression journey - Verify latest Update page For an Order being Created - Fast Track: Case progression journey - Fast Track - Verify latest Update page for an Order being Created",
+      "tags": ["@civil-citizen-nightly", "@ui-orders"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "orders",
+      "additionalInteractions": ["sdo"],
+      "setup": "specified",
+      "claimAmount": 20000
+    },
+    {
+      "file": "case-progression/cp_latest_update_orders_small_claims_tests.js",
+      "title": "Case progression journey - Verify latest Update page For an Order being Created - Small Claims: Case progression journey - Small Claims - Verify latest Update page for an Order being Created",
+      "tags": ["@civil-citizen-nightly", "@ui-orders"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "orders",
+      "related": ["DTSCCI-5513"],
+      "skipReason": "The source links re-enablement to DTSCCI-5513. Keep the assisted order, notification dismissal across sign-ins and defendant email audit on the real workflow.",
+      "additionalInteractions": ["email-audit", "sdo", "mediation"]
+    },
+    {
+      "file": "case-struck-out/cp_LiPvLiP_case_struck_out_fast_track_tests.js",
+      "title": "Case progression - Lip v Lip - Case Struck Out journey - Fast Track: Fast Track LiPvLiP case is struck out due to hearing fee not being paid",
+      "tags": ["@civil-citizen-master", "@civil-citizen-pr", "@thin-full-stack", "@ui-case-struck-out"],
+      "skipped": false,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "strike-out"
+    },
+    {
+      "file": "case-struck-out/cp_LiPvLiP_case_struck_out_small_claims_tests.js",
+      "title": "Case progression - Lip v Lip - Case Struck Out journey - Fast Track: Small Claims LiPvLiP case is struck out due to hearing fee not being paid",
+      "tags": ["@civil-citizen-nightly", "@ui-case-struck-out"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "strike-out",
+      "feeLookup": "thin-client-small-claims-hearing-fee",
+      "setup": "lip-small",
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "case-struck-out/cp_latest_update_case_struck_out_fast_track_tests.js",
+      "title": "Case progression - Case Struck Out journey - Fast Track: Fast Track case is struck out due to hearing fee not being paid",
+      "tags": ["@civil-citizen-nightly", "@ui-case-struck-out"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "strike-out",
+      "feeLookup": "thin-client-fast-track-hearing-fee",
+      "setup": "specified",
+      "claimAmount": 20000
+    },
+    {
+      "file": "case-struck-out/cp_latest_update_case_struck_out_small_claims_tests.js",
+      "title": "Case progression - Case Struck Out journey - Small Claims: Small claims case is struck out due to hearing fee not being paid",
+      "tags": ["@civil-citizen-nightly", "@ui-case-struck-out"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "strike-out",
+      "feeLookup": "thin-client-small-claims-hearing-fee",
+      "setup": "specified",
+      "claimAmount": 1500,
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "hearings/cp_LiPvLiP_hearing_fee_tests_fast_track_tests.js",
+      "title": "Case progression - Lip v Lip - Hearing Fee journey - Fast Track: Apply for Help with Fees Journey - Fast Track",
+      "tags": ["@civil-citizen-nightly", "@ui-hearings"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "help-with-fees",
+      "feeLookup": "thin-client-fast-track-hearing-fee",
+      "setup": "lip-fast"
+    },
+    {
+      "file": "hearings/cp_LiPvLiP_hearing_fee_tests_fast_track_tests.js",
+      "title": "Case progression - Lip v Lip - Hearing Fee journey - Fast Track: Pay the Hearing Fee Journey - Fast Track",
+      "tags": ["@civil-citizen-nightly", "@civil-citizen-pr", "@thin-full-stack", "@ui-hearings"],
+      "skipped": false,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "hearing-payment",
+      "additionalInteractions": ["email-audit"]
+    },
+    {
+      "file": "hearings/cp_LiPvLiP_hearing_fee_tests_small_claims_tests.js",
+      "title": "Case progression - Lip v Lip - Hearing Fee journey - Small Claims: Apply for Help with Fees Journey - Small Claims",
+      "tags": ["@civil-citizen-nightly", "@ui-hearings"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "help-with-fees",
+      "feeLookup": "thin-client-small-claims-hearing-fee",
+      "setup": "lip-small",
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "hearings/cp_LiPvLiP_hearing_fee_tests_small_claims_tests.js",
+      "title": "Case progression - Lip v Lip - Hearing Fee journey - Small Claims: Pay the Hearing Fee Journey - Small Claims",
+      "tags": ["@civil-citizen-nightly", "@civil-citizen-pr", "@thin-full-stack", "@ui-hearings"],
+      "skipped": false,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "hearing-payment",
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "hearings/cp_LiPvLiP_trial_arrangements_tests_fast_track_tests.js",
+      "title": "Case progression - Lip v Lip - Trial Arrangements journey - Fast Track: Both parties complete their trial arrangements - Fast Track",
+      "tags": ["@civil-citizen-nightly", "@ui-hearings"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "trial-arrangements",
+      "note": "The last login uses the claimant again. The defendant readiness is API setup. Only claimant browser assertions are credited.",
+      "feeLookup": "thin-client-fast-track-hearing-fee",
+      "setup": "lip-fast"
+    },
+    {
+      "file": "hearings/cp_upload_evidence_trial_arrangements_fast_track_tests.js",
+      "title": "Case progression journey - Upload Evidence and Trial Arrangements - Fast Track: Fast Track Response with RejectAll and DisputeAll - both parties upload docs and complete trial arrangements",
+      "tags": ["@civil-citizen-master", "@civil-citizen-nightly", "@civil-citizen-pr", "@ui-hearings"],
+      "skipped": true,
+      "decision": "delivered",
+      "owner": "DTSCCI-6133",
+      "boundary": "combined"
+    },
+    {
+      "file": "judgment-buffer/LRvLip_UI_DJ_buffer_case_offline_tests.js",
+      "title": "LR v Lip claim - Judgment Requested state - Case taken offline: LRvLip case taken offline during buffer - CCJ cancelled, defendant offline status/notification + claimant-solicitor email (AC1-AC4, AC6) [DTSCCI-5102]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "judgment-offline",
+      "condition": "The comparison requires the judgment buffer to be enabled.",
+      "additionalInteractions": ["solicitor-judgment", "caseman", "dashboard", "email-audit"],
+      "comparisonDecision": "The solicitor requests judgment. After Caseman, check for no active judgment, the solicitor email audit and defendant notices in both languages.",
+      "originalOwner": "DTSCCI-5102",
+      "setup": "specified",
+      "claimAmount": 1500,
+      "toggle": "judgment-buffer"
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_case_offline_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case taken offline: Case taken offline during JUDGMENT_REQUESTED buffer - CCJ cancelled, AC1-AC5 (English + Welsh) [DTSCCI-5102]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "judgment-offline",
+      "condition": "The comparison requires the judgment buffer to be enabled.",
+      "additionalInteractions": ["citizen-judgment", "caseman", "dashboard"],
+      "comparisonDecision": "After the citizen requests judgment and the case goes offline, check for no active judgment, bilingual claimant notices, removal of the request notice and the defendant offline notice.",
+      "originalOwner": "DTSCCI-5102",
+      "setup": "lip-small",
+      "toggle": "judgment-buffer"
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_case_offline_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case taken offline: Case taken offline during buffer - judgment cancelled and case moves to proceeds-offline state (AC1, AC2) [DTSCCI-5102]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "judgment-offline",
+      "condition": "The comparison requires the judgment buffer to be enabled.",
+      "additionalInteractions": ["citizen-judgment", "caseman"],
+      "comparisonDecision": "Check that an active judgment exists before Caseman and is absent after the heritage transition. The initial state is unspecified.",
+      "originalOwner": "DTSCCI-5102",
+      "setup": "lip-small",
+      "toggle": "judgment-buffer"
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_case_offline_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case taken offline: Case left in buffer (not taken offline) - judgment remains in the buffer (negative) [DTSCCI-5102]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "judgment-offline",
+      "condition": "The comparison requires the judgment buffer to be enabled.",
+      "additionalInteractions": ["citizen-judgment"],
+      "comparisonDecision": "Require a fresh case and a persisted PENDING_ISSUE judgment after confirmation with no Caseman event.",
+      "originalOwner": "DTSCCI-5102",
+      "setup": "lip-small",
+      "toggle": "judgment-buffer"
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_case_offline_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case taken offline: Case taken offline with no pending CCJ - offline notification shown, CCJ-cancelled notification absent (negative) [DTSCCI-5102]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "judgment-offline",
+      "condition": "The comparison requires the judgment buffer to be enabled.",
+      "comparisonDecision": "Take a fresh case offline without requesting judgment. Check the offline notice and the absence of the cancellation message on the dashboard.",
+      "originalOwner": "DTSCCI-5102",
+      "setup": "lip-small",
+      "additionalInteractions": ["caseman", "dashboard"],
+      "toggle": "judgment-buffer"
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_case_offline_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case taken offline: Bilingual claimant - taken offline shows the bilingual CCJ-cancelled notification (edge) [DTSCCI-5102]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "judgment-buffer",
+      "condition": "Requires the judgment-buffer toggle. An early return can be reported as a pass.",
+      "additionalInteractions": ["translated-issue", "citizen-judgment", "caseman", "dashboard"],
+      "comparisonDecision": "Retain until the Welsh administrator can submit UPLOAD_TRANSLATED_DOCUMENT for CLAIM_ISSUE and assignSpecCase restores access in preview. Verify the translated issue document and Welsh cancellation on that claim. Language switching alone cannot establish this path.",
+      "originalOwner": "DTSCCI-5102",
+      "toggle": "judgment-buffer",
+      "prerequisites": ["welsh-admin", "translated-claim-issue", "assign-spec-case"]
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_dismiss_scheduler_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case dismissed by claim deadline scheduler: AC7 - claim deadline scheduler dismisses a buffer case past its claimDismissedDeadline, CCJ cancelled [DTSCCI-5106]",
+      "tags": ["@civil-ccd-nightly"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "judgment-buffer",
+      "condition": "Requires the judgment-buffer toggle. An early return can be reported as a pass.",
+      "additionalInteractions": ["citizen-judgment", "judgment-dismissal", "dashboard"],
+      "originalOwner": "DTSCCI-5106",
+      "comparisonDecision": "The deployment-wide trigger needs isolation and can return without work under Spring scheduling. Require past-deadline dismissal, judgment clearance and a case closure notification on the selected case.",
+      "toggle": "judgment-buffer",
+      "prerequisites": ["isolated-dismissal-scheduler", "past-deadline-dismissal"]
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_dismiss_scheduler_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case dismissed by claim deadline scheduler: AC7 negative - scheduler does not dismiss a buffer case whose claimDismissedDeadline is in the future [DTSCCI-5106]",
+      "tags": ["@civil-ccd-nightly"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "judgment-buffer",
+      "condition": "Requires the judgment-buffer toggle. An early return can be reported as a pass.",
+      "additionalInteractions": ["citizen-judgment", "judgment-dismissal"],
+      "originalOwner": "DTSCCI-5106",
+      "comparisonDecision": "A future deadline must leave the judgment pending. Require a positive control or independent proof that the same scheduler cycle processed cases before crediting the negative result.",
+      "toggle": "judgment-buffer",
+      "prerequisites": ["isolated-dismissal-scheduler", "positive-control"]
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_grant_notification_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Grant notification cleanup: The requested-CCJ notification is removed from the claimant dashboard once the buffer scheduler grants judgment [DTSCCI-JB-REGRESSION]",
+      "tags": ["@civil-citizen-pr", "@thin-full-stack", "@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "judgment-buffer",
+      "condition": "Requires the judgment-buffer toggle. An early return can be reported as a pass.",
+      "note": "DTSCCI-5061 introduced this journey. DTSCCI-3824 later selected it for PR runs. Keep the existing selector and real scheduler.",
+      "additionalInteractions": ["citizen-judgment", "judgment-grant", "dashboard"],
+      "originalOwner": "DTSCCI-5061",
+      "comparisonDecision": "Already in the PR baseline. Require the real grant scheduler, live judgment, grant notice and removal of the requested notice.",
+      "toggle": "judgment-buffer",
+      "introducedAt": "cf0dd422e4",
+      "selectionOwner": "DTSCCI-3824",
+      "selectedAt": "9fa57e32ea",
+      "prerequisites": ["existing-pr-gate", "grant-scheduler"]
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_grant_welsh_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Grant notification cleanup (Welsh): Bilingual claimant - the Welsh requested-CCJ notice is superseded once the buffer scheduler grants judgment [DTSCCI-5187 #4]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "retain-real",
+      "owner": "OCCC-869",
+      "boundary": "judgment-buffer",
+      "condition": "Requires the judgment-buffer toggle. An early return can be reported as a pass.",
+      "additionalInteractions": ["translated-issue", "citizen-judgment", "judgment-grant", "dashboard"],
+      "originalOwner": "DTSCCI-5187",
+      "comparisonDecision": "Confirm the Welsh administrator CLAIM_ISSUE upload and subsequent assignSpecCase access on preview before comparing. Verify the Welsh requested notice before the real scheduler and its replacement on the same claim. The definition-store translation flag alone does not establish manual event availability.",
+      "toggle": "judgment-buffer",
+      "prerequisites": ["welsh-admin", "translated-claim-issue", "assign-spec-case", "grant-scheduler"]
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_stay_lifted_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Stay lifted: After the stay is lifted the claimant can re-request a CCJ, which issues judgment notifications to both parties (AC1, AC5, AC6) [DTSCCI-5109]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "judgment-stay",
+      "condition": "With the buffer enabled, request judgment, stay and lift the case, then request judgment again. Check the live judgment flag after scheduling and both dashboard notices.",
+      "setup": "lip-small",
+      "originalOwner": "DTSCCI-5109",
+      "toggle": "judgment-buffer"
+    },
+    {
+      "file": "noc/LipVLR_NoC_postDefResponse_tests.js",
+      "title": "Lip v LR Post Defendant Response e2e Tests: LipVLR - DefendantLip respond as AdmitAll and NoC - Case goes offline",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-noc"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "noc-offline",
+      "note": "DTSCCI-3497 owns the original scenario. Compare its citizen claim payment and retain both real access assertions.",
+      "setup": "browser",
+      "previewOwner": "OCCC-870"
+    },
+    {
+      "file": "noc/LipVLR_NoC_postDefResponse_tests.js",
+      "title": "Lip v LR Post Defendant Response e2e Tests: LipVLR - DefendantLR respond as PartAdmit and NoC - Case goes offline",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-noc"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "noc-offline",
+      "note": "The citizen defendant submits the part admission before reassignment, despite DefendantLR in the preserved title.",
+      "setup": "browser",
+      "previewOwner": "OCCC-870"
+    },
+    {
+      "file": "payments/payment_hearing_fee_edge_cases_tests.js",
+      "title": "Lip v Lip - Hearing Fee Payment Edge Cases - DTSCCI-4177: Abandon hearing fee payment and retry from dashboard",
+      "tags": ["@civil-citizen-nightly", "@ui-payments"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "hearing-payment",
+      "related": ["DTSCCI-4177"],
+      "note": "Abandons the first payment and retries from the dashboard.",
+      "requiredMappings": ["thin-client-create-hearing-card-payment", "thin-client-successful-hearing-card-payment-status"],
+      "feeLookup": "thin-client-fast-track-hearing-fee",
+      "setup": "lip-fast"
+    },
+    {
+      "file": "rfr/cp_LiPvLiP_request_for_reconsideration_tests.js",
+      "title": "Case progression - Lip v Lip - Request for reconsideration: Claimant performs Request for reconsideration and Defendant adds a comment",
+      "tags": ["@civil-citizen-nightly", "@ui-rfr"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "reconsideration",
+      "skipReason": "DTSCCI-3495-2 (514d353637) introduced this skip after the refactor. No individual root cause is recorded. The claimant requests review and checks the defendant’s comment after signing back in. Both parties need the persisted order history.",
+      "note": "Check the different SmallClaimsThousand amounts used by creation and response helpers before re-enablement. No skip cause is inferred.",
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "rfr/cp_LiPvLiP_request_for_reconsideration_tests.js",
+      "title": "Case progression - Lip v Lip - Request for reconsideration: Defendant performs Request for reconsideration and Claimant adds a comment",
+      "tags": ["@civil-citizen-nightly", "@ui-rfr"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "reconsideration",
+      "skipReason": "DTSCCI-3495-2 (514d353637) introduced this skip after the refactor. No individual root cause is recorded. The defendant requests review and checks the claimant’s comment after signing back in. Both parties need the persisted order history.",
+      "note": "Check the different SmallClaimsThousand amounts used by creation and response helpers before re-enablement. No skip cause is inferred.",
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "rfr/cp_request_for_reconsideration_tests.js",
+      "title": "Case progression - Request for reconsideration: Claimant LR performs Request for reconsideration and Defendant LiP adds a comment",
+      "tags": ["@civil-citizen-nightly", "@ui-rfr"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "reconsideration",
+      "skipReason": "DTSCCI-3495-2 (514d353637) introduced this skip after the refactor. No individual root cause is recorded. The solicitor submits the request through CCD. The defendant must see the deadline, comment in CUI and see both entries in Orders and notices.",
+      "additionalInteractions": ["solicitor-reconsideration", "mediation"],
+      "note": "Check the different SmallClaimsThousand amounts used by creation and response helpers before re-enablement. No skip cause is inferred."
+    },
+    {
+      "file": "rfr/cp_request_for_reconsideration_tests.js",
+      "title": "Case progression - Request for reconsideration: Defendant LiP performs Request for reconsideration and Claimant adds a comment",
+      "tags": ["@civil-citizen-nightly", "@ui-rfr"],
+      "skipped": true,
+      "decision": "existing-skip",
+      "owner": "OCCC-869",
+      "boundary": "reconsideration",
+      "skipReason": "DTSCCI-3495-2 (514d353637) introduced this skip after the refactor. No individual root cause is recorded. The defendant submits the request in CUI. The solicitor responds through CCD. The defendant refreshes and checks the notification and both entries.",
+      "additionalInteractions": ["solicitor-reconsideration", "mediation"],
+      "note": "Check the different SmallClaimsThousand amounts used by creation and response helpers before re-enablement. No skip cause is inferred."
+    },
+    {
+      "file": "upload-evidence/cp_LiPvLiP_upload_evidence_fast_track_tests.js",
+      "title": "Case progression journey - Claimant Lip Upload Evidence and Trial Arrangements - Fast Track: Citizen Claimant perform evidence upload",
+      "tags": ["@civil-citizen-nightly", "@ui-upload-evidence"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "evidence",
+      "evidenceParty": "claimant",
+      "note": "The browser confirms submission and opens View documents. Detailed check-your-answers checks are commented out. Only the fast-track scenario checks disclosure filenames and upload dates.",
+      "setup": "lip-fast"
+    },
+    {
+      "file": "upload-evidence/cp_LiPvLiP_upload_evidence_small_claims_tests.js",
+      "title": "Case progression journey - Claimant Lip Upload Evidence - Small Claims: Citizen Claimant perform evidence upload",
+      "tags": ["@civil-citizen-nightly", "@ui-upload-evidence"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "evidence",
+      "evidenceParty": "claimant",
+      "note": "The browser confirms submission and opens View documents. Detailed check-your-answers checks are commented out. Only the fast-track scenario checks disclosure filenames and upload dates.",
+      "setup": "lip-small",
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "upload-evidence/cp_upload_evidence_small_claims_tests.js",
+      "title": "Case progression journey - Upload Evidence - Small Claims: Small Claims Response with RejectAll and DisputeAll - both parties upload docs",
+      "tags": ["@civil-citizen-nightly", "@ui-upload-evidence"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "evidence",
+      "evidenceParty": "defendant",
+      "note": "The browser confirms submission and opens View documents. Detailed check-your-answers checks are commented out. Only the fast-track scenario checks disclosure filenames and upload dates.",
+      "setup": "specified",
+      "claimAmount": 1500,
+      "additionalInteractions": ["mediation"]
+    },
+    {
+      "file": "reject-all/LRvLip_response_rejectAll_AlreadyPaid_tests.js",
+      "title": "Response with RejectAll and AlreadyPaid: Response with RejectAll and AlreadyPaid",
+      "tags": ["@civil-citizen-nightly", "@ui-reject-all"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "response-sdo",
+      "note": "The already-paid defence, mediation outcome and judge selection are prerequisites to the real SDO state assertion.",
+      "setup": "specified",
+      "claimAmount": 1500
+    },
+    {
+      "file": "reject-all/LRvLip_response_rejectAll_DisputeAll_tests.js",
+      "title": "Response with RejectAll and DisputeAll: Response with RejectAll and DisputeAll - GA (Ask for more time)",
+      "tags": ["@civil-citizen-nightly", "@ui-reject-all"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "response-sdo",
+      "note": "Keep the time-extension application and disputed response on the real workflow before the SDO.",
+      "additionalInteractions": ["ga-extension", "payment"],
+      "requiredMappings": [
+        "thin-client-create-general-application-card-payment",
+        "thin-client-successful-general-application-card-payment-status",
+        "thin-client-general-application-fee"
+      ],
+      "setup": "specified",
+      "claimAmount": 1500
+    },
+    {
+      "file": "full-admit/LRvLip_response_admitAll_dateToPayOn_tests.js",
+      "title": "Response with AdmitAll and Date to PayOn: Response with AdmitAll and Date to PayOn",
+      "tags": ["@civil-citizen-nightly", "@ui-full-admit"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "admission-offline",
+      "setup": "specified",
+      "claimAmount": 1500
+    },
+    {
+      "file": "full-admit/LRvLip_response_admitAll_repaymentPlan_tests.js",
+      "title": "Response with AdmitAll and Repayment plan: Response with AdmitAll and Repayment plan",
+      "tags": ["@civil-citizen-nightly", "@ui-full-admit"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "admission-offline",
+      "setup": "specified",
+      "claimAmount": 1500
+    },
+    {
+      "file": "noc/LipVLR_NoC_e2e_tests.js",
+      "title": "Lip v LR e2e Tests: LipVLR - NoC and DefendantLR respond as AdmitAll",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-noc"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "noc-response",
+      "setup": "browser",
+      "previewOwner": "OCCC-870"
+    },
+    {
+      "file": "noc/LipVLR_NoC_e2e_tests.js",
+      "title": "Lip v LR e2e Tests: LipVLR - NoC and DefendantLR respond as PartAdmit",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-noc"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "noc-response",
+      "setup": "browser",
+      "previewOwner": "OCCC-870"
+    },
+    {
+      "file": "noc/LipVLR_NoC_e2e_tests.js",
+      "title": "Lip v LR e2e Tests: LipVLR - NoC and DefendantLR respond as CounterClaim",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-noc"],
+      "skipped": false,
+      "decision": "thin-comparison",
+      "owner": "OCCC-869",
+      "boundary": "noc-response",
+      "setup": "browser",
+      "previewOwner": "OCCC-870"
+    }
+  ],
+  "selectionRules": {
+    "pr": "@civil-citizen-pr",
+    "master": "@civil-citizen-master",
+    "nightly": "@civil-citizen-nightly",
+    "onDemand": "Use the recorded @ui-* group with a standard deployment, or the exact file and title. @civil-ccd-nightly alone is outside the CUI nightly command. A thin-comparison row also has the opt-in parameter named by its boundary."
+  },
+  "scopeTags": [
+    "@ui-bundles",
+    "@ui-case-offline",
+    "@ui-case-progression",
+    "@ui-case-struck-out",
+    "@ui-hearings",
+    "@ui-orders",
+    "@ui-rfr",
+    "@ui-upload-evidence"
+  ],
+  "excludedScenarios": [
+    {
+      "file": "breathing-space/LipvLip_fast_track_breathingSpace_tests.js",
+      "title": "Breathing Space - Lip v Lip - Fast Track: Claimant Lip enters and exit from Standard Breathing Space when case is Awaiting Defendant Response",
+      "reason": "This sibling enters standard breathing space before case progression. Breathing Space owns the existing PR selection.",
+      "tags": ["@civil-citizen-pr", "@thin-full-stack", "@ui-breathing-space"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "PR-7977"
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_stay_lifted_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Stay lifted: Stay lifted on a JUDGMENT_REQUESTED case returns it to Awaiting Defendant Response, with claimant + defendant emails and dashboard notifications (AC1-AC4) [DTSCCI-5109]",
+      "reason": "DTSCCI-5109 covers the stay-lifted event. Only the sibling that invokes the judgment-buffer scheduler overlaps this inventory.",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5109",
+      "reasonCode": "manual-stay-lift"
+    },
+    {
+      "file": "noc/LipVLR_NoC_postDefResponse_tests.js",
+      "title": "Lip v LR Post Defendant Response e2e Tests: LipVLR - DefendantLip respond as DefenceAll and NoC - Case stays online",
+      "reason": "DTSCCI-3497 owns the online response, access and email assertions. The two offline outcomes in this file overlap OCCC-869.",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-noc"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-3497",
+      "previewOwner": "OCCC-870",
+      "reasonCode": "remains-online"
+    },
+    {
+      "file": "ga/LiPvLiP_GA_MakeAnOrder_tests.js",
+      "title": "LipvLip Applicant GA creation e2e tests - Make an Order: LipvLip Applicant GA creation e2e tests - Make an Order",
+      "reason": "DTSCCI-3495-2 retains this @civil-citizen-nightly @ui-ga journey. It asserts the notifications for both parties after makeOrderGA on the general application. The progression order journeys use the main claim and CREATE_SDO.",
+      "tags": ["@civil-citizen-nightly", "@thin-full-stack", "@ui-ga"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-3495-2",
+      "previewOwner": "OCCC-870"
+    },
+    {
+      "file": "noc/LipVLR_NoC_e2e_tests.js",
+      "title": "Lip v LR e2e Tests: LipVLR - NoC and DefendantLR respond as DefenceAll",
+      "tags": ["@civil-citizen-master", "@civil-citizen-nightly", "@civil-citizen-pr", "@thin-full-stack", "@ui-noc"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "reason": "DTSCCI-6133 already includes this online sibling. It asserts AWAITING_APPLICANT_INTENTION and does not supply offline evidence.",
+      "originalOwner": "DTSCCI-6133",
+      "reasonCode": "existing-baseline"
+    },
+    {
+      "file": "dj/LipvLip_UI_DefaultJudgment_CoSC_tests.js",
+      "title": "Create Lip v Lip claim - Default Judgment: Create LipvLip claim and defendant not responded by deadline and Claimant raise Default Judgment",
+      "tags": ["@civil-citizen-master", "@civil-citizen-nightly", "@civil-citizen-pr", "@thin-full-stack", "@ui-dj"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "PR-6748",
+      "reason": "Conditional default judgment request only. The enabled branch has no scheduler or Caseman transition.",
+      "introducedAt": "fe03455f0f"
+    },
+    {
+      "file": "dj/LipvLip_UI_DefaultJudgment_tests.js",
+      "title": "Create Lip v Lip claim - Default Judgment: Create LipvLip claim and defendant not responded by deadline and Claimant raise Default Judgment",
+      "tags": ["@ui-dj"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "PR-4743",
+      "reason": "Conditional default judgment request only. The enabled branch has no scheduler or Caseman transition.",
+      "introducedAt": "90d9914337"
+    },
+    {
+      "file": "judgment-buffer/LRvLip_UI_DJ_buffer_case_discontinued_tests.js",
+      "title": "LR v Lip claim - Judgment Requested state - Case discontinued: LRvLip case discontinued during buffer - CCJ cancelled, defendant discontinuance status/notification + email (AC1-AC4, AC6) [DTSCCI-5107]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5107",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LRvLip_UI_DJ_buffer_caseworker_settle_tests.js",
+      "title": "LR v Lip claim - Judgment Requested state - Caseworker settles the claim: Caseworker settles the claim (SETTLE_CLAIM) during buffer - CCJ cancelled, requested-CCJ notice removed [DTSCCI-5187 #7]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": true,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5187",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LRvLip_UI_DJ_buffer_dismiss_case_tests.js",
+      "title": "LR v Lip claim - Judgment Requested state - Case dismissed: LRvLip case dismissed during buffer - CCJ cancelled, defendant dismissed status/notification + emails (AC1-AC4, AC6) [DTSCCI-5106]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5106",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LRvLip_UI_DJ_buffer_extend_response_deadline_tests.js",
+      "title": "LR v Lip claim - Judgment Requested state - Extend response deadline: Create LRvLip claim, claimant solictor raises CCJ - Judgment Buffer - Extend response deadline",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5061",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition.",
+      "introducedAt": "cf0dd422e4"
+    },
+    {
+      "file": "judgment-buffer/LRvLip_UI_DJ_buffer_mark_paid_full_tests.js",
+      "title": "LR v Lip claim - Judgment Requested state - Claim marked as paid in full: LRvLip claim marked as paid in full during buffer - CCJ cancelled, defendant paid-in-full notification (AC1, AC2) [DTSCCI-5187 #8]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": true,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5187",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_case_settled_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case settled: Case settled during JUDGMENT_REQUESTED buffer - CCJ cancelled, claimant + defendant notifications and defendant email (AC1-AC6) [DTSCCI-5108]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5108",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_case_settled_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case settled: Case settled during buffer - judgment cancelled and active judgment cleared (AC1, AC2) [DTSCCI-5108]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5108",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_dismiss_case_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case dismissed: Case dismissed during JUDGMENT_REQUESTED buffer - CCJ cancelled, AC1-AC6 (English + Welsh) [DTSCCI-5106]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5106",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_dismiss_case_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case dismissed: Case dismissed during buffer - judgment cancelled and case state moves to CASE_DISMISSED (AC1, AC2) [DTSCCI-5106]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5106",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_dismiss_case_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case dismissed: Case left in buffer (not dismissed) - judgment remains in the buffer, case not dismissed (negative) [DTSCCI-5106]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5106",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_dismiss_case_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case dismissed: Case dismissed with no pending CCJ - case closed notification shown, CCJ-cancelled notification absent (negative) [DTSCCI-5106]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5106",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_dismiss_case_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Case dismissed: Bilingual claimant - dismissal sends the bilingual update email (edge) [DTSCCI-5106]",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5106",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_extend_response_deadline_tests.js",
+      "title": "Lip v Lip claim - Judgment Requested state - Extend response deadline: Create LipvLip claim, claimant raises CCJ - Judgment Buffer - Extend response deadline",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5061",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition.",
+      "introducedAt": "cf0dd422e4"
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_tests.js",
+      "title": "Create Lip v Lip claim - Default Judgment (Judgment Requested state): Judgment Requested buffer notifications after a CCJ is requested - DTSCCI-5096 AC1-AC5 (English + Welsh)",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5096",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_tests.js",
+      "title": "Create Lip v Lip claim - Default Judgment (Judgment Requested state): Defendant submits defence during JUDGMENT_REQUESTED buffer - pending CCJ cancelled, claimant gets cancellation notification (DTSCCI-5101)",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5101",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition."
+    },
+    {
+      "file": "judgment-buffer/LipvLip_UI_DJ_buffer_tests.js",
+      "title": "Create Lip v Lip claim - Default Judgment (Judgment Requested state): AC3 (Welsh) - claimant who opted into Welsh receives the bilingual judgment-requested email when a CCJ is requested",
+      "tags": ["@ui-judgment-buffer"],
+      "skipped": false,
+      "owner": "OCCC-869",
+      "originalOwner": "DTSCCI-5061",
+      "reason": "Manual judgment-buffer journey or its control. This family exercises neither scheduled processing nor the Caseman offline transition.",
+      "introducedAt": "cf0dd422e4"
+    }
+  ],
+  "ownership": "owner identifies the migration decision. originalOwner identifies existing coverage where known, including the introducing PR when no original ticket is recorded.",
+  "setupProfiles": {
+    "specified": {"issue": [["FEE0209", 455, "1", 1]], "lookup": true},
+    "browser": {"claimAmount": 9000, "issue": [["FEE0209", 455, "1", 1]], "lookup": true},
+    "lip-small": {"claimAmount": 1500, "issue": [["FEE0206", 80, "6", 1]], "lookup": false},
+    "lip-fast": {"claimAmount": 15000, "issue": [["FEE0209", 750, "3", 1]], "lookup": false}
+  },
+  "adjacentJudgmentDirectories": ["dj", "judgment-buffer"],
+  "comparisonMappings": ["thin-client-case-document-upload", "thin-client-docmosis-render", "thin-client-create-service-request"]
+}

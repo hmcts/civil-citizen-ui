@@ -68,7 +68,22 @@ assert_no_functional_report_failures() {
 }
 
 run_functional_command() {
-  local exit_code
+  local exit_code baseline_cursor
+
+  if [[ "${PROGRESSION_COMPARISON:-off}" != off ]]; then
+    if [[ "${VERIFY_FUNCTIONAL_BASELINE:-false}" != true ]]; then
+      echo "A progression comparison requires a fresh full baseline." >&2
+      exit 1
+    fi
+    # Only reconcile worker reports from this invocation, even in a reused workspace.
+    local run_id
+    run_id=$(node -p 'require("node:crypto").randomUUID()')
+    export PROGRESSION_BASELINE_PREFIX="progression-baseline-$run_id"
+    export MOCHAWESOME_REPORTFILENAME="$PROGRESSION_BASELINE_PREFIX"
+    if [[ "${OPTIMISED_FUNCTIONAL_TESTS:-false}" = true ]]; then
+      baseline_cursor=$(node bin/functional-progression.js baseline-start)
+    fi
+  fi
 
   set +e
   "$@"
@@ -82,6 +97,10 @@ run_functional_command() {
       "${MOCHAWESOME_REPORTFILENAME:-civil-citizen-${pipeline}}"
   fi
   assert_no_functional_report_failures
+
+  if [[ "$exit_code" -eq 0 && "${PROGRESSION_COMPARISON:-off}" != off ]]; then
+    node bin/functional-progression.js run "$PROGRESSION_COMPARISON" "$baseline_cursor"
+  fi
 
   if [[ "$exit_code" -ne 0 ]]; then
     exit "$exit_code"
@@ -172,8 +191,17 @@ run_optimised_functional_tests() {
 TEST_FILES_REPORT="test-results/functional/testFilesReport.json"
 PREV_TEST_FILES_REPORT="test-results/functional/prevTestFilesReport.json"
 
+# Jenkins archives this directory even if the baseline fails before a new summary is written.
+if [[ "${PROGRESSION_COMPARISON:-off}" != off ]]; then
+  rm -f -- "${REPORT_DIR:-test-results/functional}"/progression-*-{standard,optimised}.json
+fi
+
 # Check if SKIP_FUNCTIONAL_TESTS is set to true
 if [[ "$SKIP_FUNCTIONAL_TESTS" = "true" ]]; then
+  if [[ "${PROGRESSION_COMPARISON:-off}" != off ]]; then
+    echo "Cannot skip a requested progression comparison." >&2
+    exit 1
+  fi
   echo "The label 'pr-values:skip-functional-tests' exists on the PR."
   echo "Skipping functional tests."
   exit 0

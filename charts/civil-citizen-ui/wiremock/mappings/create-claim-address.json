@@ -6,7 +6,8 @@
       "request": {
         "method": "GET",
         "urlPath": "/search/places/v1/postcode",
-        "queryParameters": {"postcode": {"matches": "MK5(?:%20|\\s|\\+)7HH"}}
+        "headers": {"key": {"matches": "\\S+"}},
+        "queryParameters": {"dataset": {"equalTo": "DPA,LPI"}, "postcode": {"matches": "MK5(?:%20|\\s|\\+)7HH"}}
       },
       "response": {"status": 200, "headers": {"Content-Type": "application/json"}, "bodyFileName": "create-claim-address-search.json"}
     },
@@ -16,9 +17,27 @@
       "request": {
         "method": "GET",
         "urlPath": "/search/places/v1/postcode",
-        "queryParameters": {"postcode": {"matches": "IG6(?:%20|\\s|\\+)1JD"}}
+        "headers": {"key": {"matches": "\\S+"}},
+        "queryParameters": {"dataset": {"equalTo": "DPA,LPI"}, "postcode": {"matches": "IG6(?:%20|\\s|\\+)1JD"}}
       },
-      "response": {"status": 200, "headers": {"Content-Type": "application/json"}, "bodyFileName": "create-claim-address-search.json"}
+      "response": {
+        "status": 200,
+        "headers": {"Content-Type": "application/json"},
+        "jsonBody": {
+          "results": [{"DPA": {
+            "UPRN": 100000000090,
+            "ADDRESS": "TEST HOUSE, EXAMPLE ROAD, ILFORD, IG6 1JD",
+            "ORGANISATION_NAME": "TEST HOUSE",
+            "THOROUGHFARE_NAME": "EXAMPLE ROAD",
+            "POST_TOWN": "ILFORD",
+            "POSTCODE": "IG6 1JD",
+            "POSTAL_ADDRESS_CODE": "D",
+            "X_COORDINATE": 485000,
+            "Y_COORDINATE": 235000,
+            "COUNTRY_CODE": "E"
+          }}]
+        }
+      }
     }
   ]
 }

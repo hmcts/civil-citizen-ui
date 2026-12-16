@@ -7,6 +7,8 @@ if (env.BRANCH_NAME?.startsWith('PR-')) {
   properties([
     copyArtifactPermission('/HMCTS_a_to_c/civil-citizen-ui/*'),
     disableConcurrentBuilds(abortPrevious: true),
+    parameters([choice(name: 'PROGRESSION_COMPARISON', choices: ['off', 'help-with-fees', 'orders', 'strike-out', 'trial-arrangements', 'evidence', 'hearing-payment', 'noc-offline', 'noc-response', 'admission-offline', 'response-sdo', 'judgment-offline', 'judgment-stay'],
+      description: 'Optionally run the selected journeys after the complete PR baseline on the selected deployment.')]),
   ])
 } else {
   properties([
@@ -314,6 +316,13 @@ withPipeline(type, product, component) {
     env.NODE_OPTIONS= "--max-old-space-size=8192"
     env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
     env.PR_FT_GROUPS = getFunctionalTestsGroups()
+    env.PROGRESSION_COMPARISON = params.PROGRESSION_COMPARISON ?: 'off'
+    if (env.PROGRESSION_COMPARISON != 'off') {
+      if (env.PR_FT_GROUPS?.trim() || checkForSkipFunctionalTests(env.BRANCH_NAME) ||
+          new GithubAPI(this).getLabelsbyPattern(env.BRANCH_NAME, 'pr-values:').contains('pr-values:fullDeployment')) {
+        error 'Progression comparisons require a complete PR run on the default preview or pr-values:noWiremock.'
+      }
+    }
     env.CIVIL_SERVICE_IMAGE = getCivilServiceImage()
     env.OPTIMISED_FUNCTIONAL_TESTS = (!checkForStandardFunctionalTests(env.BRANCH_NAME)).toString()
     if (env.PR_FT_GROUPS?.trim() && env.OPTIMISED_FUNCTIONAL_TESTS == 'true') {
@@ -443,7 +452,10 @@ withPipeline(type, product, component) {
       env.WIREMOCK_URL = "https://wiremock-civil-citizen-ui-pr-${CHANGE_ID}.preview.platform.hmcts.net"
     }
     copyPreviousAllureHistory()
-    if(checkForSkipFunctionalTests(env.BRANCH_NAME)) {
+    if (checkForSkipFunctionalTests(env.BRANCH_NAME)) {
+      if (env.PROGRESSION_COMPARISON != 'off') {
+        error 'Cannot skip functional tests when a progression comparison was requested.'
+      }
       env.SKIP_FUNCTIONAL_TESTS = true
     } else {
       // Both PR modes rerun the complete selection, including after switching mode.
@@ -464,7 +476,7 @@ withPipeline(type, product, component) {
       currentBuild.result = 'FAILURE'
     }
 
-    if(checkForSkipFunctionalTests(env.BRANCH_NAME)) {
+    if (env.SKIP_FUNCTIONAL_TESTS == 'true') {
       echo "Skipping Allure report generation due to label: pr-values:skip-functional-tests"
       return
     }

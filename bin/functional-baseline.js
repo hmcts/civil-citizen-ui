@@ -32,7 +32,7 @@ async function collect(root = repoRoot) {
   const rows = [];
   mocha.suite.eachTest(test => {
     const fullTitle = test.fullTitle();
-    rows.push({file: testPath(test.file), title: normalise(fullTitle), tags: [...new Set(fullTitle.match(/@[\w-]+/g) || [])].sort(), skipped: Boolean(test.isPending())});
+    rows.push({fullTitle, file: testPath(test.file), title: normalise(fullTitle), tags: [...new Set(fullTitle.match(/@[\w-]+/g) || [])].sort(), skipped: Boolean(test.isPending())});
   });
   return rows.sort((a, b) => identity(a).localeCompare(identity(b)));
 }
@@ -58,7 +58,7 @@ function verifySelection(baseline, current) {
     const actual = selection(current, pipeline);
     const comparable = rows => rows.map(row => ({id: identity(row), skipped: row.skipped})).sort((a, b) => a.id.localeCompare(b.id));
     assert.equal(new Set(actual.map(identity)).size, actual.length, `${pipeline}: duplicate scenario identities`);
-    assert.deepEqual(comparable(actual), comparable(expected), `${pipeline}: selection differs from the pre-epic baseline`);
+    assert.deepEqual(comparable(actual), comparable(expected), `${pipeline}: selection differs from the current approved manifest`);
     const unmigrated = actual.filter(row => !row.skipped && (!row.tags.includes('@thin-full-stack') || row.tags.includes('@mocked-functional')));
     assert.deepEqual(unmigrated.map(identity), [], `${pipeline}: active baseline scenarios have not been migrated`);
   }
@@ -98,7 +98,7 @@ async function main() {
   }
   if (command === 'check') {
     verifySelection(baseline, await collect());
-    console.log('PR/master selection matches the pre-epic baseline; no active scenarios remain unmigrated.');
+    console.log('PR/master selection matches the current approved manifest.');
     return;
   }
   if (command === 'results') {
@@ -133,4 +133,4 @@ if (require.main === module) main().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
-module.exports = {normalise, identity, selection, workerPlan, verifySelection, reconcile};
+module.exports = {collect, normalise, identity, selection, workerPlan, verifySelection, reconcile};
