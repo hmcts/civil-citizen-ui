@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import understandingYourOptionsController from 'routes/features/response/understandingYourOptionsController';
-import {UNDERSTANDING_RESPONSE_OPTIONS_URL} from 'routes/urls';
+import {UNDERSTANDING_RESPONSE_OPTIONS_URL} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';

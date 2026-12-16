@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import betweenSixteenAndNineteenController from '../../../../../../../main/routes/features/response/statementOfMeans/dependants/betweenSixteenAndNineteenController';
-import {CHILDREN_DISABILITY_URL, CITIZEN_OTHER_DEPENDANTS_URL} from 'routes/urls';
+import {CHILDREN_DISABILITY_URL, CITIZEN_OTHER_DEPENDANTS_URL} from 'routes/features/response/urls';
 import {Dependants} from 'form/models/statementOfMeans/dependants/dependants';
 import {NumberOfChildren} from 'form/models/statementOfMeans/dependants/numberOfChildren';
 import {GenericYesNo} from 'form/models/genericYesNo';

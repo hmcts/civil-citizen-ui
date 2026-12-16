@@ -5,7 +5,7 @@ import {
   saveRepaymentPlanData,
 } from 'services/features/response/repaymentPlan/repaymentPlanService';
 import {GenericForm} from 'common/form/models/genericForm';
-import {CITIZEN_REPAYMENT_PLAN_PARTIAL_URL, RESPONSE_TASK_LIST_URL} from '../../../../../urls';
+import {CITIZEN_REPAYMENT_PLAN_PARTIAL_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {getFirstPaymentExampleDate} from '../../fullAdmission/repaymentPlan/repaymentPlanController';
 import {ResponseType} from 'common/form/models/responseType';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

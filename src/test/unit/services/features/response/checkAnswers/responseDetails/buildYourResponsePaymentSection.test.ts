@@ -6,20 +6,7 @@ import {
   createClaimWithBasicRespondentDetails,
   createClaimWithPaymentOption,
 } from '../../../../../../utils/mockClaimForCheckAnswers';
-import {
-  CITIZEN_BANK_ACCOUNT_URL,
-  CITIZEN_CARER_URL,
-  CITIZEN_COURT_ORDERS_URL,
-  CITIZEN_DEPENDANTS_URL,
-  CITIZEN_DISABILITY_URL,
-  CITIZEN_EMPLOYMENT_URL,
-  CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL,
-  CITIZEN_PARTNER_URL,
-  CITIZEN_PAYMENT_OPTION_URL,
-  CITIZEN_REPAYMENT_PLAN_PARTIAL_URL,
-  CITIZEN_RESIDENCE_URL,
-  CITIZEN_RESPONSE_TYPE_URL,
-} from '../../../../../../../main/routes/urls';
+import {CITIZEN_BANK_ACCOUNT_URL, CITIZEN_CARER_URL, CITIZEN_COURT_ORDERS_URL, CITIZEN_DEPENDANTS_URL, CITIZEN_DISABILITY_URL, CITIZEN_EMPLOYMENT_URL, CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL, CITIZEN_PARTNER_URL, CITIZEN_PAYMENT_OPTION_URL, CITIZEN_REPAYMENT_PLAN_PARTIAL_URL, CITIZEN_RESIDENCE_URL, CITIZEN_RESPONSE_TYPE_URL} from 'routes/features/response/urls';
 import {PaymentOptionType} from '../../../../../../../main/common/form/models/admission/paymentOption/paymentOptionType';
 import * as constVal from '../../../../../../utils/checkAnswersConstants';
 import {formatDateToFullDate} from '../../../../../../../main/common/utils/dateUtils';

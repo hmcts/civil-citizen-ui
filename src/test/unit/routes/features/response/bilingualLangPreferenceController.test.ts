@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import bilingualLangPreferenceController from 'routes/features/response/bilingualLangPreferenceController';
-import {BILINGUAL_LANGUAGE_PREFERENCE_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {BILINGUAL_LANGUAGE_PREFERENCE_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {
   getBilingualLangPreference,
   saveBilingualLangPreference,

@@ -1,9 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  CITIZEN_PA_PAYMENT_DATE_URL,
-  CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL,
-  RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CITIZEN_PA_PAYMENT_DATE_URL, CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {PaymentOption} from 'form/models/admission/paymentOption/paymentOption';
 import {
   getPaymentOptionForm,

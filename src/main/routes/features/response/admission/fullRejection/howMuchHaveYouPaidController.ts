@@ -1,9 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  CITIZEN_FR_AMOUNT_YOU_PAID_URL,
-  CITIZEN_FULL_REJECTION_YOU_PAID_LESS_URL,
-  RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CITIZEN_FR_AMOUNT_YOU_PAID_URL, CITIZEN_FULL_REJECTION_YOU_PAID_LESS_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import howMuchHaveYouPaidService from '../../../../../services/features/response/admission/howMuchHaveYouPaidService';

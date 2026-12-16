@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { POSTCODE_LOOKUP_URL } from 'routes/urls';
+import {POSTCODE_LOOKUP_URL} from 'routes/common/urls';
 import { AddressInfoResponse } from 'models/ordnanceSurveyKey/ordnanceSurveyKey';
 import {
   getOsErrorStatus,

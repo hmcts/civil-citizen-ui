@@ -1,7 +1,7 @@
 import {t} from 'i18next';
 import {Claim} from '../../../../../common/models/claim';
 import {ClaimSummarySection, ClaimSummaryType} from '../../../../../common/form/models/claimSummarySection';
-import {CITIZEN_CONTACT_THEM_URL} from '../../../../../routes/urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/features/dashboard/urls';
 import {formatDateToFullDate} from '../../../../../common/utils/dateUtils';
 
 export function getFAPAyImmediatelyStatus(claim: Claim, lang: string): ClaimSummarySection[] {

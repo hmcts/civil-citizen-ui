@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import ageEligibilityController from 'routes/features/response/ageEligibility/ageEligibilityController';
-import {AGE_ELIGIBILITY_URL} from 'routes/urls';
+import {AGE_ELIGIBILITY_URL} from 'routes/features/response/urls';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

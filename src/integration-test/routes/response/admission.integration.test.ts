@@ -7,21 +7,7 @@ jest.mock('services/features/common/responseDeadlineAgreedService', () => ({
 }));
 
 import {app} from '../../../main/app';
-import {
-  CITIZEN_ALREADY_PAID_URL,
-  CITIZEN_BANK_ACCOUNT_URL,
-  CITIZEN_DISABILITY_URL,
-  CITIZEN_OWED_AMOUNT_URL,
-  CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL,
-  CITIZEN_PARTNER_URL,
-  CITIZEN_PAYMENT_DATE_URL,
-  CITIZEN_PAYMENT_OPTION_URL,
-  CITIZEN_RESIDENCE_URL,
-  CITIZEN_RESPONSE_TYPE_URL,
-  CITIZEN_SEVERELY_DISABLED_URL,
-  FINANCIAL_DETAILS_URL,
-  RESPONSE_TASK_LIST_URL,
-} from '../../../main/routes/urls';
+import {CITIZEN_ALREADY_PAID_URL, CITIZEN_BANK_ACCOUNT_URL, CITIZEN_DISABILITY_URL, CITIZEN_OWED_AMOUNT_URL, CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL, CITIZEN_PARTNER_URL, CITIZEN_PAYMENT_DATE_URL, CITIZEN_PAYMENT_OPTION_URL, CITIZEN_RESIDENCE_URL, CITIZEN_RESPONSE_TYPE_URL, CITIZEN_SEVERELY_DISABLED_URL, FINANCIAL_DETAILS_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';

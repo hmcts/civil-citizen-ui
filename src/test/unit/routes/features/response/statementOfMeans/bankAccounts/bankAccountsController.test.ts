@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import bankAccountsController from '../../../../../../../main/routes/features/response/statementOfMeans/bankAccounts/bankAccountsController';
-import {CITIZEN_DISABILITY_URL} from 'routes/urls';
+import {CITIZEN_DISABILITY_URL} from 'routes/features/response/urls';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';

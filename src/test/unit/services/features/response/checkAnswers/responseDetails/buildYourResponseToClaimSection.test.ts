@@ -2,11 +2,7 @@ import {SummarySections} from 'common/models/summaryList/summarySections';
 import {
   getSummarySections,
 } from 'services/features/response/checkAnswers/checkAnswersService';
-import {
-  CITIZEN_ALREADY_PAID_URL,
-  CITIZEN_REJECT_ALL_CLAIM_URL,
-  CITIZEN_RESPONSE_TYPE_URL,
-} from 'routes/urls';
+import {CITIZEN_ALREADY_PAID_URL, CITIZEN_REJECT_ALL_CLAIM_URL, CITIZEN_RESPONSE_TYPE_URL} from 'routes/features/response/urls';
 import {
   ceateClaimWithPartialAdmission,
   createClaimWithFullRejection,

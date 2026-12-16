@@ -4,15 +4,7 @@ import {summaryRow, summaryRowHtml} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {
-  MEDIATION_ALTERNATIVE_CONTACT_PERSON_URL,
-  MEDIATION_ALTERNATIVE_EMAIL_URL,
-  MEDIATION_ALTERNATIVE_PHONE_URL,
-  MEDIATION_CONTACT_PERSON_CONFIRMATION_URL,
-  MEDIATION_EMAIL_CONFIRMATION_URL,
-  MEDIATION_NEXT_3_MONTHS_URL,
-  MEDIATION_PHONE_CONFIRMATION_URL, MEDIATION_UNAVAILABLE_SELECT_DATES_URL,
-} from 'routes/urls';
+import {MEDIATION_ALTERNATIVE_CONTACT_PERSON_URL, MEDIATION_ALTERNATIVE_EMAIL_URL, MEDIATION_ALTERNATIVE_PHONE_URL, MEDIATION_CONTACT_PERSON_CONFIRMATION_URL, MEDIATION_EMAIL_CONFIRMATION_URL, MEDIATION_NEXT_3_MONTHS_URL, MEDIATION_PHONE_CONFIRMATION_URL, MEDIATION_UNAVAILABLE_SELECT_DATES_URL} from 'routes/features/mediation/urls';
 import {YesNo } from 'form/models/yesNo';
 import {getListOfUnavailableDate} from 'services/features/directionsQuestionnaire/hearing/unavailableDatesCalculation';
 import {escapeHtml} from 'common/utils/escapeHtml';

@@ -11,7 +11,7 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
 }));
 
 import courtOrdersController from '../../../main/routes/features/response/statementOfMeans/courtOrders/courtOrdersController';
-import {CITIZEN_COURT_ORDERS_URL, CITIZEN_PRIORITY_DEBTS_URL} from 'routes/urls';
+import {CITIZEN_COURT_ORDERS_URL, CITIZEN_PRIORITY_DEBTS_URL} from 'routes/features/response/urls';
 import {getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 
 // Actual router, service, form conversion and validation. Template rendering is

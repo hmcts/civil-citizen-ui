@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {RESPONSE_TASK_LIST_URL, RESPONSE_INCOMPLETE_SUBMISSION_URL} from '../../urls';
+import {RESPONSE_TASK_LIST_URL, RESPONSE_INCOMPLETE_SUBMISSION_URL} from 'routes/features/response/urls';
 import {outstandingTasksFromCase} from 'services/features/common/taskListService';
 import {Task} from 'models/taskList/task';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

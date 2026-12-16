@@ -1,10 +1,6 @@
 import {Request, Response} from 'express';
 import dependantsController from '../../../../../../../main/routes/features/response/statementOfMeans/dependants/dependantsController';
-import {
-  CHILDREN_DISABILITY_URL,
-  CITIZEN_DEPENDANTS_EDUCATION_URL,
-  CITIZEN_OTHER_DEPENDANTS_URL,
-} from 'routes/urls';
+import {CHILDREN_DISABILITY_URL, CITIZEN_DEPENDANTS_EDUCATION_URL, CITIZEN_OTHER_DEPENDANTS_URL} from 'routes/features/response/urls';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
 import {Claim} from 'models/claim';

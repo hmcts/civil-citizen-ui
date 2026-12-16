@@ -15,7 +15,7 @@ jest.mock('routes/guards/pcqGuard', () => ({
 }));
 
 import {app} from '../../../main/app';
-import {RESPONSE_CHECK_ANSWERS_URL} from '../../../main/routes/urls';
+import {RESPONSE_CHECK_ANSWERS_URL} from 'routes/features/response/urls';
 import {
   createClaimWithBasicApplicantDetails,
   createClaimWithFullRejection,

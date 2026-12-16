@@ -1,7 +1,7 @@
 import {NextFunction, RequestHandler, Router} from 'express';
 import config from 'config';
 import {getSubmitConfirmationContent} from 'services/features/response/submitConfirmation/submitConfirmationService';
-import {CONFIRMATION_URL} from '../../urls';
+import {CONFIRMATION_URL} from 'routes/features/response/urls';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {AppRequest} from 'models/AppRequest';

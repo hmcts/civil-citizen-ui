@@ -1,9 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  CHILDREN_DISABILITY_URL,
-  CITIZEN_DEPENDANTS_EDUCATION_URL,
-  CITIZEN_OTHER_DEPENDANTS_URL,
-} from 'routes/urls';
+import {CHILDREN_DISABILITY_URL, CITIZEN_DEPENDANTS_EDUCATION_URL, CITIZEN_OTHER_DEPENDANTS_URL} from 'routes/features/response/urls';
 import {
   BetweenSixteenAndNineteenDependants,
 } from 'form/models/statementOfMeans/dependants/betweenSixteenAndNineteenDependants';

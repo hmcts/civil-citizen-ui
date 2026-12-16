@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import paymentOptionController from '../../../../../../../../main/routes/features/response/admission/fullAdmission/paymentOption/paymentOptionController';
-import {CITIZEN_PAYMENT_DATE_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CITIZEN_PAYMENT_DATE_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {PaymentOptionType} from 'form/models/admission/paymentOption/paymentOptionType';
 import {ResponseType} from 'form/models/responseType';
 import {Claim} from 'models/claim';

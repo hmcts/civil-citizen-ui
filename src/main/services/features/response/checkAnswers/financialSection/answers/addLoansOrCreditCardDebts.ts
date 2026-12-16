@@ -3,9 +3,7 @@ import {Claim} from '../../../../../../common/models/claim';
 import {summaryRow, summaryRowWithTextValue} from '../../../../../../common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from '../../../../../../common/utils/languageToggleUtils';
-import {
-  CITIZEN_DEBTS_URL,
-} from '../../../../../../routes/urls';
+import {CITIZEN_DEBTS_URL} from 'routes/features/response/urls';
 import {DebtItems} from '../../../../../../common/form/models/statementOfMeans/debts/debtItems';
 import {currencyFormatWithNoTrailingZeros} from '../../../../../../common/utils/currencyFormat';
 import {YesNoUpperCase,YesNo} from '../../../../../../common/form/models/yesNo';

@@ -1,13 +1,7 @@
 import {
   getSummarySections,
 } from '../../../../../../../main/services/features/response/checkAnswers/checkAnswersService';
-import {
-  CITIZEN_PARTNER_URL,
-  CITIZEN_PARTNER_AGE_URL,
-  CITIZEN_PARTNER_PENSION_URL,
-  CITIZEN_PARTNER_DISABILITY_URL,
-  CITIZEN_PARTNER_SEVERE_DISABILITY_URL,
-} from '../../../../../../../main/routes/urls';
+import {CITIZEN_PARTNER_URL, CITIZEN_PARTNER_AGE_URL, CITIZEN_PARTNER_PENSION_URL, CITIZEN_PARTNER_DISABILITY_URL, CITIZEN_PARTNER_SEVERE_DISABILITY_URL} from 'routes/features/response/urls';
 import {
   createClaimWithCohabiting,
 } from '../../../../../../utils/mockClaimForCheckAnswers';

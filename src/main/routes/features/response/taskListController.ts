@@ -1,9 +1,6 @@
 import {Router} from 'express';
-import {
-  CLAIM_DETAILS_URL,
-  CASE_DOCUMENT_DOWNLOAD_URL,
-  RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+import {CLAIM_DETAILS_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {getDescription, getTaskLists, getTitle} from 'services/features/common/taskListService';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

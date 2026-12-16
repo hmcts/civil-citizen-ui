@@ -1,7 +1,5 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  CITIZEN_BANK_ACCOUNT_URL, CITIZEN_DISABILITY_URL,
-} from 'routes/urls';
+import {CITIZEN_BANK_ACCOUNT_URL, CITIZEN_DISABILITY_URL} from 'routes/features/response/urls';
 import {BankAccounts} from 'form/models/bankAndSavings/bankAccounts';
 import {BankAccount} from 'form/models/bankAndSavings/bankAccount';
 import {BankAccountTypes} from 'form/models/bankAndSavings/bankAccountTypes';

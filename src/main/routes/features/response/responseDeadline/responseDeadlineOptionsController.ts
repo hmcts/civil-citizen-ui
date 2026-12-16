@@ -1,10 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  AGREED_TO_MORE_TIME_URL,
-  RESPONSE_TASK_LIST_URL,
-  REQUEST_MORE_TIME_URL,
-  RESPONSE_DEADLINE_OPTIONS_URL, APPLICATION_TYPE_URL,
-} from 'routes/urls';
+import {AGREED_TO_MORE_TIME_URL, RESPONSE_TASK_LIST_URL, REQUEST_MORE_TIME_URL, RESPONSE_DEADLINE_OPTIONS_URL} from 'routes/features/response/urls';
+import {APPLICATION_TYPE_URL} from 'routes/features/generalApplication/urls';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {getStashedClaimOrFromStore} from 'common/utils/claimRequestLocals';
 import {GenericForm} from 'form/models/genericForm';

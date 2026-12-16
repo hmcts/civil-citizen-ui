@@ -5,10 +5,7 @@ import {Task} from 'common/models/taskList/task';
 import {TaskStatus} from 'common/models/taskList/TaskStatus';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  DETERMINATION_WITHOUT_HEARING_URL,
-  DQ_TRIED_TO_SETTLE_CLAIM_URL,
-} from 'routes/urls';
+import {DETERMINATION_WITHOUT_HEARING_URL, DQ_TRIED_TO_SETTLE_CLAIM_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {isIntermediateTrack, isMultiTrack} from 'form/models/claimType';
 
 const checkTaskCompleteForTrack = (claim: Claim, defendantDQ: DirectionQuestionnaire, mintiApplicable: boolean): boolean => {

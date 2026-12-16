@@ -1,11 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {Dependants} from 'form/models/statementOfMeans/dependants/dependants';
-import {
-  CHILDREN_DISABILITY_URL,
-  CITIZEN_DEPENDANTS_EDUCATION_URL,
-  CITIZEN_DEPENDANTS_URL,
-  CITIZEN_OTHER_DEPENDANTS_URL,
-} from 'routes/urls';
+import {CHILDREN_DISABILITY_URL, CITIZEN_DEPENDANTS_EDUCATION_URL, CITIZEN_DEPENDANTS_URL, CITIZEN_OTHER_DEPENDANTS_URL} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import dependantsService from '../../../../../services/features/response/statementOfMeans/dependants/dependantsService';
 import {hasDisabledChildren} from 'services/features/response/statementOfMeans/dependants/childrenDisabilityService';

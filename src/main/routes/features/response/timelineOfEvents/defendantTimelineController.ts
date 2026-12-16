@@ -1,9 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  CITIZEN_EVIDENCE_URL,
-  CITIZEN_TIMELINE_URL,
-  CASE_TIMELINE_DOCUMENTS_URL,
-} from 'routes/urls';
+import {CITIZEN_EVIDENCE_URL, CITIZEN_TIMELINE_URL} from 'routes/features/response/urls';
+import {CASE_TIMELINE_DOCUMENTS_URL} from 'routes/features/document/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {DefendantTimeline} from 'form/models/timeLineOfEvents/defendantTimeline';
 import {

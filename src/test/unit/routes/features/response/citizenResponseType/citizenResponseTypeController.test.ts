@@ -1,10 +1,6 @@
 import {Request, Response} from 'express';
 import citizenResponseTypeController from '../../../../../../main/routes/features/response/responseType/citizenResponseTypeController';
-import {
-  CITIZEN_ALREADY_PAID_URL,
-  CITIZEN_REJECT_ALL_CLAIM_URL,
-  RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CITIZEN_ALREADY_PAID_URL, CITIZEN_REJECT_ALL_CLAIM_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {ResponseType} from 'form/models/responseType';

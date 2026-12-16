@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {SEND_RESPONSE_BY_EMAIL_URL} from 'routes/urls';
+import {SEND_RESPONSE_BY_EMAIL_URL} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {ResponseType} from 'form/models/responseType';

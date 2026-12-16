@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import theirPdfTimelineDownloadController from 'routes/features/response/timelineOfEvents/theirPdfTimelineDownloadController';
-import {CASE_TIMELINE_DOCUMENTS_URL} from 'routes/urls';
+import {CASE_TIMELINE_DOCUMENTS_URL} from 'routes/features/document/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {displayPDF} from 'common/utils/downloadUtils';
 import {AppRequest} from 'models/AppRequest';

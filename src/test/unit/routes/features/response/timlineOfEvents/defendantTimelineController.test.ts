@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import defendantTimelineController from '../../../../../../main/routes/features/response/timelineOfEvents/defendantTimelineController';
-import {CITIZEN_EVIDENCE_URL} from 'routes/urls';
+import {CITIZEN_EVIDENCE_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

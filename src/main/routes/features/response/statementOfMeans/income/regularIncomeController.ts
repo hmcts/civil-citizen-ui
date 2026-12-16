@@ -1,7 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
 import {RegularIncome} from 'form/models/statementOfMeans/expensesAndIncome/regularIncome';
-import {CITIZEN_EXPLANATION_URL, CITIZEN_MONTHLY_INCOME_URL} from 'routes/urls';
+import {CITIZEN_EXPLANATION_URL, CITIZEN_MONTHLY_INCOME_URL} from 'routes/features/response/urls';
 import {
   getRegularIncome,
   saveRegularIncome,

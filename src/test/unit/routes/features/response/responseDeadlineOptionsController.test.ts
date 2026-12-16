@@ -1,11 +1,6 @@
 import {Response} from 'express';
 import responseDeadlineOptionsController from 'routes/features/response/responseDeadline/responseDeadlineOptionsController';
-import {
-  AGREED_TO_MORE_TIME_URL,
-  REQUEST_MORE_TIME_URL,
-  RESPONSE_DEADLINE_OPTIONS_URL,
-  RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {AGREED_TO_MORE_TIME_URL, REQUEST_MORE_TIME_URL, RESPONSE_DEADLINE_OPTIONS_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {isCuiGaNroEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
 import {Claim} from 'models/claim';

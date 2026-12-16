@@ -4,11 +4,7 @@ import {summaryRow} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {
-  CAN_WE_USE_COMPANY_URL,
-  CAN_WE_USE_URL,
-  CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
-} from 'routes/urls';
+import {CAN_WE_USE_COMPANY_URL, CAN_WE_USE_URL, CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {YesNo, YesNoUpperCase} from 'form/models/yesNo';
 import {CompanyTelephoneNumber} from 'form/models/mediation/companyTelephoneNumber';
 

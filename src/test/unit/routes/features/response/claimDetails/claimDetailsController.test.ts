@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import claimDetailsController from 'routes/features/response/claimDetails/claimDetailsController';
-import {CASE_DOCUMENT_VIEW_URL, CLAIM_DETAILS_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
+import {CLAIM_DETAILS_URL} from 'routes/features/response/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {isWelshEnabledForMainCase} from 'app/auth/launchdarkly/launchDarklyClient';
 import {Claim} from 'models/claim';

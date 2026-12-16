@@ -3,11 +3,7 @@ import {Claim} from '../../../../../../common/models/claim';
 import {summaryRow, summaryRowWithTextValue} from '../../../../../../common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from '../../../../../../common/utils/languageToggleUtils';
-import {
-  CITIZEN_EMPLOYMENT_URL,
-  CITIZEN_WHO_EMPLOYS_YOU_URL,
-  CITIZEN_SELF_EMPLOYED_URL,
-} from '../../../../../../routes/urls';
+import {CITIZEN_EMPLOYMENT_URL, CITIZEN_WHO_EMPLOYS_YOU_URL, CITIZEN_SELF_EMPLOYED_URL} from 'routes/features/response/urls';
 
 import {currencyFormatWithNoTrailingZeros} from '../../../../../../common/utils/currencyFormat';
 import {YesNoUpperCase} from '../../../../../../common/form/models/yesNo';

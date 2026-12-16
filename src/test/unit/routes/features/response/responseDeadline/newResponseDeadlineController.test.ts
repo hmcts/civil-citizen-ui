@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import newResponseDeadlineController from 'routes/features/response/responseDeadline/newResponseDeadlineController';
-import {AGREED_TO_MORE_TIME_URL, NEW_RESPONSE_DEADLINE_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {AGREED_TO_MORE_TIME_URL, NEW_RESPONSE_DEADLINE_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {
   getClaimWithExtendedResponseDeadline,
   submitExtendedResponseDeadline,

@@ -1,7 +1,7 @@
 import {t} from 'i18next';
 import {Claim} from 'models/claim';
 import {ClaimSummarySection, ClaimSummaryType} from 'form/models/claimSummarySection';
-import {CITIZEN_CONTACT_THEM_URL} from 'routes/urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/features/dashboard/urls';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {isDecimal} from 'common/utils/numberConverter';
 import {

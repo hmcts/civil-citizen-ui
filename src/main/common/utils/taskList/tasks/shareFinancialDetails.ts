@@ -2,7 +2,7 @@ import {Task} from '../../../models/taskList/task';
 import {Claim} from '../../../models/claim';
 import {TaskStatus} from '../../../models/taskList/TaskStatus';
 import {constructResponseUrlWithIdParams} from '../../../../common/utils/urlFormatter';
-import {FINANCIAL_DETAILS_URL} from '../../../../routes/urls';
+import {FINANCIAL_DETAILS_URL} from 'routes/features/response/urls';
 import {
   financialDetailsShared,
   isCounterpartyCompany,

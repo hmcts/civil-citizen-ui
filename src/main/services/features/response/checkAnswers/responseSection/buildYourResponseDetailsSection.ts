@@ -5,16 +5,7 @@ import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {
-  CITIZEN_AMOUNT_YOU_PAID_URL,
-  CITIZEN_EVIDENCE_URL,
-  CITIZEN_FR_AMOUNT_YOU_PAID_URL,
-  CITIZEN_OWED_AMOUNT_URL,
-  CITIZEN_TIMELINE_URL,
-  CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL,
-  CITIZEN_WHY_DO_YOU_DISAGREE_URL,
-  RESPONSE_YOUR_DEFENCE_URL,
-} from 'routes/urls';
+import {CITIZEN_AMOUNT_YOU_PAID_URL, CITIZEN_EVIDENCE_URL, CITIZEN_FR_AMOUNT_YOU_PAID_URL, CITIZEN_OWED_AMOUNT_URL, CITIZEN_TIMELINE_URL, CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL, CITIZEN_WHY_DO_YOU_DISAGREE_URL, RESPONSE_YOUR_DEFENCE_URL} from 'routes/features/response/urls';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {DefendantTimeline} from 'form/models/timeLineOfEvents/defendantTimeline';
 import {YesNo} from 'form/models/yesNo';

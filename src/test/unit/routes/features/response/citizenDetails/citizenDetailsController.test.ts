@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import citizenDetailsController from 'routes/features/response/citizenDetails/citizenDetailsController';
-import {CITIZEN_DETAILS_URL, CITIZEN_PHONE_NUMBER_URL, DOB_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CITIZEN_DETAILS_URL, CITIZEN_PHONE_NUMBER_URL, DOB_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {getDefendantInformation, saveDefendantProperty} from 'services/features/common/defendantDetailsService';
 import {saveTelephoneToStore} from 'services/features/claim/yourDetails/phoneService';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

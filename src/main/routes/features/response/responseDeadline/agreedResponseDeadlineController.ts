@@ -1,10 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {AgreedResponseDeadline} from 'form/models/agreedResponseDeadline';
-import {
-  AGREED_TO_MORE_TIME_URL,
-  RESPONSE_DEADLINE_OPTIONS_URL,
-  NEW_RESPONSE_DEADLINE_URL,
-} from 'routes/urls';
+import {AGREED_TO_MORE_TIME_URL, RESPONSE_DEADLINE_OPTIONS_URL, NEW_RESPONSE_DEADLINE_URL} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {ResponseDeadlineService} from 'services/features/response/responseDeadlineService';

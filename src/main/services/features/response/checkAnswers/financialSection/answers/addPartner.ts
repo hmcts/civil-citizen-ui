@@ -3,13 +3,7 @@ import {Claim} from '../../../../../../common/models/claim';
 import {summaryRow} from '../../../../../../common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from '../../../../../../common/utils/languageToggleUtils';
-import {
-  CITIZEN_PARTNER_URL,
-  CITIZEN_PARTNER_AGE_URL,
-  CITIZEN_PARTNER_PENSION_URL,
-  CITIZEN_PARTNER_DISABILITY_URL,
-  CITIZEN_PARTNER_SEVERE_DISABILITY_URL,
-} from '../../../../../../routes/urls';
+import {CITIZEN_PARTNER_URL, CITIZEN_PARTNER_AGE_URL, CITIZEN_PARTNER_PENSION_URL, CITIZEN_PARTNER_DISABILITY_URL, CITIZEN_PARTNER_SEVERE_DISABILITY_URL} from 'routes/features/response/urls';
 import {YesNo,YesNoUpperCase} from '../../../../../../common/form/models/yesNo';
 
 const changeLabel = (lang: string ): string => t('COMMON.BUTTONS.CHANGE', { lng: getLng(lang) });

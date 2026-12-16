@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_ALREADY_PAID_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CITIZEN_ALREADY_PAID_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {
   PartialAdmissionService,
 } from 'services/features/response/admission/partialAdmission/partialAdmissionService';

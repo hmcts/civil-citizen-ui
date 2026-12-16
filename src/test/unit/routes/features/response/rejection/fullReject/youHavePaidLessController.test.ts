@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import youHavePaidLessController from 'routes/features/response/admission/fullRejection/youHavePaidLessController';
-import {CITIZEN_FULL_REJECTION_YOU_PAID_LESS_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CITIZEN_FULL_REJECTION_YOU_PAID_LESS_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';

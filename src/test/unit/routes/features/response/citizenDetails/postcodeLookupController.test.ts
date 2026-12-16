@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import postcodeLookupController from 'routes/features/response/citizenDetails/postcodeLookupController';
-import {POSTCODE_LOOKUP_URL} from 'routes/urls';
+import {POSTCODE_LOOKUP_URL} from 'routes/common/urls';
 import {lookupByPostcodeAndDataSet} from 'modules/ordnance-survey-key/ordnanceSurveyKeyService';
 import {MOCK_API_ADDRESS} from '../../../../../utils/mocks/ordnanceSurvey/osMocks';
 import {AppRequest} from 'models/AppRequest';

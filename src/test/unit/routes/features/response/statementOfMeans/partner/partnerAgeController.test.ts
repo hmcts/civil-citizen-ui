@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import partnerAgeController from '../../../../../../../main/routes/features/response/statementOfMeans/partner/partnerAgeController';
-import {CITIZEN_DEPENDANTS_URL, CITIZEN_PARTNER_DISABILITY_URL, CITIZEN_PARTNER_PENSION_URL} from 'routes/urls';
+import {CITIZEN_DEPENDANTS_URL, CITIZEN_PARTNER_DISABILITY_URL, CITIZEN_PARTNER_PENSION_URL} from 'routes/features/response/urls';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
 import {Claim} from 'models/claim';

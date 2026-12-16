@@ -1,7 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
 import {PriorityDebts} from 'form/models/statementOfMeans/priorityDebts';
-import {CITIZEN_DEBTS_URL, CITIZEN_PRIORITY_DEBTS_URL} from 'routes/urls';
+import {CITIZEN_DEBTS_URL, CITIZEN_PRIORITY_DEBTS_URL} from 'routes/features/response/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
   getPriorityDebts,

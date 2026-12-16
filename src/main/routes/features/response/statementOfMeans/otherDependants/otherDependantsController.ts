@@ -1,9 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  CITIZEN_OTHER_DEPENDANTS_URL,
-  CITIZEN_EMPLOYMENT_URL,
-  CITIZEN_CARER_URL,
-} from 'routes/urls';
+import {CITIZEN_OTHER_DEPENDANTS_URL, CITIZEN_EMPLOYMENT_URL, CITIZEN_CARER_URL} from 'routes/features/response/urls';
 import {OtherDependants} from 'form/models/statementOfMeans/otherDependants';
 import {OtherDependantsService} from 'services/features/response/statementOfMeans/otherDependants/otherDependantsService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

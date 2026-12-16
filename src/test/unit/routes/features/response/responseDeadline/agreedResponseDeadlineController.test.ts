@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import agreedResponseDeadlineController from 'routes/features/response/responseDeadline/agreedResponseDeadlineController';
-import {AGREED_TO_MORE_TIME_URL, NEW_RESPONSE_DEADLINE_URL} from 'routes/urls';
+import {AGREED_TO_MORE_TIME_URL, NEW_RESPONSE_DEADLINE_URL} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';

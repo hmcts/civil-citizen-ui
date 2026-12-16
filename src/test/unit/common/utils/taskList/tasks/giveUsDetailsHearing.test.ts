@@ -7,10 +7,7 @@ import {LanguageOptions} from 'common/models/directionsQuestionnaire/languageOpt
 import {VulnerabilityQuestions} from 'common/models/directionsQuestionnaire/vulnerabilityQuestions/vulnerabilityQuestions';
 import {WelshLanguageRequirements} from 'common/models/directionsQuestionnaire/welshLanguageRequirements/welshLanguageRequirements';
 import {Witnesses} from 'common/models/directionsQuestionnaire/witnesses/witnesses';
-import {
-  DQ_TRIED_TO_SETTLE_CLAIM_URL,
-  DETERMINATION_WITHOUT_HEARING_URL,
-} from 'routes/urls';
+import {DQ_TRIED_TO_SETTLE_CLAIM_URL, DETERMINATION_WITHOUT_HEARING_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'common/models/claim';
 import {TaskStatus} from 'common/models/taskList/TaskStatus';
 import {getGiveUsDetailsHearingTask} from 'common/utils/taskList/tasks/giveUsDetailsHearing';

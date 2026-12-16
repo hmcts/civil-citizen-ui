@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import onTaxPaymentsController from '../../../../../../../../main/routes/features/response/statementOfMeans/employment/selfEmployed/onTaxPaymentsController';
-import {CITIZEN_COURT_ORDERS_URL} from 'routes/urls';
+import {CITIZEN_COURT_ORDERS_URL} from 'routes/features/response/urls';
 import {YesNo} from 'form/models/yesNo';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
