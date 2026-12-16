@@ -28,7 +28,7 @@ describe('Response - PartAdmitHowMuchHaveYouPaidGuard', () => {
         const claim = new Claim();
         claim.respondent1 = {responseType: ResponseType.PART_ADMISSION};
         claim.partialAdmission = partialAdmission;
-        mockGetCaseData.mockResolvedValue(claim);
+        mockGetResponseClaimById.mockResolvedValue(claim);
 
         await PartAdmitHowMuchHaveYouPaidGuard.apply(RESPONSE_TASK_LIST_URL)(MOCK_REQUEST, MOCK_RESPONSE, MOCK_NEXT);
 
