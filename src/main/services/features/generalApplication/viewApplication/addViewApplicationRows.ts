@@ -11,7 +11,7 @@ import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {CcdSupportRequirement} from 'models/ccdGeneralApplication/ccdSupportRequirement';
 import {debtPaymentOptions} from 'models/generalApplication/debtPaymentOptions';
 import {getEvidencePaymentOption} from 'services/features/generalApplication/checkAnswers/addCheckAnswersRows';
-import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import {documentIdExtractor} from 'common/utils/stringUtils';
 
 import {

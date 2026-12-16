@@ -1,8 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL, GA_CHECK_YOUR_ANSWERS_COSC_URL, GA_DEBT_PAYMENT_EVIDENCE_COSC_URL,
-  GA_UPLOAD_DOCUMENTS_COSC_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_CHECK_YOUR_ANSWERS_COSC_URL, GA_DEBT_PAYMENT_EVIDENCE_COSC_URL, GA_UPLOAD_DOCUMENTS_COSC_URL} from 'routes/features/generalApplication/urls';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
 import {debtPaymentOptions} from 'models/generalApplication/debtPaymentOptions';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

@@ -3,7 +3,7 @@ import { generateRedisKeyForGA } from 'modules/draft-store/draftStoreService';
 import {UploadGAFiles} from 'models/generalApplication/uploadGAFiles';
 import {summaryRow} from 'models/summaryList/summaryList';
 import { constructResponseUrlWithIdAndAppIdParams } from 'common/utils/urlFormatter';
-import { GA_RESPONDENT_UPLOAD_DOCUMENT_URL } from 'routes/urls';
+import {GA_RESPONDENT_UPLOAD_DOCUMENT_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {uploadEachSelectedFile} from 'services/features/generalApplication/documentUpload/uploadEachSelectedFile';
 import {saveUploadErrorsToSession} from 'services/features/generalApplication/uploadEvidenceDocumentService';

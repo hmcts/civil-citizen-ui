@@ -1,10 +1,7 @@
 import {NextFunction, Response, Router} from 'express';
 import {AppRequest} from 'common/models/AppRequest';
-import {
-  APPLICATION_TYPE_URL, BACK_URL,
-  GA_ADD_ANOTHER_APPLICATION_URL,
-  GA_WANT_TO_UPLOAD_DOCUMENTS_URL,
-} from 'routes/urls';
+import {APPLICATION_TYPE_URL, GA_ADD_ANOTHER_APPLICATION_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/common/urls';
 import {getClaimById} from 'modules/utilityService';
 import {
   getByIndexOrLast,

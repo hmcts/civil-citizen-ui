@@ -1,9 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  GA_HEARING_CONTACT_DETAILS_URL,
-  GA_UNAVAILABILITY_CONFIRMATION_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_HEARING_CONTACT_DETAILS_URL, GA_UNAVAILABILITY_CONFIRMATION_URL} from 'routes/features/generalApplication/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications, resolveApplicationIndex, saveHearingContactDetails} from 'services/features/generalApplication/generalApplicationService';

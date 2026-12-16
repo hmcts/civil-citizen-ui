@@ -1,10 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  GA_HEARING_ARRANGEMENTS_GUIDANCE_URL,
-  GA_UPLOAD_DOCUMENTS_URL,
-  GA_WANT_TO_UPLOAD_DOCUMENTS_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_HEARING_ARRANGEMENTS_GUIDANCE_URL, GA_UPLOAD_DOCUMENTS_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';

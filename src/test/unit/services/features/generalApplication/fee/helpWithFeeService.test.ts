@@ -1,11 +1,7 @@
 import * as requestModels from 'models/AppRequest';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
-import {
-  APPLICATION_FEE_PAYMENT_CONFIRMATION_URL,
-  GA_APPLY_HELP_WITH_FEE_SELECTION,
-  GA_APPLY_HELP_WITH_FEES,
-} from 'routes/urls';
+import {APPLICATION_FEE_PAYMENT_CONFIRMATION_URL, GA_APPLY_HELP_WITH_FEE_SELECTION, GA_APPLY_HELP_WITH_FEES} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRedirectUrl} from 'services/features/generalApplication/fee/helpWithFeeService';
 import {getClaimById} from 'modules/utilityService';

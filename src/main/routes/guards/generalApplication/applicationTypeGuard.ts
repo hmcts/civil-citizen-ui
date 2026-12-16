@@ -1,7 +1,7 @@
 import {NextFunction, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
-import {APPLICATION_TYPE_URL} from 'routes/urls';
+import {APPLICATION_TYPE_URL} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {

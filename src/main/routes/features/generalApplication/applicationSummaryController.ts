@@ -3,7 +3,7 @@ import config from 'config';
 import { t } from 'i18next';
 import { NextFunction, Response, Router } from 'express';
 import { AppRequest } from 'common/models/AppRequest';
-import { GA_APPLICATION_SUMMARY_URL } from 'routes/urls';
+import {GA_APPLICATION_SUMMARY_URL} from 'routes/features/generalApplication/urls';
 import {
   getApplicationCreatedDate,
   getApplicationStatus,

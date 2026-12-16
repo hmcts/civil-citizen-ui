@@ -3,7 +3,7 @@ import {GeneralApplication} from 'common/models/generalApplication/GeneralApplic
 import {ApplicationType, ApplicationTypeOption} from 'common/models/generalApplication/applicationType';
 import {NextFunction, Request, Response} from 'express';
 import {requireGeneralApplicationDraft} from 'routes/guards/requireGeneralApplicationDraft';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {CaseRole} from 'form/models/caseRoles';
 import * as utilityService from 'modules/utilityService';
 

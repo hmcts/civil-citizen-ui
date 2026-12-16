@@ -1,12 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  GA_PAY_ADDITIONAL_FEE_URL,
-  GA_VIEW_APPLICATION_URL,
-  GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL,
-  GA_APPLY_HELP_WITH_FEE_SELECTION,
-  GA_APPLICATION_SUMMARY_URL,
-  DASHBOARD_CLAIMANT_URL, UPLOAD_YOUR_DOCUMENTS_URL,
-} from 'routes/urls';
+import {GA_PAY_ADDITIONAL_FEE_URL, GA_VIEW_APPLICATION_URL, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL, GA_APPLY_HELP_WITH_FEE_SELECTION, GA_APPLICATION_SUMMARY_URL} from 'routes/features/generalApplication/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {
   getApplicantDocuments,

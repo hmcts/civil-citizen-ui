@@ -2,11 +2,8 @@ import { GenericForm } from 'common/form/models/genericForm';
 import { AppRequest } from 'common/models/AppRequest';
 import { Claim } from 'common/models/claim';
 import { NextFunction, RequestHandler, Response, Router } from 'express';
-import {
-  BACK_URL,
-  GA_UPLOAD_ADDITIONAL_DOCUMENTS_CYA_URL,
-  GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_UPLOAD_ADDITIONAL_DOCUMENTS_CYA_URL, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import { UploadAdditionalDocument } from 'common/models/generalApplication/UploadAdditionalDocument';
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';
 import { constructResponseUrlWithIdAndAppIdParams } from 'common/utils/urlFormatter';

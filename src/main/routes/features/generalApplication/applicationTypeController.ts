@@ -1,8 +1,6 @@
 import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
-import {
-  APPLICATION_TYPE_URL, BACK_URL,
-  GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL, GA_CHECK_ANSWERS_URL, ORDER_JUDGE_URL,
-} from 'routes/urls';
+import {APPLICATION_TYPE_URL, GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL, GA_CHECK_ANSWERS_URL, ORDER_JUDGE_URL} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/common/urls';
 import { GenericForm } from 'common/form/models/genericForm';
 import { AppRequest } from 'common/models/AppRequest';
 import { Claim } from 'common/models/claim';

@@ -1,7 +1,9 @@
 import {t} from 'i18next';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {DASHBOARD_CLAIMANT_URL, GA_APPLY_HELP_WITH_FEE_REFERENCE, HELP_WITH_FEES_ELIGIBILITY} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {GA_APPLY_HELP_WITH_FEE_REFERENCE} from 'routes/features/generalApplication/urls';
+import {HELP_WITH_FEES_ELIGIBILITY} from 'routes/features/helpWithFees/urls';
 
 export const getHelpApplicationFeeSelectionPageContents = (lng: string, paymentSyncError: boolean) => {
   const linkBefore = 'PAGES.LATEST_UPDATE_CONTENT.CASE_PROGRESSION.HEARING_FEE.APPLY_HELP_FEE_SELECTION.LINK_BEFORE';

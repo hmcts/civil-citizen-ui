@@ -2,10 +2,7 @@ import { AppRequest } from 'common/models/AppRequest';
 import { NextFunction, RequestHandler, Response, Router } from 'express';
 import { generateRedisKeyForGA } from 'modules/draft-store/draftStoreService';
 import { getClaimById } from 'modules/utilityService';
-import {
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CONFIRMATION_URL,
-  GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_SUBMITTED_URL,
-} from 'routes/urls';
+import {GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CONFIRMATION_URL, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_SUBMITTED_URL} from 'routes/features/generalApplication/urls';
 import {
   getConfirmationContent,
 } from 'services/features/generalApplication/additionalInfoUpload/uploadDocumentsForReqMoreInfoService';

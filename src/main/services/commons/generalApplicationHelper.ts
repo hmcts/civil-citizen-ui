@@ -4,7 +4,8 @@ import {
   isCuiGaNroEnabled,
   isGaForLipsEnabledAndLocationWhiteListed,
 } from '../../app/auth/launchdarkly/launchDarklyClient';
-import {APPLICATION_TYPE_URL, QM_INFORMATION_URL} from 'routes/urls';
+import {APPLICATION_TYPE_URL} from 'routes/features/generalApplication/urls';
+import {QM_INFORMATION_URL} from 'routes/features/queryManagement/urls';
 import {QualifyingQuestionTypeOption, WhatToDoTypeOption} from 'form/models/queryManagement/queryManagement';
 import {LinkFromValues} from 'models/generalApplication/applicationType';
 

@@ -1,10 +1,7 @@
 
 import { NextFunction, RequestHandler, Response, Router } from 'express';
-import {
-  BACK_URL,
-  GA_REQUESTING_REASON_URL,
-  ORDER_JUDGE_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_REQUESTING_REASON_URL, ORDER_JUDGE_URL} from 'routes/features/generalApplication/urls';
 import { GenericForm } from 'common/form/models/genericForm';
 import { AppRequest } from 'common/models/AppRequest';
 import {

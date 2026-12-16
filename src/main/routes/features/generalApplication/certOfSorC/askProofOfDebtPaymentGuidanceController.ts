@@ -1,8 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL, COSC_FINAL_PAYMENT_DATE_URL,
-  GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {COSC_FINAL_PAYMENT_DATE_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';

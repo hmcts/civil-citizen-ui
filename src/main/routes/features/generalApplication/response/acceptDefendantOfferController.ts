@@ -2,12 +2,8 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'common/models/AppRequest';
 import {GenericForm} from 'common/form/models/genericForm';
 import {generateRedisKey, generateRedisKeyForGA, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
-import {
-  CASE_DOCUMENT_VIEW_URL,
-  GA_ACCEPT_DEFENDANT_OFFER_URL,
-  GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL,
-  GA_RESPONSE_VIEW_APPLICATION_URL,
-} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
+import {GA_ACCEPT_DEFENDANT_OFFER_URL, GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL, GA_RESPONSE_VIEW_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import {
   getApplicationFromGAService,
   getCancelUrl,

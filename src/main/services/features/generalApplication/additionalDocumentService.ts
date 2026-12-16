@@ -9,7 +9,7 @@ import { DeleteFileTarget, deleteRemovedGADocuments, isDeleteFileTargetFor, with
 import { saveUploadErrorsToSession } from './uploadEvidenceDocumentService';
 import { createUploadOneFileError, FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
 import { t } from 'i18next';
-import { GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL } from 'routes/urls';
+import {GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import { getClaimById } from 'modules/utilityService';
 import { toGeneralApplication } from 'common/models/generalApplication/GeneralApplication';
 import { PaymentSuccessfulSectionBuilder } from '../claim/paymentSuccessfulSectionBuilder';

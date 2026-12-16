@@ -2,9 +2,7 @@ import { AppRequest } from 'common/models/AppRequest';
 import { NextFunction, RequestHandler, Response, Router } from 'express';
 import { generateRedisKeyForGA } from 'modules/draft-store/draftStoreService';
 import { getClaimById } from 'modules/utilityService';
-import {
-  GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CONFIRMATION_URL,
-} from 'routes/urls';
+import {GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CONFIRMATION_URL} from 'routes/features/generalApplication/urls';
 import {
   getConfirmationContent,
 } from 'services/features/generalApplication/directionsOrderUpload/uploadDocumentsDirectionsOrderService';

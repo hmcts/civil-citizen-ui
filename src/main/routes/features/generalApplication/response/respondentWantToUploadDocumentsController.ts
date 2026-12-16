@@ -1,10 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  GA_RESPONDENT_HEARING_PREFERENCE_URL,
-  GA_RESPONDENT_UPLOAD_DOCUMENT_URL,
-  GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL,
-  BACK_URL,
-} from 'routes/urls';
+import {GA_RESPONDENT_HEARING_PREFERENCE_URL, GA_RESPONDENT_UPLOAD_DOCUMENT_URL, GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/common/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {AppRequest} from 'models/AppRequest';
 import {getClaimById} from 'modules/utilityService';

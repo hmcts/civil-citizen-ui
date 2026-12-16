@@ -1,9 +1,6 @@
 import { NextFunction, RequestHandler, Response, Router } from 'express';
-import {
-  BACK_URL,
-  GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_CYA_URL,
-  GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_SUBMITTED_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_CYA_URL, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_SUBMITTED_URL} from 'routes/features/generalApplication/urls';
 import { AppRequest } from 'models/AppRequest';
 import {
   getCancelUrl,

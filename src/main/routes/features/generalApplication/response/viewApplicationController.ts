@@ -1,14 +1,7 @@
 import { NextFunction, RequestHandler, Response, Router } from 'express';
-import {
-  DEFENDANT_SUMMARY_URL,
-  GA_ACCEPT_DEFENDANT_OFFER_URL,
-  GA_AGREE_TO_ORDER_URL,
-  GA_APPLICATION_RESPONSE_SUMMARY_URL,
-  GA_RESPONDENT_AGREEMENT_URL,
-  GA_RESPONSE_VIEW_APPLICATION_URL,
-  GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL,
-  UPLOAD_YOUR_DOCUMENTS_URL,
-} from 'routes/urls';
+import {DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {GA_ACCEPT_DEFENDANT_OFFER_URL, GA_AGREE_TO_ORDER_URL, GA_APPLICATION_RESPONSE_SUMMARY_URL, GA_RESPONDENT_AGREEMENT_URL, GA_RESPONSE_VIEW_APPLICATION_URL, GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
+import {UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import { AppRequest } from 'common/models/AppRequest';
 import {
   getApplicantDocuments,

@@ -3,12 +3,7 @@ import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {app} from '../../../../../../main/app';
 import {mockCivilClaim} from '../../../../../utils/mockDraftStore';
 import {TestMessages} from '../../../../../utils/errorMessageTestConstants';
-import {
-  GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL,
-  GA_APPLY_HELP_WITH_FEE_SELECTION, GA_PAYMENT_SUCCESSFUL_COSC_URL,
-  GA_PAYMENT_SUCCESSFUL_URL, GA_PAYMENT_UNSUCCESSFUL_COSC_URL,
-  GA_PAYMENT_UNSUCCESSFUL_URL,
-} from 'routes/urls';
+import {GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL, GA_APPLY_HELP_WITH_FEE_SELECTION, GA_PAYMENT_SUCCESSFUL_COSC_URL, GA_PAYMENT_SUCCESSFUL_URL, GA_PAYMENT_UNSUCCESSFUL_COSC_URL, GA_PAYMENT_UNSUCCESSFUL_URL} from 'routes/features/generalApplication/urls';
 import {getRedirectUrl} from 'services/features/generalApplication/payment/applicationFeePaymentConfirmationService';
 import {GaServiceClient} from 'client/gaServiceClient';
 import {ApplicationResponse} from 'models/generalApplication/applicationResponse';

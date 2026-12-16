@@ -1,9 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 
-import {
-  GA_CHECK_YOUR_ANSWERS_COSC_URL,
-  GA_COSC_CONFIRM_URL,BACK_URL,
-} from 'routes/urls';
+import {GA_CHECK_YOUR_ANSWERS_COSC_URL, GA_COSC_CONFIRM_URL} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/common/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, saveStatementOfTruth} from 'services/features/generalApplication/generalApplicationService';

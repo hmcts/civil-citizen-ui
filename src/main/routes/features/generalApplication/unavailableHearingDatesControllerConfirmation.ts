@@ -1,9 +1,6 @@
 import {NextFunction, Router, Response, Request, RequestHandler} from 'express';
-import {
-  GA_UNAVAILABILITY_CONFIRMATION_URL,
-  GA_UNAVAILABLE_HEARING_DATES_URL,
-  GA_HEARING_SUPPORT_URL, BACK_URL,
-} from '../../urls';
+import {GA_UNAVAILABILITY_CONFIRMATION_URL, GA_UNAVAILABLE_HEARING_DATES_URL, GA_HEARING_SUPPORT_URL} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/common/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {

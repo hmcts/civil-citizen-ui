@@ -7,17 +7,8 @@ import {ApplicationTypeOption} from '../../../main/common/models/generalApplicat
 import {CaseRole} from '../../../main/common/form/models/caseRoles';
 import {YesNo} from '../../../main/common/form/models/yesNo';
 import {Claim} from '../../../main/common/models/claim';
-import {
-  APPLICATION_TYPE_URL,
-  GA_AGREEMENT_FROM_OTHER_PARTY_URL,
-  ORDER_JUDGE_URL,
-  GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL,
-  PAYING_FOR_APPLICATION_URL,
-  GA_RESPONSE_CONFIRMATION_URL,
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  GA_RESPONSE_CHECK_ANSWERS_URL,
-} from '../../../main/routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {APPLICATION_TYPE_URL, GA_AGREEMENT_FROM_OTHER_PARTY_URL, ORDER_JUDGE_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL, PAYING_FOR_APPLICATION_URL, GA_RESPONSE_CONFIRMATION_URL, GA_RESPONSE_CHECK_ANSWERS_URL} from 'routes/features/generalApplication/urls';
 import applicationTypeController from '../../../main/routes/features/generalApplication/applicationTypeController';
 import payingForApplicationController from '../../../main/routes/features/generalApplication/payingForApplicationController';
 import gaCheckAnswersResponseController

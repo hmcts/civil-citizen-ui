@@ -1,9 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL,
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL, GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Claim} from 'models/claim';

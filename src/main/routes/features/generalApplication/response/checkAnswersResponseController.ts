@@ -1,11 +1,7 @@
 import { NextFunction, RequestHandler, Response, Router } from 'express';
 import { AppRequest } from 'common/models/AppRequest';
-import {
-  BACK_URL,
-  GA_RESPONSE_CHECK_ANSWERS_URL,
-  GA_RESPONSE_CONFIRMATION_URL,
-  GA_RESPONSE_VIEW_APPLICATION_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_RESPONSE_CHECK_ANSWERS_URL, GA_RESPONSE_CONFIRMATION_URL, GA_RESPONSE_VIEW_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import { getClaimById } from 'modules/utilityService';
 import { StatementOfTruthForm } from 'common/models/generalApplication/statementOfTruthForm';
 import { GenericForm } from 'common/form/models/genericForm';

@@ -3,7 +3,7 @@ import { SummaryRow, summaryRow, summaryRowHtml } from 'common/models/summaryLis
 import { SummarySection } from 'common/models/summaryList/summarySections';
 import { t } from 'i18next';
 import { getGADocumentsFromDraftStore } from 'modules/draft-store/draftGADocumentService';
-import {GA_PROVIDE_MORE_INFORMATION_URL, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL} from 'routes/urls';
+import {GA_PROVIDE_MORE_INFORMATION_URL, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {escapeHtml} from 'common/utils/escapeHtml';
 import {withDocumentId} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';

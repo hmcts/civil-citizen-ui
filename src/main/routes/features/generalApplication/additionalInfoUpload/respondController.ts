@@ -1,10 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  GA_MAKE_WITH_NOTICE_DOCUMENT_VIEW_URL,
-  GA_RESPOND_ADDITIONAL_INFO_URL, GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL,
-  GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_MAKE_WITH_NOTICE_DOCUMENT_VIEW_URL, GA_RESPOND_ADDITIONAL_INFO_URL, GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CYA_URL, GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {caseNumberPrettify, documentIdExtractor} from 'common/utils/stringUtils';
 import {getClaimById} from 'modules/utilityService';

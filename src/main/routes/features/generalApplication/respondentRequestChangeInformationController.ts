@@ -1,11 +1,8 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {t} from 'i18next';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
-import {
-  DASHBOARD_URL,
-  GA_RESPONDENT_INFORMATION_URL,
-  GA_RESPONSE_VIEW_APPLICATION_URL,
-} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {GA_RESPONDENT_INFORMATION_URL, GA_RESPONSE_VIEW_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';

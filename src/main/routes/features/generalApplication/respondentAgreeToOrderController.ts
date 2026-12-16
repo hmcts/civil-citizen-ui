@@ -1,11 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  GA_AGREE_TO_ORDER_URL,
-  GA_RESPONDENT_AGREEMENT_URL,
-  GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL,
-  GA_RESPONSE_VIEW_APPLICATION_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
+import {GA_AGREE_TO_ORDER_URL, GA_RESPONDENT_AGREEMENT_URL, GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL, GA_RESPONSE_VIEW_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';

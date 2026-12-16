@@ -1,6 +1,6 @@
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
-import {GA_APPLY_HELP_WITH_FEE_SELECTION} from 'routes/urls';
+import {GA_APPLY_HELP_WITH_FEE_SELECTION} from 'routes/features/generalApplication/urls';
 export const getHelpWithApplicationFeeReferenceContents = (feeTypeFlag: boolean) => {
   const pageBuilder=new PageSectionBuilder();
   if(feeTypeFlag){
