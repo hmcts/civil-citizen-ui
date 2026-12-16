@@ -85,14 +85,6 @@ def getFunctionalTestsGroups() {
   return functionalTestGroups.join(",")
 }
 
-def getCivilCcdDefinitionBranch() {
-  def githubApi = new GithubAPI(this)
-  for (label in githubApi.getLabelsbyPattern(env.BRANCH_NAME, "civilDefinitionBranch:")) {
-    return label.minus("civilDefinitionBranch:").trim()
-  }
-  return "master"
-}
-
 def getCivilServicePr() {
   def githubApi = new GithubAPI(this)
   for (label in githubApi.getLabelsbyPattern(env.BRANCH_NAME, "civilServicePr:") ) {
@@ -109,8 +101,7 @@ def getCivilServiceImage() {
   return "latest"
 }
 
-// The civil-service ref whose ccd-definition/SOURCE_OF_TRUTH decides where the CCD definitions come from.
-// Absent: civil-ccd-definition at getCivilCcdDefinitionBranch(), as today. Present: civil-service at this ref.
+// The civil-service ref the CCD definitions are copied from: the civilServicePr: PR, otherwise master.
 def getCivilServiceDefinitionRef() {
   def civilServicePr = getCivilServicePr()
   if (civilServicePr) {
@@ -319,8 +310,6 @@ withPipeline(type, product, component) {
     if (env.PR_FT_GROUPS?.trim() && env.OPTIMISED_FUNCTIONAL_TESTS == 'true') {
       error 'Selected functional groups require pr-values:noWiremock or pr-values:fullDeployment so every requested test can run.'
     }
-    def civilCcdDefinitionBranch = getCivilCcdDefinitionBranch()
-    generalappCCDBranch = civilCcdDefinitionBranch
     loadVaultSecrets(secrets)
   }
   onMaster {
@@ -422,8 +411,8 @@ withPipeline(type, product, component) {
           ./bin/pull-latest-camunda-files.sh ${getCivilServiceCamundaRef()}
           ./bin/pull-latest-dmn-files.sh ${dmnBranch}
           ./bin/pull-latest-camunda-wa-files.sh ${waStandaloneBranch}
-          ./bin/import-ccd-definition.sh "-e *-prod.json,*HNL-nonprod.json,*-shuttered.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
-          ./bin/import-ga-ccd-definition.sh "-e *-prod.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
+          ./bin/import-ccd-definition.sh "-e *-prod.json,*HNL-nonprod.json,*-shuttered.json" "${getCivilServiceDefinitionRef()}"
+          ./bin/import-ga-ccd-definition.sh "-e *-prod.json" "${getCivilServiceDefinitionRef()}"
           ./bin/shared/add-org-roles-to-users.sh
       """
   }
@@ -506,8 +495,8 @@ withPipeline(type, product, component) {
       ./bin/pull-latest-camunda-files.sh ${camundaBranch}
       ./bin/pull-latest-dmn-files.sh ${dmnBranch}
       ./bin/pull-latest-camunda-wa-files.sh ${waStandaloneBranch}
-      ./bin/import-ccd-definition.sh "-e *-nonprod.json,*COS-nonprod.json,AuthorisationCaseType-shuttered.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
-      ./bin/import-ga-ccd-definition.sh "-e *-prod.json" "${getCivilCcdDefinitionBranch()}" "${getCivilServiceDefinitionRef()}"
+      ./bin/import-ccd-definition.sh "-e *-nonprod.json,*COS-nonprod.json,AuthorisationCaseType-shuttered.json" "${getCivilServiceDefinitionRef()}"
+      ./bin/import-ga-ccd-definition.sh "-e *-prod.json" "${getCivilServiceDefinitionRef()}"
     """
     setUrls("aat")
   }
