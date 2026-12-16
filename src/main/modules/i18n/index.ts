@@ -9,8 +9,7 @@ const Backend = require('i18next-fs-backend');
 
 const localesDir = path.join(__dirname, 'locales');
 
-// Each feature file in locales/en (mirrored in locales/cy) is an i18next namespace, e.g. locales/en/queryManagement.json.
-// Every namespace is also a fallback namespace, so existing keys such as t('PAGES.QM.TITLE') keep resolving without a prefix.
+// Search all locale files for a key, so existing keys like t('PAGES.QM.CONFIRMATION_PAGE.TITLE') keep working.
 export const namespaces: string[] = fs.readdirSync(path.join(localesDir, 'en'))
   .filter(file => file.endsWith('.json'))
   .map(file => path.basename(file, '.json'))

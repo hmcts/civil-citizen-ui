@@ -1,5 +1,3 @@
-// Test helper: loads the namespaced locale files (src/main/modules/i18n/locales/<lng>/<namespace>.json)
-// and merges them into one translation tree, the same shape the old single en.json / cy.json files had.
 const fs = require('fs');
 const path = require('path');
 
@@ -36,10 +34,6 @@ function mergeInto(target, source, keyPath) {
   return target;
 }
 
-/**
- * @param {string} lng 'en' or 'cy'
- * @returns {any} all namespaces of the language merged into one translation object
- */
 function loadLocale(lng) {
   return listNamespaces(lng).reduce((merged, namespace) => mergeInto(merged, readNamespace(lng, namespace), ''), {});
 }
