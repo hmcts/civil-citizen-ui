@@ -119,36 +119,6 @@ claimCheckAnswersController.post(CLAIM_CHECK_ANSWERS_URL, checkYourAnswersClaimG
     try {
       const appReq = req as AppRequest;
       const submittedClaim = await submitClaim(appReq);
-
-      const draftId = appReq.session?.draftId || draftResult.rawResponse?.draftId;
-      if (draftId) {
-        try {
-          const helpWithFees = claim.claimDetails?.helpWithFees?.option === YesNo.YES;
-          if (!helpWithFees) {
-            const latestDraft = await getDraftClaim(appReq);
-            if (latestDraft?.claimResponse?.case_data) {
-              const claimToStore = Object.assign(new Claim(), latestDraft.claimResponse?.case_data as unknown as Claim);
-              claimToStore.id = submittedClaim.id;
-              if (submittedClaim.legacyCaseReference) {
-                claimToStore.legacyCaseReference = submittedClaim.legacyCaseReference;
-              }
-              const clearedRedisWorkingDraft = await clearRedisWorkingDraftForPayment(appReq, claimToStore);
-              if (!clearedRedisWorkingDraft) {
-                await updateDraftClaim(appReq, claimToStore, draftId);
-              }
-            }
-          } else {
-            await deleteDraftClaim(appReq, draftId);
-          }
-        } catch (postSubmitDraftError) {
-          logger.error(
-            `[checkAnswersController] post-submit draft work failed after CCD accept for case ${submittedClaim.id}`,
-            postSubmitDraftError,
-          );
-        }
-        // The submitted draft is no longer the working draft; payment loads it by case id
-        delete appReq.session.draftId;
-      }
       await persistDraftAfterSubmit(appReq, claim, submittedClaim, appReq.session?.draftId || draftResult.rawResponse?.draftId);
 
       res.clearCookie('eligibilityCompleted');
@@ -238,7 +208,7 @@ const persistDraftAfterSubmit = async (
   }
   try {
     const helpWithFees = claim.claimDetails?.helpWithFees?.option === YesNo.YES;
-    if (await isDraftClaimDatabaseEnabled() && !helpWithFees) {
+    if (!helpWithFees) {
       await storeSubmittedDraftInDatabase(req, submittedClaim, draftId);
     } else {
       await deleteDraftClaim(req, draftId);
