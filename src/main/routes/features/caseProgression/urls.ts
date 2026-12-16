@@ -1,0 +1,43 @@
+const BASE_CASE_URL = '/case/:id';
+export const BASE_CASE_PROGRESSION_URL = `${BASE_CASE_URL}/case-progression`;
+export const CP_UPLOAD_DOCUMENTS_URL = `${BASE_CASE_PROGRESSION_URL}/upload-documents`;
+export const CP_EVIDENCE_UPLOAD_CANCEL = `${BASE_CASE_PROGRESSION_URL}/cancel-document-upload`;
+export const TYPES_OF_DOCUMENTS_URL = `${BASE_CASE_PROGRESSION_URL}/type-of-documents`;
+export const UPLOAD_YOUR_DOCUMENTS_URL = `${BASE_CASE_PROGRESSION_URL}/upload-your-documents`;
+export const CP_CHECK_ANSWERS_URL = `${BASE_CASE_PROGRESSION_URL}/check-and-send`;
+export const CP_EVIDENCE_UPLOAD_SUBMISSION_URL = `${BASE_CASE_PROGRESSION_URL}/documents-uploaded`;
+export const CP_FINALISE_TRIAL_ARRANGEMENTS_URL = `${BASE_CASE_PROGRESSION_URL}/finalise-trial-arrangements`;
+export const PAY_HEARING_FEE_URL = `${BASE_CASE_PROGRESSION_URL}/pay-hearing-fee`;
+export const HEARING_FEE_PAYMENT_CREATION = `${BASE_CASE_PROGRESSION_URL}/payment-creation`;
+export const APPLY_HELP_WITH_FEES = `${BASE_CASE_PROGRESSION_URL}/apply-help-with-fees`;
+export const HEARING_FEE_MAKE_PAYMENT_AGAIN_URL = `${BASE_CASE_PROGRESSION_URL}/make-payment-again`;
+export const PAY_HEARING_FEE_SUCCESSFUL_URL = `${BASE_CASE_PROGRESSION_URL}/payment-successful`;
+export const PAY_HEARING_FEE_UNSUCCESSFUL_URL = `${BASE_CASE_PROGRESSION_URL}/payment-unsuccessful`;
+export const BUNDLES_URL = `${BASE_CASE_URL}/bundle-overview`;
+export const VIEW_THE_HEARING_URL = `${BASE_CASE_URL}/view-the-hearing`;
+export const EVIDENCE_UPLOAD_DOCUMENTS_URL = `${BASE_CASE_URL}/evidence-upload-documents`;
+export const VIEW_THE_JUDGMENT_URL = `${BASE_CASE_URL}/view-the-judgment`;
+
+export const REQUEST_FOR_RECONSIDERATION_URL = `${BASE_CASE_PROGRESSION_URL}/request-for-reconsideration`;
+export const REQUEST_FOR_RECONSIDERATION_COMMENTS_URL = `${BASE_CASE_PROGRESSION_URL}/comments-for-reconsideration`;
+export const REQUEST_FOR_RECONSIDERATION_CYA_URL = `${REQUEST_FOR_RECONSIDERATION_URL}/check-your-answers`;
+export const REQUEST_FOR_RECONSIDERATION_CONFIRMATION_URL = `${REQUEST_FOR_RECONSIDERATION_URL}/confirmation`;
+export const REQUEST_FOR_RECONSIDERATION_CANCEL_URL = `${REQUEST_FOR_RECONSIDERATION_URL}/:propertyName/cancel`;
+export const REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL = `${REQUEST_FOR_RECONSIDERATION_COMMENTS_URL}/check-your-answers`;
+export const REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL = `${REQUEST_FOR_RECONSIDERATION_COMMENTS_URL}/confirmation`;
+
+export const IS_CASE_READY_URL = `${CP_FINALISE_TRIAL_ARRANGEMENTS_URL}/is-case-ready`;
+export const TRIAL_ARRANGEMENTS_HEARING_DURATION= `${CP_FINALISE_TRIAL_ARRANGEMENTS_URL}/hearing-duration-other-info`;
+export const TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS= `${CP_FINALISE_TRIAL_ARRANGEMENTS_URL}/check-trial-arrangements`;
+export const HAS_ANYTHING_CHANGED_URL = `${CP_FINALISE_TRIAL_ARRANGEMENTS_URL}/has-anything-changed`;
+export const CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL = `${CP_FINALISE_TRIAL_ARRANGEMENTS_URL}/confirmation`;
+export const MAKE_APPLICATION_TO_COURT = 'https://www.gov.uk/government/publications/form-n244-application-notice';
+export const CANCEL_TRIAL_ARRANGEMENTS= `${CP_FINALISE_TRIAL_ARRANGEMENTS_URL}/cancel`;
+
+export const HEARING_FEE_APPLY_HELP_FEE_SELECTION = `${PAY_HEARING_FEE_URL}/apply-help-fee-selection`;
+export const HEARING_FEE_CANCEL_JOURNEY = `${PAY_HEARING_FEE_URL}/cancel`;
+export const APPLY_HELP_WITH_FEES_START = `${APPLY_HELP_WITH_FEES}/start`;
+export const APPLY_HELP_WITH_FEES_REFERENCE = `${APPLY_HELP_WITH_FEES}/reference-number`;
+export const HEARING_FEE_CONFIRMATION_URL = `${PAY_HEARING_FEE_URL}/confirmation`;
+export const HEARING_FEE_PAYMENT_CONFIRMATION_URL='/hearing-payment-confirmation/:id';
+export const HEARING_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID='/hearing-payment-confirmation/:id/:uniqueId/confirmation';
