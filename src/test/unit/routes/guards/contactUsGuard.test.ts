@@ -2,7 +2,7 @@ import {NextFunction, Request, Response} from 'express';
 import {isQueryManagementEnabled} from '../../../../main/app/auth/launchdarkly/launchDarklyClient';
 import {contactUsGuard} from 'routes/guards/contactUsGuard';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {QM_START_URL} from 'routes/urls';
+import {QM_START_URL} from 'routes/features/queryManagement/urls';
 import {Claim} from 'models/claim';
 import {CaseState} from 'form/models/claimDetails';
 import {CivilServiceClient} from 'client/civilServiceClient';

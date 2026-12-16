@@ -2,7 +2,8 @@ import {isQueryManagementEnabled} from '../../app/auth/launchdarkly/launchDarkly
 import {Claim} from 'common/models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {NextFunction, Request, Response} from 'express';
-import {QM_START_URL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {QM_START_URL} from 'routes/features/queryManagement/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {CaseState} from 'form/models/claimDetails';
 import config from 'config';
