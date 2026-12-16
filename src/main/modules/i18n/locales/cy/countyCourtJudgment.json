@@ -1,0 +1,64 @@
+{
+  "PAGES": {
+    "CCJ_CONFIRMATION": {
+      "ACTIONS_LINK_TEXT": "Gwybodaeth am gamau y gallwch eu cymryd ar ôl cyhoeddi CCJ ",
+      "JUDGMENT_REQUESTED": "Mae cais wedi'i wneud am Ddyfarniad Llys Sirol. Byddwch yn cael gwybod pan fydd hyn wedi'i gadarnhau.",
+      "PAGE_TITLE": "Cadarnhad Dyfarniad Llys Sirol",
+      "PROCESS_YOUR_REQUEST": "Byddwn yn prosesu eich cais ac yn postio copi o'r dyfarniad i chi ac i {{ defendantName }}. Ein nod yw prosesu'r cais hwn cyn gynted â phosibl.",
+      "PROCESS_YOUR_REQUEST_1": "Peidiwch â ffonio Canolfan Gwasanaethau’r Llysoedd a’r Tribiwnlysoedd (CTSC) ynghylch y cynnydd gyda’ch cais.",
+      "POSTAL_RESPONSE": "Os derbynnir ymateb drwy'r post cyn cyhoeddi'r dyfarniad bydd eich cais yn cael ei wrthod.",
+      "TITLE": "Cais am Ddyfarniad Llys Sirol",
+      "UPDATES": "Ni fydd eich cyfrif ar-lein yn cael ei ddiweddaru wrth i’r hawliad hwn fynd rhagddo a bydd unrhyw ddiweddariadau pellach drwy'r post.",
+      "NO_LONGER_RESPONSE": "Ni all {{ defendantName }} ymateb i'ch hawliad ar-lein mwyach.",
+      "PROCESS_YOUR_REQUEST_JO": "We’ll process your request and you will receive notifications by email, you will be able to view the judgment via your dashboard and we’ll also post a copy of the judgment to {{ defendantName }}. We aim to do this within 10 working days."
+    },
+    "CCJ_DEFENDANT_DOB": {
+      "PAGE_TITLE": "Ydych chi'n gwybod dyddiad geni'r diffynnydd?",
+      "TITLE": "Ydych chi'n gwybod dyddiad geni'r diffynnydd?"
+    },
+    "CCJ_PAID_AMOUNT": {
+      "AMOUNT_PAID": "Swm a dalwyd eisoes",
+      "PAGE_TITLE": "Ydy'r diffynnydd wedi talu rhywfaint o'r swm sy'n ddyledus?",
+      "TITLE": "Ydy'r diffynnydd wedi talu rhywfaint o'r swm sy'n ddyledus?",
+      "AMOUNT_PAID_INSET": "Dim ond ar swm llawn yr hawliad y mae’r system yn caniatáu cyfrifo llog. Os ydych wedi derbyn unrhyw daliad rhannol, defnyddiwch ffurflen ",
+      "AMOUNT_PAID_INSET_2": " neu ",
+      "AMOUNT_PAID_INSET_3": "lle gallwch gyfrifo’r llog cywir, a’i hanfon at ",
+      "QM_AMOUNT_PAID_INSET_3": "Gallwch gyfrif y llog cywir ac anfon dogfennau i’r llys drwy ddewis ‘Cysylltu â’r llys neu wneud cais iddo’ ar eich",
+      "N225_LINK": "https://assets.publishing.service.gov.uk/media/5aa6b740e5274a3e391e3b38/n225-bil.pdf",
+      "N225A_LINK": "https://assets.publishing.service.gov.uk/media/63f49b03e90e077bb3d7af45/n225a-eng-04-13_save.pdf"
+    },
+    "CCJ_PAYMENT_TYPE": {
+      "WOULD_PAY": "Hoffwn i'r diffynnydd dalu:",
+      "PAGE_TITLE": "Opsiynau talu",
+      "TITLE": "Opsiynau talu"
+    },
+    "CCJ_DEFENDANT_PAYMENT_DATE": {
+      "TITLE": "Pryd ydych chi eisiau i'r diffynnydd dalu?",
+      "INSET": "Bydd y llys yn adolygu eich awgrym a gall ei wrthod os yw'n gynt nag y gall y diffynnydd fforddio ad-dalu'r arian."
+    },
+    "CCJ_REPAYMENT_PLAN_INSTALMENTS": {
+      "EACH_INSTALMENT_AMOUNT": "Swm ar gyfer pob rhandaliad",
+      "FIRST_PAYMENT_DATE": "Dyddiad ar gyfer y taliad cyntaf",
+      "HOW_OFTEN": "Pa mor aml ydych chi eisiau i’r diffynnydd dalu rhandaliadau?",
+      "INSTALMENT_AMOUNT_HELP": "Er enghraifft £10",
+      "PAGE_TITLE": "Awgrymu rhandaliadau i'r diffynnydd",
+      "TITLE": "Awgrymu rhandaliadau i'r diffynnydd",
+      "TOTAL_CLAIM_AMOUNT": "Cyfanswm y swm a hawlir yw £{{ totalClaimAmount }}.",
+      "INSET": "Bydd y llys yn adolygu eich awgrym a gall ei wrthod os yw'n fwy nag y gall y diffynnydd ei fforddio."
+    },
+    "JUDGMENT_AMOUNT": {
+      "TITLE": "Swm y dyfarniad",
+      "PAGE_TITLE": "Swm y dyfarniad",
+      "INTEREST_TO_DATE": "Llog hyd yma",
+      "CLAIM_FEE_AMOUNT": "Cyfanswm ffi'r hawliad",
+      "SUBTOTAL": "Is-gyfanswm",
+      "AMOUNT_ALREADY_PAID": "Swm namyn yr hyn a dalwyd eisoes",
+      "CLAIM_TOTAL": "Cyfanswm",
+      "FA_JUDGMENT_STATEMENT": "Bydd y dyfarniad yn gorchymyn i'r diffynnydd dalu £{{ subTotal }}, gan gynnwys ffi’r hawliad ac unrhyw log, fel y dangosir yn y tabl hwn:",
+      "PA_JUDGMENT_STATEMENT": "Bydd y dyfarniad yn gorchymyn i’r diffynnydd dalu £{{ subTotal }}, ynghyd â ffi’r hawliad, fel y dangosir yn y tabl hwn:",
+      "INTEREST_TO_DATE_RESPONSE": "Llog a gyfrifir ar {{ interestRate }}% am {{ numberOfDays }} diwrnod.",
+      "TOTAL_PERIOD": "({{ interestFromDate }} tan {{ interestToDate}})",
+      "HOW_INTEREST_IS_CALCULATED": "Cyfrifir llog fel \"{{ reason }}\" am {{numberOfDays}} diwrnod."
+    }
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "DISCLOSURE_NON_ELECTRONIC_DOCUMENTS": {
+    "DETAILS": {
+      "TITLE": "Beth yw Datgeliad?",
+      "PARAGRAPH1": "Mae’n ofynnol i chi rannu (datgelu) yr holl ddogfennau sy’n berthnasol i’r hawliad gyda phob parti.",
+      "PARAGRAPH2": "Mae hyn yn cynnwys yr holl ddogfennau ffisegol ac electronig, megis anfonebau a chontractau, yn ogystal â delweddau, fideos, negeseuon testun, a negeseuon cyfryngau cymdeithasol.",
+      "PARAGRAPH3": "Rhaid i chi ddatgelu pob dogfen berthnasol, hyd yn oed os nad ydych yn bwriadu dibynnu arnynt yn ystod gwrandawiad neu os ydynt yn niweidiol i’ch hawliad.",
+      "PARAGRAPH4": "Bydd rhestr o ddogfennau gan y partïon eraill ar gael i chi, a gallwch ofyn am gopïau o unrhyw un o’r dogfennau hyn. Gall y partïon eraill sy’n ymwneud â’r hawliad hefyd ofyn am gael gweld ac archwilio copïau o’r dogfennau y byddwch chi yn eu datgelu.",
+      "URL": {
+        "BEFORE": "Darllenwch fwy am ",
+        "TEXT": "ddatgelu dogfennau (yn agor mewn tab newydd)",
+        "AFTER": "."
+      }
+    }
+  },
+  "HOW_TO_AGREE_DISCLOSURE_OF_ELECTRONIC_DOCUMENTS": {
+    "DETAILS": {
+      "TITLE": "Sut i gytuno i ddatgelu dogfennau electronig",
+      "PARAGRAPH1": "Gall partïon gytuno o flaen llaw pa ddogfennau electronig fydd yn cael eu datgelu gan bob parti sy’n ymwneud â’r hawliad.",
+      "URL1": {
+        "BEFORE": "Gellir gwneud hyn gan ddefnyddio’r ",
+        "TEXT": "Holiadur Dogfennau Electronig ar Gov.uk (yn agor mewn tab newydd)",
+        "AFTER": "."
+      },
+      "URL2": {
+        "BEFORE": "Mae yna ragor o wybodaeth am yr Holiadur Dogfennau Electronig ym mharagraff 10 o ",
+        "TEXT": "Gyfarwyddyd Ymarfer 31B (yn agor mewn tab newydd)",
+        "AFTER": "."
+      },
+      "URL3": {
+        "BEFORE": "Gallwch hefyd ddarparu hwn yn ddigidol fel y nodir ym mharagraff 31 o ",
+        "TEXT": "Gyfarwyddyd Ymarfer 31B (yn agor mewn tab newydd)",
+        "AFTER": "."
+      }
+    }
+  },
+  "WHAT_ARE_FIXED_RECOVERABLE_COSTS": {
+    "TITLE": "Beth yw’r Costau Adferadwy a Bennwyd?",
+    "PARA_1": "Mae’r Gyfundrefn Costau Adferadwy a Bennwyd (FRCS) yn berthnasol i ran fwyaf o hawliadau am arian sifil gwerth hyd at ac yn cynnwys £100,000.",
+    "PARA_2_1": "Beth yw FRCs?",
+    "PARA_2": "Mae FRCs yn gosod terfynau ar faint o gostau cyfreithiol y gall y partïon llwyddiannus eu hawlio’n ôl gan bartïon aflwyddiannus.",
+    "PARA_3": "Maent yn rhoi sicrwydd i bob parti dan sylw trwy nodi ymlaen llaw uchafswm y costau y bydd yn rhaid i’r parti sy’n colli eu talu.",
+    "URL": {
+      "BEFORE": "Gweler Tabl 14 yn y Rheolau Trefniadaeth Sifil i gael ",
+      "TEXT": "rhagor o wybodaeth am y terfynau ar gyfer FRCs (yn agor mewn tab newydd)",
+      "AFTER": "."
+    },
+    "PARA_4_1": "Beth yw bandiau cymhlethdod?",
+    "PARA_4": "Mae angen neilltuo pob hawliad sy’n destun FRCS i fand cymhlethdod rhwng 1 a 4.",
+    "PARA_5": "Mae band 1 ar gyfer",
+    "PARA_5_1": "yr hawliadau lleiaf cymhleth",
+    "PARA_5_2": "hawliadau pan mai un mater yn unig sy’n destun anghydfod.",
+    "PARA_5_3": "Er enghraifft, hawliadau pan fo anghydfod naill ai ynghylch faint o arian a hawlir neu ynghylch atebolrwydd (cyfrifoldeb cyfreithiol).",
+    "PARA_6": "Mae band 2 ar gyfer",
+    "PARA_6_1": "y rhan fwyaf o’r hawliadau eraill",
+    "PARA_6_2": "pan fo mwy nag un mater yn destun anghydfod.",
+    "PARA_6_3": "Er enghraifft, mae anghydfod ynghylch faint o arian sy’n cael ei hawlio ac ynghylch atebolrwydd",
+    "PARA_7": "Mae band 3 ar gyfer",
+    "PARA_7_1": "hawliadau mwy cymhleth",
+    "PARA_7_2": "pan fo mwy nag un mater yn destun anghydfod",
+    "PARA_7_3": "Er enghraifft, achosion o golli clyw a achosir gan sŵn neu atebolrwydd cyflogwr am afiechydon",
+    "PARA_8": "Mae band 4 ar gyfer",
+    "PARA_8_1": "yr hawliadau mwyaf cymhleth",
+    "PARA_8_2": "materion difrifol ynghylch ffeithiau’r gyfraith",
+    "PARA_9": "Sut penderfynir ar y band cymhlethdod?",
+    "PARA_9_1": "Gallwch gytuno ar y band cymhlethdod gyda’r partïon eraill ymlaen llaw neu ddweud pa fand rydych chi’n meddwl y dylai gael ei neilltuo iddo.",
+    "PARA_10": "Fodd bynnag, os yw’r Llys yn anghytuno, mae ganddo’r pŵer i aseinio hawliad i ba bynnag fand y mae’n meddwl sy’n briodol."
+  },
+  "WHICH_COMPLEXITY_BAND_TO_CHOOSE": {
+    "TITLE": "Pa fand cymhlethdod ddylwn i ei ddefnyddio?",
+    "PARA_1_TITLE": "Band 1",
+    "PARA_1": "Unrhyw hawliad lle mae un mater yn unig sy’n destun anghydfod. Er enghraifft, hawliadau lle mai dim ond swm yr arian, neu atebolrwydd (cyfrifoldeb cyfreithiol) sy'n destun anghydfod. Mae'r enghreifftiau yn cynnwys:",
+    "PARA_1_POINT_1": "Hawliadau anaf personol lle mae anghydfod ynghylch atebolrwydd neu’r swm o arian a hawlir.",
+    "PARA_1_POINT_2": "Damweiniau ffordd heb unrhyw hawliad am anaf personol.",
+    "PARA_1_POINT_3": "Hawliadau dyled lle mae anghytundeb ynghylch ffeithiau’r hawliad.",
+    "PARA_2_TITLE": "Band 2",
+    "PARA_2": "Mae’r rhan fwyaf o hawliadau lle mae mwy nag un mater yn destun anghydfod. Er enghraifft, hawliadau lle mae anghydfod ynghylch y swm o arian a hawlir, ac ynghylch atebolrwydd (cyfrifoldeb cyfreithiol). Mae'r enghreifftiau yn cynnwys:",
+    "PARA_2_POINT_1": "Hawliadau anaf personol lle mae anghydfod ynghylch atebolrwydd a’r swm o arian a hawlir.",
+    "PARA_2_POINT_2": "Damweiniau ffordd sy’n cynnwys hawliad am anaf personol.",
+    "PARA_3_TITLE": "Band 3",
+    "PARA_3": "Unrhyw hawliad arall lle mae mwy nag un mater yn destun anghydfod. Er enghraifft:",
+    "PARA_3_POINT_1": "Colli clyw a achosir gan sŵn.",
+    "PARA_3_POINT_2": "Atebolrwydd cyflogwr am afiechydon.",
+    "PARA_4_TITLE": "Band 4",
+    "PARA_4": "Unrhyw hawliad nad yw’n addas ar gyfer bandiau 1 i 3. Er enghraifft:",
+    "PARA_4_POINT_1": "Hawliadau anaf personol cymhleth gyda materion difrifol yn ymwneud â ffeithiau’r gyfraith.",
+    "URL": {
+      "TITLE": "Am ragor o wybodaeth am fandiau cymhlethdod",
+      "BEFORE": "Am ragor o wybodaeth am fandiau cymhlethdod gweler",
+      "TEXT": "CPR 26.16 Table 2 (yn agor mewn tab newydd)",
+      "AFTER": "."
+    }
+  },
+  "DOCUMENTS_TO_BE_CONSIDERED": {
+    "TITLE_WITH_CLAIMANT": "Dogfennau’r hawlydd i'w hystyried",
+    "TITLE_WITH_DEFENDANT": "Dogfennau’r diffynnydd i'w hystyried"
+  },
+  "PAGES": {
+    "SUBJECT_TO_FRC": {
+      "PAGE_TITLE": "Pam nad yw’r dudalen hon yn destun y Gyfundrefn Costau Adferadwy a Bennwyd?",
+      "TITLE": "Costau Adferadwy a Bennwyd",
+      "BUTTON_TITLE": "A yw’r Gyfundrefn Costau Adferadwy a Bennwyd  yn berthnasol i’r hawliad hwn?"
+    },
+    "FRC_BAND_AGREED": {
+      "PAGE_TITLE": "Ydy’r band cymhlethdod wedi cael ei gytuno gyda’r partïon eraill?",
+      "TITLE": "Cytundeb band cymhlethdod",
+      "BUTTON_TITLE": "Ydy’r band cymhlethdod wedi cael ei gytuno gyda’r partïon eraill?"
+    },
+    "CHOOSE_COMPLEXITY_BAND": {
+      "PAGE_TITLE": "Pa fand cymhlethdod ydych chi’n credu sy’n berthnasol ar gyfer yr hawliad hwn?",
+      "TITLE": "Band cymhlethdod",
+      "COMBO_BOX": {
+        "TITLE": "Pa fand cymhlethdod ydych chi’n credu sy’n berthnasol ar gyfer yr hawliad hwn?",
+        "ITEM1": {
+          "TEXT": "Band 1"
+        },
+        "ITEM2": {
+          "TEXT": "Band 2"
+        },
+        "ITEM3": {
+          "TEXT": "Band 3"
+        },
+        "ITEM4": {
+          "TEXT": "Band 4"
+        }
+      }
+    },
+    "COMPLEXITY_BAND_REASON": {
+      "PAGE_TITLE": "Rhesymau dros ddewis band",
+      "TITLE": "Band cymhlethdod",
+      "TEXT_AREA": {
+        "LABEL": "Rhesymau dros ddewis band",
+        "HINT": "Rhowch eich rhesymau (dewisol)"
+      }
+    },
+    "WHY_NOT_SUBJECT_TO_FRC": {
+      "PAGE_TITLE": "Rheoliad Costau Adferadwy Penodol",
+      "TITLE": "Rheoliad Costau Adferadwy Penodol",
+      "TEXT_AREA": {
+        "LABEL": "Pam nad yw’r Gyfundrefn Adferadwy a Bennwyd yn berthnasol i’r hawliad hwn?",
+        "HINT": "Rhowch eich rhesymau (dewisol)"
+      }
+    },
+    "DOCS_FOR_DISCLOSURE": {
+      "PAGE_TITLE_WITH_CLAIMANT": "A oes unrhyw ddogfennau sydd gan yr hawlydd yr hoffech i’r llys eu hystyried?",
+      "COMPONENT_TEXT_WITH_CLAIMANT": "A oes yna unrhyw ddogfennau sydd gan yr hawlydd yr ydych am i'r llys eu hystyried?",
+      "PAGE_TITLE_WITH_DEFENDANT": "A oes unrhyw ddogfennau sydd gan y diffynnydd yr hoffech i'r llys eu hystyried?",
+      "COMPONENT_TEXT_WITH_DEFENDANT": "A oes yna unrhyw ddogfennau sydd gan y diffynnydd yr ydych am i'r llys eu hystyried?"
+    },
+    "HAS_AN_AGREEMENT_BEEN_REACHED": {
+      "PAGE_TITLE": "A ddaethpwyd i gytundeb ynghylch datgelu dogfennau electronig?",
+      "TITLE": "Datgelu dogfennau electronig",
+      "COMBO_BOX": {
+        "TITLE": "A ddaethpwyd i gytundeb rhwng y partïon sy’n ymwneud â’r hawliad ynghylch pa ddogfennau electronig fydd yn cael eu datgelu?",
+        "ITEM1": {
+          "TEXT": "Do"
+        },
+        "ITEM2": {
+          "TEXT": "Na, ond mae'n debygol y bydd cytundeb"
+        },
+        "ITEM3": {
+          "TEXT": "Naddo"
+        }
+      }
+    },
+    "DISCLOSURE_NON_ELECTRONIC_DOCUMENTS": {
+      "PAGE_TITLE": "Datgelu dogfennau nad ydynt yn electronig",
+      "TEXT_AREA": {
+        "LABEL": "Pa ddogfennau nad ydynt yn electronig y bwriedir eu datgelu?",
+        "HINT": "Rhowch fanylion os gwelwch yn dda"
+      }
+    },
+    "DISCLOSURE_OF_ELECTRONIC_DOCUMENTS_ISSUES": {
+      "PAGE_TITLE": "Beth yw'r materion sy'n ymwneud â datgelu dogfennau electronig",
+      "TITLE": "Datgelu dogfennau electronig",
+      "TEXT_AREA": {
+        "LABEL": "Beth yw'r materion sy'n ymwneud â datgelu dogfennau electronig",
+        "HINT": "Rhowch fanylion os gwelwch yn dda"
+      }
+    },
+    "DOCUMENTS_CONSIDERED_DETAILS": {
+      "PAGE_TITLE_WITH_CLAIMANT": "Beth yw’r dogfennau sydd gan yr hawlydd yr ydych am i'r llys eu hystyried?",
+      "PAGE_TITLE_WITH_DEFENDANT": "Beth yw’r dogfennau sydd gan y diffynnydd yr ydych am i'r llys eu hystyried?",
+      "TEXT_AREA": {
+        "LABEL_WITH_CLAIMANT": "Beth yw’r dogfennau sydd gan yr hawlydd yr ydych am i'r llys eu hystyried?",
+        "LABEL_WITH_DEFENDANT": "Beth yw’r dogfennau sydd gan y diffynnydd yr ydych am i'r llys eu hystyried?",
+        "HINT": "Rhowch fanylion os gwelwch yn dda"
+      }
+    },
+    "CONFIRM_YOUR_DETAILS_EVIDENCE": {
+      "EMAIL_ADDRESS_OPTIONAL": "Cyfeiriad e-bost (dewisol)",
+      "GIVE_DETAILS": "Rhowch fanylion yr unigolyn a fydd yn rhoi tystiolaeth.",
+      "PAGE_TITLE": "Confirm your details evidence",
+      "PHONE_OPTIONAL": "Rhif ffôn (dewisol)",
+      "TITLE": "Cadarnhewch eich manylion"
+    },
+    "CONSIDER_CLAIMANT_DOCUMENTS": {
+      "GIVE_DETAILS": "Rhowch fanylion y dogfennau",
+      "PAGE_TITLE": "A oes yna unrhyw ddogfennau sydd gan yr hawlydd yr ydych eisiau i’r llys eu hystyried?",
+      "TITLE": "A oes yna unrhyw ddogfennau sydd gan yr hawlydd yr ydych eisiau i’r llys eu hystyried?"
+    },
+    "DISCLOSURE_OF_DOCUMENTS": {
+      "PAGE_TITLE": "Datgelu dogfennau",
+      "TITLE": "Datgelu dogfennau",
+      "CHECKBOX_TITLE": "Gallwch ofyn i’r llys orchymyn bod y partïon eraill yn datgelu dogfennau. Ydych chi eisiau gwneud cais am orchymyn datgelu dogfennau electronig neu ddogfennau nad ydynt yn electronig, neu'r ddau? (dewisol)",
+      "WHAT_IS_THE_DIFFERENCE": "Beth yw’r gwahaniaeth rhwng dogfennau electronig a dogfennau nad ydynt yn electronig?",
+      "TITLE_1": "Dogfennau electronig",
+      "PARAGRAPH_1.1": "Dogfennau electronig yw unrhyw ddogfennau y gellir eu cyflwyno mewn unrhyw fformat digidol neu electronig. Mae hyn yn cynnwys dogfennau ffisegol y gellir eu darparu mewn fformat electronig.",
+      "PARAGRAPH_1.2": "Mae’r fformatau yn cynnwys DOC/DOCX (Word), XLS / XLSX (Excel), PPT / PPTX (PowerPoint), PDF, RTF, TXT, CSV, JPG / JPEG, PNG, BMP, TIF / TIFF.",
+      "PARAGRAPH_1.3": "Er enghraifft, mae anfoneb neu gyswllt a oedd yn ddogfen ffisegol, ond sydd wedi’i sganio neu wedi tynnu llun ohoni ac y gellir ei chyflwyno’n electronig yn ddogfen electronig.",
+      "TITLE_2": "Dogfennau nad ydynt yn electronig",
+      "PARAGRAPH_2.1": "Mae dogfennau nad ydynt yn electronig yn ddogfennau ffisegol nad ydynt mewn fformat digidol nac electronig. Mae hyn yn cynnwys dogfennau electronig, sy’n digwydd bod mewn fformat ffisegol.",
+      "PARAGRAPH_2.2": "Er enghraifft, nid yw e-bost wedi’i argraffu yn ddogfen electronig.",
+      "TITLE_3": "Rhagor o wybodaeth",
+      "URL": {
+        "BEFORE": "Rhagor o wybodaeth ar ",
+        "TEXT": "Gyfarwyddyd Ymarfer 31B (yn agor mewn tab newydd)",
+        "AFTER": "."
+      },
+      "ELECTRONIC_DOCS_OPTION": "Dogfennau electronig i’w datgelu",
+      "NON_ELECTRONIC_DOCS_OPTION": "Dogfennau nad ydynt yn electronig i’w datgelu"
+    },
+    "DEFENDANT_EXPERT_EVIDENCE": {
+      "EVIDENCE": "Tystiolaeth arbenigwr yw barn sy’n seiliedig ar arbenigedd arbenigwr, er enghraifft - syrfëwr adeiladu a all wneud sylwadau ar ansawdd gwaith adeiladu.",
+      "EXPERT": "Gan amlaf, dim ond tystiolaeth ysgrifenedig y bydd arbenigwr yn ei roi. Efallai y gofynnir iddynt fynychu gwrandawiad os bydd yr arbenigwyr yn anghytuno, a dim ond drwy wrando ar yr hyn sydd ganddynt i’w ddweud y gall y llys benderfynu.",
+      "DECISION": "Dim ond os na all y llys wneud penderfyniad heb yr arbenigwr y bydd hyn yn cael ei ganiatáu.",
+      "LEGAL": "Nid yw arbenigwr yn gynrychiolydd cyfreithiol.",
+      "PAGE_TITLE": "Ydych chi eisiau defnyddio tystiolaeth arbenigwr?",
+      "TITLE": "Ydych chi eisiau defnyddio tystiolaeth arbenigwr?"
+    },
+    "DEFENDANT_EXPERT_CAN_STILL_EXAMINE": {
+      "CAN_NOT_USE": "Ni allwch ddefnyddio arbenigwr yn yr achos hwn",
+      "EXAMINE": "Beth ellir ei archwilio?",
+      "PAGE_TITLE": "Gall arbenigwr y diffynnydd ddal i archwilio",
+      "PHOTO_OR_VIDEO": "Gall hyn gynnwys ffotograffau neu fideos.",
+      "TITLE": "A yw’r hawliad yn ymwneud â rhywbeth y gall arbenigwr dal ei archwilio?"
+    },
+    "DEFENDANT_YOURSELF_EVIDENCE": {
+      "PAGE_TITLE": "Tystiolaeth y diffynnydd ei hun",
+      "TITLE": "A ydych eisiau rhoi tystiolaeth eich hun?"
+    },
+    "DETERMINATION_WITHOUT_HEARING": {
+      "CLAIM_DETERMINATION_WITHOUT_HEARING": "A ydych yn credu bod yr hawliad hwn yn addas i’w benderfynu heb wrandawiad,",
+      "IE": "h.y. gan farnwr yn darllen ac yn ystyried yr achos ar sail y papurau, y datganiadau tystion a dogfennau eraill a gaiff eu ffeilio gan y partïon, yn gwneud penderfyniad ac yn gwneud datganiad o resymau dros y penderfyniad hwnnw?",
+      "PAGE_TITLE": "Penderfyniad heb gwestiynau gwrandawiad",
+      "TELL_US_WHY": "Dywedwch wrthym pam",
+      "TITLE": "Cwestiynau Penderfynu heb Wrandawiad"
+    },
+    "EXPERT_DETAILS": {
+      "ADD_ANOTHER_EXPERT": "Ychwanegu arbenigwr arall",
+      "ADD_EXPERT": "Ychwanegu arbenigwr arall",
+      "COST_OPTIONAL": "Amcangyfrif o’r gost (dewisol)",
+      "EMAIL_ADDRESS_OPTIONAL": "Cyfeiriad e-bost (dewisol)",
+      "FIELD_OF_EXPERTISE": "Maes arbenigedd",
+      "FIRST_NAME": "Enw cyntaf (Nodwch ‘I’w gadarnhau’ os nad yw enw’r arbenigwr yn hysbys hyd yma)",
+      "LAST_NAME": "Enw olaf (Nodwch ‘I’w gadarnhau’ os nad yw enw’r arbenigwr yn hysbys hyd yma)",
+      "PAGE_TITLE": "Nodwch fanylion yr arbenigwr",
+      "PHONE_OPTIONAL": "Rhif ffôn (dewisol)",
+      "REMOVE_EXPERT": "Dileu arbenigwr",
+      "TELL_US_WHY_NEED_EXPERT": "Dywedwch wrthym pam ydych chi angen yr arbenigwr hwn",
+      "SECTION_TITLE": "Manylion Arbenigwr"
+    },
+    "EXPERT_GUIDANCE": {
+      "ASK_PERMISSION": "Rhaid gofyn am ganiatâd i ddefnyddio arbenigwr - bydd barnwr wedyn yn penderfynu a oes angen yr arbenigwr.",
+      "CLAIMANT": "hawlydd",
+      "COST_HIRING_EXPERT": "Mae'r gost o dalu am arbenigwr yn dibynnu ar ba arbenigwr rydych chi a'r parti arall yn ei ddewis.",
+      "EXPERT_REPORT": "Bydd yr arbenigwr yn darparu adroddiad ysgrifenedig – ni fydd fel arfer yn dod i'r llys yn bersonol.",
+      "FOR_EXAMPLE": "Er enghraifft, efallai y bydd yn caniatáu i beiriannydd strwythurol gael ei ddefnyddio mewn hawliad am waith adeiladu neu fecanic mewn hawliad am atgyweirio ceir.",
+      "IF_JUDGE_ALLOWS": "Os yw barnwr yn caniatáu ichi ddefnyddio arbenigwr, fel arfer bydd yn rhaid i chi rannu un arbenigwr gyda'r parti arall.",
+      "IF_PERMISSION": "Os cewch ganiatâd i ddefnyddio arbenigwr",
+      "IF_YOU_WIN": "Os byddwch yn ennill yr achos , mae'n bosib y gallwch adennill uchafswm o £750 o'r gost a dalwyd gennych. Bydd barnwr yn dyfarnu ar hyn ar ddiwedd y gwrandawiad.",
+      "JUDGE_ALLOW_EXPERT": "Dim ond os yw’n credu ei fod angen gwybodaeth arbenigol yr arbenigwr y bydd barnwr yn caniatáu ichi ddefnyddio arbenigwr.",
+      "JUDGE_DECIDE_COST": "Bydd y barnwr hefyd yn penderfynu a yw cost yr arbenigwr yn rhesymol o'i gymharu â gwerth yr hawliad.",
+      "JUDGE_MAY_ASK": "Gall y barnwr ofyn i un ohonoch chi wneud rhestr o 3 arbenigwr annibynnol all ddarparu adroddiad ysgrifenedig yn gyfnewid am ffi.",
+      "JUDGES_RESPONSIBLE_COST": "Er eich bod chi a'r parti arall yn rhannu'r gost o logi'r arbenigwr, mae barnwyr yn dal i fod yn gyfrifol am gadw costau yn gymesur â gwerth.",
+      "MUST_AVOID_DISCUSSING": "Rhaid i chi osgoi trafod yr achos yn fanwl gyda'r 3 arbenigwr.",
+      "OTHER_PARTY_CHOOSES": "Mae'r parti arall wedyn yn dewis un arbenigwr o'r rhestr. Ar ôl hynny, mae angen i'r ddau ohonoch ddilyn y camau hyn",
+      "PAGE_TITLE": "Arweiniad arbenigol",
+      "PAY_EXPERT": "Talu i'r arbenigwr - mae'r ddau ohonoch chi fel arfer yn rhannu'r gost hon.",
+      "PAYING_EXPERT": "Talu am yr arbenigwr",
+      "PROVIDE_EXTRA": "Darparu unrhyw wybodaeth ychwanegol y mae'r arbenigwr yn gofyn amdani.",
+      "PROVIDE_QUESTIONS": "Rhoi cwestiynau i'r arbenigwr eu hateb mewn adroddiad.",
+      "RARE": "Mae'n beth prin i farnwyr ganiatáu i chi ddefnyddio arbenigwr mewn hawliad bychan.",
+      "SEND_EXPERT_REPORT": "Anfonwch adroddiad yr arbenigwr i'r llys (dim ond un ohonoch fydd yn gorfod gwneud hyn).",
+      "TITLE": "Defnyddio arbenigwr mewn hawliadau bach",
+      "USUALLY_SHARE_COST": "Fel arfer mae'r ddau ohonoch chi'n rhannu'r gost hon.",
+      "WHEN_EXPERT_ALLOWED": "Pan ganiateir arbenigwr"
+    },
+    "EXPERT_REPORT_DETAILS": {
+      "ADD_ANOTHER": "Ychwanegu adroddiad arall",
+      "DATE_OF_REPORT": "Dyddiad yr adroddiad",
+      "EXPERT_NAME": "Enw’r arbenigwr",
+      "PAGE_TITLE": "A oes gennych adroddiad wedi’i ysgrifennu gan arbenigwr yn barod?",
+      "REPORT_DATE": "Beth yw dyddiad yr adroddiad?",
+      "REPORT_TEXT": "Adroddiad",
+      "TITLE": "A oes gennych adroddiad wedi’i ysgrifennu gan arbenigwr yn barod?"
+    },
+    "EXPERT_SMALL_CLAIMS": {
+      "CONTINUE": "Parhau heb arbenigwr",
+      "EXPERT_NOT_REPRESENTATIVE": "Nid yw arbenigwr yn gynrychiolydd cyfreithiol.",
+      "NEEDS_AN_EXPERT": "Credaf fod angen arbenigwr ar gyfer yr achos",
+      "PAGE_TITLE": "Defnyddio arbenigwr",
+      "RARE_FOR_A_JUDGE": "Mae’n anghyffredin iawn i farnwr ganiatáu i chi ddefnyddio arbenigwr ar gyfer hawliad bychan. Nid oes angen arbenigwr ar gyfer y mwyafrif o hawliadau bychain.",
+      "TITLE": "Defnyddio arbenigwr"
+    },
+    "CANT_ATTEND_HEARING_IN_NEXT_12MONTHS": {
+      "CONTENT": "Dylai’r rhain ond fod yn ddyddiadau digwyddiadau pwysig fel apwyntiadau meddygol, gwrandawiadau eraill neu wyliau rydych eisoes wedi trefnu",
+      "PAGE_TITLE": "A oes unrhyw ddyddiadau yn y 12 mis nesaf pan na allwch chi, eich arbenigwyr neu'ch tystion fynd i wrandawiad?",
+      "TITLE": "A oes yna unrhyw ddyddiadau yn y 12 mis nesaf pan na allwch chi, eich arbenigwyr neu eich tystion fynychu gwrandawiad?",
+      "UNAVAILABLE_DATES": "Dyddiadau pan nad ydych ar gael",
+      "WHY_UNAVAILABLE_FOR_MORE_THAN_30_DAYS": "Pam nad ydych chi, eich arbenigwyr neu'ch tyst ar gael am {{days}} diwrnod?"
+    },
+    "OTHER_WITNESSES": {
+      "ADD_ANOTHER_WITNESS": "Ychwanegu tyst arall",
+      "EMAIL_LABEL": "Cyfeiriad e-bost (dewisol)",
+      "PAGE_TITLE": "A oes gennych chi dystion eraill?",
+      "PHONE_LABEL": "Rhif ffôn (dewisol)",
+      "REMOVE_WITNESS": "Tynnu'r tyst",
+      "THIS_IS_SOMEONE_WHO_CAN_CONFIRM": "Tyst yw rhywun sy’n gallu cadarnhau eich fersiwn chi o beth ddigwyddodd.",
+      "TITLE": "A oes gennych chi dystion eraill?",
+      "WHAT_THEY_WITNESSED_LABEL": "Dywedwch wrthym beth oeddynt yn dyst iddo",
+      "SUPPORT_REQUIREMENTS_MESSAGE": "Os oes gennych chi neu eich arbenigwyr anghenion cymorth, ychwanegwch nhw fel tyst.",
+      "SUPPORT_REQUIREMENTS_HEADING": "Anghenion cymorth"
+    },
+    "PERMISSION_FOR_EXPERT": {
+      "PAGE_TITLE": "A ydych eisiau gofyn am ganiatâd y llys i ddefnyddio arbenigwr?",
+      "TITLE": "Caniatâd i ddefnyddio arbenigwr"
+    },
+    "PHONE_OR_VIDEO_HEARING": {
+      "JUDGE_DECISION": "Bydd y barnwr yn penderfynu a ellir cynnal y gwrandawiad dros y ffôn neu drwy fideo.",
+      "PAGE_TITLE": "Ydych chi eisiau gwneud cais i gael gwrandawiad dros y ffôn neu wrandawiad fideo?",
+      "TELL_US_WHY": "Dywedwch wrthym pam ydych chi eisiau gwrandawiad dros y ffôn neu wrandawiad fideo",
+      "TITLE": "Ydych chi eisiau gwneud cais i gael gwrandawiad dros y ffôn neu wrandawiad fideo?"
+    },
+    "REQUEST_EXTRA_4WEEKS": {
+      "HINT": "Gallwch ddefnyddio’r amser hwn i geisio setlo’r hawliad heb fynd i wrandawiad. Gall setlo heb fynd i wrandawiad osgoi costau gan gynnwys ffioedd llys.",
+      "PAGE_TITLE": "Ydych chi eisiau 4 wythnos arall i geisio setlo’r hawliad?",
+      "TITLE": "Ydych chi eisiau 4 wythnos arall i geisio setlo’r hawliad?",
+      "WARNING": "Ni fydd hyn yn newid y terfyn amser ar gyfer ymateb. Hyd yn oed os caniateir 4 wythnos arall i setlo’r hawliad, bydd dal angen i chi ymateb i’r hawliad erbyn y terfyn amser a nodir."
+    },
+    "SENT_EXPERT_REPORTS": {
+      "OPTION_NOT_RECEIVED": "Naddo, nid wyf wedi’u cael eto",
+      "PAGE_TITLE": "Ydych chi wedi anfon adroddiadau arbenigwyr at y partïon eraill yn barod?",
+      "TITLE": "Ydych chi wedi anfon adroddiadau arbenigwyr at y partïon eraill yn barod?"
+    },
+    "SHARED_EXPERT": {
+      "IF_YOU_SHARE": "Os byddwch yn rhannu arbenigwr, byddwch hefyd yn rhannu’r costau oni bai bod y barnwr yn penderfynu bod rhaid i un parti dalu cyfran y parti arall.",
+      "PAGE_TITLE": "Ydych chi eisiau rhannu arbenigwr gyda’r hawlydd?",
+      "PREPARE_REPORT": "Byddant yn paratoi adroddiad ar gyfer y llys ar ran dau neu fwy o’r partïon, gan gynnwys y parti arall.”",
+      "SINGLE_JOINT_EXPERT": "Gelwir hyn yn ‘arbenigwr sengl ar y cyd’.",
+      "WITH_CLAIMANT": "Ydych chi eisiau rhannu arbenigwr gyda’r hawlydd?",
+      "TITLE": "Ydych chi eisiau rhannu arbenigwr gyda’r parti arall?”"
+    },
+    "SPECIFIC_COURT": {
+      "EXPlANATION": "Gallwch ofyn am gynnal y gwrandawiad mewn llys penodol, er enghraifft, os ydych yn treulio dyddiau'r wythnos yn bell o'ch cartref. Bydd y llys yn ystyried amgylchiadau'r ddwy ochr wrth benderfynu ble i gynnal y gwrandawiad. Dewch o hyd i'ch llys agosaf yn ôl cod post : <a class='govuk-link' href='https://www.gov.uk/find-court-tribunal' target='_blank'>https://www.gov.uk/find-court-tribunal</a>.",
+      "PAGE_TITLE": "Llys penodol",
+      "SELECT_COURT": "Dewis llys",
+      "SELECTED_COURT": "Llys sydd wedi ei ddewis",
+      "SELECT_VALUE": "Dewiswch werth",
+      "REASON": "Dywedwch wrthym pam ydych chi eisiau i’r gwrandawiad gael ei gynnal yn y llys hwn",
+      "TITLE": "Dewiswch y lleoliad sydd orau gennych ar gyfer eich gwrandawiad llys."
+    },
+    "TRIED_TO_SETTLE": {
+      "BOTH_PARTIES": "Rhaid i’r ddau barti gymryd camau penodol cyn mynd i’r llys.",
+      "PAGE_TITLE": "Ydych chi wedi ceisio setlo’r hawliad hwn cyn mynd i’r llys?",
+      "STEPS": "Y camau hyn yw:",
+      "STEP_ONE": "trafod yr hawliad gyda’ch gilydd",
+      "STEP_TWO": "ceisio dod i gytundeb ynglŷn â’r hawliad",
+      "STEP_THREE": "ystyried ffordd arall o ddatrys yr anghydfod, er enghraifft cyfryngu",
+      "TITLE": "Tried to settle this claim?"
+    },
+    "SUPPORT_REQUIRED": {
+      "ADD_ANOTHER": "Ychwanegu unigolyn arall",
+      "CHOOSE_NAME": "Dewis enw'r unigolyn",
+      "DISABLE": "Mynediad i bobl anabl",
+      "ENTER_SIGN_LANGUAGE": "Pa iaith arwyddion sydd angen ei dehongli?",
+      "EXTRA_SUPPORT": "Dywedwch wrthym pa gymorth arall sydd ei angen arnynt",
+      "HEARING": "Dolen glyw",
+      "LANGUAGE": "Cyfieithydd iaith",
+      "NAME_OF_PERSON": "Enw’r unigolyn sydd angen cymorth",
+      "OTHER": "Cefnogaeth arall",
+      "PAGE_TITLE": "Angen cymorth",
+      "PERSON_TEXT": "Unigolyn",
+      "SELECT_ALL_THAT_APPLY": "Dewiswch bob un sy'n berthnasol.",
+      "SIGN_LANGUAGE": "Dehonglydd iaith arwyddion",
+      "TITLE": "Ydych chi, eich arbenigwyr neu eich tystion angen cymorth i allu mynychu gwrandawiad?",
+      "MEDIATION_TEXT": "Mae hyn yn cynnwys cefnogaeth i chi neu'ch cynrychiolydd yn yr apwyntiad cyfryngu",
+      "WHAT_LANGUAGE": "Pa iaith sydd angen ei chyfieithu?",
+      "SUPPORT_REQUIREMENTS_MESSAGE": "Os ydych chi neu eich arbenigwyr angen cymorth, ond nad yw wedi’i restru isod, ychwanegwch y cymorth sydd ei angen arnoch ar y dudalen tystion eraill.",
+      "SUPPORT_REQUIREMENTS_HEADING": "Anghenion cymorth"
+    },
+    "UNAVAILABLE_DATES_FOR_HEARING": {
+      "ADD_ANOTHER_DATE": "Ychwanegu dyddiad neu gyfnod arall o amser",
+      "CONTENT": "Dim ond dyddiadau digwyddiadau pwysig fel apwyntiadau meddygol, gwrandawiad llys arall, neu wyliau rydych eisoes wedi'u trefnu",
+      "FROM": "O",
+      "LONGER_PERIOD": "Cyfnod hirach o amser",
+      "PAGE_TITLE": "Dyddiadau lle nad ydych ar gael i fynd i wrandawiad",
+      "SINGLE_DATE": "Dyddiad unigol",
+      "TITLE": "Ychwanegwch ddyddiad unigol neu gyfnod hirach pan na allwch chi, eich arbenigwyr neu'ch tystion fynd i wrandawiad",
+      "TO": "Tan"
+    },
+    "VULNERABILITY": {
+      "PAGE_TITLE": "Cwestiynau bregusrwydd",
+      "QUESTION_1": "Diffinnir hyn fel rhywun sydd wedi dioddef camdriniaeth ddomestig neu ryw fath arall o gamdriniaeth, rhywun sydd ag anabledd dysgu, anabledd corfforol, salwch meddyliol neu ddiffyg galluedd meddyliol.  Bydd y llys yn ystyried pa addasiadau neu gymorth y bydd yr unigolyn ei angen",
+      "QUESTION_2": "Dywedwch wrthym pwy sy’n agored i niwed a pha gefnogaeth sydd ei hangen arnynt",
+      "TITLE": "A ydych chi, eich arbenigwyr neu eich tystion yn agored i niwed mewn ffordd y mae angen i’r llys ei ystyried?"
+    },
+    "WELSH_LANGUAGE": {
+      "ENGLISH": "Saesneg",
+      "OFFICIAL_LANGUAGE": "Mae’r Gymraeg yn iaith swyddogol yng Nghymru. Gallwch ddefnyddio’r Gymraeg mewn gwrandawiad llys. Ni fydd gofyn am gael siarad Cymraeg yn eich gwrandawiad yn achosi oedi wrth ei drefnu neu’n cael unrhyw effaith ar yr achos neu ganlyniad yr achos.",
+      "OFFICIAL_LANGUAGE_MEDIATION": "Mae’r Gymraeg yn iaith swyddogol yng Nghymru. Gallwch ddefnyddio'r Gymraeg mewn gwrandawiadau llys ac wrth gyfryngu. Ni fydd gofyn am gael siarad Cymraeg yn oedi'r gwrandawiad neu'r apwyntiad cyfryngu nac yn cael unrhyw effaith ar yr achos neu ganlyniad yr achos.",
+      "PAGE_TITLE": "Yr iaith Gymraeg",
+      "WELSH": "Cymraeg",
+      "WELSH_AND_ENGLISH": "Y Gymraeg a'r Saesneg",
+      "WHAT_LANGUAGE_DOCUMENTS": "Ym mha iaith y darperir y dogfennau?",
+      "WHAT_LANGUAGE_SPEAK": "Pa ieithoedd fyddwch chi, eich arbenigwyr a’ch tystion yn siarad yn y gwrandawiad?",
+      "WHAT_LANGUAGE_SPEAK_MEDIATION": "Mae hyn yn cynnwys yr iaith y byddwch chi neu'ch cynrychiolydd yn ei siarad yn y cyfryngu."
+    },
+    "WHY_UNAVAILABLE_FOR_HEARING": {
+      "MUST_TELL_US_WHY": "Mae’n rhaid i chi ddweud wrthym pam nad ydych chi, eich arbenigwyr neu eich tystion yn gallu mynychu gwrandawiad. Bydd y llys yn ystyried y rhesymau wrth benderfynu pryd i gynnal y gwrandawiad.",
+      "PAGE_TITLE": "Pam nad ydyn nhw ar gael ar gyfer gwrandawiad?",
+      "TITLE": "Pam nad ydych chi, eich arbenigwyr neu eich tystion ar gael i fynychu gwrandawiad am {{days}} diwrnod?"
+    }
+  }
+}

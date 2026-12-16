@@ -1,0 +1,102 @@
+{
+  "PAGES": {
+    "BREATHING_SPACE": {
+      "LIFT": {
+        "TITLE": "Lift breathing space",
+        "CAPTION": "Breathing space",
+        "WHEN_END": "When will breathing space end?",
+        "DATE_HINT": "This is the date you have been instructed it will be finished, for example 15 11 2026",
+        "WHY_LIFTED": "Why is breathing space being lifted? (optional)",
+        "CHECK_ANSWERS": "Check your answers",
+        "EXIT": {
+          "TITLE": "Are you sure you want to exit this journey?",
+          "BODY": "All answers will be lost, and breathing space will not be lifted",
+          "OPTION_REQUIRED": "Select yes if you want to exit this journey"
+        },
+        "CONFIRMATION": {
+          "TITLE": "Breathing space lifted",
+          "PAGE_TITLE": "Breathing space lifted confirmation",
+          "STANDARD_PAGE_TITLE": "Standard breathing space lifted",
+          "MENTAL_HEALTH_PAGE_TITLE": "Mental health breathing space lifted",
+          "STANDARD_WILL_LIFT_ON": "Standard breathing space will lift on {{date}}",
+          "MENTAL_HEALTH_WILL_LIFT_ON": "Mental health breathing space will lift on {{date}}",
+          "CASE_NUMBER": "Case number:",
+          "EMAIL_SENT": "We have sent you a confirmation email.",
+          "EMAIL_WHEN_ENDED": "We will send you an email to confirm when breathing space has ended",
+          "RETURN_TO_CASE_SUMMARY": "Return to your case summary"
+        }
+      }
+    },
+    "BREATHING_SPACE_ENTRY": {
+      "PAGE_TITLE": "Enter breathing space",
+      "TYPE_AND_REFERENCE": {
+        "HEADING": "Breathing space type and reference",
+        "TYPE_LEGEND": "What type of breathing space is it?",
+        "TYPE_MENTAL_HEALTH": "Mental Health Crisis Moratorium",
+        "TYPE_STANDARD": "Standard Breathing Space",
+        "REFERENCE_LABEL": "Reference number (optional)",
+        "REFERENCE_HINT": "You can find this on the notification you received from the Insolvency Service"
+      },
+      "START_DATE": {
+        "HEADING": "Breathing space start date",
+        "INTRO_STANDARD": "Breathing space will start from today, unless you enter a different start date.",
+        "INTRO_MENTAL_HEALTH": "Mental health crisis breathing space will start from today, unless you enter a different start date.",
+        "INTRO_MENTAL_HEALTH_REMAIN": "It will remain until you lift it.",
+        "DATE_LABEL": "When did breathing space start? (optional)",
+        "DATE_HINT": "Enter the date it started, not the date you received the notification."
+      },
+      "CANCEL": {
+        "HEADING": "Are you sure you want to exit this journey?",
+        "WARNING": "All answers will be lost, and breathing space will not be applied",
+        "ARE_YOU_SURE": "Are you sure you want to exit this journey?"
+      },
+      "CYA": {
+        "PAGE_TITLE": "Check your answers - Enter breathing space",
+        "HEADING": "Check your answers",
+        "TYPE": "What type is it?",
+        "REFERENCE": "Reference number (optional)",
+        "START_DATE": "Start date (optional)"
+      },
+      "CONFIRMATION": {
+        "STANDARD_APPLIED": "Standard breathing space applied",
+        "MENTAL_HEALTH_APPLIED": "Mental health breathing space applied",
+        "CONFIRMATION_EMAIL": "We have sent you a confirmation email.",
+        "STANDARD_NEXT_NOW": "Breathing space will now be active. You can lift it when you know when it will end.",
+        "STANDARD_NEXT_FROM": "Breathing space will be active from {{ startDate }}. You can lift it when you know when it will end.",
+        "MENTAL_HEALTH_NEXT_NOW": "Breathing space will now be active, and remain until you lift breathing space.",
+        "MENTAL_HEALTH_NEXT_FROM": "Breathing space will be active from {{ startDate }}, and remain until you lift breathing space.",
+        "RETURN_TO_CASE_SUMMARY": "Return to your case summary"
+      }
+    },
+    "INFORM_THE_COURT_OF_A_BREATHING_SPACE": {
+      "CONTACT_LOCAL_COURT_LINK": "contact your local court",
+      "DEBT_RESPITE_GUIDANCE_SCHEME_LINK": "read the full Debt Respite Scheme guidance for creditors",
+      "HOW_TO_CONTACT": "How to contact the court",
+      "HOW_TO_CONTACT_PARA1": "If you have not yet received a directions order then you should contact the Courts and Tribunal Service Centre (CTSC):",
+      "HOW_TO_CONTACT_PARA3": "If you have already received a directions order, you should LINK_TO_CONTACT_YOUR_LOCAL_COURT.",
+      "LINK_TITLE": "Related content",
+      "MORE_INFO": "More information",
+      "MORE_INFO_PARA1": "If you have any questions about a breathing space, you should contact the debt advice provider whose details are in the notification from the Insolvency Service.",
+      "MORE_INFO_PARA2": "You can DEBT_RESPITE_GUIDANCE_SCHEME_LINK.",
+      "PAGE_TITLE": "Inform the court of a breathing space",
+      "POST": "Post: HMCTS CMC, PO Box 12747, Harlow, CM20 9RA ",
+      "REASON_1": "whether the debt is subject to a standard or mental health breathing space",
+      "REASON_2": "the date on which the breathing space started",
+      "REASON_3": "the date when breathing space is expected to be lifted, if it is standard",
+      "REASON_4": "the breathing space reference number, if known",
+      "SUMMARY": "The Debt Respite Scheme (Breathing Space) gives someone in problem debt the right to legal protection from their creditors.",
+      "WHAT_NEXT": "What you need to do now",
+      "WHAT_NEXT_PARAGRAPH_1": "If you’re notified by the Insolvency Service that a debt owed to you is in a breathing space, you must inform the court by email or post. You must tell the court about each debt that has entered a breathing space.\n\n",
+      "WHAT_NEXT_PARAGRAPH_2": "The court will not check for other debts against the debtor’s name. If the debtor has debts owed to you at different courts, you must notify each court.",
+      "WHAT_NEXT_PARAGRAPH_3": "When informing the court, you must state:",
+      "WHAT_NEXT_PARAGRAPH_4": "You can find this information in the notification you received from the Insolvency Service. You will also need to provide the court claim number.",
+      "WHAT_HAPPENS_DURING_BS": "What happens during breathing space",
+      "WHAT_HAPPENS_DURING_BS_PARA1": "Court orders and judgments related to a debt which were made before breathing space started cannot be enforced until the breathing space ends unless the court gives permission to continue.",
+      "WHAT_HAPPENS_DURING_BS_PARA2": "If a hearing has been scheduled then this may be cancelled while the breathing space is in place.",
+      "ENTER_BREATHING_SPACE_DETAILS": "Enter breathing space details",
+      "WHEN_BS_ENDS": "When breathing space ends",
+      "WHEN_BS_ENDS_PARA1": "When breathing space ends, the protections it provided will stop and creditors can begin taking action on the debts again.",
+      "WHEN_BS_ENDS_PARA2": "This may include contacting the debtor, restarting court proceedings, adding interest and charges, or continuing enforcement activity."
+    }
+  }
+}

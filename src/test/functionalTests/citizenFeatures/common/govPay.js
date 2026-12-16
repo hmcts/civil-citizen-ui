@@ -1,6 +1,7 @@
 const I = actor();
-const cy = require('../../../../main/modules/i18n/locales/cy.json');
-const en = require('../../../../main/modules/i18n/locales/en.json');
+const {loadLocale} = require('../../../utils/i18nLocales');
+const cy = loadLocale('cy');
+const en = loadLocale('en');
 
 class GovPay {
 

@@ -1,0 +1,435 @@
+{
+  "COMMON": {
+    "HOME": "Home",
+    "HOME_CARM": "Home",
+    "UPLOAD_DATE": "Uploaded [{{ uploadDate }}]",
+    "UPLOAD_FILE": "Upload file",
+    "SAVE_FILE": "Save file",
+    "UPLOAD_FILE_LABEL": "Upload a file",
+    "FILE_UPLOAD": {
+      "CHOOSE_FILE": "Choose file",
+      "DROP_INSTRUCTION": "or drop file",
+      "NO_FILE_CHOSEN": "No file chosen",
+      "FILES_CHOSEN_ONE": "%{count} file chosen",
+      "FILES_CHOSEN_OTHER": "%{count} files chosen",
+      "ENTERED_DROP_ZONE": "Entered drop zone",
+      "LEFT_DROP_ZONE": "Left drop zone"
+    },
+    "VIEW_DOCUMENTS": "View documents",
+    "DATE_UPLOADED": "Date Uploaded [{{ uploadedDate }}]",
+    "DOCUMENTS_UPLOADED": "Documents uploaded",
+    "CASE_REFERENCE_NUMBER": "Your case reference number",
+    "CONTACT_NAME": "Contact name",
+    "CONTACT_NUMBER": "Contact number",
+    "CONTACT_EMAIL": "Contact email",
+    "CREATED_DATE": "Created [{{ createdDate }}]",
+    "UNAVAILABLE_DATES": "Dates unavailable",
+    "CASE_REFERENCE": "Case reference: {{ claimId }}",
+    "CASE_NUMBER_PARAM": "Case number: {{ claimId }}",
+    "CASE_NUMBER_PARAM_CARM": "Case number: {{ claimId }}",
+    "ACCOUNT_TYPE": "Type of account",
+    "ADDRESS": "Address",
+    "APPLY_TO_THE_COURT": "apply to the court",
+    "ANNUAL_TURNOVER": "Annual Turnover",
+    "AMOUNT": "Amount",
+    "BALANCE": "Balance",
+    "BANK_AND_SAVINGS_ACCOUNTS": "Bank and savings accounts",
+    "BANK_JOINT_ACCOUNT": "Joint account",
+    "CANNOT_FIND_DOCUMENT_TEXT": "If you cannot find a document that you are looking for in this section",
+    "DOCUMENT_NOT_AVAILABLE_YET": "The document is not available yet",
+    "CHILDREN": "Children",
+    "CHOOSE": "Choose",
+    "CASE_NUMBER": "Case number: ",
+    "CIVIL_MONEY_CLAIMS": "Civil Money Claims",
+    "CLAIM_AMOUNT_BREAKDOWN": "Claim amount breakdown",
+    "CLAIM_AMOUNT": "Claim amount",
+    "CLAIM_AMOUNT_HINT_TEXT": "Enter Claim amount, in pounds.",
+    "CLAIM_AMOUNT_WITH_VALUE": "Claim amount: {{claimAmount}}",
+    "CLAIM_NUMBER": "Claim number",
+    "CLAIMANT": "Claimant",
+    "CLAIMANT_DASHBOARD_HINT_TEXT": "Excluding any interest claimed and claim fee",
+    "DEFENDANT_DASHBOARD_HINT_TEXT": "Excluding any interest claimed, claim fee and any applicable fixed costs",
+    "CONFIRM_YOUR_DETAILS": "Confirm your details",
+    "DASHBOARD": "Dashboard",
+    "DATE": "Date",
+    "DATE_EXAMPLE": "For example, {{ date }}",
+    "DAY": "Day",
+    "DEBT": "Debt",
+    "DEFENDANT": "Defendant",
+    "DESCRIPTION": "Description",
+    "DOWNLOAD_THE_CLAIM": "Download the claim",
+    "EMAIL": "Email",
+    "EMPLOYER_NAME": "Employer name",
+    "EMPLOYMENT_DETAILS": "Employment details",
+    "EMPLOYMENT_TYPE": "Type of job",
+    "FREE_TELEPHONE_MEDIATION": "Free telephone mediation",
+    "TELEPHONE_MEDIATION": "Telephone mediation",
+    "AVAILABILITY_FOR_MEDIATION": "Availability for mediation",
+    "MEDIATION": "Mediation",
+    "GIVE_DETAILS": "Give details",
+    "GO_TO_HOMEPAGE": "Go to homepage",
+    "JOB_TITLE": "Job title",
+    "MONTH": "Month",
+    "MONTHLY_PAYMENTS": "Monthly payments",
+    "MONTHS": "Months",
+    "NO": "No",
+    "NUMBER_OF_PEOPLE": "Number of people",
+    "OPTIONAL_CONTACT_PERSON": "Contact person (optional)",
+    "ORDER_AND_NOTICES": "orders and notices",
+    "MANDATORY_CONTACT_PERSON": "Contact person",
+    "PARTIES": "{{ claimantName }} v {{ defendantName }}",
+    "REASON": "Reason",
+    "REMOVE": "Remove",
+    "REMOVE_CARM": "Remove",
+    "RETURN_PAGE": "You can return to RETURN-PAGE and start your claim or defence again.",
+    "TECHNICAL_PROBLEMS": "Sorry, we had some technical problems during your last operation. Please try again later.",
+    "TOTAL_DEBT": "Total owed",
+    "YEAR": "Year",
+    "YEARS": "Years",
+    "YES": "Yes",
+    "ROW": "row",
+    "OPENS_IN_NEW_TAB": "(opens in a new tab)",
+    "ASK_FOR_PROOF_OF_DEBT_PAYMENT": "Confirm you've paid a judgment debt",
+    "ADDRESS_FORM": {
+      "ADDRESS_CHANGES_SHARED": "Any changes will be shared with the claimant when you submit your response.",
+      "BUILDING_AND_STREET": "Building and street",
+      "CHANGE_ADDRESS": "If your address is not correct you can change it here.",
+      "POSTCODE": "Postcode",
+      "TOWN_OR_CITY": "Town or city"
+    },
+    "IF_NECESSARY_DOCUMENTS": "If necessary, all documents relating to this application, including any response from the court, will be translated. You will be notified when these are available.",
+    "UPLOADED_FILES": "Uploaded files",
+    "BUTTONS": {
+      "ADD_ANOTHER_EVENT": "Add another event",
+      "BACK": "Back",
+      "BACK_TO_CASE_DETAILS": "Back to case details",
+      "CHANGE": "Change",
+      "CONTINUE": "Continue",
+      "CANCEL": "Cancel",
+      "DELETE": "Delete",
+      "GO_BACK_AND_AMEND": "Go back and amend",
+      "PREVIOUS": "Previous",
+      "GO_BACK_AND_TRY_PAYMENT_AGAIN": "Go back and try payment again",
+      "GO_TO_ACCOUNT": "Go to your account",
+      "I_CONFIRM_IVE_READ_THIS": "I confirm I've read this",
+      "PAY_APPLICATION_FEE": "Pay application fee",
+      "RESPOND_TO_APPLICATION": "Respond to application",
+      "RESPOND_TO_CLAIM": "Respond to claim",
+      "SAVE": "Save",
+      "SAVE_AND_CONTINUE": "Save and continue",
+      "SAVE_AND_CONTINUE_CARM": "Save and continue",
+      "SETTLE_THE_CLAIM": "Settle the claim",
+      "START_AGAIN": "Start again",
+      "SIGN_AND_SUBMIT_RESPONSE": "Sign and submit",
+      "SUBMIT_CLAIM": "Submit claim",
+      "SUBMIT_RESPONSE": "Submit Response",
+      "SUBMIT_RESPONSE_PAYMENT": "Submit and continue to payment (£{{ payment }})",
+      "SUBMIT": "Submit",
+      "START_NOW": "Start now",
+      "UPLOAD_ADDITIONAL_DOCUMENTS": "Upload additional documents",
+      "CLOSE_AND_RETURN_TO_CASE_OVERVIEW": "Close and return to case overview",
+      "CLOSE_AND_RETURN_TO_DASHBOARD": "Close and return to dashboard",
+      "CLOSE_AND_RETURN_TO_DETAILS": "Close and return to case details",
+      "CONFIRM_PAYMENT": "Confirm payment"
+    },
+    "MICRO_TEXT": {
+      "HEARING_FEE": "Hearing fee",
+      "CLAIM_FEE": "Claim fee",
+      "APPLICATION_FEE": "Application fee",
+      "ADDITIONAL_APPLICATION_FEE": "Additional application fee"
+    },
+    "CHECKBOX_FIELDS": {
+      "COUNCIL_TAX_AND_COMMUNITY_CHARGE": "Council Tax or Community Charge",
+      "COUNCIL_TAX": "Council Tax",
+      "ELECTRICITY": "Electricity",
+      "FOOD_AND_HOUSEKEEPING": "Food and housekeeping",
+      "GAS": "Gas",
+      "HIRE_PURCHASE": "Hire purchase",
+      "MAINTENANCE": "Maintenance payments",
+      "MOBILE_PHONE": "Mobile phone",
+      "MORTGAGE": "Mortgage",
+      "OTHER": "Other expenses",
+      "RENT": "Rent",
+      "SCHOOL_COSTS": "School costs (include clothing)",
+      "TRAVEL": "Travel (work or school)",
+      "TV_AND_BROADBAND": "TV and broadband",
+      "WATER": "Water"
+    },
+    "CONDITIONAL_CHECKBOX": {
+      "PRIORITY_DEBTS": "priority debts",
+      "REPAYMENT_AMOUNT": "Repayment amount",
+      "REPAYMENT_AMOUNT_HINT": "Only include the amount you're paying to clear previously missed regular"
+    },
+    "CONTACT_US_FOR_HELP": {
+      "CALL_CHARGES": "Find out about call charges (opens in a new tab)",
+      "COURT_STAFF_DISCLOSURE": "Court staff can help with your application. They cannot give you legal advice.",
+      "EMAIL": "Email",
+      "OPENING_HOURS": "Monday to Friday, 8.30am to 5pm.",
+      "OPENING_HOURS_CARM": "Monday to Friday, 8.30am to 5pm.",
+      "RESPONSE_DELAY": "We'll get back to you within 10 days",
+      "SEND_MESSAGE": "Send a message (our preferred method of communication)",
+      "SEND_MESSAGE_LINK": "Send a message to the court",
+      "SEND_MESSAGE_RESPONSE": "You will be able to see the response on the dashboard.",
+      "TITLE": "Contact us for help",
+      "TELEPHONE": "Telephone",
+      "TELEPHONE_CARM": "Telephone",
+      "TELEPHONE_VALUE": "0300 123 7050",
+      "WEB_CHAT": "Web chat",
+      "WEB_CHAT_CLOSED": "Web chat is now closed. Come back Monday to Friday 8.30am to 5pm or contact us by phone or email.",
+      "WEB_CHAT_NO_ADVISORS": "No Advisors are currently available, Come back later.",
+      "WEB_CHAT_UNAVAILABLE": "The web chat service is temporarily unavailable, please try again later."
+    },
+    "COOKIE_BANNER": {
+      "ACCEPT_BUTTON": "Accept additional cookies",
+      "ADDITIONAL_COOKIES_MESSAGE": "We'd like to set additional cookies so we can remember your settings, understand how people use the service and to improve government services.",
+      "CHANGE": "You can CHANGE_HTML at any time.",
+      "CHANGE_LINK": "change your cookie settings",
+      "COOKIES_ACCEPTED": "You've accepted additional cookies.",
+      "COOKIES_REJECTED": "You have rejected additional cookies.",
+      "ESSENTIAL_COOKIES_MESSAGE": "We use some essential cookies to make this service work.",
+      "HIDE_THIS_MESSAGE": "Hide this message",
+      "REJECT_BUTTON": "Reject additional cookies",
+      "TITLE": "Cookies on Money Claims",
+      "VIEW_COOKIES": "View cookies"
+    },
+    "TIMEOUT_WARNING": {
+      "EXTEND_BUTTON": "Stay signed in",
+      "FALLBACK": "Your session will end at {{ time }}. This is to protect your data.",
+      "TIMER_EXTRA_TEXT": "You will lose any unsaved answers.",
+      "TIMER_MINUTE": "minute",
+      "TIMER_MINUTES": "minutes",
+      "TIMER_REDIRECT_TEXT": "You are about to be redirected",
+      "TIMER_SECOND": "second",
+      "TIMER_SECONDS": "seconds",
+      "TIMER_TEXT": "For your security we will sign you out in ",
+      "TITLE": "You're about to be signed out"
+    },
+    "CREATE_DRAFT": {
+      "PAGE_TITLE": "Create draft claim"
+    },
+    "EVIDENCE_SUMMARY": {
+      "TITLE": "Evidence",
+      "ROW_TYPE": "Type"
+    },
+    "HEADER": {
+      "BETA": "BETA",
+      "MONEY_CLAIMS": "Money Claims",
+      "MY_ACCOUNT": "My account",
+      "NEW_SERVICE": "This is a new service – your <a class='govuk-link' href='https://www.smartsurvey.co.uk/s/CMC_Feedback/?pageurl={{ pageTitle }}' target='_blank'>feedback (opens in a new tab)</a> will help us to improve it.",
+      "SIGN_IN": "Sign in",
+      "SIGN_OUT": "Sign out"
+    },
+    "HEARING_DURATION": {
+      "MINUTES_05": "5 minutes",
+      "MINUTES_10": "10 minutes",
+      "MINUTES_15": "15 minutes",
+      "MINUTES_20": "20 minutes",
+      "MINUTES_25": "25 minutes",
+      "MINUTES_30": "30 minutes",
+      "MINUTES_35": "35 minutes",
+      "MINUTES_40": "40 minutes",
+      "MINUTES_45": "45 minutes",
+      "MINUTES_50": "50 minutes",
+      "MINUTES_55": "55 minutes",
+      "MINUTES_60": "1 hour",
+      "MINUTES_90": "1 and a half hours",
+      "MINUTES_120": "2 hours",
+      "MINUTES_150": "2 and a half hours",
+      "MINUTES_180": "3 hours",
+      "MINUTES_240": "4 hours",
+      "DAY_1": "1 day",
+      "DAY_2": "2 days",
+      "DAY": "day",
+      "DAYS": "days",
+      "HOUR": "hour",
+      "HOURS": "hours",
+      "MINUTE": "minute",
+      "MINUTES": "minutes",
+      "AND": " and ",
+      "AND_VOWEL": " and "
+    },
+    "HELP_CALCULATING_INTEREST": {
+      "CALCULATE_THIS": "To calculate this, use the steps below.",
+      "EXAMPLE": {
+        "EXAMPLE": "Example",
+        "OWED": "If you were owed £1,000:",
+        "ANNUAL_INTEREST": "the annual interest would be £80 (1000 x 0.08 = 80) you’d divide £80 by 365 to get the daily interest: about 22p a day (80 / 365 = 0.22) after 50 days this would be £11 (50 x 0.22 = 11)"
+      },
+      "STEPS": {
+        "DAILY_INTEREST": "Work out the daily interest: divide your yearly interest from step 1 by 365 (the number of days in a year).",
+        "TOTAL_INTEREST": "Work out the total amount of interest: multiply the daily interest from step 2 by the number of days the debt has been overdue.",
+        "YEARLY_INTEREST": "Work out the yearly interest: take the amount you’re claiming and multiply it by 0.08 (which is 8%)."
+      },
+      "TITLE": "Help calculating interest",
+      "USUAL_RATE": "For most types of debt the rate is usually 8%."
+    },
+    "HELP_WITH_INTEREST_RATES": {
+      "THE_COURT_WILL_DECIDE": "The court will decide if you're entitled to some or all of the interest claimed.",
+      "TITLE": "Help with interest rates",
+      "YOU_CAN_CLAIM": "You can claim 8% interest on money owed to you. This is the statutory rate. If you know that a different rate applies you can use that. For example if you have a contract with a specific rate"
+    },
+    "INPUT_LABELS": {
+      "FIRST_NAME": "First name",
+      "LAST_NAME": "Last name",
+      "LAST_NAME_2": "Last Name",
+      "TITLE": "Title"
+    },
+    "MONTH_NAMES": {
+      "APRIL": "April",
+      "AUGUST": "August",
+      "DECEMBER": "December",
+      "FEBRUARY": "February",
+      "JANUARY": "January",
+      "JULY": "July",
+      "JUNE": "June",
+      "MARCH": "March",
+      "MAY": "May",
+      "NOVEMBER": "November",
+      "OCTOBER": "October",
+      "SEPTEMBER": "September"
+    },
+    "RESPONSE_TYPE": {
+      "FULL_ADMISSION": "I admit all of the claim",
+      "FULL_DEFENCE": "I reject all of the claim",
+      "PART_ADMISSION": "I admit part of the claim"
+    },
+    "PAYMENT_FREQUENCY": {
+      "WEEK": "Each week",
+      "EVERY_WEEK": "Every week",
+      "TWO_WEEKS": "Every two weeks",
+      "MONTH": "Every month"
+    },
+    "FREQUENCY_OF_PAYMENTS": {
+      "TWO_WEEKS": "Every 2 Weeks",
+      "MONTHLY": "Monthly",
+      "WEEKLY": "Weekly"
+    },
+    "PAYMENT_OPTION": {
+      "BY_SET_DATE": "By a set date",
+      "IMMEDIATELY": "Immediately",
+      "INSTALMENTS": "By instalments"
+    },
+    "TYPE_OF_PAYMENT": {
+      "CREDIT_CARD": "Credit card",
+      "CHEQUE": "Cheque",
+      "BACS": "BACS"
+    },
+    "PAYMENT_SCHEDULE": {
+      "BI_WEEKLY": "Every 2 Weeks Payments",
+      "FOUR_WEEKLY": "Every 4 Weeks Payments",
+      "MONTHLY": "Monthly Payments",
+      "WEEKLY": "Weekly Payments"
+    },
+    "POSTAL_ADDRESS": {
+      "BUILDING": "HMCTS CMC",
+      "CITY": "Harlow",
+      "PO_BOX": "PO Box 12747",
+      "POSTCODE": "CM20 9RA",
+      "TELEPHONE": "Tel: 0300 123 7050"
+    },
+    "POSTCODE": {
+      "ADDRESSES_FOUND": "addresses found",
+      "FIND_ADDRESS": "Find address",
+      "MANUAL_ADDRESS": "Enter address manually",
+      "PICK_ADDRESS": "Pick an address",
+      "UK_POSTCODE": "Enter a UK postcode"
+    },
+    "QUESTION": {
+      "ARE_YOU_SEVERELY_DISABLED": "Are you severely disabled?"
+    },
+    "REMAINING_TASKS": {
+      "TITLE": "You still need to complete:",
+      "BACK": "Back to task list"
+    },
+    "SCHEDULE": {
+      "FOUR_WEEKS": "4 weeks",
+      "MONTH": "month",
+      "TWO_WEEKS": "2 weeks",
+      "WEEK": "Week",
+      "TWO_WEEKS_LETTERS": "Two weeks",
+      "FOUR_WEEKS_LETTERS": "Four weeks",
+      "WEEK_LOWER_CASE": "week",
+      "WEEKS_LOWER_CASE": "weeks",
+      "MONTHS_LOWER_CASE": "months",
+      "TWO_MONTHS_LOWER_CASE": "2 months",
+      "TWO_WEEKS_LOWER_CASE": "two weeks"
+    },
+    "STATEMENT_OF_TRUTH": {
+      "CORRECT_INFORMATION_CONFIRMATION": "I confirm that I believe the details I have provided are correct.",
+      "DETAILS_TRUTHY": "The hearing requirement details on this page are true to the best of my knowledge.",
+      "INFORMATION_ON_PAGE": "The information on this page forms your response. You can see it on the response form after you submit.",
+      "INFORMATION_ON_PAGE_CLAIM": "The information on this page forms your claim. You can see it on the claim form after you submit.",
+      "MAKE_CHANGES_NOT_ALLOWED": "Once your claim is submitted you will not be able to make any changes. Your claim will not be issued and sent to the other parties until you have paid the claim fee.",
+      "SENIOR_POSITION_REQUIREMENT": "You must hold a senior position in your organisation to sign the statement of truth.",
+      "STATEMENT_OF_WORK": "statement of truth",
+      "TITLE": "Statement of truth",
+      "WHEN_SATISFIED": "When you're satisfied that your answers are accurate, you should tick to \"sign\" this statement of truth on the form."
+    },
+    "PAGE_TITLE_PART1": "Your money claims account",
+    "PAGE_TITLE_PART2": "Money Claims",
+    "TIMELINE": {
+      "EXAMPLE_EVENT": "For example, you might have signed a contract",
+      "WHAT_HAPPENED": "What happened"
+    },
+    "TYPES_OF_SENIOR_POSITION": {
+      "CORPORATION_NOT_REGISTERED": "If your corporation isn't registered, a senior position could be:",
+      "NON_CORPORATION_SENIOR_POSITIONS": {
+        "ANOTHER_OFFICER": "another officer of the corporation",
+        "CHAIR": "the chairperson or president"
+      },
+      "POSITION_COULD_BE": "A senior position could be a:",
+      "SENIOR_POSITIONS": {
+        "CEO": "chief executive",
+        "DIRECTOR": "director",
+        "MANAGER_OR_OTHER": "manager or other officer of the company or corporation",
+        "TREASURER": "treasurer"
+      },
+      "TITLE": "Types of senior position"
+    },
+    "VARIATION": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "VARIATION_2": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "VARIATION_3": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "VARIATION_4": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "VARIATION_5": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "VARIATION_6": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "VARIATION_7": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "VARIATION_8": {
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "APPLICATION_DOCUMENTS": {
+      "APPLICANT": "Applicant ",
+      "RESPONDENT": "Respondent "
+    },
+    "QUERY_MANAGEMENT_DASHBOARD": {
+      "APPLICATION_HEADING": "Applications and messages to the court",
+      "APPLICATIONS_TASK": "View all applications to the court",
+      "VIEW_MESSAGES_TASK": "View your messages to the court"
+    },
+    "WHAT_HAPPENS_NEXT": "What happens next",
+    "QM_INFORMATION_DOCUMENTS": "You can send documents to the court by selecting ‘contact or apply to the court’ on your",
+    "QM_INFORMATION_MESSAGES_DOCUMENTS": "You can send messages and documents to the court by selecting ‘contact or apply to the court’ on your",
+    "QM_INFORMATION_LINK": "Money Claims dashboard"
+  }
+}

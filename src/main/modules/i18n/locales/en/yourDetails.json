@@ -1,0 +1,67 @@
+{
+  "PAGES": {
+    "CITIZEN_DETAILS": {
+      "ADDRESS": "Your Address",
+      "ADDRESS_FOR_SERVICE": "This is known as an \"address for service\".",
+      "ADDRESS_NOT_FOUND": "We can't find an address for that postcode.",
+      "ALL_CORRESPONDENCE": "All correspondence will be sent to this address.",
+      "BUSINESS_NAME": "Business name",
+      "CLAIMANT_DETAILS_PROVIDED": "Your name and address were provided by the person, business or organisation claiming from you (the claimant).",
+      "CONTACT_PERSON_HINT": "The defendant can contact this person to discuss the claim",
+      "COMPANY_ADDRESS": "Company Address",
+      "COMPANY_DETAILS": "Enter company details",
+      "CORRESPONDENCE_ADDRESS": "Correspondence address",
+      "DIFFERENT_ADDRESS_CORRESPONDENCE": "Would you like correspondence sent to a different address?",
+      "FULL_NAME": "Your full name",
+      "PARTY_NAME_COMPANY": "Company name",
+      "PARTY_NAME_ORGANISATION": "Organisation name",
+      "PAGE_TITLE": "Your details",
+      "TRY_AGAIN": "Try again or enter the address manually.",
+      "YES_CORRESPONDENCE": "Yes, add a correspondence address"
+    },
+    "CITIZEN_DOB": {
+      "PAGE_TITLE": "Your date of birth",
+      "TITLE": "Enter your date of birth"
+    },
+    "CITIZEN_PHONE": {
+      "EXAMPLE": "Use numbers only, for example, 01632960001.",
+      "INFORMATION": "We'll give your phone number to the person, business, or organisation claiming from you, or to their legal representative, if they have one.",
+      "MORE_INFORMATION": "We will only call you if we need more information about this claim.",
+      "PAGE_TITLE": "Your phone number",
+      "TITLE": "Enter a phone number (optional)",
+      "TITLE_MANDATORY": "Enter a phone number"
+    },
+    "CLAIMANT_DOB": {
+      "PAGE_TITLE": "Your date of birth",
+      "TITLE": "What is your date of birth?"
+    },
+    "CLAIMANT_PHONE": {
+      "INFORMATION": "We might need to speak to you about this claim. We’ll only call on weekdays between 9am and 5pm.",
+      "NUMBER_INFORMATION": "We'll also give your number to the person, business, or organisation you are claiming from.",
+      "PAGE_TITLE": "Your phone number",
+      "TITLE": "Enter a phone number (optional)",
+      "TITLE_MANDATORY": "Enter a phone number"
+    },
+    "COMPANY_DETAILS": {
+      "ADDRESS_FOR_SERVICE": "This is known as an \"address for service\".",
+      "ADDRESS_NOT_FOUND": "We can't find an address for that postcode.",
+      "ALL_CORRESPONDENCE": "All correspondence will be sent to this address.",
+      "CLAIMANT_DETAILS_PROVIDED": "Your name and address were provided by the person, business or organisation claiming from you (the claimant).",
+      "CLAIMANT_PAGE_TITLE": "Enter company details",
+      "CLAIMANT_TITLE": "Enter company details",
+      "COMPANY_ADDRESS": "Company address",
+      "COMPANY_REGISTERED_OFFICE": "Enter the company's registered office or a company address that has a connection with the claim.",
+      "COMPANY_NAME": "Company name",
+      "CORRESPONDENCE_ADDRESS": "Correspondence address",
+      "DIFFERENT_ADDRESS_CORRESPONDENCE": "Would you like correspondence sent to a different address?",
+      "FIND_ADDRESS": "Find address",
+      "MANUAL_ADDRESS": "Enter address manually'",
+      "ORGANISATION_ADDRESS": "Organisation address",
+      "ORGANISATION_NAME": "Organisation name",
+      "PAGE_TITLE": "Company details",
+      "TITLE": "Company details",
+      "TRY_AGAIN": "Try again or enter the address manually.",
+      "YES_CORRESPONDENCE": "Yes, add a correspondence address"
+    }
+  }
+}

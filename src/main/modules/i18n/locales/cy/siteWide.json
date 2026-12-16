@@ -1,0 +1,33 @@
+{
+  "FOOTER": {
+    "ACCESSIBILITY_STATEMENT_URL": "Datganiad hygyrchedd",
+    "ALL_CONTENT": "Mae'r holl gynnwys ar gael o dan y <a href='{{ link }}' rel='license'>Drwydded Llywodraeth Agored v3.0</a>, oni nodir yn wahanol",
+    "CONTACT_US_URL": "Cysylltu â ni",
+    "COOKIES_URL": "Cwcis",
+    "HELP_USING_GOV_URL": "Help i ddefnyddio GOV.UK",
+    "PRIVACY_POLICY_URL": "Polisi Preifatrwydd ",
+    "TERMS_AND_CONDITIONS_URL": "Telerau ac amodau",
+    "TESTING_SUPPORT": "Testing Support",
+    "SUPPORT_LINKS": "Footer support links"
+  },
+  "BANNERS": {
+    "CUI_ILA": {
+      "MESSAGE": "Ni fydd y Gwasanaeth i Ddefnyddwyr Citizen ar gael rhwng 19:00 ar y 13eg o Fai a 02:00 ar y 14eg  o Fai 2025"
+    },
+    "WELSH_PARTY": {
+      "MESSAGE": "Mae parti yn yr achos hwn wedi mynegi dymuniad i ddefnyddio’r iaith Gymraeg. Bydd yr holl ddogfennau ac ymatebion ar gael yn fuan."
+    },
+    "CUI_LIP_V_LR": {
+      "MESSAGE": "Ni fydd y Gwasanaeth ‘Citizen User’ ar gael rhwng 19:00 ar 11 Awst 2025 a 03:45 ar 12 Awst 2025."
+    },
+    "CUI_JO": {
+      "MESSAGE": "Ni fydd y Gwasanaeth Defnyddiwr Citizen ar gael rhwng 19:00 ar 18 Awst 2025 a 03:00 ar 19 Awst 2025"
+    },
+    "CUI_COSC": {
+      "MESSAGE": "Ni fydd y Gwasanaeth Defnyddwyr Dinasyddion ar gael rhwng 19:00 26 Awst 2025 a 04:00 27 Awst 2025"
+    },
+    "CUI_MAIN_WELSH_LIP": {
+      "MESSAGE": "<p><strong>Hysbysiad pwysig</strong><br><br>Ni fydd y gwasanaeth hwn ar gael rhwng 6:30pm nos Iau 26 Tachwedd 2026 a 1.15am ar 27 Tachwedd 2026 tra byddwn yn gwneud gwaith cynnal a chadw hanfodol. Dychwelwch ar ôl 1.15am nos Wener 27 Tachwedd 2026 i barhau i ddefnyddio'r gwasanaeth.<br><br>Ymddiheurwn am unrhyw anghyfleustra.</p>"
+    }
+  }
+}

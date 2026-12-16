@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import i18next from 'i18next';
-import en from 'modules/i18n/locales/en.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
 import claimSummaryController from 'routes/features/dashboard/claimSummaryController';
 import {CASE_DOCUMENT_DOWNLOAD_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
@@ -46,6 +46,7 @@ import {CaseProgression} from 'models/caseProgression/caseProgression';
 import {TabId, TabLabel} from 'routes/tabs';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+const en = loadLocale('en');
 
 jest.mock('client/civilServiceClient', () => {
   const methods = {

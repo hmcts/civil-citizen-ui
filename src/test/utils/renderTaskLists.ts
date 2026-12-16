@@ -7,9 +7,10 @@ import {DashboardTask} from 'models/dashboard/taskList/dashboardTask';
 import {DashboardTaskList} from 'models/dashboard/taskList/dashboardTaskList';
 import {addDaysFilter} from 'modules/nunjucks/filters/dateFilter';
 import {toDashboardGovukTaskListItems, toGovukTaskListItems} from 'modules/nunjucks/filters/govukTaskListItems';
-import en from '../../main/modules/i18n/locales/en.json';
-import cy from '../../main/modules/i18n/locales/cy.json';
+import {loadLocale} from './i18nLocales';
 import dashboardFixture from '../contract/fixtures/dashboard.json';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 const nunjucks = require('nunjucks');
 export const taskListViews = {

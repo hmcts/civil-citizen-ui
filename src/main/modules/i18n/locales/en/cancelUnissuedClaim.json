@@ -1,0 +1,20 @@
+{
+  "PAGES": {
+    "CANCEL_UNISSUED_CLAIM": {
+      "BUTTON": "Cancel unissued claim",
+      "CHARACTERS_AT_LIMIT": "You have 0 characters remaining",
+      "CHARACTERS_OVER_LIMIT_ONE": "You have %{count} character too many",
+      "CHARACTERS_OVER_LIMIT_OTHER": "You have %{count} characters too many",
+      "CHARACTERS_UNDER_LIMIT_ONE": "You have %{count} character remaining",
+      "CHARACTERS_UNDER_LIMIT_OTHER": "You have %{count} characters remaining",
+      "CONFIRMATION_PAGE_TITLE": "Claim cancelled",
+      "CONFIRMATION_TITLE": "This claim has been cancelled",
+      "NO_FURTHER_ACTION": "No further action can be taken on this case. You can start a new claim by going to your account.",
+      "PAGE_TITLE": "Cancel unissued claim",
+      "REASON_HINT": "You can enter up to %{count} characters",
+      "REASON_LABEL": "Explain why you are cancelling the claim (optional)",
+      "TITLE": "Reasons for cancelling the claim",
+      "WARNING": "If you cancel the claim, it will not be issued. It will not count as court proceedings. You would not be able to take any further action on it and it will be eventually removed from the system."
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "PAGES": {
+    "VIEW_MEDIATION_DOCUMENTS": {
+      "CLAIMANT_TABLE_TITLE": "Dogfennau cyfryngu’r Hawlydd",
+      "DEFENDANT_TABLE_TITLE": "Dogfennau cyfryngu’r Diffynnydd",
+      "PAGE_TITLE": "Gweld dogfennau cyfryngu"
+    },
+    "VIEW_MEDIATION_SETTLEMENT_AGREEMENT_DOCUMENT": {
+      "PAGE_TITLE": "Gweld cytundeb setlo o ran cyfryngu",
+      "DOCUMENT_TABLE_TITLE": "Cytundeb setlo o ran cyfryngu"
+    },
+    "MEDIATION": {
+      "CONFIRMATION_PAGE": {
+        "PAGE_TITLE": "Mediation upload documents confirmation",
+        "TEXT_BEFORE": "Gallwch",
+        "LINK_TEXT": "lwytho mwy o ddogfennau",
+        "TEXT_AFTER": "nawr neu ddod yn ôl yn ddiweddarach. Gallwch weld eich dogfennau a dogfennau'r parti arall."
+      },
+      "UPLOAD_DOCUMENTS": {
+        "SECTION_TITLE": "Datganiad cyfryngu di-bresenoldeb",
+        "TITLE": {
+          "YOUR_STATEMENT": "Eich datganiad",
+          "DOCUMENTS_REFERRED_TO_IN_STATEMENT": "Dogfennau y cyfeirir atynt yn y datganiad"
+        },
+        "YOUR_NAME": {
+          "YOUR_STATEMENT": "Eich enw",
+          "DOCUMENTS_REFERRED_TO_IN_STATEMENT": "Math o ddogfen"
+        },
+        "DATE_INPUT": {
+          "YOUR_STATEMENT": "Y dyddiad yr ysgrifenwyd y datganiad",
+          "DOCUMENTS_REFERRED_TO_IN_STATEMENT": "Y dyddiad y cynhyrchwyd y ddogfen"
+        }
+      },
+      "TYPE_OF_DOCUMENTS": {
+        "CHECKBOX_TITLE": "Datganiad cyfryngu di-bresenoldeb",
+        "CHECKBOX_HINT": "Dewiswch bob un sy'n berthnasol",
+        "YOUR_STATEMENT": "Eich datganiad",
+        "YOUR_STATEMENT_HINT": "Datganiad ysgrifenedig yn esbonio pam na wnaethoch chi fynychu eich apwyntiad cyfryngu",
+        "DOCUMENTS_REFERRED_TO_IN_STATEMENT": "Dogfennau y cyfeirir atynt yn y datganiad",
+        "DOCUMENTS_REFERRED_TO_IN_STATEMENT_HINT": "Dogfennau rydych chi’n cyfeirio atynt yn eich datganiad - er enghraifft e-byst, ffotograffau neu nodiadau gan feddyg"
+      },
+      "START_PAGE": {
+        "PAGE_TITLE": "Uwchlwytho eich dogfennau",
+        "YOU_DID_NOT_ATTEND": "Ni wnaethoch fynychu eich apwyntiad cyfryngu. Gall y barnwr orchymyn i chi dalu costau neu gall ddyfarnu yn awtomatig o blaid y parti arall.",
+        "IF_YOU_WERE_UNABLE": "Os nad oeddech yn gallu mynd i’r apwyntiad cyfryngu oherwydd amgylchiadau eithriadol, gallwch esbonio pam gyda thystiolaeth ategol, megis nodyn gan feddyg neu ffotograffau o ddogfennau perthnasol. Weithiau gelwir hyn yn ffeilio cynrychiolaeth. Os yw’r barnwr yn derbyn eich rhesymau dros beidio â mynychu, ni fyddwch yn cael cosb.",
+        "YOU_CANNOT_WITHDRAW": "Ni allwch dynnu dogfen yn ôl ar ôl i chi ei chyflwyno. Os ydych chi am ychwanegu mwy o wybodaeth at rywbeth rydych chi eisoes wedi’i gyflwyno, gallwch chi lwytho'r ddogfen eto. Dylech ychwanegu rhif fersiwn at yr enw, er enghraifft 'fersiwn2'.",
+        "THE_OTHER_PARTIES": "Bydd y partïon eraill yn gallu gweld y dogfennau rydych chi wedi’u llwytho, a byddwch chi’n gallu gweld eu dogfennau nhw.",
+        "DEADLINES_FOR_UPLOADING_TITLE": "Dyddiadau cau ar gyfer llwytho dogfennau",
+        "YOU_HAVE_UNTIL": "Mae gennych hyd at 14 diwrnod cyn eich gwrandawiad i gyflwyno dogfennau.",
+        "YOU_DO_NOT_HAVE": "Nid oes angen i chi lwytho eich holl ddogfennau ar unwaith. Gallwch ddod yn ôl i’w llwytho yn nes ymlaen.",
+        "BEFORE_YOU_UPLOAD_TITLE": "Cyn ichi lwytho eich dogfennau",
+        "BEFORE YOU UPLOAD": "Cyn i chi lwytho’r ddogfen, rhowch enw iddi sy’n dweud wrth y llys beth ydyw, er enghraifft “Datganiad cyfryngu di-bresenoldeb gan Jane Smith”/",
+        "EACH_DOCUMENT_MUST": "Rhaid i bob dogfen fod yn llai na 100MB. Gallwch uwchlwytho'r mathau canlynol o ffeiliau: DOC/DOCX (Word), XLS/XLSX (Excel), PPT/PPTX (PowerPoint), PDF, RTF, TXT, CSV, JPG/JPEG, PNG, BMP, TIF/TIFF.",
+        "EACH_DOCUMENT_MUST_WITH_SAVE_FILE": "Rhaid i bob dogfen fod yn llai na 100MB. Gallwch uwchlwytho'r mathau canlynol o ffeiliau: DOC/DOCX (Word), XLS/XLSX (Excel), PPT/PPTX (PowerPoint), PDF, RTF, TXT, CSV, JPG/JPEG, PNG, BMP, TIF/TIFF. Ar ôl dewis y ffeil, cliciwch ar 'cadw ffeil'."
+      }
+    },
+    "MEDIATION_ALTERNATIVE_TELEPHONE": {
+      "PAGE_TITLE": "Rhif ffôn amgen",
+      "PAGE_TEXT": "Nodwch rif ffôn arall"
+    },
+    "UNAVAILABILITY_SELECT_DATES_MEDIATION": {
+      "PAGE_TITLE": "Unavailability dates for mediation",
+      "PAGE_TEXT": "Nodwch ddyddiad unigol neu gyfnod hirach o amser pan na allwch fynychu apwyntiad cyfryngu",
+      "PAGE_HINT_TEXT1": "Nodwch yr holl ddyddiadau yn y 3 mis nesaf pan na allwch fynychu apwyntiad cyfryngu, gan fod mor gywir ag y gallwch. Unwaith y bydd dyddiad ar gyfer cyfryngu wedi’i bennu, gall fod yn anodd i’w aildrefnu.",
+      "PAGE_HINT_TEXT2": "Mae’r Gwasanaeth Cyfryngu Hawliadau Bychain yn gweithredu dydd Llun i ddydd Gwener, 8am i 5pm, heblaw am wyliau banc."
+    },
+    "UNAVAILABILITY_NEXT_THREE_MONTHS_MEDIATION_CONFIRMATION": {
+      "PAGE_TITLE": "Unavailability for mediation",
+      "PAGE_TEXT": "A oes unrhyw ddyddiadau yn y 3 mis nesaf lle na allwch fynychu apwyntiad cyfryngu?",
+      "PAGE_HINT_TEXT": "Dylai’r rhain ond fod yn ddyddiadau digwyddiadau pwysig fel apwyntiadau meddygol neu wrandawiad llys arall neu wyliau rydych eisoes wedi eu trefnu. Os na fyddwch yn mynychu eich apwyntiad, gallwch wynebu cosb."
+    },
+    "MEDIATION_ALTERNATIVE_EMAIL": {
+      "PAGE_TITLE": "Alternative email address",
+      "PAGE_TEXT": "Nodwch gyfeiriad e-bost arall"
+    },
+    "MEDIATION_PHONE_CONFIRMATION": {
+      "PAGE_TITLE": "Mediation telephone confirmation",
+      "PAGE_TEXT": "A all y cyfryngwr ddefnyddio {{ partyPhone }} i’ch ffonio ar gyfer eich apwyntiad cyfryngu?"
+    },
+    "TELEPHONE_FOR_MEDIATION": {
+      "PAGE_TITLE": "Cyfryngu dros y ffôn",
+      "YOU_WISH_TO_PROCEED_WITH_THE_CLAIM": "Rydych yn dymuno bwrw ymlaen â'r hawliad. Y cam nesaf yw cyfryngu.",
+      "IF_THE_CLAIMANT_DISAGREES": "Os yw’r hawlydd yn anghytuno â’ch ymateb, rhaid i chi gymryd rhan mewn cyfryngu.",
+      "A_TELEPHONE_MEDIATION_APPOINTMENT": "Bydd apwyntiad cyfryngu dros y ffôn yn cael ei drefnu yn rhad ac am ddim.",
+      "AN_IMPARTIAL_MEDIATOR": "Bydd cyfryngwr diduedd yn siarad â’r ddau barti i weld a oes modd dod i gytundeb cyn i’r achos fynd gerbron y llys. Byddwch yn cael cyfle i esbonio’n fanylach eich rhesymau dros wrthod yr hawliad.",
+      "MEDIATION_WILL_LAST": "Ni fydd cyfryngu yn para mwy na awr a bydd yn digwydd dros y ffôn.",
+      "WHAT_HAPPENS": "Beth fydd yn digwydd mewn sesiwn cyfryngu?",
+      "WE_WILL_ARRANGE": "Byddwn yn trefnu galwad ffôn gyda chyfryngwr o'r Gwasanaeth Cyfryngu Hawliadau Bychain. Bydd y cyfryngwr yn:",
+      "BULLET_LIST_ITEM1": "gwrando ar y ddwy ochr ar wahân - ni fyddwch yn siarad â’r ochr arall yn uniongyrchol",
+      "BULLET_LIST_ITEM2": "gofyn i chi ystyried yr hyn mae’r ochr arall yn ei ddweud",
+      "BULLET_LIST_ITEM3": "eich helpu i ddod i gytundeb, os yw’n bosib",
+      "WHAT_HAPPENS_IF": "Beth fydd yn digwydd os na fyddwch yn mynychu eich apwyntiad cyfryngu?",
+      "IF_YOU_DO_NOT_ATTEND": "Os na fyddwch yn mynychu eich apwyntiad cyfryngu, efallai bydd y barnwr yn rhoi cosb ar waith yn eich erbyn. Gallai hyn gynnwys y barnwr yn gwneud penderfyniad o blaid y parti arall yn awtomatig, neu’n eich gorfodi i dalu rhai o gostau’r parti arall neu’r costau i gyd.",
+      "AFTER_THE_PHONE_CALL": "Ar ôl yr alwad ffôn",
+      "IF_MEDIATION_IS_SUCCESSFUL": "Os bydd y cyfryngu yn llwyddiannus, ni fydd rhaid i chi fynd i’r llys. Byddwch yn dod i gytundeb dros y ffôn, a byddwn yn anfon hwn atoch drwy e-bost. Ni fydd rhaid i chi lofnodi unrhyw beth, ond mae’r cytundeb yn eich rhwymo i lynu at y cytundeb.",
+      "IF_EITHER_PARTY": "Os bydd naill barti neu’r llall yn torri telerau’r cytundeb,  gall y parti arall fynd yn ôl i’r llys i ofyn am ddyfarniad neu wrandawiad.",
+      "IF_YOU_DO_NOT_REACH": "Os na fyddwch yn dod i gytundeb yn y cyfryngu, efallai bydd rhaid i chi fynychu gwrandawiad llys. Ni ddylid cyfeirio at unrhyw drafodaethau o’r sesiwn cyfryngu pan fyddwch yn y gwrandawiad."
+    },
+    "FREE_TELEPHONE_MEDIATION": {
+      "AUTOMATICALLY_REGISTERED": "Rydym wedi eich cofrestru’n awtomatig i gael gwasanaeth cyfryngu dros y ffôn am ddim gan Wasanaeth Llysoedd a Thribiwnlysoedd EF.",
+      "CLAIMANT_MUST_AGREE": "Rhaid i’r hawlydd gytuno i’r cyfryngu. Byddwn yn cysylltu â chi o fewn 28 diwrnod ar ôl cael cadarnhad gan yr hawlydd i drefnu apwyntiad am ddim.",
+      "DO_NOT_AGREE_TO_FREE_MEDIATION": "Nid wyf yn cytuno i gyfryngu am ddim",
+      "EITHER_PARTY_BREAKS_TERMS": "Os bydd y naill barti neu’r llall yn torri telerau’r cytundeb, gall y parti arall fynd i’r llys i ofyn am ddyfarniad neu wrandawiad.",
+      "FIND_OUT_MORE": "Rhagor o wybodaeth am y ",
+      "HOW_WORKS": "Sut mae cyfryngu am ddim yn gweithio",
+      "LAST_LESS_AN_HOUR": "Ni fydd eich apwyntiad cyfryngu yn para am fwy nag awr.",
+      "MEDIATION_SUCCESSFUL": "Os yw’r cyfryngu yn llwyddiannus, byddwch yn gwneud cytundeb llafar dros y ffôn. Mae’r cytundeb hwn yn rwymol gyfreithiol, sy’n golygu bod rhaid i chi gydymffurfio ag ef. Byddwch yn cael gwybod telerau’r cytundeb mewn dogfen - gelwir hyn yn gytundeb setlo.",
+      "MEDIATION_IS_CONFIDENTIAL": "Mae cyfryngu yn gwbl gyfrinachol ac ni fydd unrhyw beth a ddywedir yn ystod y cyfryngu yn cael ei ddefnyddio mewn achos llys os na fydd modd setlo’r anghydfod. Bydd y cyfryngwr yn siarad â’r ddau barti ar wahân; nid galwad ffôn cynhadledd ydyw.",
+      "MEDIATION_FAILS": "Os bydd y cyfryngu yn methu a bod angen cynnal gwrandawiad llys, ni ellir cyfeirio at yr hyn a ddigwyddodd yn y cyfryngu yn y llys.",
+      "MEDIATION_QUICKER": "Gall cyfryngu fod yn gyflymach, yn rhatach ac achosi llai o straen na mynd i’r llys.",
+      "NO_AGREE": "Nid wyf yn cytuno i gyfryngu am ddim",
+      "NEUTRAL_MEDIATOR_LISTEN": "Bydd cyfryngwyr hyfforddedig, niwtral o Wasanaeth Llysoedd a Thribiwnlysoedd EF yn gwrando ar eich safbwyntiau ac yn eich helpu i setlo eich anghydfod.",
+      "NO_WAIT_COURT_HEARING": "Ni fydd rhaid i chi aros yn hirach am wrandawiad llys os byddwch yn dewis cyfryngu.",
+      "OPENS_IN_NEW_TAB": "gwasanaeth cyfryngu dros y ffôn am ddim (yn agor mewn ffenestr newydd).",
+      "PAGE_TITLE": "Cyfryngu dros y ffôn am ddim",
+      "REACHING_SETTLEMENT": "Setlo’r anghydfod"
+    },
+    "I_DON_T_WANT_FREE_MEDIATION": {
+      "ALREADY_TRIED": "Rwyf eisoes wedi ceisio datrys yr anghydfod gyda’r parti arall, yn aflwyddiannus",
+      "ANY_INFORMATION_YOU_PROVIDE": "Defnyddir unrhyw wybodaeth a ddarperir gennych gan Wasanaeth Llysoedd a Thribiwnlysoedd EF yn unig i'n helpu i wella ein gwasanaethau. Nid yw eich atebion yn cael unrhyw effaith ar gynnydd na chanlyniad eich achos, nac ar unrhyw gyswllt sydd gennych â Gwasanaeth Llysoedd a Thribiwnlysoedd EF.",
+      "DO_NOT_AGREE_TO_FREE_MEDIATION": "Nid wyf yn cytuno i gyfryngu am ddim",
+      "ENTER_YOUR_REASON_HERE": "Rhowch eich rheswm yma.",
+      "JUDGE_TO_DECIDE": "Rwyf eisiau i farnwr wneud penderfyniad ynghylch yr anghydfod",
+      "NO_DELAY_IN_HEARING": "Nid wyf eisiau unrhyw oedi gyda chael gwrandawiad",
+      "NOT_SURE": "Nid wyf yn siŵr beth fyddai’n digwydd yn y cyfryngu",
+      "OTHER": "Rheswm arall (rhowch fanylion)",
+      "PAGE_TITLE": "Dydw i ddim eisiau cyfryngu am ddim",
+      "SKIP_THIS_SECTION": "Hepgor yr adran hon",
+      "WOULD_NOT_SOLVE": "Nid wyf yn credu y byddai cyfryngu yn datrys yr anghydfod",
+      "YOU_HAVE_CHOSEN_TELL_US_WHY": "Rydych wedi dewis peidio â rhoi cyfle i gyfryngu am ddim. Dywedwch wrthym pam:"
+    },
+    "MEDIATION_CAN_WE_USE": {
+      "CAN_MEDIATION_USE": "A all y gwasanaeth cyfryngu ddefnyddio’r rhif {{ respondentTelNumber }} i’ch ffonio?",
+      "CONFIRM_YOUR_NUMBER": "Cadarnhewch eich rhif ffôn",
+      "ENTER_PHONE_NUMBER": "Nodwch rif ffôn",
+      "ENTER_PHONE_FOR_DIRECT_LINE": "Nodwch rif ffôn uniongyrchol gall y gwasanaeth cyfryngu ei ddefnyddio i gysylltu â chi.",
+      "PAGE_TITLE": "Cyfryngu - darparu rhif ffôn",
+      "WONT_GIVE_NUMBER": "Ni fyddwn yn rhoi'r rhif i rywun arall."
+    },
+    "MEDIATION_COMPANY_PHONE": {
+      "CONFIRM_TELEPHONE_NUMBER": "Cadarnhau'r rhif ffôn",
+      "ENTER_PHONE_NUMBER": "Rhowch rif ffôn yr unigolyn hwn, gan gynnwys rhif estyniad os oes angen",
+      "FOR_EXAMPLE": "Er enghraifft, 02012346788 est. 153",
+      "PAGE_TITLE": "Cyfryngu - darparu rhif cyswllt y cwmni",
+      "TITLE": "Pwy ddylai'r gwasanaeth cyfryngu ei ffonio?",
+      "TITLE_WITH_PERSON": "Ai {{ contactPerson }} yw'r un y dylai'r gwasanaeth cyfryngu ei ffonio?"
+    },
+    "MEDIATION_CONTACT_PERSON_CONFIRMATION": {
+      "PAGE_TITLE": "Who will be attending the mediation appointment?",
+      "PAGE_TEXT": "Ai {{ partyContactPerson }} yw’r unigolyn a fydd yn mynychu’r apwyntiad cyfryngu?"
+    },
+    "MEDIATION_ALTERNATIVE_CONTACT_PERSON": {
+      "PAGE_TITLE": "Mediation contact person confirmation",
+      "PAGE_TEXT": "Darparwch enw’r unigolyn rydych wedi’i enwebu i ni gysylltu â nhw"
+    },
+    "MEDIATION_EMAIL_CONFIRMATION": {
+      "PAGE_TITLE": "Mediation email confirmation",
+      "PAGE_TEXT": "A all y tîm cyfryngu ddefnyddio {{ partyEmail }} i gysylltu â chi am eich apwyntiad cyfryngu?"
+    },
+    "MEDIATION_DISAGREEMENT": {
+      "ADVANTAGES_OF_FREE_MEDIATION": "Manteision cyfryngu am ddim",
+      "CAN_BE_USED_IN_COURT": "mae’n gyfrinachol ac ni ellir defnyddio unrhyw beth a ddywedir neu a wneir yn ystod cyfryngu yn y llys",
+      "COUNT_COURT_JUDGMENT_SENTENCE_LINK_1": "gall cyfryngu olygu y gellir osgoi gwneud",
+      "COUNT_COURT_JUDGMENT_SENTENCE_LINK_2": "Dyfarniad Llys Sirol (yn agor mewn ffenestr newydd)",
+      "COUNT_COURT_JUDGMENT_SENTENCE_LINK_3": "yn eich erbyn",
+      "IF_YOU_CHOOSE_NOT": "Os byddwch yn dewis peidio â rhoi cyfle i gyfryngu, ni ellir newid hyn unwaith y bydd eich ymateb wedi’i gyflwyno.",
+      "IT_GIVES_YOU_CONTROL": "mae’n rhoi rheolaeth i chi dros sut bydd eich anghydfod yn cael ei setlo; nid yw hynny’n bosibl trwy fynd i’r llys",
+      "MANY_ADVANTAGES_TO_FREE_MEDIATION": "Mae yna lawer o fanteision i gyfryngu am ddim, gan gynnwys:",
+      "MEDIATION_CAN_BE": "gall cyfryngu fod yn broses gyflymach a rhatach na mynd i'r llys",
+      "MEDIATION_DISAGREEMENT": "Mi wnaethoch ddewis i beidio â chael cyfryngu am ddim",
+      "PAGE_TITLE": "Cyfryngu am ddim anghytuno",
+      "THE_CLAIM_WILL_CONTINUE": "Bydd yr hawliad yn parhau ac efallai y bydd rhaid ichi fynychu gwrandawiad.",
+      "THE_MEDIATOR_SPEAKS": "bydd y cyfryngwr yn siarad â bob ochr ar wahân, ni fyddwch yn siarad â’r parti arall yn ystod y cyfryngu",
+      "WELL_ASK_THE_CLAIMANT": "Byddwn yn gofyn i'r cleient a yw am roi cynnig ar gyfryngu am ddim. Os bydd yn gwrthod, bydd yr hawliad yn mynd i wrandawiad.",
+      "WILL_YOU_CHANGE_YOUR_DECISION": "Ydych chi’n fodlon newid eich penderfyniad a rhoi cyfle i gyfryngu am ddim?"
+    }
+  }
+}

@@ -2,6 +2,7 @@ import {Response} from 'express';
 import i18next from 'i18next';
 import Backend from 'i18next-fs-backend';
 import path from 'path';
+import {namespaces} from 'modules/i18n';
 import viewBreathingSpaceInformationController from 'routes/features/dashboard/viewBreathingSpaceInformationController';
 import {BREATHING_SPACE_ENTER_URL, BREATHING_SPACE_INFO_URL, DASHBOARD_CLAIMANT_URL, QM_START_URL} from 'routes/urls';
 import {getClaimById} from 'modules/utilityService';
@@ -54,8 +55,11 @@ describe('View breathing space information', () => {
     if (!i18next.isInitialized) {
       await i18next.use(Backend).init({
         backend: {
-          loadPath: path.join(__dirname, '../../../../../main/modules/i18n/locales/{{lng}}.json'),
+          loadPath: path.join(__dirname, '../../../../../main/modules/i18n/locales/{{lng}}/{{ns}}.json'),
         },
+        ns: namespaces,
+        defaultNS: 'common',
+        fallbackNS: namespaces,
         fallbackLng: 'en',
         supportedLngs: ['en', 'cy'],
         load: 'languageOnly',

@@ -2,8 +2,7 @@ import path from 'path';
 import {renderProductionPage} from './renderProductionPage';
 export {configuredProductionEnvironment as configuredPresentationEnvironment} from './renderProductionPage';
 import i18next from 'i18next';
-import en from '../../main/modules/i18n/locales/en.json';
-import cy from '../../main/modules/i18n/locales/cy.json';
+import {loadLocale} from './i18nLocales';
 import {GenericForm} from 'common/form/models/genericForm';
 import {GenericYesNo} from 'common/form/models/genericYesNo';
 import {RepaymentPlanForm} from 'common/form/models/repaymentPlan/repaymentPlanForm';
@@ -32,6 +31,8 @@ import {getCancelYourUpload as cancelCaseProgression} from 'services/features/ca
 import {getCancelYourUpload as cancelMediation} from 'services/features/mediation/uploadDocuments/mediationCancelUploadService';
 import {WhatDoYouWantToDo, WhatToDoTypeOption, RadioButtonItems} from 'form/models/queryManagement/queryManagement';
 import {formControlTranslate} from './renderFormControls';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 export const presentationFormViews = [
   'features/claim/airlines/flight-details.njk',

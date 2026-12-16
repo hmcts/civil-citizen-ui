@@ -1,0 +1,59 @@
+{
+  "PAGES": {
+    "FIRST_CONTACT_SIGNPOSTING": {
+      "SUBTITLE": "Os na fyddwch yn ymateb",
+      "TITLE": "Ymateb i hawliad ariannol",
+      "PAGE_TITLE": "Ymateb i hawliad ariannol",
+      "PARAGRAPH_1": "Edrychwch ar y llythyr neu’r neges e-bost a gawsoch yn egluro’r hawliad i ddod o hyd i’r union ddyddiad terfyn.  Hefyd, fe welwch y dyddiad terfyn ar gyfer ymateb pan fyddwch yn creu ac/neu’n mewngofnodi i’ch cyfrif.",
+      "PARAGRAPH_3": "Byddwn yn anfon eich ymateb at yr hawlydd (yr unigolyn neu'r sefydliad sy'n dweud bod arnoch arian iddo).",
+      "PARAGRAPH_4_CCJ_URL": "Dyfarniad Llys Sirol (CCJ) ",
+      "PARAGRAPH_4_PART_1": "Gall yr hawlydd wneud cais am",
+      "PARAGRAPH_4_PART_2": "yn eich erbyn os nad ydych yn ymateb cyn y dyddiad cau.",
+      "PARAGRAPH_5": "Gall ddefnyddio CCJ i gael yr arian gennych, er enghraifft drwy wneud cais i'r llys i anfon beilïaid i'ch cartref neu eich busnes.",
+      "PARAGRAPH_6": "Gall CCJ ei gwneud hi'n anoddach i gael credyd, fel contract ffôn symudol, cerdyn credyd neu forgais.",
+      "START_NOW": "Dechrau nawr",
+      "SUPPORT": "Cefnogaeth",
+      "SUPPORT_CLAIM_FEES_URL": "Ffioedd hawliadau am arian ",
+      "SUPPORT_CONTACT_US_URL": "Cysylltu â ni "
+    },
+    "FIRST_CONTACT_ACCESS_DENIED": {
+      "CLICK_HERE": "Cliciwch yma i roi cynnig arall arni",
+      "THERE_WAS_AN_ERROR": "Roedd gwall yn ystod eich gweithred olaf. Rhowch gynnig arni eto nes ymlaen.",
+      "TITLE": "Nid oes gennych awdurdod i weld yr hawliad!"
+    },
+    "FIRST_CONTACT_CLAIM_REFERENCE": {
+      "CLAIM_NUMBER": "Rhif hawliad",
+      "ENTER_CLAIM": "Mae hwn yn rif 8 nod ac mae ar yr e-bost neu'r llythyr wnaethom ei anfon atoch. Mae'n cynnwys 3 rhif yna 2 lythyren yna 3 rhif, er enghraifft 305JE126.",
+      "PAGE_TITLE": "Rhowch eich rhif hawliad",
+      "TITLE": "Rhowch eich rhif hawliad",
+      "CLAIM_NUMBER_HINT": "Er enghraifft, 305JE126",
+      "HOW_IF_CLAIM_NUMBER_NOT_WORK": "Os nad yw eich rhif hawliad yn gweithio neu'n dilyn y fformat hwn",
+      "THE_LETTERS_IN_YOUR_CLAIM": "Dylai'r llythrennau yn eich rhif hawliad fod yn MC, JE, JF, JG neu JH. Os oes gennych rif hawliad gyda fformat gwahanol mae'n debyg eich bod yn y lle anghywir.",
+      "CHECK_THE_EMAIL_OR_LETTER": "Gwiriwch yr e-bost neu'r llythyr gawsoch chi pan wnaethoch glywed am yr hawliad yn eich erbyn chi. Gwnewch yn siŵr eich bod yn dilyn y ddolen gywir i ymateb i'r hawliad am arian neu ",
+      "READ_MORE_GUIDANCE": "darllenwch ganllawiau pellach ar GOV.UK.",
+      "IF_YOUR_CLAIM_NUMBER_STILL_NOT_WORK": "Os bydd eich rhif hawliad yn dal ddim yn gweithio yna cysylltwch â ni."
+    },
+    "FIRST_CONTACT_CLAIM_SUMMARY": {
+      "CLAIM_NUMBER": "Rhif hawlio",
+      "FIND_OUT": "Dysgwch am sut rydym yn defnyddio ac yn storio eich ",
+      "HEADER": "Manylion yr hawliad",
+      "PAGE_TITLE": "Manylion yr hawliad",
+      "PERSONAL_INFORMATION": "gwybodaeth bersonol",
+      "PERSONAL_INFORMATION_USAGE": "Sut rydym yn defnyddio ac yn storio eich gwybodaeth bersonol",
+      "REASON_FOR_CLAIM": "Rheswm dros yr hawliad:",
+      "THIS_CLAIM_INFORMATION": "Mae’r hawliad hwn yn cynnwys gwybodaeth bersonol amdanoch chi y mae {{claimant}} wedi’i darparu, er enghraifft eich enw a’ch cyfeiriad.",
+      "VIEW_AMOUNT_BREAKDOWN": "Gweld dadansoddiad o’r swm",
+      "WE_HAVE_SENT": "Rydym wedi anfon y ffurflen hawlio atoch drwy’r post. Mewngofnodwch i’ch cyfrif i weld y ffurflen hawlio ar-lein, neu i lwytho copi ohoni."
+    },
+    "PIN": {
+      "CONTACT_US": "cysylltu â ni",
+      "CHECK_SECURITY_CODE": "Gwiriwch mai’r cod diogelwch yw'r un anfonom ni atoch chi. Gallwch",
+      "FIND_PIN": "Gellir ei weld ar yr e-bost neu'r llythyr a anfonwyd gennym.",
+      "FOR_A_NEW_SECURITY_CODE": "am god diogelwch newydd.",
+      "SECURITY_CODE": "Cod diogelwch",
+      "TITLE": "Nodwch y cod diogelwch",
+      "CLAIM_ASSIGNED_TO_LR": "Ni allwch gael mynediad at yr hawliad hwn oherwydd mae wedi’i neilltuo i’ch cynrychiolydd cyfreithiol.",
+      "PAGE_TITLE": "Nodwch y cod diogelwch"
+    }
+  }
+}

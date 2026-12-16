@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import i18next from 'i18next';
-import en from 'modules/i18n/locales/en.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
 import respondSettlementAgreementConfirmationController from 'routes/features/settlementAgreement/respondSettlementAgreementConfirmationController';
 import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION} from 'routes/urls';
 import {getClaimById} from 'modules/utilityService';
@@ -13,6 +13,7 @@ import {ClaimSummarySection} from 'form/models/claimSummarySection';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 import {settlementAgreementClaim} from '../../../../utils/settlementAgreementClaim';
+const en = loadLocale('en');
 
 jest.mock('modules/utilityService', () => ({
   getClaimById: jest.fn(),

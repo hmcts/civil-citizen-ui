@@ -15,8 +15,9 @@ import {
 import {getMediationCarm, saveMediationCarm} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 import {ValidationError} from 'class-validator';
-import en from 'modules/i18n/locales/en.json';
-import cy from 'modules/i18n/locales/cy.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 jest.mock('services/features/response/mediation/mediationService', () => ({
   getMediationCarm: jest.fn(),

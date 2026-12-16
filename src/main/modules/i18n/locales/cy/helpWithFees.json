@@ -1,0 +1,38 @@
+{
+  "PAGES": {
+    "APPLY_HELP_WITH_FEES": {
+      "START": {
+        "ACCEPTED_FULLY_TITLE": "Os bydd eich cais am help i dalu ffioedd yn cael ei dderbyn",
+        "ACCEPTED_FULLY": "Bydd eich ffi yn cael ei thalu’n llawn ac ni fydd angen i chi wneud taliad.",
+        "ACCEPTED_PARTIALLY_TITLE": "Os bydd eich cais am help i dalu ffioedd yn cael ei dderbyn yn rhannol",
+        "ACCEPTED_PARTIALLY": "Bydd rhywfaint o’r ffi yn cael ei thalu, ond bydd angen i chi dalu’r balans sy’n weddill. Gallwch dalu dros y ffôn.",
+        "CONTINUE_APPLICATION": "Ydych chi eisiau parhau i wneud cais am Help i Dalu Ffioedd?",
+        "ELIGIBILITY": "Nid yw gwneud cais am help i dalu ffioedd yn gwarantu y bydd eich ffi yn cael ei thalu. Bydd angen i chi fodloni’r meini prawf cymhwysedd ",
+        "ELIGIBILITY_LINK": "(yn agor mewn tab newydd).",
+        "HEARING_FEE": "Ffi’r Gwrandawiad",
+        "HEARING_FEE_INSET": "<span class=\"govuk-body govuk-!-font-weight-bold\">Ffi’r Gwrandawiad yw: £{{ feeAmount }}</span>",
+        "RECEIVE_DECISION": "Ar ôl i chi wneud cais am help i dalu ffioedd, dylech gael penderfyniad gan Wasanaeth Llysoedd a Thribiwnlysoedd EF (GLlTEF) o fewn 5 i 10 diwrnod gwaith.",
+        "REJECTED_TITLE": "Os caiff eich cais am help i dalu ffioedd ei wrthod",
+        "REJECTED": "Bydd angen i chi dalu’r balans yn llawn. Gallwch wneud taliad ar-lein gyda cherdyn, neu dalu dros y ffôn.",
+        "TITLE": "Help i Dalu Ffioedd"
+      },
+      "REFERENCE_NUMBER": {
+        "TITLE_YES": "Rhowch eich cyfeirnod Help i Dalu Ffioedd",
+        "SUBTITLE_YES": "Dim ond os gwnaethoch gais am Help i Dalu Ffioedd y bydd gennych chi gyfeirnod. Peidiwch â chyflwyno rhif sydd eisoes wedi'i ddefnyddio ar gyfer cais blaenorol.",
+        "HINT_YES": "Er enghraifft, HWF-A1B-23C",
+        "TITLE_NO": "Y camau nesaf",
+        "PARAGRAPH_NO": "Mae’n rhaid i chi wneud cais am Help i Dalu Ffioedd cyn i chi gyflwyno’ch cais.",
+        "QUESTION_TITLE": "A oes gennych chi gyfeirnod Help i Dalu Ffioedd?",
+        "VALID_ENTER_REFERENCE_NUMBER": "Nodwch eich Rhif Help i Dalu Ffioedd 11 nod",
+        "LIST_ITEMS": {
+          "FIRST": "Ewch i",
+          "FIRST_LINK": "gwneud cais am help i dalu ffioedd (yn agor mewn tab newydd)",
+          "SECOND": "Pan ofynnir i chi nodi rhif llys neu dribiwnlys, rhowch 'ffi’r gwrandawiad' ac yna esboniad byr, er enghraifft 'ffi gwrandawiad hawliadau bychain' neu 'ffi gwrandawiad trac cyflym'.",
+          "THIRD": "Cwblhewch y cais am help i dalu ffioedd.",
+          "FOURTH": "Dychwelwch yma i'ch cyfrif hawliadau am arian ar-lein.",
+          "FIFTH": "Cwblhewch y cais am help i dalu ffioedd trwy roi eich cyfeirnod help i dalu ffioedd."
+        }
+      }
+    }
+  }
+}

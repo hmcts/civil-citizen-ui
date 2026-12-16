@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import nunjucks from 'nunjucks';
 import {JSDOM} from 'jsdom';
+import {loadLocale} from '../../../utils/i18nLocales';
 
 const directory = path.resolve('src/test/utils/mocks/a11y');
 const files = fs.readdirSync(directory).filter(name => name.endsWith('.html'));
@@ -11,7 +12,7 @@ const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader([
 ]), {autoescape: true});
 
 function renderHeader(language: string, serviceName: string) {
-  const translations = JSON.parse(fs.readFileSync(path.resolve('src/main/modules/i18n/locales', `${language}.json`), 'utf8'));
+  const translations = loadLocale(language);
   const t = (key: string) => key.split('.').reduce((value, part) => value[part], translations);
   return environment.renderString('{% from "macro/header.njk" import headerComponent %}{{ headerComponent(t, user, serviceName) }}', {
     t,
@@ -32,7 +33,7 @@ describe('accessibility capture headers', () => {
   it('keeps the requesting-reason capture title aligned with its translated production title', () => {
     const captured = new JSDOM(fs.readFileSync(path.join(directory, 'mock-case-1645882162449409-general-application-requesting-reason.html'), 'utf8'));
     try {
-      const translations = JSON.parse(fs.readFileSync(path.resolve('src/main/modules/i18n/locales/en.json'), 'utf8'));
+      const translations = loadLocale('en');
       const t = (key: string) => key.split('.').reduce((value, part) => value[part], translations);
       const template = fs.readFileSync(path.resolve('src/main/views/features/generalApplication/requesting-reason.njk'), 'utf8');
       const titleBlock = template.match(/{% block pageTitle %}([\s\S]*?){% endblock %}/);
@@ -92,7 +93,7 @@ describe('accessibility capture headers', () => {
   }, 60000);
 
   it.each(['en', 'cy'])('retains the production navigation labels in %s', language => {
-    const translations = JSON.parse(fs.readFileSync(path.resolve('src/main/modules/i18n/locales', `${language}.json`), 'utf8'));
+    const translations = loadLocale(language);
     const header = new JSDOM(renderHeader(language, translations.COMMON.HEADER.MONEY_CLAIMS));
     try {
       expect(links(header.window.document.querySelector('.civil-header')).map(link => [link.href, link.name])).toEqual([

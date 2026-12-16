@@ -8,8 +8,9 @@ import {ClaimantResponse} from 'models/claimantResponse';
 import {YesNo} from 'form/models/yesNo';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
-import en from 'modules/i18n/locales/en.json';
-import cy from 'modules/i18n/locales/cy.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 jest.mock('services/features/claimantResponse/claimantResponseService');
 jest.mock('modules/draft-store/draftStoreService');

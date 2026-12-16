@@ -1,6 +1,5 @@
 import i18next from 'i18next';
-import en from 'modules/i18n/locales/en.json';
-import cy from 'modules/i18n/locales/cy.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
 import {CaseRole} from 'form/models/caseRoles';
 import {YesNoUpperCamelCase} from 'form/models/yesNo';
 import {Claim} from 'models/claim';
@@ -9,6 +8,8 @@ import {ApplicationState} from 'models/generalApplication/applicationSummary';
 import {buildRespondentApplicationSummaryRow} from 'services/features/generalApplication/response/generalApplicationResponseService';
 import {addApplicationStatus} from 'services/features/generalApplication/viewApplication/addViewApplicationRows';
 import mockApplication from '../../../../utils/mocks/applicationMock.json';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 jest.mock('modules/draft-store');
 jest.mock('modules/draft-store/draftStoreService');

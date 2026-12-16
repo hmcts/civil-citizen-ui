@@ -1,0 +1,435 @@
+{
+  "COMMON": {
+    "HOME": "Hafan",
+    "HOME_CARM": "Tudalen gartref",
+    "UPLOAD_DATE": "Uwchlwythwyd [{{ uploadDate }}]",
+    "UPLOAD_FILE": "Uwchlwytho ffeil",
+    "SAVE_FILE": "Cadw ffeil",
+    "UPLOAD_FILE_LABEL": "Uwchlwytho ffeil",
+    "FILE_UPLOAD": {
+      "CHOOSE_FILE": "Dewis ffeil",
+      "DROP_INSTRUCTION": "neu gollwng ffeil",
+      "NO_FILE_CHOSEN": "Dim ffeil wedi’i dewis",
+      "FILES_CHOSEN_ONE": "%{count} ffeil wedi’i dewis",
+      "FILES_CHOSEN_OTHER": "%{count} ffeiliau wedi’u dewis",
+      "ENTERED_DROP_ZONE": "Wedi dod i mewn i’r parth gollwng",
+      "LEFT_DROP_ZONE": "Wedi gadael y parth gollwng"
+    },
+    "VIEW_DOCUMENTS": "Gweld y dogfennau",
+    "DATE_UPLOADED": "Dyddiad uwchlwytho [{{ uploadedDate }}]",
+    "DOCUMENTS_UPLOADED": "Dogfennau wedi’u llwytho",
+    "CASE_REFERENCE_NUMBER": "Cyfeirnod eich achos",
+    "CONTACT_NAME": "Enw cyswllt",
+    "CONTACT_NUMBER": "Rhif cyswllt",
+    "CONTACT_EMAIL": "Cyfeiriad e-bost",
+    "CREATED_DATE": "Crëwyd ar [{{ createdDate }}]",
+    "UNAVAILABLE_DATES": "Dyddiadau pan na fyddwch ar gael",
+    "CASE_REFERENCE": "Cyfeirnod yr achos: {{ claimId }}",
+    "CASE_NUMBER_PARAM": "Rhif yr achos: {{ claimId }}",
+    "CASE_NUMBER_PARAM_CARM": "Cyfeirnod yr achos: {{ claimId }}",
+    "ACCOUNT_TYPE": "Math o gyfrif",
+    "ADDRESS": "Cyfeiriad",
+    "APPLY_TO_THE_COURT": "wneud cais i’r llys",
+    "ANNUAL_TURNOVER": "Trosiant blynyddol",
+    "AMOUNT": "Swm",
+    "BALANCE": "Balans",
+    "BANK_AND_SAVINGS_ACCOUNTS": "Cyfrifon banc a chynilo",
+    "BANK_JOINT_ACCOUNT": "Cyfrif ar y cyd",
+    "CANNOT_FIND_DOCUMENT_TEXT": "Os na allwch ddod o hyd i'r ddogfen yr ydych yn chwilio amdani yn yr adran hon",
+    "DOCUMENT_NOT_AVAILABLE_YET": "Nid yw’r ddogfen ar gael eto",
+    "CHILDREN": "Plant",
+    "CHOOSE": "Dewiswch",
+    "CASE_NUMBER": "Rhif yr achos: ",
+    "CIVIL_MONEY_CLAIMS": "Hawliadau am Arian yn y Llys Sifil",
+    "CLAIM_AMOUNT_BREAKDOWN": "Dadansoddiad o'r swm a hawliwyd",
+    "CLAIM_AMOUNT": "Swm yr hawliad",
+    "CLAIM_AMOUNT_HINT_TEXT": "Teipio'r swm yr hawliad, mewn punnoedd.",
+    "CLAIM_AMOUNT_WITH_VALUE": "Swm yr hawliad: {{claimAmount}}",
+    "CLAIM_NUMBER": "Rhif hawlio",
+    "CLAIMANT": "Hawlydd",
+    "CLAIMANT_DASHBOARD_HINT_TEXT": "Ac eithrio unrhyw log a hawlir a ffi’r hawliad",
+    "DEFENDANT_DASHBOARD_HINT_TEXT": "Ac eithrio unrhyw log a hawlir, ffi’r hawliad ac unrhyw gostau sefydlog cymwys",
+    "CONFIRM_YOUR_DETAILS": "Cadarnhau eich manylion",
+    "DASHBOARD": "Dangosfwrdd",
+    "DATE": "Dyddiad",
+    "DATE_EXAMPLE": "Er enghraifft, {{ date }}",
+    "DAY": "Diwrnod",
+    "DEBT": "Dyled",
+    "DEFENDANT": "Diffynnydd",
+    "DESCRIPTION": "Disgrifiad",
+    "DOWNLOAD_THE_CLAIM": "Lawrlwytho’r hawliad",
+    "EMAIL": "E-bost",
+    "EMPLOYER_NAME": "Enw’r cyflogwr",
+    "EMPLOYMENT_DETAILS": "Manylion cyflogaeth",
+    "EMPLOYMENT_TYPE": "Math o swydd",
+    "FREE_TELEPHONE_MEDIATION": "Gwasanaeth cyfryngu dros y ffôn am ddim",
+    "TELEPHONE_MEDIATION": "Cyfryngu dros y ffôn",
+    "AVAILABILITY_FOR_MEDIATION": "Pryd rydych ar gael ar gyfer cyfryngu",
+    "MEDIATION": "Cyfryngu",
+    "GIVE_DETAILS": "Rhowch fanylion os gwelwch yn dda",
+    "GO_TO_HOMEPAGE": "Ewch i’r dudalen hafan",
+    "JOB_TITLE": "Teitl swydd",
+    "MONTH": "Mis",
+    "MONTHLY_PAYMENTS": "Taliadau misol",
+    "MONTHS": "Mis",
+    "NO": "Nac oes",
+    "NUMBER_OF_PEOPLE": "Nifer y bobl",
+    "OPTIONAL_CONTACT_PERSON": "Unigolyn cyswllt (dewisol)",
+    "ORDER_AND_NOTICES": "gorchmynion a rhybuddion",
+    "MANDATORY_CONTACT_PERSON": "Contact person",
+    "PARTIES": "{{ claimantName }} v {{ defendantName }}",
+    "REASON": "Rheswm",
+    "REMOVE": "Tynnu",
+    "REMOVE_CARM": "Dileu",
+    "RETURN_PAGE": "Gallwch ddychwelyd i RETURN-PAGE a dechrau eich hawliad neu’ch amddiffyniad eto.",
+    "TECHNICAL_PROBLEMS": "Mae’n ddrwg gennym, cawsom broblemau technegol yn ystod eich gweithred olaf. Rhowch gynnig arall arni nes ymlaen.",
+    "TOTAL_DEBT": "Cyfanswm sy’n ddyledus gennych",
+    "YEAR": "Blwyddyn",
+    "YEARS": "Blwyddyn",
+    "YES": "Oes",
+    "ROW": "rhes",
+    "OPENS_IN_NEW_TAB": "(yn agor mewn tab newydd)",
+    "ASK_FOR_PROOF_OF_DEBT_PAYMENT": "Cadarnhewch eich bod wedi talu dyled dyfarniad",
+    "ADDRESS_FORM": {
+      "ADDRESS_CHANGES_SHARED": "Bydd unrhyw newidiadau yn cael eu rhannu â'r hawlydd pan fyddwch yn cyflwyno eich ymateb.",
+      "BUILDING_AND_STREET": "Adeilad a stryd",
+      "CHANGE_ADDRESS": "Os nad yw eu cyfeiriad yn gywir, gallwch ei newid yma.",
+      "POSTCODE": "Cod post",
+      "TOWN_OR_CITY": "Tref neu ddinas"
+    },
+    "IF_NECESSARY_DOCUMENTS": "Os bydd angen, bydd yr holl ddogfennau sy’n ymwneud â’r cais hwn, gan gynnwys unrhyw ymateb gan y llys, yn cael eu cyfieithu. Byddwch yn cael eich hysbysu pan fydd y rhain ar gael.",
+    "UPLOADED_FILES": "Ffeiliau wedi’u huwchlwytho",
+    "BUTTONS": {
+      "ADD_ANOTHER_EVENT": "Ychwanegu digwyddiad arall",
+      "BACK": "Yn ôl",
+      "BACK_TO_CASE_DETAILS": "Yn ôl i fanylion yr achos",
+      "CHANGE": "Newid",
+      "CONTINUE": "Parhau",
+      "CANCEL": "Canslo",
+      "DELETE": "Dileu",
+      "GO_BACK_AND_AMEND": "Ewch yn ôl a diwygio",
+      "PREVIOUS": "Blaenorol",
+      "GO_BACK_AND_TRY_PAYMENT_AGAIN": "Ewch yn ôl a rhowch gynnig arall ar dalu",
+      "GO_TO_ACCOUNT": "Mynd i'ch cyfrif",
+      "I_CONFIRM_IVE_READ_THIS": "Cadarnhaf fy mod wedi darllen hwn",
+      "PAY_APPLICATION_FEE": "Talu’r ffi gwneud cais",
+      "RESPOND_TO_APPLICATION": "Ymateb i’r cais",
+      "RESPOND_TO_CLAIM": "Ymateb i'r hawliad",
+      "SAVE": "Cadw",
+      "SAVE_AND_CONTINUE": "Cadw a Pharhau",
+      "SAVE_AND_CONTINUE_CARM": "Arbed a pharhau",
+      "SETTLE_THE_CLAIM": "Setlo'r hawliad",
+      "START_AGAIN": "Dechrau eto",
+      "SIGN_AND_SUBMIT_RESPONSE": "Llofnodi a chyflwyno",
+      "SUBMIT_CLAIM": "Cyflwyno hawliad",
+      "SUBMIT_RESPONSE": "Cyflwyno'r ymateb",
+      "SUBMIT_RESPONSE_PAYMENT": "Cyflwyno a symud ymlaen i'r adran dalu (£{{ payment }})",
+      "SUBMIT": "Cyflwyno",
+      "START_NOW": "Dechrau nawr",
+      "UPLOAD_ADDITIONAL_DOCUMENTS": "Uwchlwytho dogfennau ychwanegol",
+      "CLOSE_AND_RETURN_TO_CASE_OVERVIEW": "Cau a dychwelyd i drosolwg o'r achos",
+      "CLOSE_AND_RETURN_TO_DASHBOARD": "Cau a dychwelyd i’r dangosfwrdd",
+      "CLOSE_AND_RETURN_TO_DETAILS": "Cau a dychwelyd i fanylion yr achos",
+      "CONFIRM_PAYMENT": "Cadarnhau’r taliad"
+    },
+    "MICRO_TEXT": {
+      "HEARING_FEE": "Ffi gwrandawiad",
+      "CLAIM_FEE": "Ffi’r hawliad",
+      "APPLICATION_FEE": "Y ffi gwneud cais",
+      "ADDITIONAL_APPLICATION_FEE": "Ffi gwneud cais ychwanegol"
+    },
+    "CHECKBOX_FIELDS": {
+      "COUNCIL_TAX_AND_COMMUNITY_CHARGE": "Treth Cyngor",
+      "COUNCIL_TAX": "Treth Cyngor",
+      "ELECTRICITY": "Trydan",
+      "FOOD_AND_HOUSEKEEPING": "Bwyd a chadw tŷ",
+      "GAS": "Nwy",
+      "HIRE_PURCHASE": "Cytundebau hurbrynu",
+      "MAINTENANCE": "Taliadau cynhaliaeth",
+      "MOBILE_PHONE": "Ffôn symudol",
+      "MORTGAGE": "Morgais",
+      "OTHER": "Gwariant arall",
+      "RENT": "Rhent",
+      "SCHOOL_COSTS": "Costau ysgol (gan gynnwys dillad)",
+      "TRAVEL": "Teithio (i’r gwaith neu’r ysgol)",
+      "TV_AND_BROADBAND": "Teledu a band eang",
+      "WATER": "Dŵr"
+    },
+    "CONDITIONAL_CHECKBOX": {
+      "PRIORITY_DEBTS": "dyledion blaenoriaeth",
+      "REPAYMENT_AMOUNT": "Swm yr ad-daliadt",
+      "REPAYMENT_AMOUNT_HINT": "Dylech ond cynnwys y swm rydych yn ei dalu i glirio'r taliadau rheolaidd a fethwyd yn flaenorol"
+    },
+    "CONTACT_US_FOR_HELP": {
+      "CALL_CHARGES": "Gwybodaeth am gostau galwadau (yn agor mewn tab newydd)",
+      "COURT_STAFF_DISCLOSURE": "Gall staff y llys eich helpu gyda’ch cais. Ni allant roi cyngor cyfreithiol i chi.",
+      "EMAIL": "E-bost",
+      "OPENING_HOURS": "Dydd Llun i ddydd Gwener, 8.30am i 5pm.",
+      "OPENING_HOURS_CARM": "Dydd Llun i ddydd Iau 9am – 5pm, dydd Gwener 9am – 4.30pm.",
+      "RESPONSE_DELAY": "Byddwn yn cysylltu â chi o fewn 10 diwrnod.",
+      "SEND_MESSAGE": "Anfon neges (y dull cyfathrebu yr ydym yn ei ffafrio)",
+      "SEND_MESSAGE_LINK": "Anfon neges i’r llys",
+      "SEND_MESSAGE_RESPONSE": "Byddwch yn gallu gweld yr ymateb ar y dangosfwrdd.",
+      "TITLE": "Cysylltu â ni i gael cymorth",
+      "TELEPHONE": "Rhif ffôn",
+      "TELEPHONE_CARM": "Rhif ffôn",
+      "TELEPHONE_VALUE": "0300 123 7050",
+      "WEB_CHAT": "Sgwrsio ar y We",
+      "WEB_CHAT_CLOSED": "Mae’r gwasanaeth sgwrsio dros y we nawr ar gau. Dewch yn ôl dydd Llun i ddydd Gwener rhwng 8.30am - 5pm neu cysylltwch â ni dros y ffôn neu drwy e-bost.",
+      "WEB_CHAT_NO_ADVISORS": "Nid oes cynghorwyr ar gael ar hyn o bryd. Rhowch gynnig arni eto yn nes ymlaen.",
+      "WEB_CHAT_UNAVAILABLE": "Nid yw'r gwasanaeth sgwrsio ar y we ar gael ar hyn o bryd. Rhowch gynnig arni eto yn nes ymlaen."
+    },
+    "COOKIE_BANNER": {
+      "ACCEPT_BUTTON": "Derbyn cwcis ychwanegol",
+      "ADDITIONAL_COOKIES_MESSAGE": "Hoffwn osod cwcis ychwanegol ar eich cyfrifiadur fel y gallwn gofio eich gosodiadau, deall sut mae pobl yn defnyddio’r gwasanaeth a gwella gwasanaethau’r llywodraeth.",
+      "CHANGE": "Gallwch CHANGE_HTML unrhyw bryd.",
+      "CHANGE_LINK": "newid eich gosodiadau cwcis",
+      "COOKIES_ACCEPTED": "Rydych wedi derbyn cwcis ychwanegol.",
+      "COOKIES_REJECTED": "Rydych wedi gwrthod cwcis ychwanegol.",
+      "ESSENTIAL_COOKIES_MESSAGE": "Rydym yn defnyddio rhai cwcis hanfodol i wneud i’r gwasanaeth hwn weithio.",
+      "HIDE_THIS_MESSAGE": "Cuddio’r neges hon",
+      "REJECT_BUTTON": "Gwrthod cwcis ychwanegol",
+      "TITLE": "Cwcis ar y gwasanaeth Hawliadau am Arian",
+      "VIEW_COOKIES": "Gweld cwcis"
+    },
+    "TIMEOUT_WARNING": {
+      "EXTEND_BUTTON": "Arhoswch wedi mewngofnodi",
+      "FALLBACK": "Bydd eich sesiwn yn dod i ben am {{ time }}. Gwneir hyn i ddiogelu eich data.",
+      "TIMER_EXTRA_TEXT": "Byddwch yn colli unrhyw atebion heb eu cadw.",
+      "TIMER_MINUTE": "munud",
+      "TIMER_MINUTES": "munud",
+      "TIMER_REDIRECT_TEXT": "Rydych ar fin cael eich ailgyfeirio",
+      "TIMER_SECOND": "eiliad",
+      "TIMER_SECONDS": "eiliad",
+      "TIMER_TEXT": "Er eich diogelwch byddwn yn eich allgofnodi mewn ",
+      "TITLE": "Rydych chi ar fin cael eich allgofnodi"
+    },
+    "CREATE_DRAFT": {
+      "PAGE_TITLE": "Creu hawliad drafft"
+    },
+    "EVIDENCE_SUMMARY": {
+      "TITLE": "Tystiolaeth",
+      "ROW_TYPE": "Math"
+    },
+    "HEADER": {
+      "BETA": "BETA",
+      "MONEY_CLAIMS": "Hawliadau am Arian",
+      "MY_ACCOUNT": "Fy nghyfrif",
+      "NEW_SERVICE": "Mae hwn yn wasanaeth newydd – bydd eich <a class='govuk-link' href='https://www.smartsurvey.co.uk/s/CMC_Feedback/?pageurl={{ pageTitle }}' target='_blank'>adborth (yn agor mewn ffenestr newydd)</a> yn ein helpu i’w wella.",
+      "SIGN_IN": "Mewngofnodi",
+      "SIGN_OUT": "Allgofnodi"
+    },
+    "HEARING_DURATION": {
+      "MINUTES_05": "5 munud",
+      "MINUTES_10": "10 munud",
+      "MINUTES_15": "15 munud",
+      "MINUTES_20": "20 munud",
+      "MINUTES_25": "25 munud",
+      "MINUTES_30": "30 munud",
+      "MINUTES_35": "35 munud",
+      "MINUTES_40": "40 munud",
+      "MINUTES_45": "45 munud",
+      "MINUTES_50": "50 munud",
+      "MINUTES_55": "55 munud",
+      "MINUTES_60": "1 awr",
+      "MINUTES_90": "1 awr a hanner",
+      "MINUTES_120": "2 awr",
+      "MINUTES_150": "2 awr a hanner",
+      "MINUTES_180": "3 awr",
+      "MINUTES_240": "4 awr",
+      "DAY_1": "1 diwrnod",
+      "DAY_2": "2 ddiwrnod",
+      "DAY": "dydd",
+      "DAYS": "dyddiau",
+      "HOUR": "awr",
+      "HOURS": "oriau",
+      "MINUTE": "munud",
+      "MINUTES": "munudau",
+      "AND": " a ",
+      "AND_VOWEL": " ac "
+    },
+    "HELP_CALCULATING_INTEREST": {
+      "CALCULATE_THIS": "I gyfrifo hyn, defnyddiwch y camau isod",
+      "EXAMPLE": {
+        "EXAMPLE": "Enghraifft",
+        "OWED": "Roedd £1,000 yn ddyledus i chi:",
+        "ANNUAL_INTEREST": "y llog blynyddol fyddai £80 (1000 x 0.08 = 80) byddech yn rhannu £80 gyda 365 i gael y llog dyddiol: tua 22p y diwrnod (80 / 365 = 0.22) ar ôl 50 diwrnod byddai hyn yn £11 (50 x 0.22 = 11)"
+      },
+      "STEPS": {
+        "DAILY_INTEREST": "Cyfrifwch y llog dyddiol: rhannwch eich llog blynyddol o gam 1 gyda 365 (y nifer o ddyddiau mewn blwyddyn).",
+        "TOTAL_INTEREST": "Cyfrifwch gyfanswm y llog: lluoswch y llog dyddiol o gam 2 gyda’r nifer o ddyddiau y mae’r ddyled wedi bod yn ddyledus.",
+        "YEARLY_INTEREST": "Cyfrifwch y llog blynyddol: cymerwch y swm rydych yn ei hawlio â’i luosi gyda 0.08 (sy’n 8%)."
+      },
+      "TITLE": "Help i gyfrifo llog",
+      "USUAL_RATE": "Ar gyfer y mwyafrif o ddyled y gyfradd fel arfer yw 8%"
+    },
+    "HELP_WITH_INTEREST_RATES": {
+      "THE_COURT_WILL_DECIDE": "Bydd y llys yn penderfynu os oes gennych hawl i rywfaint o’r llog a hawlir neu’r llog cyfan.",
+      "TITLE": "Cymorth gyda chyfraddau llog",
+      "YOU_CAN_CLAIM": "Gallwch hawlio llog ar y gyfradd o 8% ar gyfer arian sy’n ddyledus i chi. Dyma’r gyfradd statudol. Os ydych yn gwybod bod cyfradd wahanol yn berthnasol yna gallwch ddefnyddio’r gyfradd honno. Er enghraifft, os oes gennych gontract sy’n nodi cyfradd benodol"
+    },
+    "INPUT_LABELS": {
+      "FIRST_NAME": "Enw cyntaf",
+      "LAST_NAME": "Cyfenw",
+      "LAST_NAME_2": "Enw olaf",
+      "TITLE": "Teitl"
+    },
+    "MONTH_NAMES": {
+      "APRIL": "Ebrill",
+      "AUGUST": "Awst",
+      "DECEMBER": "Rhagfyr",
+      "FEBRUARY": "Chwefror",
+      "JANUARY": "Ionawr",
+      "JULY": "Gorffennaf",
+      "JUNE": "Mehefin",
+      "MARCH": "Mawrth",
+      "MAY": "Mai",
+      "NOVEMBER": "Tachwedd",
+      "OCTOBER": "Hydref",
+      "SEPTEMBER": "Medi"
+    },
+    "RESPONSE_TYPE": {
+      "FULL_ADMISSION": "Rwy'n cyfaddef yr holl hawliad",
+      "FULL_DEFENCE": "Rwy'n gwrthod yr hawliad cyfan",
+      "PART_ADMISSION": "Rwy'n cyfaddef i ran o'r hawliad"
+    },
+    "PAYMENT_FREQUENCY": {
+      "WEEK": "Pob wythnos",
+      "EVERY_WEEK": "Pob wythnos",
+      "TWO_WEEKS": "Pob pythefnos",
+      "MONTH": "Pob mis"
+    },
+    "FREQUENCY_OF_PAYMENTS": {
+      "TWO_WEEKS": "Pob 2 wythnos",
+      "MONTHLY": "Yn fisol",
+      "WEEKLY": "Yn wythnosol"
+    },
+    "PAYMENT_OPTION": {
+      "BY_SET_DATE": "Erbyn dyddiad penodol",
+      "IMMEDIATELY": "Ar unwaith",
+      "INSTALMENTS": "Mewn rhandaliadau"
+    },
+    "TYPE_OF_PAYMENT": {
+      "CREDIT_CARD": "Cerdyn credyd",
+      "CHEQUE": "Siec",
+      "BACS": "BACS"
+    },
+    "PAYMENT_SCHEDULE": {
+      "BI_WEEKLY": "Taliadau bob 2 wythnos",
+      "FOUR_WEEKLY": "Taliadau bob 4 wythnos",
+      "MONTHLY": "Taliadau misol",
+      "WEEKLY": "Taliadau wythnosol"
+    },
+    "POSTAL_ADDRESS": {
+      "BUILDING": "Hawliadau am Arian yn y Llys Sifil GLlTEF",
+      "CITY": "Harlow",
+      "PO_BOX": "Blwch Post 12747",
+      "POSTCODE": "CM20 9RA",
+      "TELEPHONE": "Ffôn: 0300 303 5174"
+    },
+    "POSTCODE": {
+      "ADDRESSES_FOUND": "wedi dod o hyd i gyfeiriadau",
+      "FIND_ADDRESS": "Dod o hyd i gyfeiriad",
+      "MANUAL_ADDRESS": "Teipio'r cyfeiriad",
+      "PICK_ADDRESS": "Dewiswch gyfeiriad",
+      "UK_POSTCODE": "Rhowch god post yn y DU"
+    },
+    "QUESTION": {
+      "ARE_YOU_SEVERELY_DISABLED": "Ydych chi'n anabl iawn?"
+    },
+    "REMAINING_TASKS": {
+      "TITLE": "Mae dal angen i chi gwblhau:",
+      "BACK": "Yn ôl i'r rhestr dasgau"
+    },
+    "SCHEDULE": {
+      "FOUR_WEEKS": "4 wythnos",
+      "MONTH": "Mis",
+      "TWO_WEEKS": "Pythefnos",
+      "WEEK": "Wythnos",
+      "TWO_WEEKS_LETTERS": "Pythefnos",
+      "FOUR_WEEKS_LETTERS": "4 wythnos",
+      "WEEK_LOWER_CASE": "wythnos",
+      "WEEKS_LOWER_CASE": "wythnos",
+      "MONTHS_LOWER_CASE": "mis",
+      "TWO_MONTHS_LOWER_CASE": "2 fis",
+      "TWO_WEEKS_LOWER_CASE": "pythefnos"
+    },
+    "STATEMENT_OF_TRUTH": {
+      "CORRECT_INFORMATION_CONFIRMATION": "Rwy'n cadarnhau fy mod i'n credu bod y manylion rwyf wedi'u darparu yn gywir.",
+      "DETAILS_TRUTHY": "Mae manylion gofynion y gwrandawiad ar y dudalen hon yn wir hyd eithaf fy ngwybodaeth.",
+      "INFORMATION_ON_PAGE": "Mae'r wybodaeth ar y dudalen hon yn ffurfio eich ymateb. Gallwch ei weld ar y ffurflen ymateb ar ôl i chi ei chyflwyno.",
+      "INFORMATION_ON_PAGE_CLAIM": "Mae’r wybodaeth ar y dudalen hon yn ffurfio eich hawliad. Gallwch ei gweld ar y ffurflen hawlio ar ôl ichi ei chyflwyno.",
+      "MAKE_CHANGES_NOT_ALLOWED": "Unwaith y byddwch yn cyflwyno eich hawliad, ni fyddwch yn gallu gwneud unrhyw newidiadau pellach iddo. Ni fydd eich hawliad yn cychwyn neu'n cael ei anfon at y partïon eraill nes eich bod wedi talu ffi'r hawliad.",
+      "SENIOR_POSITION_REQUIREMENT": "Mae'n rhaid i chi ddal swydd uwch yn eich sefydliad i lofnodi'r datganiad o wirionedd.",
+      "STATEMENT_OF_WORK": "satganiad gwirionedd",
+      "TITLE": "Datganiad Gwirionedd",
+      "WHEN_SATISFIED": "Pan rydych yn fodlon bod eich atebion yn gywir, dylech roi tic i \"lofnodi'r\" datganiad gwirionedd ar y ffurflen."
+    },
+    "PAGE_TITLE_PART1": "Eich cyfrif hawliadau am arian",
+    "PAGE_TITLE_PART2": "Hawliadau am Arian",
+    "TIMELINE": {
+      "EXAMPLE_EVENT": "Er enghraifft, efallai eich bod wedi llofnodi contract",
+      "WHAT_HAPPENED": "Beth ddigwyddodd"
+    },
+    "TYPES_OF_SENIOR_POSITION": {
+      "CORPORATION_NOT_REGISTERED": "Os nad yw eich corfforaeth wedi'i chofrestru, gallai uwch swydd fod yn un o’r canlynol:",
+      "NON_CORPORATION_SENIOR_POSITIONS": {
+        "ANOTHER_OFFICER": "swyddog arall yn y gorfforaeth",
+        "CHAIR": "y cadeirydd neu'r llywydd"
+      },
+      "POSITION_COULD_BE": "Gallai uwch swydd fod yn un o’r canlynol:",
+      "SENIOR_POSITIONS": {
+        "CEO": "prif weithredwr",
+        "DIRECTOR": "cyfarwyddwr",
+        "MANAGER_OR_OTHER": "rheolwr neu swyddog arall yn y cwmni neu'r gorfforaeth",
+        "TREASURER": "trysorydd"
+      },
+      "TITLE": "Mathau o uwch swyddi"
+    },
+    "VARIATION": {
+      "YES": "Ie",
+      "NO": "Na"
+    },
+    "VARIATION_2": {
+      "YES": "Ydw",
+      "NO": "Nac ydw"
+    },
+    "VARIATION_3": {
+      "YES": "Ydw/Ydynt",
+      "NO": "Nac ydw/Nac ydynt"
+    },
+    "VARIATION_4": {
+      "YES": "Ydy",
+      "NO": "Nac ydy"
+    },
+    "VARIATION_5": {
+      "YES": "Do",
+      "NO": "Naddo"
+    },
+    "VARIATION_6": {
+      "YES": "Dylai",
+      "NO": "Na ddylai"
+    },
+    "VARIATION_7": {
+      "YES": "Gallai",
+      "NO": "Na allai"
+    },
+    "VARIATION_8": {
+      "YES": "Oes",
+      "NO": "Nac oes"
+    },
+    "APPLICATION_DOCUMENTS": {
+      "APPLICANT": "Ceisydd ",
+      "RESPONDENT": "Atebydd "
+    },
+    "QUERY_MANAGEMENT_DASHBOARD": {
+      "APPLICATION_HEADING": "Ceisiadau a negeseuon i’r llys",
+      "APPLICATIONS_TASK": "Gweld pob cais i’r llys",
+      "VIEW_MESSAGES_TASK": "Gweld eich negeseuon i'r llys"
+    },
+    "WHAT_HAPPENS_NEXT": "Beth fydd yn digwydd nesaf",
+    "QM_INFORMATION_DOCUMENTS": "Gallwch anfon dogfennau i’r llys drwy ddewis ‘Cysylltu â’r llys neu wneud cais iddo’ ar eich",
+    "QM_INFORMATION_MESSAGES_DOCUMENTS": "Gallwch anfon negeseuon a dogfennau i’r llys drwy ddewis ‘Cysylltu â’r llys neu wneud cais iddo’ ar eich",
+    "QM_INFORMATION_LINK": "dangosfwrdd Hawliadau am Arian"
+  }
+}
