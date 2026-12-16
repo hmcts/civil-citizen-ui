@@ -4481,14 +4481,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:1.65.1":
-  version: 1.65.1
-  resolution: "@playwright/test@npm:1.65.1"
+"@playwright/test@npm:1.65.2":
+  version: 1.65.2
+  resolution: "@playwright/test@npm:1.65.2"
   dependencies:
-    playwright: "npm:1.65.1"
+    playwright: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/07ed24cf24c018e3f190a9d57efca3a131e8ad4ccbb5b1ec02d4bb5687edc6443a35b6bcac1139a03903add8b0cf33968422a6ca36ef50b929392748de8a423b
+  checksum: 10/11cdf6ae4068d5be0261ac5a685d25a6a2e9132768309169685738803da9daae5211dee0abb54a98454283fa5502e33f193378f02033d1a41dcbc29ad57e5445
   languageName: node
   linkType: hard
 
@@ -4971,10 +4971,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/lodash@npm:4.17.27":
-  version: 4.17.27
-  resolution: "@types/lodash@npm:4.17.27"
-  checksum: 10/ae02ef86268664e5a024fd1a7d907b676fe7cd9b58b52bdddc7c42c7ffb3d05e869f6bd13e3e6cbb4001cac1d072f5e2a6e5deed2ef7dc62d7853fc735a077be
+"@types/lodash@npm:4.17.28":
+  version: 4.17.28
+  resolution: "@types/lodash@npm:4.17.28"
+  checksum: 10/8164e097e5439a891ce126de06aa917c40f7758902394d780ea9fac66c5d383dda70e79182cf682d0842dc6cc5f22aee3539fe813df2a368d25cc2944038c90d
   languageName: node
   linkType: hard
 
@@ -5042,12 +5042,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:24.19.4":
-  version: 24.19.4
-  resolution: "@types/node@npm:24.19.4"
+"@types/node@npm:26.6.11":
+  version: 26.6.11
+  resolution: "@types/node@npm:26.6.11"
   dependencies:
-    undici-types: "npm:>=7.24.0 <7.24.7"
-  checksum: 10/90981db59db96ea77cddcbd044de244e17f5c063e32ee303d396ae0af48c8e69a4004711b337f611ad9f47937b59fa5efe3130c94a7d9d3f58b5193f4889b66f
+    undici-types: "npm:~8.9.0"
+  checksum: 10/684887f6f6d1fec32605d9707a11614ededc482b270708d7da0aad6ef2a8641d3aad52c060178450373f88d770743cd43f0d43f9d977da6813b020639e800f58
   languageName: node
   linkType: hard
 
@@ -6994,7 +6994,7 @@ __metadata:
     "@pact-foundation/pact": "npm:17.1.4"
     "@pact-foundation/pact-cli": "npm:19.0.0"
     "@pact-foundation/pact-node": "npm:10.18.0"
-    "@playwright/test": "npm:1.65.1"
+    "@playwright/test": "npm:1.65.2"
     "@types/chai": "npm:5.2.3"
     "@types/config": "npm:3.3.5"
     "@types/cookie-parser": "npm:1.4.10"
@@ -7007,10 +7007,10 @@ __metadata:
     "@types/jest": "npm:30.0.0"
     "@types/js-yaml": "npm:4.0.9"
     "@types/jsdom": "npm:30.0.0"
-    "@types/lodash": "npm:4.17.27"
+    "@types/lodash": "npm:4.17.28"
     "@types/luxon": "npm:3.7.6"
     "@types/multer": "npm:2.3.0"
-    "@types/node": "npm:24.19.4"
+    "@types/node": "npm:26.6.11"
     "@types/nunjucks": "npm:3.2.6"
     "@types/require-directory": "npm:2.1.7"
     "@types/serve-favicon": "npm:2.5.7"
@@ -12442,23 +12442,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright-core@npm:1.65.1"
+"playwright-core@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright-core@npm:1.65.2"
   bin:
     playwright-core: cli.js
-  checksum: 10/aa79963cd789367a2ad882cce60e74dd5006129651da8395106b8b1c1a718b95565501943dd35c9d71944698d4afd122f59a0a930635b634841a0b38fe66255d
+  checksum: 10/e48bdde4e248473231283b530ab90e95fd671e6e63a71676d73ec686aa92d9760ba21381beb84548079c264d836863f3a047df8d9604e716ba8f819a24f45b56
   languageName: node
   linkType: hard
 
-"playwright@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright@npm:1.65.1"
+"playwright@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright@npm:1.65.2"
   dependencies:
-    playwright-core: "npm:1.65.1"
+    playwright-core: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/41ffd721fe18ddc907abbe61479aa0c1ecb16719d7a6840f4f530a61e6c737f757d8ba0935dac10d9e80f308fd3f2eba47e2e9a0a8ceb8fdc0588af08d08fcba
+  checksum: 10/b688daed233962af11b5f722f715330bb4db52cdfc6d9f5f760ce5614ca5adc0fa2663a4f122e3878859711d27cd59da51210907486f6c9db81379ec2eed3b8f
   languageName: node
   linkType: hard
 
@@ -14617,13 +14617,6 @@ __metadata:
   version: 1.13.8
   resolution: "underscore@npm:1.13.8"
   checksum: 10/b50ac5806d059cc180b1bd9adea6f7ed500021f4dc782dfc75d66a90337f6f0506623c1b37863f4a9bf64ffbeb5769b638a54b7f2f5966816189955815953139
-  languageName: node
-  linkType: hard
-
-"undici-types@npm:>=7.24.0 <7.24.7":
-  version: 7.24.6
-  resolution: "undici-types@npm:7.24.6"
-  checksum: 10/defc9538b952e3c15b8526596c591f7c1f0c7605ad27a2b7feddbea7ef2e3003f3eda2cdb051a3cb1a2185e3893100fd9cb925c799db99d48131ea63b5233d10
   languageName: node
   linkType: hard
 
