@@ -2,7 +2,7 @@ import request from 'supertest';
 import {app} from '../../../../../main/app';
 import nock from 'nock';
 import config from 'config';
-import {CYA_LIFT_BREATHING_SPACE_URL, LIFT_BREATHING_SPACE_CONFIRMATION_URL} from '../../../../../main/routes/urls';
+import {CYA_LIFT_BREATHING_SPACE_URL, LIFT_BREATHING_SPACE_CONFIRMATION_URL} from 'routes/features/dashboard/urls';
 import {getClaimById} from '../../../../../main/modules/utilityService';
 import {getSummaryRows} from '../../../../../main/services/features/breathingSpace/checkAnswersService';
 import {Claim} from '../../../../../main/common/models/claim';

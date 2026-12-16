@@ -1,10 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {
-  BREATHING_SPACE_LIFT_URL,
-  LIFT_BREATHING_SPACE_EXIT_URL,
-  DASHBOARD_URL,
-  CYA_LIFT_BREATHING_SPACE_URL,
-} from '../../urls';
+import {BREATHING_SPACE_LIFT_URL, LIFT_BREATHING_SPACE_EXIT_URL, DASHBOARD_URL, CYA_LIFT_BREATHING_SPACE_URL} from 'routes/features/dashboard/urls';
 import {getHelpSupportLinks, getHelpSupportTitle} from 'services/dashboard/dashboardService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';

@@ -1,10 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {
-  BREATHING_SPACE_LIFT_URL,
-  CYA_LIFT_BREATHING_SPACE_URL,
-  LIFT_BREATHING_SPACE_EXIT_URL,
-  DASHBOARD_CLAIMANT_URL,
-} from '../../urls';
+import {BREATHING_SPACE_LIFT_URL, CYA_LIFT_BREATHING_SPACE_URL, LIFT_BREATHING_SPACE_EXIT_URL, DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {LiftBreathingSpaceForm, STANDARD_BREATHING_SPACE} from 'common/form/models/breathingSpace/liftBreathingSpaceForm';
 import {

@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {LIFT_BREATHING_SPACE_CONFIRMATION_URL, DASHBOARD_CLAIMANT_URL} from '../../urls';
+import {LIFT_BREATHING_SPACE_CONFIRMATION_URL, DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {t} from 'i18next';
 import {AppRequest} from 'models/AppRequest';
 import {getRouteParam} from 'common/utils/routeParamUtils';

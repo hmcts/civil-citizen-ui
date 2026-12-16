@@ -1,0 +1,22 @@
+export const BASE_ELIGIBILITY_URL = '/eligibility';
+
+export const ELIGIBILITY_CLAIM_VALUE_URL = `${BASE_ELIGIBILITY_URL}/claim-value`;
+export const ELIGIBILITY_KNOWN_CLAIM_AMOUNT_URL = `${BASE_ELIGIBILITY_URL}/known-claim-amount`;
+export const ELIGIBILITY_SINGLE_DEFENDANT_URL = `${BASE_ELIGIBILITY_URL}/single-defendant`;
+export const ELIGIBILITY_CLAIMANT_ADDRESS_URL = `${BASE_ELIGIBILITY_URL}/claimant-address`;
+export const NOT_ELIGIBLE_FOR_THIS_SERVICE_URL = `${BASE_ELIGIBILITY_URL}/not-eligible`;
+export const ELIGIBILITY_DEFENDANT_ADDRESS_URL = `${BASE_ELIGIBILITY_URL}/defendant-address`;
+export const ELIGIBILITY_TENANCY_DEPOSIT_URL = `${BASE_ELIGIBILITY_URL}/claim-is-for-tenancy-deposit`;
+export const ELIGIBILITY_CLAIM_TYPE_URL = `${BASE_ELIGIBILITY_URL}/claim-type`;
+export const ELIGIBILITY_GOVERNMENT_DEPARTMENT_URL = `${BASE_ELIGIBILITY_URL}/government-department`;
+export const ELIGIBILITY_HELP_WITH_FEES_URL = `${BASE_ELIGIBILITY_URL}/help-with-fees`;
+export const ELIGIBILITY_INFORMATION_ABOUT_HELP_WITH_FEES_URL = `${BASE_ELIGIBILITY_URL}/information-about-help-with-fees`;
+export const ELIGIBILITY_DEFENDANT_AGE_URL = `${BASE_ELIGIBILITY_URL}/defendant-age`;
+export const ELIGIBILITY_APPLY_HELP_WITH_FEES_URL = `${BASE_ELIGIBILITY_URL}/apply-for-help-with-fees`;
+export const ELIGIBILITY_HELP_WITH_FEES_REFERENCE_URL = `${BASE_ELIGIBILITY_URL}/help-with-fees-reference`;
+export const ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL = `${BASE_ELIGIBILITY_URL}/hwf-eligible-reference`;
+export const ELIGIBILITY_HWF_ELIGIBLE_URL = `${BASE_ELIGIBILITY_URL}/hwf-eligible`;
+export const ELIGIBILITY_CLAIMANT_AGE_URL = `${BASE_ELIGIBILITY_URL}/over-18`;
+export const ELIGIBILITY_INFORMATION_FEES_URL = `${BASE_ELIGIBILITY_URL}/information-about-help-with-fees`;
+export const ELIGIBILITY_APPLY_HELP_FEES_URL = `${BASE_ELIGIBILITY_URL}/apply-for-help-with-fees`;
+export const ELIGIBLE_FOR_THIS_SERVICE_URL = `${BASE_ELIGIBILITY_URL}/eligible`;
