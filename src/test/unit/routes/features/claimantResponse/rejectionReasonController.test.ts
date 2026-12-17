@@ -64,7 +64,7 @@ describe('Claimant Response - Rejection reason', () => {
     it('should redirect to claimant-response task list page', async () => {
       const {res} = await invoke('post', {body: {text: 'test'}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({text: 'test'}), 'rejectionReason');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({text: 'test'}), 'rejectionReason', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     });
 

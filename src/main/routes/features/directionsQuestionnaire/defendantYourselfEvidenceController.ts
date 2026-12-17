@@ -8,7 +8,8 @@ import {
   getGenericOptionFormDirectionQuestionnaire,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
@@ -24,7 +25,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response): void {
 
 defendantYourselfEvidenceController.get(DQ_GIVE_EVIDENCE_YOURSELF_URL, (async (req, res, next: NextFunction) => {
   try {
-    const defendantYourselfEvidence = await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName);
+    const defendantYourselfEvidence = await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, undefined, req as AppRequest);
     renderView(new GenericForm(defendantYourselfEvidence), res);
   } catch (error) {
     next(error);
@@ -34,7 +35,7 @@ defendantYourselfEvidenceController.get(DQ_GIVE_EVIDENCE_YOURSELF_URL, (async (r
 defendantYourselfEvidenceController.post(DQ_GIVE_EVIDENCE_YOURSELF_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim: Claim = await getCaseDataFromStore(redisKey);
+    const claim: Claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const partyType: PartyType = claim.respondent1?.type;
     const claimId = req.params.id;
 
@@ -42,7 +43,7 @@ defendantYourselfEvidenceController.post(DQ_GIVE_EVIDENCE_YOURSELF_URL, (async (
     defendantYourselfEvidence.validateSync();
 
     const saveDQAndRedirect = async (redirectUrl: string) => {
-      await saveDirectionQuestionnaire(redisKey, defendantYourselfEvidence.model, dqPropertyName);
+      await saveDirectionQuestionnaire(redisKey, defendantYourselfEvidence.model, dqPropertyName, undefined, req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, redirectUrl));
     };
 

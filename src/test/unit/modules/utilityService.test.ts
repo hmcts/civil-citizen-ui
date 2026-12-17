@@ -1,15 +1,29 @@
-import {getClaimBusinessProcess, getClaimById, getDashboardClaimById, refreshDraftStoreClaimFrom} from 'modules/utilityService';
+import {
+  getClaimBusinessProcess,
+  getClaimById,
+  getClaimantResponseClaimById,
+  getDashboardClaimById,
+  refreshDraftStoreClaimFrom,
+} from 'modules/utilityService';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {BusinessProcess} from 'models/businessProcess';
 import {AppRequest, AppSession} from 'models/AppRequest';
 import {Party} from 'models/party';
-import {deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore, getDraftClaimFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {
+  deleteDraftClaimFromStore,
+  generateRedisKey,
+  getCaseDataFromStore,
+  getDraftClaimFromStore,
+  saveDraftClaim,
+} from 'modules/draft-store/draftStoreService';
 import {TTLCategory} from 'modules/draft-store/ttlConfig';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {ClaimantResponse} from 'models/claimantResponse';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';
 import {ApplicationType, ApplicationTypeOption} from 'models/generalApplication/applicationType';
+import {isDraftClaimantResponseDatabaseEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
+import {getClaimantResponseDraft} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
 
@@ -20,6 +34,18 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
   deleteDraftClaimFromStore: jest.fn(),
   getClaimById: jest.fn(),
   getDraftClaimFromStore: jest.fn(),
+}));
+
+jest.mock('app/auth/launchdarkly/launchDarklyClient', () => ({
+  isDraftClaimantResponseDatabaseEnabled: jest.fn().mockResolvedValue(false),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  getClaimantResponseDraft: jest.fn(),
+  claimFromDraftResult: (raw: {payload?: Record<string, unknown>}) => {
+    const {Claim: ClaimModel} = require('models/claim');
+    return Object.assign(new ClaimModel(), raw.payload ?? {});
+  },
 }));
 
 jest.mock('modules/cookie/caseReferenceCookie', () => ({
@@ -129,6 +155,56 @@ describe('Utility service', () => {
     });
   });
 
+  describe('getClaimantResponseClaimById', () => {
+    const request = {
+      params: { id: '1645882162449409' },
+      session: { user: { id: 'user-123' } },
+    } as unknown as AppRequest;
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+      (generateRedisKey as jest.Mock).mockReturnValue(`${request.params.id}user-123`);
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(false);
+    });
+
+    it('overlays the durable claimant response onto the journey cache claim when the flag is on', async () => {
+      const journeyClaim = new Claim();
+      journeyClaim.applicant1 = {} as Claim['applicant1'];
+      journeyClaim.submittedDate = new Date('2024-06-01');
+      const durableResponse = new ClaimantResponse();
+      durableResponse.intentionToProceed = { option: 'yes' } as ClaimantResponse['intentionToProceed'];
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(journeyClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue({
+        rawResponse: {payload: {claimantResponse: durableResponse}},
+      });
+
+      const result = await getClaimantResponseClaimById(request.params.id, request, true);
+
+      expect(result.submittedDate).toBe(journeyClaim.submittedDate);
+      expect(result.claimantResponse).toBe(durableResponse);
+    });
+
+    it('keeps the civil service claimant response when the durable draft is missing', async () => {
+      const journeyClaim = new Claim();
+      journeyClaim.applicant1 = {} as Claim['applicant1'];
+      journeyClaim.claimantResponse = new ClaimantResponse();
+      const ccdClaim = new Claim();
+      ccdClaim.applicant1 = journeyClaim.applicant1;
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(journeyClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue(null);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(ccdClaim);
+
+      const result = await getClaimantResponseClaimById(request.params.id, request, true);
+
+      expect(result.claimantResponse).toBeUndefined();
+      expect(result.applicant1).toBe(journeyClaim.applicant1);
+    });
+  });
+
   describe('getDashboardClaimById', () => {
     const request = {
       params: { id: '1645882162449409' },
@@ -137,21 +213,25 @@ describe('Utility service', () => {
 
     beforeEach(() => {
       jest.clearAllMocks();
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockReset();
+      (generateRedisKey as jest.Mock).mockReturnValue(`${request.params.id}user-123`);
       (getCaseDataFromStore as jest.Mock).mockResolvedValue(new Claim());
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(false);
     });
 
     it('should sync latest claim from civil service and preserve claimant response from cache', async () => {
       const cachedClaim = new Claim();
       cachedClaim.applicant1 = {} as Claim['applicant1'];
       cachedClaim.claimantResponse = new ClaimantResponse();
-      const latestClaim = { id: '1645882162449409' } as Claim;
+      const latestClaim = new Claim();
+      latestClaim.id = '1645882162449409';
 
-      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
-      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(cachedClaim);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(latestClaim);
 
       const result = await getDashboardClaimById(request.params.id, request, true);
 
-      expect(result).toBe(latestClaim);
+      expect(result.id).toBe(latestClaim.id);
       expect(result.claimantResponse).toBe(cachedClaim.claimantResponse);
       expect(saveDraftClaim as jest.Mock).toHaveBeenCalled();
     });
@@ -168,6 +248,91 @@ describe('Utility service', () => {
       const result = await getDashboardClaimById(request.params.id, request, true);
 
       expect(result.generalApplication).toBe(cachedClaim.generalApplication);
+    });
+
+    it('overlays claimant response from the durable draft when the flag is on', async () => {
+      const cachedClaim = new Claim();
+      cachedClaim.applicant1 = {} as Claim['applicant1'];
+      cachedClaim.claimantResponse = new ClaimantResponse();
+      cachedClaim.generalApplication = new GeneralApplication(new ApplicationType(ApplicationTypeOption.STAY_THE_CLAIM));
+      const latestClaim = {id: '1645882162449409'} as Claim;
+      const durableResponse = new ClaimantResponse();
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue({
+        rawResponse: {payload: {claimantResponse: durableResponse}},
+      });
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
+
+      const result = await getDashboardClaimById(request.params.id, request, true);
+
+      expect(result.claimantResponse).toBe(durableResponse);
+      expect(result.generalApplication).toBe(cachedClaim.generalApplication);
+      const savedClaim = (saveDraftClaim as jest.Mock).mock.calls.at(-1)[1] as Claim;
+      expect(savedClaim.claimantResponse).toBeUndefined();
+      expect(savedClaim.generalApplication).toBe(cachedClaim.generalApplication);
+    });
+
+    it('keeps an unmigrated redis claimant response in the journey cache', async () => {
+      const cachedClaim = new Claim();
+      cachedClaim.applicant1 = {} as Claim['applicant1'];
+      const latestClaim = {id: '1645882162449409'} as Claim;
+      const redisResponse = new ClaimantResponse();
+      redisResponse.intentionToProceed = {option: 'yes'} as ClaimantResponse['intentionToProceed'];
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue({
+        fromRedis: true,
+        rawResponse: {payload: {claimantResponse: redisResponse}},
+      });
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
+
+      const result = await getDashboardClaimById(request.params.id, request, true);
+
+      expect(result.claimantResponse).toBe(redisResponse);
+      const savedClaim = (saveDraftClaim as jest.Mock).mock.calls.at(-1)[1] as Claim;
+      expect(savedClaim.claimantResponse).toBe(redisResponse);
+    });
+
+    it('does not overlay an expired or missing claimant response draft', async () => {
+      const cachedClaim = new Claim();
+      cachedClaim.applicant1 = {} as Claim['applicant1'];
+      cachedClaim.claimantResponse = new ClaimantResponse();
+      const ccdResponse = new ClaimantResponse();
+      const latestClaim = new Claim();
+      latestClaim.id = '1645882162449409';
+      latestClaim.claimantResponse = ccdResponse;
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(cachedClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue(null);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(latestClaim);
+
+      const result = await getDashboardClaimById(request.params.id, request, true);
+
+      expect(result.claimantResponse).toBe(ccdResponse);
+    });
+
+    it('does not resume a cached claimant response when the durable draft and civil service response are missing', async () => {
+      const cachedClaim = new Claim();
+      cachedClaim.applicant1 = {} as Claim['applicant1'];
+      cachedClaim.claimantResponse = new ClaimantResponse();
+      const latestClaim = new Claim();
+      latestClaim.id = '1645882162449409';
+      latestClaim.applicant1 = cachedClaim.applicant1;
+
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getCaseDataFromStore as jest.Mock).mockResolvedValue(cachedClaim);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue(null);
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(latestClaim);
+
+      const result = await getDashboardClaimById(request.params.id, request, true);
+
+      expect(result.claimantResponse).toBeUndefined();
+      const savedClaim = (saveDraftClaim as jest.Mock).mock.calls.at(-1)[1] as Claim;
+      expect(savedClaim.claimantResponse).toBeUndefined();
     });
 
     it('should throw an error if the claim does not exist in civil service', async () => {
@@ -205,6 +370,8 @@ describe('Utility service', () => {
       });
       retrieveClaim = jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(claim);
       (generateRedisKey as jest.Mock).mockReturnValue(redisKey);
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(false);
+      (getClaimantResponseDraft as jest.Mock).mockReset();
       readDraft.mockReset().mockResolvedValue({});
       deleteDraft.mockReset().mockResolvedValue(undefined);
       savedClaims = [];
@@ -279,6 +446,54 @@ describe('Utility service', () => {
 
       expect(claim.claimantResponse).toBe(response);
       expectSavedClaim(redisKey, response);
+    });
+
+    it('removes a database claimant response from the journey cache when refreshing', async () => {
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      const durableResponse = new ClaimantResponse();
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue({
+        fromRedis: false,
+        rawResponse: {payload: {claimantResponse: durableResponse}},
+      });
+
+      const result = await refreshDraftStoreClaimFrom(req, true);
+
+      expect(result.claimantResponse).toBe(durableResponse);
+      expect(readDraft).toHaveBeenCalledWith(redisKey, true);
+      expect(deleteDraft).toHaveBeenCalledWith(redisKey);
+      expect(saveDraft).toHaveBeenCalledTimes(1);
+      expect(saveDraft.mock.calls[0][0]).toBe(redisKey);
+      expect(saveDraft.mock.calls[0][1]).not.toBe(claim);
+      expect(saveDraft.mock.calls[0][1].claimantResponse).toBeUndefined();
+      expect(deleteDraft.mock.invocationCallOrder[0]).toBeLessThan(saveDraft.mock.invocationCallOrder[0]);
+    });
+
+    it('keeps an unmigrated redis claimant response when refreshing the journey cache', async () => {
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      const redisResponse = new ClaimantResponse();
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue({
+        fromRedis: true,
+        rawResponse: {payload: {claimantResponse: redisResponse}},
+      });
+
+      const result = await refreshDraftStoreClaimFrom(req, true);
+
+      expect(result.claimantResponse).toBe(redisResponse);
+      expectSavedClaim(redisKey, redisResponse);
+    });
+
+    it('does not copy a redis claimant response when the durable draft is missing', async () => {
+      (isDraftClaimantResponseDatabaseEnabled as jest.Mock).mockResolvedValue(true);
+      (getClaimantResponseDraft as jest.Mock).mockResolvedValue(null);
+      const cachedResponse = new ClaimantResponse();
+      readDraft.mockResolvedValue({case_data: {claimantResponse: cachedResponse}});
+      const ccdResponse = claim.claimantResponse;
+
+      const result = await refreshDraftStoreClaimFrom(req, true);
+
+      expect(result.claimantResponse).toBe(ccdResponse);
+      expect(result.claimantResponse).not.toBe(cachedResponse);
+      expectSavedClaim(redisKey, ccdResponse);
     });
 
     it('throws when civil service has no claim without deleting or saving the draft', async () => {

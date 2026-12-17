@@ -5,7 +5,8 @@ import {Mediation} from 'common/models/mediation/mediation';
 import {Claim} from 'common/models/claim';
 import {YesNo} from 'common/form/models/yesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {getCaseDataFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {getMediation, saveMediation} from 'services/features/response/mediation/mediationService';
 import {CAN_WE_USE_URL, CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL} from '../../urls';
 import {GenericYesNo} from 'common/form/models/genericYesNo';
@@ -14,8 +15,8 @@ import {AppRequest} from 'common/models/AppRequest';
 const mediationIndividualPhoneViewPath = 'features/mediation/can-we-use';
 const mediationIndividualPhoneController = Router();
 
-async function renderView(form: GenericForm<MediationIndividualPhoneNumber>, res: Response, claimId: string): Promise<void> {
-  const claim: Claim = await getCaseDataFromStore(claimId);
+async function renderView(form: GenericForm<MediationIndividualPhoneNumber>, res: Response, req: Request, claimId: string): Promise<void> {
+  const claim: Claim = await readClaimantResponseClaim(<AppRequest>req, claimId);
   res.render(mediationIndividualPhoneViewPath, { form, respondentTelNumber: (claim.isClaimantIntentionPending() ? claim.applicant1?.partyPhone?.phone : claim.respondent1?.partyPhone?.phone), pageTitle:'PAGES.MEDIATION_CAN_WE_USE.PAGE_TITLE' });
 }
 
@@ -33,8 +34,8 @@ const isTelephoneNumberSaved = (telephoneNumber: string, req: Request) => {
 mediationIndividualPhoneController.get(CAN_WE_USE_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation: Mediation = await getMediation(redisKey);
-    await renderView(getGenericForm(mediation.canWeUse), res, redisKey);
+    const mediation: Mediation = await getMediation(redisKey, <AppRequest>req);
+    await renderView(getGenericForm(mediation.canWeUse), res, req, redisKey);
   } catch (error) {
     next(error);
   }
@@ -44,19 +45,19 @@ mediationIndividualPhoneController.post(CAN_WE_USE_URL,
   (async (req: Request, res: Response, next: NextFunction) => {
     try {
       const redisKey = generateRedisKey(<AppRequest>req);
-      const claim: Claim = await getCaseDataFromStore(redisKey);
+      const claim: Claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
       const mediationIndividualPhoneForm: GenericForm<MediationIndividualPhoneNumber> = isTelephoneNumberSaved(claim.isClaimantIntentionPending() ? claim.applicant1?.partyPhone?.phone : claim.respondent1?.partyPhone?.phone, req);
       await mediationIndividualPhoneForm.validate();
       if (mediationIndividualPhoneForm.hasErrors()) {
-        await renderView(mediationIndividualPhoneForm, res, redisKey);
+        await renderView(mediationIndividualPhoneForm, res, req, redisKey);
       } else {
         if (req.body.option === YesNo.YES) {
           mediationIndividualPhoneForm.model.mediationPhoneNumber = undefined;
         }
         if (claim.mediation?.mediationDisagreement) {
-          await saveMediation(redisKey, new GenericYesNo(), 'mediationDisagreement');
+          await saveMediation(redisKey, new GenericYesNo(), 'mediationDisagreement', <AppRequest>req);
         }
-        await saveMediation(redisKey, mediationIndividualPhoneForm.model, 'canWeUse');
+        await saveMediation(redisKey, mediationIndividualPhoneForm.model, 'canWeUse', <AppRequest>req);
         res.redirect(constructResponseUrlWithIdParams(req.params.id, claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL));
       }
     } catch (error) {

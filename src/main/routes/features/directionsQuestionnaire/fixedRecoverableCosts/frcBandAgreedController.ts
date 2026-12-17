@@ -37,7 +37,7 @@ frcBandAgreedController.get(FRC_BAND_AGREED_URL, (async (req, res, next: NextFun
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const frcBandAgreed = directionQuestionnaire.fixedRecoverableCosts?.frcBandAgreed ?
       new GenericYesNo(directionQuestionnaire.fixedRecoverableCosts?.frcBandAgreed?.option) : new GenericYesNo();
     renderView(new GenericForm(frcBandAgreed), claimId , res, lang);
@@ -59,7 +59,7 @@ frcBandAgreedController.post(FRC_BAND_AGREED_URL, (async (req: Request, res: Res
         generateRedisKey(<AppRequest>req),
         frcBandAgreedForm.model,
         'frcBandAgreed',
-        'fixedRecoverableCosts');
+        'fixedRecoverableCosts', req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, ASSIGN_FRC_BAND_URL));
     }
 

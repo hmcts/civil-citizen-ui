@@ -24,7 +24,7 @@ const logger = Logger.getLogger('expertDetailsController');
 
 expertDetailsController.get(DQ_EXPERT_DETAILS_URL, (async (req, res, next: NextFunction) => {
   try {
-    const form = new GenericForm(await getExpertDetails(generateRedisKey(<AppRequest>req)));
+    const form = new GenericForm(await getExpertDetails(generateRedisKey(<AppRequest>req), <AppRequest>req));
     res.render(expertDetailsViewPath, {form, pageTitle});
   } catch (error) {
     logger.error(`Error when GET : expert details - ${error.message}`);
@@ -45,7 +45,7 @@ expertDetailsController.post(DQ_EXPERT_DETAILS_URL, (async (req, res, next: Next
       res.render(expertDetailsViewPath, {form, pageTitle});
     } else {
       logger.info('No nested errors found');
-      await saveDirectionQuestionnaire(redisKey, expertDetailsList, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(redisKey, expertDetailsList, dqPropertyName, dqParentName, req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(req.params.id, DQ_GIVE_EVIDENCE_YOURSELF_URL));
     }
   } catch (error) {

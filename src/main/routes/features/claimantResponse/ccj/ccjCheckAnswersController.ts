@@ -1,6 +1,7 @@
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, Request, Response, Router} from 'express';
 import {CCJ_CHECK_AND_SEND_URL, CCJ_CONFIRMATION_URL} from 'routes/urls';
-import { deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { deleteDraftClaimFromStore, generateRedisKey } from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
@@ -13,7 +14,7 @@ import {
 } from 'services/features/claimantResponse/ccj/ccjCheckAnswersService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {submitClaimantResponse} from 'services/features/claimantResponse/submission/submitClaimantResponse';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimantResponseClaimById} from 'modules/utilityService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {isJudgmentBufferEnabled} from '../../../../app/auth/launchdarkly/launchDarklyClient';
 
@@ -36,7 +37,7 @@ async function renderView(req: Request, res: Response, form: GenericForm<Stateme
 ccjCheckAnswersController.get(CCJ_CHECK_AND_SEND_URL,
   async (req: AppRequest, res: Response, next: NextFunction) => {
     try {
-      const claim = await getCaseDataFromStore(generateRedisKey(req as unknown as AppRequest));
+      const claim = await readClaimantResponseClaim(req, generateRedisKey(req as unknown as AppRequest));
       const form = new GenericForm(getStatementOfTruth(claim));
       await renderView(req, res, form, claim);
     } catch (error) {
@@ -54,11 +55,11 @@ ccjCheckAnswersController.post(CCJ_CHECK_AND_SEND_URL, async (req: AppRequest | 
       : new StatementOfTruthForm(isFullAmountRejected, req.body.type, req.body.signed, req.body.directionsQuestionnaireSigned));
     await form.validate();
     if (form.hasErrors()) {
-      const claim = await getClaimById(claimId, req, true);
+      const claim = await getClaimantResponseClaimById(claimId, req, true);
       await renderView(req, res, form, claim);
       return;
     } else {
-      await saveStatementOfTruth(redisKey, form.model);
+      await saveStatementOfTruth(redisKey, form.model, req as unknown as AppRequest);
       const judgmentBufferEnabled = await isJudgmentBufferEnabled();
       await submitClaimantResponse(<AppRequest>req, judgmentBufferEnabled);
       await deleteDraftClaimFromStore(redisKey);

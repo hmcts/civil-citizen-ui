@@ -37,7 +37,7 @@ function renderView(complexityBand: GenericForm<ComplexityBand>, lang: string, r
 chooseComplexityBandController.get(ASSIGN_FRC_BAND_URL, (async (req, res, next: NextFunction) => {
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const complexityBandForm = directionQuestionnaire.fixedRecoverableCosts?.complexityBand ?
       new ComplexityBand(directionQuestionnaire.fixedRecoverableCosts.complexityBand) : new ComplexityBand();
     renderView(new GenericForm(complexityBandForm), lang , res);
@@ -59,7 +59,7 @@ chooseComplexityBandController.post(ASSIGN_FRC_BAND_URL, (async (req: Request, r
         generateRedisKey(<AppRequest>req),
         chosenBandForm.model.complexityBand,
         'complexityBand',
-        'fixedRecoverableCosts');
+        'fixedRecoverableCosts', req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, REASON_FOR_FRC_BAND_URL));
     }
 

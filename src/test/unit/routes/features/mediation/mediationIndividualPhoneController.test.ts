@@ -4,7 +4,8 @@ import {MediationIndividualPhoneNumber} from 'common/form/models/mediation/media
 import {CaseState} from 'form/models/claimDetails';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Mediation} from 'models/mediation/mediation';
@@ -22,13 +23,16 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
-  getCaseDataFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/claimantResponse/claimantResponseDraftStoreService', () => ({
+  readClaimantResponseClaim: jest.fn(),
 }));
 
 const mockGetMediation = getMediation as jest.Mock;
 const mockSaveMediation = saveMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
-const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetCaseData = readClaimantResponseClaim as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -136,7 +140,7 @@ describe('Repayment Plan', () => {
     it('should redirect with valid input', async () => {
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960001'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(MediationIndividualPhoneNumber), 'canWeUse');
+      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(MediationIndividualPhoneNumber), 'canWeUse', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
 
@@ -151,7 +155,7 @@ describe('Repayment Plan', () => {
 
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960001'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(GenericYesNo), 'mediationDisagreement');
+      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.any(GenericYesNo), 'mediationDisagreement', expect.anything());
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     });
 
@@ -162,6 +166,7 @@ describe('Repayment Plan', () => {
         redisKey,
         expect.objectContaining({option: YesNo.YES, mediationPhoneNumber: undefined}),
         'canWeUse',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });
@@ -184,6 +189,7 @@ describe('Repayment Plan', () => {
         redisKey,
         expect.objectContaining({option: YesNo.NO, mediationPhoneNumber: '01632960002'}),
         'canWeUse',
+        expect.anything(),
       );
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, RESPONSE_TASK_LIST_URL));
     });

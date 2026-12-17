@@ -21,10 +21,14 @@ import {
 import {CivilServiceClient} from 'client/civilServiceClient';
 
 jest.mock('../../../../../main/modules/draft-store/draftStoreService');
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-  getRedisStoreForSession: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+    getRedisStoreForSession: jest.fn(),
+  };
+});
 jest.mock('../../../../../main/services/features/claimantResponse/claimantResponseService');
 
 declare const appRequest: requestModels.AppRequest;

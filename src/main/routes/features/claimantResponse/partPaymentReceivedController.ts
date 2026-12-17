@@ -1,3 +1,4 @@
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, Request, Response, Router} from 'express';
 import {
   CLAIMANT_RESPONSE_TASK_LIST_URL,
@@ -14,7 +15,7 @@ import {
 
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';
-import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
 import {ClaimantResponse} from 'models/claimantResponse';
 import {ClaimantResponseErrorMessages} from 'form/models/claimantResponse/claimantResponseErrorMessages';
 import { AppRequest } from 'common/models/AppRequest';
@@ -29,7 +30,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response, paidAmount: 
 
 partPaymentReceivedController.get(CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, async (req, res, next: NextFunction) => {
   try {
-    const claim: Claim = await getCaseDataFromStore(generateRedisKey(req as unknown as AppRequest));
+    const claim: Claim = await readClaimantResponseClaim(req as unknown as AppRequest, generateRedisKey(req as unknown as AppRequest));
     const claimantResponse = claim?.claimantResponse ? claim.claimantResponse : new ClaimantResponse();
     renderView(new GenericForm(claimantResponse.hasDefendantPaidYou), res, claim.getPaidAmount());
   } catch (error) {
@@ -45,10 +46,10 @@ partPaymentReceivedController.post(CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, 
     genericYesNoForm.validateSync();
 
     if (genericYesNoForm.hasErrors()) {
-      const claim: Claim = await getCaseDataFromStore(redisKey);
+      const claim: Claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
       renderView(genericYesNoForm, res, claim.getPaidAmount());
     } else {
-      await saveClaimantResponse(redisKey, genericYesNoForm.model, claimantResponsePropertyName);
+      await saveClaimantResponse(redisKey, genericYesNoForm.model, claimantResponsePropertyName, undefined, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     }
   } catch (error) {

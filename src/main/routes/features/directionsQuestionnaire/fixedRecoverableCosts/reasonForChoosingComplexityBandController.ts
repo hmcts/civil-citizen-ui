@@ -38,7 +38,7 @@ function renderView(complexityBand: GenericForm<ReasonForComplexityBand>, lang: 
 reasonForComplexityBandController.get(REASON_FOR_FRC_BAND_URL, (async (req, res, next: NextFunction) => {
   try {
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const form = directionQuestionnaire.fixedRecoverableCosts?.reasonsForBandSelection ?
       new ReasonForComplexityBand(directionQuestionnaire.fixedRecoverableCosts.reasonsForBandSelection) : new ReasonForComplexityBand();
     renderView(new GenericForm(form), lang , res);
@@ -54,7 +54,7 @@ reasonForComplexityBandController.post(REASON_FOR_FRC_BAND_URL, (async (req: Req
       generateRedisKey(<AppRequest>req),
       req.body.reasonsForBandSelection,
       'reasonsForBandSelection',
-      'fixedRecoverableCosts');
+      'fixedRecoverableCosts', req as AppRequest);
     res.redirect(constructResponseUrlWithIdParams(claimId, DQ_DISCLOSURE_OF_DOCUMENTS_URL));
   } catch (error) {
     next(error);

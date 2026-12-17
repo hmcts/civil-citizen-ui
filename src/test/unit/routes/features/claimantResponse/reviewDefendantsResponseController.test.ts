@@ -31,9 +31,13 @@ jest.mock('services/features/claimantResponse/defendantResponse/defendantRespons
   getDefendantsResponseContent: jest.fn((): unknown[] => []),
   getResponseContentForHowTheyWantToPay: jest.fn(() => [{type: 'paragraph'}]),
 }));
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+  };
+});
 
 const reviewViewPath = 'features/claimantResponse/review-defendants-response';
 const howTheyWantToPayViewPath = 'features/claimantResponse/how-they-want-to-pay-response';
@@ -137,7 +141,7 @@ describe('Review Defendant\'s Response Controller', () => {
 
     const {res} = await invoke('post');
 
-    expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, true, 'defendantResponseViewed');
+    expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, true, 'defendantResponseViewed', undefined, expect.any(Object));
     expect(res.render).toHaveBeenCalledWith(howTheyWantToPayViewPath, expect.objectContaining({claim}));
     expect(res.redirect).not.toHaveBeenCalled();
   });

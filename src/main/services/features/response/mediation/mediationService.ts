@@ -1,4 +1,9 @@
-import {getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {AppRequest} from 'common/models/AppRequest';
+import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Mediation} from 'models/mediation/mediation';
 import {ClaimantResponse} from 'models/claimantResponse';
 import {Claim} from 'models/claim';
@@ -7,9 +12,12 @@ import {MediationCarm} from 'models/mediation/mediationCarm';
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('freeMediationService');
 
-const getMediation = async (claimId: string): Promise<Mediation> => {
+const loadClaim = async (claimId: string, req?: AppRequest): Promise<Claim> =>
+  req ? readClaimantResponseClaim(req, claimId) : getCaseDataFromStore(claimId);
+
+const getMediation = async (claimId: string, req?: AppRequest): Promise<Mediation> => {
   try {
-    const claim: Claim = await getCaseDataFromStore(claimId);
+    const claim: Claim = await loadClaim(claimId, req);
     if (claim.isClaimantIntentionPending()) {
       if (!claim.claimantResponse?.mediation) return new Mediation();
       return claim.claimantResponse.mediation;
@@ -23,9 +31,9 @@ const getMediation = async (claimId: string): Promise<Mediation> => {
   }
 };
 
-const getMediationCarm = async (claimId: string): Promise<MediationCarm> => {
+const getMediationCarm = async (claimId: string, req?: AppRequest): Promise<MediationCarm> => {
   try {
-    const claim: Claim = await getCaseDataFromStore(claimId);
+    const claim: Claim = await loadClaim(claimId, req);
     if (claim.isClaimantIntentionPending()) {
       if (!claim.claimantResponse?.mediationCarm) return new MediationCarm();
       return claim.claimantResponse.mediationCarm;
@@ -39,9 +47,9 @@ const getMediationCarm = async (claimId: string): Promise<MediationCarm> => {
   }
 };
 
-const saveMediation = async (claimId: string, value: any, mediationPropertyName: keyof Mediation): Promise<void> => {
+const saveMediation = async (claimId: string, value: any, mediationPropertyName: keyof Mediation, req?: AppRequest): Promise<void> => {
   try {
-    const claim: Claim = await getCaseDataFromStore(claimId);
+    const claim: Claim = await loadClaim(claimId, req);
     if (claim.isClaimantIntentionPending()) {
       if (!claim.claimantResponse) {
         claim.claimantResponse = new ClaimantResponse();
@@ -56,16 +64,16 @@ const saveMediation = async (claimId: string, value: any, mediationPropertyName:
       }
       claim.mediation[mediationPropertyName] = value;
     }
-    await saveDraftClaim(claimId, claim);
+    await persistClaimantResponseClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-const saveMediationCarm = async (claimId: string, value: any, mediationPropertyName: keyof MediationCarm): Promise<void> => {
+const saveMediationCarm = async (claimId: string, value: any, mediationPropertyName: keyof MediationCarm, req?: AppRequest): Promise<void> => {
   try {
-    const claim: Claim = await getCaseDataFromStore(claimId);
+    const claim: Claim = await loadClaim(claimId, req);
     if (claim.isClaimantIntentionPending()) {
       if (!claim.claimantResponse) {
         claim.claimantResponse = new ClaimantResponse();
@@ -80,7 +88,7 @@ const saveMediationCarm = async (claimId: string, value: any, mediationPropertyN
       }
       claim.mediationCarm[mediationPropertyName] = value;
     }
-    await saveDraftClaim(claimId, claim);
+    await persistClaimantResponseClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;

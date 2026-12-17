@@ -4,7 +4,11 @@ import {
   MEDIATION_PHONE_CONFIRMATION_URL,
 } from '../../urls';
 import {GenericForm} from 'form/models/genericForm';
-import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';
@@ -25,7 +29,7 @@ const renderView = (form: GenericForm<PartyPhone>, res: Response, req: Request):
 claimantTelephoneMediationController.get(MEDIATION_CLAIMANT_PHONE_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim: Claim = await getCaseDataFromStore(redisKey);
+    const claim: Claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
     const form = new GenericForm(claim.applicant1?.partyPhone);
     renderView(form, res, req);
   } catch (error) {
@@ -43,10 +47,10 @@ claimantTelephoneMediationController.post(MEDIATION_CLAIMANT_PHONE_URL, (async (
     } else {
       const claimId = req.params.id;
       const redisKey = generateRedisKey(<AppRequest>req);
-      const claim: Claim = await getCaseDataFromStore(redisKey);
+      const claim: Claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
       claim.applicant1.partyPhone = new PartyPhone(form.model.alternativeTelephone);
 
-      await saveDraftClaim(redisKey, claim);
+      await persistClaimantResponseClaim(<AppRequest>req, redisKey, claim);
       res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_PHONE_CONFIRMATION_URL));
     }
   } catch (error) {

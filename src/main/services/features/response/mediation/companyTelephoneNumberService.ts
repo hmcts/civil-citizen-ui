@@ -1,11 +1,20 @@
-import {getCaseDataFromStore, saveDraftClaim} from '../../../../modules/draft-store/draftStoreService';
+import {AppRequest} from 'common/models/AppRequest';
+import {getCaseDataFromStore} from '../../../../modules/draft-store/draftStoreService';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {CompanyTelephoneNumber} from '../../../../common/form/models/mediation/companyTelephoneNumber';
 import {Mediation} from '../../../../common/models/mediation/mediation';
 import {YesNo} from '../../../../common/form/models/yesNo';
 import { ClaimantResponse } from 'common/models/claimantResponse';
+import {Claim} from 'models/claim';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('companyTelephoneNumberService');
+
+const loadClaim = async (claimId: string, req?: AppRequest): Promise<Claim> =>
+  req ? readClaimantResponseClaim(req, claimId) : getCaseDataFromStore(claimId);
 
 const filterFormWithSelection = (form: CompanyTelephoneNumber) => {
   if (form.option === YesNo.NO) {
@@ -17,9 +26,9 @@ const filterFormWithSelection = (form: CompanyTelephoneNumber) => {
   return form;
 };
 
-export const getCompanyTelephoneNumberData = async (claimId: string): Promise<[string, CompanyTelephoneNumber]> => {
+export const getCompanyTelephoneNumberData = async (claimId: string, req?: AppRequest): Promise<[string, CompanyTelephoneNumber]> => {
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = await loadClaim(claimId, req);
     let telephoneNumberData = new CompanyTelephoneNumber();
 
     const contactPerson = claim.isClaimantIntentionPending() 
@@ -50,9 +59,9 @@ export const getCompanyTelephoneNumberData = async (claimId: string): Promise<[s
   }
 };
 
-export const saveCompanyTelephoneNumberData = async (claimId: string, form: CompanyTelephoneNumber) => {
+export const saveCompanyTelephoneNumberData = async (claimId: string, form: CompanyTelephoneNumber, req?: AppRequest) => {
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = await loadClaim(claimId, req);
 
     if (claim.isClaimantIntentionPending()) {
       if (!claim.claimantResponse) {
@@ -71,7 +80,7 @@ export const saveCompanyTelephoneNumberData = async (claimId: string, form: Comp
       claim.mediation.companyTelephoneNumber = updatedForm;
     }
     
-    await saveDraftClaim(claimId, claim);
+    await persistClaimantResponseClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;

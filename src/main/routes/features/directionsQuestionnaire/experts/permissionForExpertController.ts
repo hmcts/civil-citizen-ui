@@ -30,7 +30,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response): void {
 
 permissionForExpertController.get(PERMISSION_FOR_EXPERT_URL, (async (req, res, next) => {
   try {
-    const permissionForExpert = await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName);
+    const permissionForExpert = await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName, req as AppRequest);
     renderView(new GenericForm(permissionForExpert), res);
   } catch (error) {
     logger.error(`Error when GET : permission for experts - ${error.message}`);
@@ -47,7 +47,7 @@ permissionForExpertController.post(PERMISSION_FOR_EXPERT_URL, (async (req, res, 
     if (permissionForExpert.hasErrors()) {
       renderView(permissionForExpert, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), permissionForExpert.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), permissionForExpert.model, dqPropertyName, dqParentName, req as AppRequest);
       (permissionForExpert.model.option === YesNo.YES) ?
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_EXPERT_CAN_STILL_EXAMINE_URL)) :
         res.redirect(constructResponseUrlWithIdParams(claimId, DQ_GIVE_EVIDENCE_YOURSELF_URL));

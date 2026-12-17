@@ -22,7 +22,7 @@ defendantPaymentDateController
   .get(
     CCJ_DEFENDANT_PAYMENT_DATE_URL, async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest));
+        const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest), req as unknown as AppRequest);
         const defendantPaymentDate = claimantResponse.ccjRequest?.defendantPaymentDate ?? new PaymentDate();
         renderView(new GenericForm(defendantPaymentDate), res);
       } catch (error) {
@@ -41,7 +41,7 @@ defendantPaymentDateController
       } else {
         try {
           const userId = (req as unknown as AppRequest).session.user?.id;
-          await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model, 'defendantPaymentDate', 'ccjRequest', userId);
+          await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model, 'defendantPaymentDate', 'ccjRequest', userId, req as unknown as AppRequest);
           res.redirect(constructResponseUrlWithIdParams(claimId, CCJ_CHECK_AND_SEND_URL));
         } catch (error) {
           next(error);

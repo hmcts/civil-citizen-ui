@@ -13,6 +13,7 @@ import {createMockResponse, createMockSession, getRouteHandler} from '../../../.
 jest.mock('modules/draft-store/draftStoreService');
 jest.mock('../../../../../../main/app/auth/launchdarkly/launchDarklyClient', () => ({
   isJudgmentBufferEnabled: jest.fn(),
+  isDraftClaimantResponseDatabaseEnabled: jest.fn().mockResolvedValue(false),
 }));
 
 const viewPath = 'features/claimantResponse/ccj/judgement-amount-summary';

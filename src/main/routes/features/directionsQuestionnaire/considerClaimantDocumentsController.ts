@@ -24,7 +24,7 @@ function renderView(form: GenericForm<ConsiderClaimantDocuments>, res: Response)
 
 considerClaimantDocumentsController.get(DQ_CONSIDER_CLAIMANT_DOCUMENTS_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req));
+    const directionQuestionnaire = await getDirectionQuestionnaire(generateRedisKey(<AppRequest>req), req as AppRequest);
     const considerClaimantDocuments = directionQuestionnaire.hearing?.considerClaimantDocuments ?
       directionQuestionnaire.hearing.considerClaimantDocuments : new ConsiderClaimantDocuments();
 
@@ -44,7 +44,7 @@ considerClaimantDocumentsController.post(DQ_CONSIDER_CLAIMANT_DOCUMENTS_URL, (as
     if (considerClaimantDocuments.hasErrors()) {
       renderView(considerClaimantDocuments, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), considerClaimantDocuments.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), considerClaimantDocuments.model, dqPropertyName, dqParentName, req as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, DQ_DEFENDANT_EXPERT_EVIDENCE_URL));
     }
   } catch (error) {

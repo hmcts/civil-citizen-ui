@@ -1,14 +1,19 @@
 import {DirectionQuestionnaire} from 'common/models/directionsQuestionnaire/directionQuestionnaire';
-import {getCaseDataFromStore, saveDraftClaim} from '../../../modules/draft-store/draftStoreService';
+import {AppRequest} from 'common/models/AppRequest';
+import {getCaseDataFromStore} from '../../../modules/draft-store/draftStoreService';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {Experts} from 'common/models/directionsQuestionnaire/experts/experts';
 import {Claim} from 'models/claim';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('expertReportDetailsService');
 
-export const saveExpertRequiredValue = async (claimId: string, expertRequiredValue: boolean)=>{
+export const saveExpertRequiredValue = async (claimId: string, expertRequiredValue: boolean, req?: AppRequest)=>{
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = req ? await readClaimantResponseClaim(req, claimId) : await getCaseDataFromStore(claimId);
 
     if (claim.isClaimantIntentionPending()) {
       setExpertRequiredValueForClaimant(expertRequiredValue, claim);
@@ -30,7 +35,7 @@ export const saveExpertRequiredValue = async (claimId: string, expertRequiredVal
       }
     }
 
-    await saveDraftClaim(claimId, claim);
+    await persistClaimantResponseClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;

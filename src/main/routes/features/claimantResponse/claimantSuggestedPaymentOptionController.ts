@@ -1,3 +1,4 @@
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
@@ -12,7 +13,7 @@ import {
 } from 'services/features/claimantResponse/claimantResponseService';
 import {PaymentOption} from 'common/form/models/admission/paymentOption/paymentOption';
 import {PaymentOptionType} from 'common/form/models/admission/paymentOption/paymentOptionType';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {getDecisionOnClaimantProposedPlan} from 'services/features/claimantResponse/getDecisionOnClaimantProposedPlan';
 import {AppRequest} from 'models/AppRequest';
 import {clearClaimantSuggestion} from 'routes/features/claimantResponse/clearClaimantSuggestionService';
@@ -30,8 +31,8 @@ function renderView(form: GenericForm<PaymentOption>, res: Response): void {
 claimantSuggestedPaymentOptionController.get(CLAIMANT_RESPONSE_PAYMENT_OPTION_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await getCaseDataFromStore(redisKey, true);
-    const updatedClaim = await clearClaimantSuggestion(redisKey, claim);
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey, true);
+    const updatedClaim = await clearClaimantSuggestion(redisKey, claim, req as unknown as AppRequest);
     renderView(new GenericForm(new PaymentOption(updatedClaim.getSuggestedPaymentIntentionOptionFromClaimant())), res);
   } catch (error) {
     next(error);
@@ -51,7 +52,7 @@ claimantSuggestedPaymentOptionController.post(CLAIMANT_RESPONSE_PAYMENT_OPTION_U
       }
       renderView(form, res);
     } else {
-      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model.paymentType, crPropertyName, crParentName);
+      await saveClaimantResponse(generateRedisKey(req as unknown as AppRequest), form.model.paymentType, crPropertyName, crParentName, req as unknown as AppRequest);
       let redirectUrl: string;
       switch (form.model.paymentType) {
         case PaymentOptionType.IMMEDIATELY:

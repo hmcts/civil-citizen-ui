@@ -12,7 +12,8 @@ import {
   getGenericOptionFormDirectionQuestionnaire,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {isIntermediateTrack, isMultiTrack} from 'form/models/claimType';
 import {isMintiEnabledForCase} from '../../../app/auth/launchdarkly/launchDarklyClient';
@@ -27,7 +28,7 @@ function renderView(form: GenericForm<GenericYesNo>, res: Response): void {
 
 requestExtra4WeeksController.get(DQ_REQUEST_EXTRA_4WEEKS_URL, (async (req, res, next) => {
   try {
-    renderView(new GenericForm(await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName)), res);
+    renderView(new GenericForm(await getGenericOption(generateRedisKey(<AppRequest>req), dqPropertyName, dqParentName, req as AppRequest)), res);
   } catch (error) {
     next(error);
   }
@@ -42,9 +43,9 @@ requestExtra4WeeksController.post(DQ_REQUEST_EXTRA_4WEEKS_URL, (async (req, res,
     if (form.hasErrors()) {
       renderView(form, res);
     } else {
-      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName);
+      await saveDirectionQuestionnaire(generateRedisKey(<AppRequest>req), form.model, dqPropertyName, dqParentName, req as AppRequest);
       const redisKey = generateRedisKey(<AppRequest>req);
-      const claim = await getCaseDataFromStore(redisKey);
+      const claim = await readClaimantResponseClaim(<AppRequest>req, redisKey);
       const mintiFlag = await isMintiEnabledForCase(claim.submittedDate);
       if (isIntermediateTrack(claim.totalClaimAmount, mintiFlag)) {
         res.redirect(constructResponseUrlWithIdParams(claimId, SUBJECT_TO_FRC_URL));

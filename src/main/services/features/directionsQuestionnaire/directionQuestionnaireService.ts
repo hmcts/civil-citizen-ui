@@ -1,4 +1,9 @@
-import {getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {AppRequest} from 'common/models/AppRequest';
+import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {
+  persistClaimantResponseClaim,
+  readClaimantResponseClaim,
+} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {DirectionQuestionnaire} from 'models/directionsQuestionnaire/directionQuestionnaire';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {DirectionQuestionnaireErrorMessages} from 'form/models/directionQuestionnaireErrorMessages';
@@ -9,9 +14,12 @@ import {getGenericOptionForm} from 'services/genericForm/genericFormService';
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('directionQuestionnaireService');
 
-const getDirectionQuestionnaire = async (claimId: string): Promise<DirectionQuestionnaire> => {
+const loadClaim = async (claimId: string, req?: AppRequest) =>
+  req ? readClaimantResponseClaim(req, claimId) : getCaseDataFromStore(claimId);
+
+const getDirectionQuestionnaire = async (claimId: string, req?: AppRequest): Promise<DirectionQuestionnaire> => {
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = await loadClaim(claimId, req);
     if (claim.isClaimantIntentionPending()) {
       return claim.claimantResponse?.directionQuestionnaire ? claim.claimantResponse.directionQuestionnaire : new DirectionQuestionnaire();
     }
@@ -22,9 +30,9 @@ const getDirectionQuestionnaire = async (claimId: string): Promise<DirectionQues
   }
 };
 
-const getGenericOption = async (claimId: string, directionQuestionnairePropertyName: string, parentPropertyName?: string): Promise<GenericYesNo> => {
+const getGenericOption = async (claimId: string, directionQuestionnairePropertyName: string, parentPropertyName?: string, req?: AppRequest): Promise<GenericYesNo> => {
   try {
-    const caseData = await getCaseDataFromStore(claimId);
+    const caseData = await loadClaim(claimId, req);
     let directionQuestionnaire: any = caseData?.directionQuestionnaire ? caseData.directionQuestionnaire : new DirectionQuestionnaire();
     if (caseData.isClaimantIntentionPending()) {
       directionQuestionnaire = caseData?.claimantResponse?.directionQuestionnaire ? caseData.claimantResponse.directionQuestionnaire : new DirectionQuestionnaire();
@@ -54,9 +62,9 @@ const getConfirmYourDetailsEvidenceForm = (body: any): ConfirmYourDetailsEvidenc
     body.jobTitle);
 };
 
-const saveDirectionQuestionnaire = async (claimId: string, value: any, directionQuestionnairePropertyName: string, parentPropertyName?: string): Promise<void> => {
+const saveDirectionQuestionnaire = async (claimId: string, value: any, directionQuestionnairePropertyName: string, parentPropertyName?: string, req?: AppRequest): Promise<void> => {
   try {
-    const claim: any = await getCaseDataFromStore(claimId);
+    const claim: any = await loadClaim(claimId, req);
 
     if (claim.isClaimantIntentionPending() && !claim.claimantResponse) {
       claim.claimantResponse = new ClaimantResponse();
@@ -80,16 +88,16 @@ const saveDirectionQuestionnaire = async (claimId: string, value: any, direction
       }
       baseProperty.directionQuestionnaire = directionQuestionnaire;
     }
-    await saveDraftClaim(claimId, claim);
+    await persistClaimantResponseClaim(req, claimId, claim);
   } catch (error) {
     logger.error(error);
     throw error;
   }
 };
 
-const getConfirmYourDetailsEvidence = async (claimId: string, directionQuestionnairePropertyName: string, parentPropertyName?: string): Promise<ConfirmYourDetailsEvidence> => {
+const getConfirmYourDetailsEvidence = async (claimId: string, directionQuestionnairePropertyName: string, parentPropertyName?: string, req?: AppRequest): Promise<ConfirmYourDetailsEvidence> => {
   try {
-    const claim = await getCaseDataFromStore(claimId);
+    const claim = await loadClaim(claimId, req);
     let directionQuestionnaire: any;
     if (claim.isClaimantIntentionPending()) {
       directionQuestionnaire = claim.claimantResponse?.directionQuestionnaire ? claim.claimantResponse.directionQuestionnaire : new DirectionQuestionnaire();

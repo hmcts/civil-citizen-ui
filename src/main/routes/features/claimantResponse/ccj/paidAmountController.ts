@@ -1,3 +1,4 @@
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, Request, Response, Router} from 'express';
 import {
   CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL,
@@ -9,9 +10,9 @@ import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {PaidAmount} from 'models/claimantResponse/ccj/paidAmount';
-import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
 import { AppRequest } from 'common/models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimantResponseClaimById} from 'modules/utilityService';
 
 const paidAmountController = Router();
 const paidAmountViewPath = 'features/claimantResponse/ccj/paid-amount';
@@ -24,8 +25,8 @@ function renderView(form: GenericForm<PaidAmount>, res: Response): void {
 
 paidAmountController.get([CCJ_PAID_AMOUNT_URL, CCJ_EXTENDED_PAID_AMOUNT_URL], async (req, res, next: NextFunction) => {
   try {
-    await getClaimById(req.params.id, req, true);
-    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest));
+    await getClaimantResponseClaimById(req.params.id, req, true);
+    const claimantResponse = await getClaimantResponse(generateRedisKey(req as unknown as AppRequest), req as unknown as AppRequest);
     const paidAmount = claimantResponse.ccjRequest?.paidAmount ?
       claimantResponse.ccjRequest.paidAmount : new PaidAmount();
     renderView(new GenericForm(paidAmount), res);
@@ -38,7 +39,7 @@ paidAmountController.post([CCJ_PAID_AMOUNT_URL, CCJ_EXTENDED_PAID_AMOUNT_URL], a
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
     const claimedAmount: number = claim.hasClaimantSettleTheClaimForDefendantPartlyPaidAmount() ? claim.partialAdmissionPaymentAmount() : claim.totalClaimAmount;
     const paidAmount = new GenericForm(new PaidAmount(req.body.option, (Number(req.body.amount)), claimedAmount));
     let redirectURL: string = CCJ_PAID_AMOUNT_SUMMARY_URL;
@@ -50,7 +51,7 @@ paidAmountController.post([CCJ_PAID_AMOUNT_URL, CCJ_EXTENDED_PAID_AMOUNT_URL], a
       renderView(paidAmount, res);
     } else {
       const userId = (<AppRequest>req).session.user?.id;
-      await saveClaimantResponse(redisKey, paidAmount.model, crPropertyName, crParentName, userId);
+      await saveClaimantResponse(redisKey, paidAmount.model, crPropertyName, crParentName, userId, req as unknown as AppRequest);
       res.redirect(constructResponseUrlWithIdParams(claimId, redirectURL));
     }
   } catch (error) {

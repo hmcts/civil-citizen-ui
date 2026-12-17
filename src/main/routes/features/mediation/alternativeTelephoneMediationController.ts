@@ -29,7 +29,7 @@ const renderView = (form: GenericForm<AlternativeTelephone>, res: Response, req:
 alternativeTelephoneMediationController.get(MEDIATION_ALTERNATIVE_PHONE_URL, (async (req, res, next: NextFunction) => {
   try {
     const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(redisKey, <AppRequest>req);
     const form = new GenericForm(mediation.alternativeMediationTelephone);
     renderView(form, res, req);
   } catch (error) {
@@ -47,7 +47,7 @@ alternativeTelephoneMediationController.post(MEDIATION_ALTERNATIVE_PHONE_URL, (a
     } else {
       const redisKey = generateRedisKey(<AppRequest>req);
       const claimId = req.params.id;
-      await saveMediationCarm(redisKey, form.model, MEDIATION_PROPERTY_NAME);
+      await saveMediationCarm(redisKey, form.model, MEDIATION_PROPERTY_NAME, <AppRequest>req);
       res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_EMAIL_CONFIRMATION_URL));
     }
   } catch (error) {

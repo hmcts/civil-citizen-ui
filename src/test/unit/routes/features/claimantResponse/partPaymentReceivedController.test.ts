@@ -88,14 +88,14 @@ describe('Claimant Response - Part Payment Received Controller', () => {
     it('should redirect to the claimant response task-list if option yes is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.YES}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'hasDefendantPaidYou');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'hasDefendantPaidYou', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 
     it('should redirect to the claimant response task-list page if option no is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.NO}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.NO}), 'hasDefendantPaidYou');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.NO}), 'hasDefendantPaidYou', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 

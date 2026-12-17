@@ -126,14 +126,14 @@ describe('Accept Repayment Plan Page', () => {
     it('should redirect to task list when yes is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.YES}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'fullAdmitSetDateAcceptPayment');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'fullAdmitSetDateAcceptPayment', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 
     it('should redirect to task list when no is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.NO}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.NO}), 'fullAdmitSetDateAcceptPayment');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.NO}), 'fullAdmitSetDateAcceptPayment', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 

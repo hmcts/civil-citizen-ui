@@ -17,9 +17,13 @@ import {createMockResponse, createMockSession, getRouteHandler} from '../../../.
 
 jest.mock('services/features/claimantResponse/claimantResponseService');
 jest.mock('modules/draft-store/draftStoreService');
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+  };
+});
 
 const viewPath = 'features/claimantResponse/settle-admitted';
 const claimId = '12345';
@@ -92,14 +96,14 @@ describe('Claimant Response - Settle Part Admit Claim Controller', () => {
     it('should redirect to the claimant response task-list if option yes is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.YES}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'hasPartAdmittedBeenAccepted');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'hasPartAdmittedBeenAccepted', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 
     it('should redirect to the claimant response task-list if option no is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.NO}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.NO}), 'hasPartAdmittedBeenAccepted');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.NO}), 'hasPartAdmittedBeenAccepted', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 
@@ -110,7 +114,7 @@ describe('Claimant Response - Settle Part Admit Claim Controller', () => {
 
       const {res} = await invoke('post', {body: {option: YesNo.YES}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'hasFullDefenceStatesPaidClaimSettled');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.objectContaining({option: YesNo.YES}), 'hasFullDefenceStatesPaidClaimSettled', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(taskListUrl);
     });
 

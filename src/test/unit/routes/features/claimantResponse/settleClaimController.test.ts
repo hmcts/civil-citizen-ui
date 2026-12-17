@@ -123,7 +123,7 @@ describe('Claimant Response - Settle Claim Controller', () => {
     it('should redirect to the claimant response task-list if option yes is selected', async () => {
       const {res} = await invoke('post', {body: {option: YesNo.YES}});
 
-      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.anything(), 'hasPartPaymentBeenAccepted');
+      expect(saveClaimantResponse).toHaveBeenCalledWith(claimId, expect.anything(), 'hasPartPaymentBeenAccepted', undefined, expect.any(Object));
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CLAIMANT_RESPONSE_TASK_LIST_URL));
     });
 

@@ -1,3 +1,4 @@
+import {readClaimantResponseClaim} from 'modules/draft-store/claimantResponse/claimantResponseDraftStoreService';
 import {NextFunction, Request, Response, Router} from 'express';
 import {
   CLAIMANT_RESPONSE_REJECTION_REASON_URL,
@@ -8,7 +9,7 @@ import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';
-import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
 import {saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {YesNo} from 'form/models/yesNo';
 import { AppRequest } from 'common/models/AppRequest';
@@ -31,7 +32,7 @@ function renderView(
 
 settleClaimController.get(CLAIMANT_RESPONSE_SETTLE_CLAIM_URL, async (req: AppRequest, res, next: NextFunction) => {
   try {
-    const claim: Claim = await getCaseDataFromStore(generateRedisKey(req));
+    const claim: Claim = await readClaimantResponseClaim(req, generateRedisKey(req));
     renderView(new GenericForm(getClaimSettled(claim)), res, getPaidAmount(claim), claim.hasPaidInFull());
   } catch (error) {
     next(error);
@@ -42,7 +43,7 @@ settleClaimController.post(CLAIMANT_RESPONSE_SETTLE_CLAIM_URL, async (req: Reque
   try {
     const claimId = req.params.id;
     const redisKey = generateRedisKey(req as unknown as AppRequest);
-    const claim: Claim = await getCaseDataFromStore(redisKey);
+    const claim: Claim = await readClaimantResponseClaim(req as unknown as AppRequest, redisKey);
     const form = new GenericForm(new GenericYesNo(req.body.option, 'ERRORS.SETTLE_CLAIM_REQUIRED'));
     form.validateSync();
     if (form.hasErrors()) {
@@ -55,8 +56,8 @@ settleClaimController.post(CLAIMANT_RESPONSE_SETTLE_CLAIM_URL, async (req: Reque
       renderView(form, res, paidAmountValue, claim.hasPaidInFull(), formatValues);
     } else {
       claim.isFullDefence() && claim.hasPaidInFull() ?
-        await saveClaimantResponse(redisKey, form.model, claimantResponseFulladmitStatesPaid) :
-        await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName);
+        await saveClaimantResponse(redisKey, form.model, claimantResponseFulladmitStatesPaid, undefined, req as unknown as AppRequest) :
+        await saveClaimantResponse(redisKey, form.model, claimantResponsePropertyName, undefined, req as unknown as AppRequest);
       const redirectionLink = form.model.option === YesNo.YES ? CLAIMANT_RESPONSE_TASK_LIST_URL : CLAIMANT_RESPONSE_REJECTION_REASON_URL;
       res.redirect(constructResponseUrlWithIdParams(claimId, redirectionLink));
     }

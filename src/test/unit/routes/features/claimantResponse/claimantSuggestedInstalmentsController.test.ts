@@ -17,9 +17,13 @@ jest.mock('services/features/claimantResponse/claimantResponseService', () => ({
 }));
 jest.mock('services/features/claimantResponse/getDecisionOnClaimantProposedPlan');
 jest.mock('modules/draft-store/draftStoreService');
-jest.mock('modules/utilityService', () => ({
-  getClaimById: jest.fn(),
-}));
+jest.mock('modules/utilityService', () => {
+  const getClaim = jest.fn();
+  return {
+    getClaimById: getClaim,
+    getClaimantResponseClaimById: getClaim,
+  };
+});
 
 const viewPath = 'features/claimantResponse/instalments-plan';
 const claimId = '12345';
