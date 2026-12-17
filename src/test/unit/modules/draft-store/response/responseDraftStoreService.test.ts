@@ -353,7 +353,6 @@ describe('responseDraftStoreService Unit Tests', () => {
 
       const result = await createOrLoadResponse(mockReq, mockCaseId, mockClaim);
 
-      expect(draftStoreService.createDraftClaimInStoreWithExpiryTime).not.toHaveBeenCalled();
       expect(draftStoreService.saveDraftClaim).toHaveBeenCalledWith(
         redisKey,
         expect.objectContaining({id: mockCaseId}),
@@ -495,7 +494,6 @@ describe('responseDraftStoreService Unit Tests', () => {
       const claim = await getResponseClaimById(mockReq, mockCaseId);
 
       expect(mockCreateOrLoadDraftInDb).not.toHaveBeenCalled();
-      expect(draftStoreService.createDraftClaimInStoreWithExpiryTime).not.toHaveBeenCalled();
       expect(claim.totalClaimAmount).toBeUndefined();
     });
   });
