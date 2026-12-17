@@ -1,5 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response} from 'express';
-import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT} from '../../routes/urls';
+import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT} from 'routes/features/settlementAgreement/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 
