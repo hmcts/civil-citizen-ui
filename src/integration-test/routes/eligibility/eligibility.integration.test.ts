@@ -14,7 +14,7 @@ import {
   ELIGIBILITY_CLAIMANT_AGE_URL,
   ELIGIBILITY_HELP_WITH_FEES_URL,
   ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/public/eligibility/urls';
 import {TotalAmountOptions} from '../../../main/common/models/eligibility/totalAmountOptions';
 import {ClaimTypeOptions} from '../../../main/common/models/eligibility/claimTypeOptions';
 import {YesNo} from '../../../main/common/form/models/yesNo';

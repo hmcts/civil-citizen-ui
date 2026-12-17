@@ -1,4 +1,4 @@
-import {SIGN_IN_URL} from 'routes/urls';
+import {SIGN_IN_URL} from 'routes/common/urls';
 import {spawnSync} from 'child_process';
 import {mkdtempSync, rmSync} from 'fs';
 import {tmpdir} from 'os';
