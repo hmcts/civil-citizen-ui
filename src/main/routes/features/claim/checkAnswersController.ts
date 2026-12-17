@@ -1,5 +1,5 @@
 import {NextFunction, Response, Router} from 'express';
-import {CLAIM_CHECK_ANSWERS_URL, CLAIM_CONFIRMATION_URL} from '../../urls';
+import {CLAIM_CHECK_ANSWERS_URL, CLAIM_CONFIRMATION_URL} from 'routes/features/claim/urls';
 import {
   getStatementOfTruth,
   getSummarySections,

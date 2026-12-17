@@ -1,7 +1,4 @@
-import {
-  CLAIMANT_TASK_LIST_URL,
-  CLAIM_COMPLETING_CLAIM_URL,
-} from '../../urls';
+import {CLAIMANT_TASK_LIST_URL, CLAIM_COMPLETING_CLAIM_URL} from 'routes/features/claim/urls';
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'common/models/AppRequest';
 import {saveCompletingClaim} from 'services/features/claim/completingClaimService';

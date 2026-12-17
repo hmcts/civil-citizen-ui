@@ -6,7 +6,7 @@ import {
   CLAIMANT_ORGANISATION_DETAILS_URL,
   CLAIMANT_PHONE_NUMBER_URL,
   CLAIMANT_SOLE_TRADER_DETAILS_URL,
-} from 'routes/urls';
+} from 'routes/features/claim/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {
   getClaimantInformation,

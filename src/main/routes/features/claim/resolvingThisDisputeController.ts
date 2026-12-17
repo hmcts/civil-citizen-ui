@@ -1,5 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {CLAIMANT_TASK_LIST_URL, CLAIM_RESOLVING_DISPUTE_URL} from '../../urls';
+import {CLAIMANT_TASK_LIST_URL, CLAIM_RESOLVING_DISPUTE_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {saveResolvingDispute} from 'services/features/claim/resolvingDisputeService';
 

@@ -5,7 +5,7 @@ import {getLng} from 'common/utils/languageToggleUtils';
 import {addTimeLine} from './addTimeLine';
 import {addEvidence} from './addEvidence';
 import {summaryRow} from 'models/summaryList/summaryList';
-import {CLAIM_REASON_URL} from 'routes/urls';
+import {CLAIM_REASON_URL} from 'routes/features/claim/urls';
 
 export const buildClaimSection = (claim: Claim, claimId: string, lang: string): SummarySection => {
 

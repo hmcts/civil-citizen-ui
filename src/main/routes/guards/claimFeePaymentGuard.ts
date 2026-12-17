@@ -1,6 +1,6 @@
 import {NextFunction, RequestHandler, Response} from 'express';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {CLAIM_FEE_CHANGE_URL} from 'routes/urls';
+import {CLAIM_FEE_CHANGE_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {checkIfClaimFeeHasChanged} from 'services/features/claim/amount/checkClaimFee';

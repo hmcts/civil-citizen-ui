@@ -4,7 +4,7 @@ import {summaryRow} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
-import {CLAIM_AMOUNT_URL} from 'routes/urls';
+import {CLAIM_AMOUNT_URL} from 'routes/features/claim/urls';
 import {ClaimAmountBreakup} from 'form/models/claimDetails';
 
 const changeLabel = (lang: string ): string => t('COMMON.BUTTONS.CHANGE', {lng: getLng(lang)});

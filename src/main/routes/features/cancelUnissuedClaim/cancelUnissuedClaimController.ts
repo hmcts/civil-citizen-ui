@@ -5,8 +5,8 @@ import {
   CANCEL_UNISSUED_CLAIM_URL,
   CLAIM_FEE_BREAKUP,
   CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL,
-  DASHBOARD_CLAIMANT_URL,
-} from 'routes/urls';
+} from 'routes/features/claim/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
 import {AppRequest} from 'models/AppRequest';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {ClaimUpdate} from 'models/events/eventDto';

@@ -6,7 +6,7 @@ import {
   CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL,
   CLAIM_DEFENDANT_ORGANISATION_DETAILS_URL,
   CLAIM_DEFENDANT_SOLE_TRADER_DETAILS_URL,
-} from '../../../urls';
+} from 'routes/features/claim/urls';
 import {
   getDefendantInformationFromDraft,
   saveDefendantPropertyToDraft,

@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/urls';
+import {CLAIM_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/features/claim/urls';
 import {getRedirectUrl} from 'services/features/claim/payment/claimFeeMakePaymentAgainService';
 import {AppRequest} from 'models/AppRequest';
 import {saveUserId} from 'modules/draft-store/paymentSessionStoreService';

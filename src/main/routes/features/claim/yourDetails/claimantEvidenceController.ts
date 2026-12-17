@@ -5,10 +5,7 @@ import {
   saveClaimDetails,
 } from 'services/features/claim/details/claimDetailsService';
 import * as utilEvidence from '../../../../common/form/models/evidence/transformAndRemoveEmptyValues';
-import {
-  CLAIM_EVIDENCE_URL,
-  CLAIMANT_TASK_LIST_URL,
-} from 'routes/urls';
+import {CLAIM_EVIDENCE_URL, CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {AppRequest} from 'models/AppRequest';
 import {ClaimDetails} from 'form/models/claim/details/claimDetails';

@@ -3,7 +3,7 @@ import {
   CLAIM_HELP_WITH_FEES_URL,
   CLAIM_INTEREST_DATE_URL,
   CLAIM_INTEREST_START_DATE_URL,
-} from '../../../urls';
+} from 'routes/features/claim/urls';
 import {GenericForm} from '../../../../common/form/models/genericForm';
 import {InterestClaimFromSelection} from '../../../../common/form/models/claim/interest/interestClaimFromSelection';
 import {InterestClaimFromType} from '../../../../common/form/models/claimDetails';

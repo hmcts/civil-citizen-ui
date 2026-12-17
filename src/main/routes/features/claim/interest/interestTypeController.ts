@@ -1,9 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  CLAIM_INTEREST_RATE_URL,
-  CLAIM_INTEREST_TOTAL_URL,
-  CLAIM_INTEREST_TYPE_URL,
-} from 'routes/urls';
+import {CLAIM_INTEREST_RATE_URL, CLAIM_INTEREST_TOTAL_URL, CLAIM_INTEREST_TYPE_URL} from 'routes/features/claim/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {AppRequest} from 'models/AppRequest';
 import InterestClaimOption from '../../../../common/form/models/claim/interest/interestClaimOption';

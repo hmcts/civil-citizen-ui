@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CLAIMANT_PARTY_TYPE_SELECTION_URL} from 'routes/urls';
+import {CLAIMANT_PARTY_TYPE_SELECTION_URL} from 'routes/features/claim/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {PartyTypeSelection} from 'form/models/claim/partyTypeSelection';
 import {ClaimantOrDefendant, PartyType} from 'models/partyType';
