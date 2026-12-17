@@ -1,7 +1,6 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL, DASHBOARD_CLAIMANT_URL,
-} from 'routes/urls';
+import {CONFIRM_YOU_HAVE_BEEN_PAID_CONFIRMATION_URL} from 'routes/features/judgmentOnline/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {
   getConfirmYouHaveBeenPaidConfirmationContent,
