@@ -3,15 +3,14 @@ import {CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL, DQ_WELSH_LANGUA
 import {GenericForm} from 'form/models/genericForm';
 import {
   getDirectionQuestionnaire,
+  getDqClaim,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Language} from 'models/directionsQuestionnaire/welshLanguageRequirements/language';
-import {getCaseDataFromStore,generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {RequestHandler} from 'express';
 import {isCarmEnabledForCase} from '../../../../app/auth/launchdarkly/launchDarklyClient';
-import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const welshLanguageController = express.Router();
@@ -27,13 +26,7 @@ welshLanguageController.get(DQ_WELSH_LANGUAGE_URL, (async (req, res, next) => {
   try {
     const directionQuestionnaire = await getDirectionQuestionnaire(<AppRequest>req);
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(<AppRequest>req);
-
-    let claim = await getCaseDataFromStore(redisKey);
-
-    if (!claim.isClaimantIntentionPending()) {
-      claim = await getResponseClaimById(<AppRequest>req, caseId);
-    }
+    const claim = await getDqClaim(<AppRequest>req, caseId);
 
     const carmApplicable = await isCarmEnabledForCase(claim.submittedDate) && claim.isSmallClaimsTrackDQ;
     const welshLanguageRequirements = directionQuestionnaire.welshLanguageRequirements?.language
@@ -47,14 +40,8 @@ welshLanguageController.get(DQ_WELSH_LANGUAGE_URL, (async (req, res, next) => {
 
 welshLanguageController.post(DQ_WELSH_LANGUAGE_URL, (async (req, res, next) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
     const caseId = getRouteParam(<AppRequest>req, 'id');
-
-    let claim = await getCaseDataFromStore(redisKey);
-
-    if (!claim.isClaimantIntentionPending()) {
-      claim = await getResponseClaimById(<AppRequest>req, caseId);
-    }
+    const claim = await getDqClaim(<AppRequest>req, caseId);
 
     const form = new GenericForm(new Language(req.body.speakLanguage, req.body.documentsLanguage));
     const carmApplicable = await isCarmEnabledForCase(claim.submittedDate);

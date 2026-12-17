@@ -9,10 +9,9 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {YesNo} from 'form/models/yesNo';
 import {
   getDirectionQuestionnaire,
+  getDqClaim,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {Claim} from 'models/claim';
@@ -47,12 +46,7 @@ expertReportDetailsController.post(DQ_EXPERT_REPORT_DETAILS_URL, (async (req, re
   try {
     const appReq = <AppRequest>req;
     const claimId = getRouteParam(appReq, 'id');
-    const redisKey = generateRedisKey(appReq);
-
-    let claim: Claim = await getCaseDataFromStore(redisKey);
-    if (!claim.isClaimantIntentionPending()) {
-      claim = await getResponseClaimById(appReq, claimId);
-    }
+    const claim: Claim = await getDqClaim(appReq, claimId);
 
     const errorKey = claim.isClaimantIntentionPending()
       ? 'ERRORS.EXPERT_REPORT_DETAILS_REQUIRED_CLAIMANT'

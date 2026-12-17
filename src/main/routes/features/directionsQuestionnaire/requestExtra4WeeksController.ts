@@ -8,15 +8,14 @@ import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
+  getDqClaim,
   getGenericOption,
   getGenericOptionFormDirectionQuestionnaire,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {isIntermediateTrack, isMultiTrack} from 'form/models/claimType';
 import {isMintiEnabledForCase} from '../../../app/auth/launchdarkly/launchDarklyClient';
-import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const requestExtra4WeeksController = Router();
@@ -45,12 +44,7 @@ requestExtra4WeeksController.post(DQ_REQUEST_EXTRA_4WEEKS_URL, (async (req, res,
       renderView(form, res);
     } else {
       await saveDirectionQuestionnaire(<AppRequest>req, form.model, dqPropertyName, dqParentName);
-      const redisKey = generateRedisKey(<AppRequest>req);
-      let claim = await getCaseDataFromStore(redisKey);
-
-      if (!claim.isClaimantIntentionPending()) {
-        claim = await getResponseClaimById(<AppRequest>req, claimId);
-      }
+      const claim = await getDqClaim(<AppRequest>req, claimId);
       const mintiFlag = await isMintiEnabledForCase(claim.submittedDate);
       if (isIntermediateTrack(claim.totalClaimAmount, mintiFlag)) {
         res.redirect(constructResponseUrlWithIdParams(claimId, SUBJECT_TO_FRC_URL));

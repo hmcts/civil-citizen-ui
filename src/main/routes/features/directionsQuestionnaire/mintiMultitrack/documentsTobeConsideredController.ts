@@ -6,9 +6,9 @@ import {
 } from 'routes/urls';
 import {
   getDirectionQuestionnaire,
+  getDqClaim,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericYesNo} from 'form/models/genericYesNo';
@@ -34,12 +34,12 @@ function renderView(hasClaimantDocumentsToBeConsidered: GenericForm<GenericYesNo
 documentsTobeConsideredController.get(DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL, (async (req, res, next: NextFunction) => {
   try {
     const appReq = <AppRequest>req;
-    const redisKey = generateRedisKey(appReq);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claimId = getRouteParam(appReq, 'id');
+    const claim = await getDqClaim(appReq, claimId);
     const directionQuestionnaire = await getDirectionQuestionnaire(appReq);
     const hasClaimantDocumentsToBeConsidered = directionQuestionnaire.hearing?.hasDocumentsToBeConsidered ?
       new GenericYesNo(directionQuestionnaire.hearing?.hasDocumentsToBeConsidered?.option) : new GenericYesNo();
-    renderView(new GenericForm(hasClaimantDocumentsToBeConsidered), claim.isClaimant(), res);
+    renderView(new GenericForm(hasClaimantDocumentsToBeConsidered), claim.isClaimantIntentionPending(), res);
   } catch (error) {
     next(error);
   }
@@ -49,12 +49,12 @@ documentsTobeConsideredController.post(DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CO
   try {
     const appReq = <AppRequest>req;
     const claimId = getRouteParam(appReq, 'id');
-    const redisKey = generateRedisKey(appReq);
-    const claim = await getCaseDataFromStore(redisKey);
-    const hasClaimantDocumentsToBeConsideredForm = new GenericForm(new GenericYesNo(req.body.option, claim.isClaimant()? 'ERRORS.DEFENDANT_DOCS_FOR_DISCLOSURE' : 'ERRORS.CLAIMANT_DOCS_FOR_DISCLOSURE'));
+    const claim = await getDqClaim(appReq, claimId);
+    const isClaimant = claim.isClaimantIntentionPending();
+    const hasClaimantDocumentsToBeConsideredForm = new GenericForm(new GenericYesNo(req.body.option, isClaimant ? 'ERRORS.DEFENDANT_DOCS_FOR_DISCLOSURE' : 'ERRORS.CLAIMANT_DOCS_FOR_DISCLOSURE'));
     hasClaimantDocumentsToBeConsideredForm.validateSync();
     if (hasClaimantDocumentsToBeConsideredForm.hasErrors()) {
-      renderView(hasClaimantDocumentsToBeConsideredForm, claim.isClaimant(), res);
+      renderView(hasClaimantDocumentsToBeConsideredForm, isClaimant, res);
     } else {
       await saveDirectionQuestionnaire(
         appReq,

@@ -6,9 +6,9 @@ import {
 } from 'routes/urls';
 import {
   getDirectionQuestionnaire,
+  getDqClaim,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
@@ -34,9 +34,9 @@ function renderView(details: GenericForm<ClaimantDocumentsConsideredDetails>, is
 documentsConsideredDetailsController.get(DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_DETAILS_URL, (async (req, res, next: NextFunction) => {
   try {
     const appReq = <AppRequest>req;
-    const redisKey = generateRedisKey(appReq);
-    const claim = await getCaseDataFromStore(redisKey);
-    const isClaimant = claim.isClaimant();
+    const claimId = getRouteParam(appReq, 'id');
+    const claim = await getDqClaim(appReq, claimId);
+    const isClaimant = claim.isClaimantIntentionPending();
     const directionQuestionnaire = await getDirectionQuestionnaire(appReq);
     const details = directionQuestionnaire.hearing?.documentsConsideredDetails ?
       new ClaimantDocumentsConsideredDetails(directionQuestionnaire.hearing.documentsConsideredDetails, isClaimant) : new ClaimantDocumentsConsideredDetails('', isClaimant);
@@ -51,9 +51,8 @@ documentsConsideredDetailsController.post(DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE
   try {
     const appReq = <AppRequest>req;
     const claimId = getRouteParam(appReq, 'id');
-    const redisKey = generateRedisKey(appReq);
-    const claim = await getCaseDataFromStore(redisKey);
-    const isClaimant = claim.isClaimant();
+    const claim = await getDqClaim(appReq, claimId);
+    const isClaimant = claim.isClaimantIntentionPending();
     const form = new GenericForm(new ClaimantDocumentsConsideredDetails(
       req.body.claimantDocumentsConsideredDetails,
       isClaimant, isClaimant? 'ERRORS.DEFENDANT_DOCUMENTS_CONSIDERED' : 'ERRORS.CLAIMANT_DOCUMENTS_CONSIDERED'),

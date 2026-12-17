@@ -5,9 +5,7 @@ import {
   DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL, DQ_MULTITRACK_DISCLOSURE_NON_ELECTRONIC_DOCUMENTS_URL,
 } from 'routes/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {saveDirectionQuestionnaire} from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getDqClaim, saveDirectionQuestionnaire} from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
 import {AppRequest} from 'common/models/AppRequest';
 import {
   DisclosureOfDocuments,
@@ -57,12 +55,7 @@ function renderView(disclosureOfDocuments: DisclosureOfDocuments, res: Response)
 disclosureOfDocumentsController.get(DQ_DISCLOSURE_OF_DOCUMENTS_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
-
-    let claim = await getCaseDataFromStore(redisKey);
-    if (!claim.isClaimantIntentionPending()) {
-      claim = await getResponseClaimById(req, caseId);
-    }
+    const claim = await getDqClaim(req, caseId);
 
     const disclosureOfDocuments = getDisclosureOfDocuments(claim);
     renderView(disclosureOfDocuments, res);

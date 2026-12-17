@@ -101,6 +101,18 @@ describe('Support required', () => {
 
       expect(next).toHaveBeenCalledWith(error);
     });
+    it('should call next when loading the claim fails inside renderView', async () => {
+      const error = new Error('draft store failure');
+      mockGetResponseClaimById
+        .mockResolvedValueOnce(buildClaim())
+        .mockResolvedValueOnce(buildClaim())
+        .mockResolvedValueOnce(buildClaim())
+        .mockRejectedValueOnce(error);
+
+      await getHandler(req as never, res as unknown as Response, next);
+
+      expect(next).toHaveBeenCalledWith(error);
+    });
   });
 
   describe('on POST', () => {
@@ -178,6 +190,19 @@ describe('Support required', () => {
 
       expect(mockUpdateResponseDraft).toHaveBeenCalled();
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, DQ_COURT_LOCATION_URL));
+    });
+
+    it('should call next when renderView fails on validation error', async () => {
+      const error = new Error('draft store failure');
+      mockGetResponseClaimById
+        .mockResolvedValueOnce(buildClaim())
+        .mockResolvedValueOnce(buildClaim())
+        .mockRejectedValueOnce(error);
+      req.body = {model: {items: []}};
+
+      await postHandler(req as never, res as unknown as Response, next);
+
+      expect(next).toHaveBeenCalledWith(error);
     });
 
     it('should call next when saving fails', async () => {

@@ -91,6 +91,26 @@ describe('Direction questionnaire Service', () => {
       expect(mockGetResponseClaimById).not.toHaveBeenCalled();
     });
 
+    it('should return defendant Direction questionnaire from response draft when legacy Redis key is missing', async () => {
+      const claim = new Claim();
+      claim.directionQuestionnaire = new DirectionQuestionnaire();
+      claim.directionQuestionnaire.experts = new Experts();
+      claim.directionQuestionnaire.experts.expertEvidence = {option: YesNo.YES};
+      mockGetCaseDataFromDraftStore.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+      mockGetResponseClaimById.mockResolvedValue(claim);
+
+      const directionQuestionnaire = await getDirectionQuestionnaire(mockReq);
+
+      expect(mockGetCaseDataFromDraftStore).toHaveBeenCalledWith(redisKey, true);
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(mockReq, caseId);
+      expect(directionQuestionnaire).toEqual(claim.directionQuestionnaire);
+    });
+
     it('should return defendant Direction questionnaire object with expertEvidence no', async () => {
       const claim = new Claim();
       claim.directionQuestionnaire = new DirectionQuestionnaire();
@@ -535,6 +555,38 @@ describe('Direction questionnaire Service', () => {
             witnesses: expect.objectContaining({
               otherWitnesses: updatedOtherWitnesses,
             }),
+          }),
+        }),
+        'draft-1',
+      );
+    });
+
+    it('should save defendant Direction questionnaire to response draft when legacy Redis key is missing', async () => {
+      const existingClaim = new Claim();
+      existingClaim.directionQuestionnaire = new DirectionQuestionnaire();
+      existingClaim.directionQuestionnaire.experts = new Experts();
+      existingClaim.directionQuestionnaire.experts.expertEvidence = {option: YesNo.NO};
+      mockGetCaseDataFromDraftStore.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+      mockGetResponseDraft.mockResolvedValue(draftForClaim(existingClaim));
+
+      const triedToSettle = new GenericYesNo(YesNo.YES);
+      await saveDirectionQuestionnaire(mockReq, triedToSettle, 'triedToSettle', 'hearing');
+
+      expect(mockGetCaseDataFromDraftStore).toHaveBeenCalledWith(redisKey, true);
+      expect(mockGetResponseDraft).toHaveBeenCalledWith(mockReq, caseId);
+      expect(mockSaveDraftClaim).not.toHaveBeenCalled();
+      expect(mockUpdateResponseDraft).toHaveBeenCalledWith(
+        mockReq,
+        caseId,
+        expect.objectContaining({
+          directionQuestionnaire: expect.objectContaining({
+            experts: expect.objectContaining({expertEvidence: {option: YesNo.NO}}),
+            hearing: expect.objectContaining({triedToSettle}),
           }),
         }),
         'draft-1',

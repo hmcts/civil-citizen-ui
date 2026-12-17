@@ -14,7 +14,7 @@ export const saveExpertRequiredValue = async (req: AppRequest, expertRequiredVal
     const caseId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(req);
 
-    let claim: Claim = await getCaseDataFromStore(redisKey);
+    let claim: Claim = await getCaseDataFromStore(redisKey, true);
     let draftId: string | undefined;
 
     if (!claim.isClaimantIntentionPending()) {

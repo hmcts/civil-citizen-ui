@@ -1,6 +1,6 @@
 import { Request } from 'express';
 import { t } from 'i18next';
-import { getCaseDataFromStore, generateRedisKey } from 'modules/draft-store/draftStoreService';
+import {getDqClaim} from './directionQuestionnaireService';
 import {
   Support,
   SupportRequired,
@@ -14,8 +14,6 @@ import { ClaimantResponse } from 'common/models/claimantResponse';
 import { PartyType } from 'models/partyType';
 import {AppRequest} from 'models/AppRequest';
 import {getRouteParam} from 'common/utils/routeParamUtils';
-import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
-
 const { Logger } = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('supportRequiredService');
 
@@ -90,11 +88,7 @@ export const generateExpertAndWitnessList = (caseData: Claim, lang: string): Nam
 export const generatePeopleListWithSelectedValues = async (req: AppRequest, selectedNames: string[], lang: string): Promise<NameListType[][]> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
-    let caseData = await getCaseDataFromStore(redisKey);
-    if (!caseData.isClaimantIntentionPending()) {
-      caseData = await getResponseClaimById(req, caseId);
-    }
+    const caseData = await getDqClaim(req, caseId);
     const defaultList = generateExpertAndWitnessList(caseData, lang);
     if (!selectedNames) {
       return [defaultList];
@@ -113,11 +107,7 @@ export const generatePeopleListWithSelectedValues = async (req: AppRequest, sele
 export const getSupportRequired = async (req: AppRequest): Promise<SupportRequiredList> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
-    let caseData = await getCaseDataFromStore(redisKey);
-    if (!caseData.isClaimantIntentionPending()) {
-      caseData = await getResponseClaimById(req, caseId);
-    }
+    const caseData = await getDqClaim(req, caseId);
     if (caseData.isClaimantIntentionPending() && caseData.claimantResponse?.directionQuestionnaire?.hearing?.supportRequiredList) {
       return caseData.claimantResponse.directionQuestionnaire.hearing.supportRequiredList;
     } else if (!caseData.isClaimantIntentionPending() && caseData.directionQuestionnaire?.hearing?.supportRequiredList) {

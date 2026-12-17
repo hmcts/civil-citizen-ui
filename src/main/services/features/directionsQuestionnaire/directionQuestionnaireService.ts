@@ -13,18 +13,24 @@ import {Claim} from 'models/claim';
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('directionQuestionnaireService');
 
+const getDqClaim = async (req: AppRequest, caseId: string = getRouteParam(req, 'id')): Promise<Claim> => {
+  const redisKey = generateRedisKey(req);
+  const claim = await getCaseDataFromStore(redisKey, true);
+  if (claim.isClaimantIntentionPending()) {
+    return claim;
+  }
+  return getResponseClaimById(req, caseId);
+};
+
 const getDirectionQuestionnaire = async (req: AppRequest): Promise<DirectionQuestionnaire> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
+    const claim = await getDqClaim(req, caseId);
 
-    let claim = await getCaseDataFromStore(redisKey);
-
-    if (claim.isClaimantIntentionPending()) {
+    if (claim?.isClaimantIntentionPending()) {
       return claim.claimantResponse?.directionQuestionnaire ? claim.claimantResponse.directionQuestionnaire : new DirectionQuestionnaire();
     }
 
-    claim = await getResponseClaimById(req, caseId);
     return claim?.directionQuestionnaire ? claim.directionQuestionnaire : new DirectionQuestionnaire();
   } catch (error) {
     logger.error(error);
@@ -35,15 +41,12 @@ const getDirectionQuestionnaire = async (req: AppRequest): Promise<DirectionQues
 const getGenericOption = async (req: AppRequest, directionQuestionnairePropertyName: string, parentPropertyName?: string): Promise<GenericYesNo> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
-
-    let claim = await getCaseDataFromStore(redisKey);
+    const claim = await getDqClaim(req, caseId);
     let directionQuestionnaire: any;
 
     if (claim.isClaimantIntentionPending()) {
       directionQuestionnaire = claim.claimantResponse?.directionQuestionnaire ? claim.claimantResponse.directionQuestionnaire : new DirectionQuestionnaire();
     } else {
-      claim = await getResponseClaimById(req, caseId);
       directionQuestionnaire = claim.directionQuestionnaire ? claim.directionQuestionnaire : new DirectionQuestionnaire();
     }
 
@@ -77,7 +80,7 @@ const saveDirectionQuestionnaire = async (req: AppRequest, value: any, direction
     const caseId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(req);
 
-    let claim: any = await getCaseDataFromStore(redisKey);
+    let claim: any = await getCaseDataFromStore(redisKey, true);
     let draftId: string | undefined;
 
     if (!claim.isClaimantIntentionPending()) {
@@ -129,15 +132,12 @@ const saveDirectionQuestionnaire = async (req: AppRequest, value: any, direction
 const getConfirmYourDetailsEvidence = async (req: AppRequest, directionQuestionnairePropertyName: string, parentPropertyName?: string): Promise<ConfirmYourDetailsEvidence> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
-
-    let claim = await getCaseDataFromStore(redisKey);
+    const claim = await getDqClaim(req, caseId);
     let directionQuestionnaire: any;
 
     if (claim.isClaimantIntentionPending()) {
       directionQuestionnaire = claim.claimantResponse?.directionQuestionnaire ? claim.claimantResponse.directionQuestionnaire : new DirectionQuestionnaire();
     } else {
-      claim = await getResponseClaimById(req, caseId);
       directionQuestionnaire = claim?.directionQuestionnaire ? claim.directionQuestionnaire : new DirectionQuestionnaire();
     }
     if (parentPropertyName && directionQuestionnaire[parentPropertyName] && directionQuestionnaire[parentPropertyName][directionQuestionnairePropertyName]) {
@@ -154,6 +154,7 @@ const getConfirmYourDetailsEvidence = async (req: AppRequest, directionQuestionn
 };
 
 export {
+  getDqClaim,
   getDirectionQuestionnaire,
   saveDirectionQuestionnaire,
   getGenericOption,

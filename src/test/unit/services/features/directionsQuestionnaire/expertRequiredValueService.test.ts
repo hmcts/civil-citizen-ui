@@ -136,6 +136,30 @@ describe('Expert Required Value service', () => {
       expect(mockSaveDraftClaim).toHaveBeenCalledWith(redisKey, claim);
     });
 
+    it('should save to response draft when legacy Redis key is missing', async () => {
+      mockGetCaseDataFromStore.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+
+      await saveExpertRequiredValue(mockReq, true);
+
+      expect(mockGetCaseDataFromStore).toHaveBeenCalledWith(redisKey, true);
+      expect(mockSaveDraftClaim).not.toHaveBeenCalled();
+      expect(mockUpdateResponseDraft).toHaveBeenCalledWith(
+        mockReq,
+        '1234',
+        expect.objectContaining({
+          directionQuestionnaire: expect.objectContaining({
+            experts: expect.objectContaining({expertRequired: true}),
+          }),
+        }),
+        'draft-1',
+      );
+    });
+
     it('should throw error when draft store throws error', async () => {
       mockGetCaseDataFromStore.mockResolvedValue(new Claim());
       mockUpdateResponseDraft.mockRejectedValue(new Error(TestMessages.REDIS_FAILURE));

@@ -1,5 +1,4 @@
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
-import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
+import {getDqClaim} from './directionQuestionnaireService';
 import {ExpertDetails} from 'common/models/directionsQuestionnaire/experts/expertDetails';
 import {ExpertDetailsList} from 'common/models/directionsQuestionnaire/experts/expertDetailsList';
 import {AppRequest} from 'models/AppRequest';
@@ -12,16 +11,13 @@ const logger = Logger.getLogger('supportRequiredService');
 export const getExpertDetails = async (req: AppRequest): Promise<ExpertDetailsList> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
-
-    let case_data = await getCaseDataFromStore(redisKey);
+    const case_data = await getDqClaim(req, caseId);
     if (case_data.isClaimantIntentionPending()) {
       return case_data.claimantResponse?.directionQuestionnaire?.experts?.expertDetailsList
         ? case_data.claimantResponse.directionQuestionnaire.experts.expertDetailsList
         : new ExpertDetailsList([new ExpertDetails()]);
     }
 
-    case_data = await getResponseClaimById(req, caseId);
     return case_data.directionQuestionnaire?.experts?.expertDetailsList
       ? case_data.directionQuestionnaire.experts.expertDetailsList
       : new ExpertDetailsList([new ExpertDetails()]);

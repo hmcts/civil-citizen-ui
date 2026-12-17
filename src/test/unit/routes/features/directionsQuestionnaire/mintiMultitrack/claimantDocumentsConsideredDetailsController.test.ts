@@ -4,6 +4,7 @@ import {DQ_DEFENDANT_EXPERT_EVIDENCE_URL} from 'routes/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {CaseRole} from 'form/models/caseRoles';
+import {CaseState} from 'form/models/claimDetails';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import * as responseDraftStoreService from 'modules/draft-store/response/responseDraftStoreService';
@@ -29,9 +30,10 @@ describe('Claimant documents considered details controller', () => {
   const mockGetResponseDraft = responseDraftStoreService.getResponseDraft as jest.Mock;
   const mockUpdateResponseDraft = responseDraftStoreService.updateResponseDraft as jest.Mock;
 
-  const buildClaim = (caseRole = CaseRole.DEFENDANT): Claim => {
+  const buildClaim = (caseRole?: CaseRole, ccdState?: CaseState): Claim => {
     const claim = new Claim();
     claim.caseRole = caseRole;
+    claim.ccdState = ccdState;
     claim.applicant1 = new Party();
     claim.respondent1 = new Party();
     return claim;
@@ -67,13 +69,29 @@ describe('Claimant documents considered details controller', () => {
       expect(next).not.toHaveBeenCalled();
     });
 
-    it('should render the defendant documents title when the user is the claimant', async () => {
-      mockGetCaseData.mockResolvedValue(buildClaim(CaseRole.CLAIMANT));
+    it('should render the defendant documents title when claimant intention is pending even without caseRole', async () => {
+      mockGetCaseData.mockResolvedValue(buildClaim(undefined, CaseState.AWAITING_APPLICANT_INTENTION));
 
       await getHandler(req as never, res as unknown as Response, next);
 
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
         pageTitle: 'PAGES.DOCUMENTS_CONSIDERED_DETAILS.PAGE_TITLE_WITH_DEFENDANT',
+      }));
+    });
+
+    it('should fall back to response draft when legacy Redis key is missing', async () => {
+      mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+
+      await getHandler(req as never, res as unknown as Response, next);
+
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(req, claimId);
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        pageTitle: 'PAGES.DOCUMENTS_CONSIDERED_DETAILS.PAGE_TITLE_WITH_CLAIMANT',
       }));
     });
 

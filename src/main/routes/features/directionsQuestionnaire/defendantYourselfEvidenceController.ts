@@ -4,17 +4,16 @@ import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {
+  getDqClaim,
   getGenericOption,
   getGenericOptionFormDirectionQuestionnaire,
   saveDirectionQuestionnaire,
 } from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';
 import {getRouteParam} from 'common/utils/routeParamUtils';
-import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 
 const defendantYourselfEvidenceController = Router();
 const defendantYourselfEvidenceViewPath = 'features/directionsQuestionnaire/defendant-yourself-evidence';
@@ -35,14 +34,8 @@ defendantYourselfEvidenceController.get(DQ_GIVE_EVIDENCE_YOURSELF_URL, (async (r
 
 defendantYourselfEvidenceController.post(DQ_GIVE_EVIDENCE_YOURSELF_URL, (async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
     const caseId = getRouteParam(<AppRequest>req, 'id');
-
-    let claim: Claim = await getCaseDataFromStore(redisKey);
-
-    if (!claim.isClaimantIntentionPending()) {
-      claim = await getResponseClaimById(<AppRequest>req, caseId);
-    }
+    const claim: Claim = await getDqClaim(<AppRequest>req, caseId);
 
     const partyType: PartyType = claim.respondent1?.type;
 
