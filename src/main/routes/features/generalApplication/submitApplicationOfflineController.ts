@@ -4,7 +4,7 @@ import {RequestHandler, Response, Router} from 'express';
 import {t} from 'i18next';
 import {applicationNoticeUrl} from 'common/utils/externalURLs';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {isQueryManagementEnabled} from '../../../app/auth/launchdarkly/launchDarklyClient';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 const submitApplicationOfflineController = Router();
@@ -13,7 +13,7 @@ const submitApplicationOffline = 'features/generalApplication/submit-application
 submitApplicationOfflineController.get(GA_SUBMIT_OFFLINE, (  async (req: AppRequest, res: Response) => {
   const lng = req.query.lang ? req.query.lang : req.cookies.lang;
   const claimId = getRouteParam(req, 'id');
-  const claim = await getClaimById(claimId, req, true);
+  const claim = await getClaimForGeneralApplication(claimId, req, true);
   const isQmLipEnabled = await isQueryManagementEnabled(claim.submittedDate);
   const backUrl:string = isQmLipEnabled ? BACK_URL: DASHBOARD_URL;
   res.render(submitApplicationOffline,{

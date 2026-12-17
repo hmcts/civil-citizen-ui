@@ -45,7 +45,7 @@ export const uploadSelectedFile = async (req: AppRequest, claim: Claim): Promise
     const caseDocument = await uploadToDocumentManagement(req, fileUpload);
     if (caseDocument) {
       uploadedN245Details.caseDocument = caseDocument;
-      await saveN245Form(redisKey, claim, uploadedN245Details);
+      await saveN245Form(req, redisKey, claim, uploadedN245Details);
       await deleteRemovedGADocuments(req, previousN245, uploadedN245Details, 'uploadN245FormService');
     } else {
       form.errors = [fileUploadFailedError()];
@@ -63,6 +63,6 @@ export const removeN245Form = async (req: AppRequest, claim: Claim, target: Dele
   if (!isDeleteFileTargetFor(removedN245, target)) {
     return;
   }
-  await saveN245Form(generateRedisKey(req), claim, undefined);
+  await saveN245Form(req, generateRedisKey(req), claim, undefined);
   await deleteRemovedGADocuments(req, removedN245, undefined, 'uploadN245FormService');
 };

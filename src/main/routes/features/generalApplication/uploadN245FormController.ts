@@ -6,8 +6,8 @@ import {
 } from 'routes/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
-import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
-import { getClaimById } from 'modules/utilityService';
+import {generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {getClaimForGeneralApplication, getStoredGeneralApplicationClaim} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {Claim} from 'models/claim';
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';
 import { getCancelUrl } from 'services/features/generalApplication/generalApplicationService';
@@ -31,7 +31,7 @@ uploadN245FormController.get(GA_UPLOAD_N245_FORM_URL, uploadN245FormControllerGu
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const contentList = getUploadFormContent(lng);
     const uploadedN245Details = claim.generalApplication?.uploadN245Form || new UploadGAFiles();
     const documentName = uploadedN245Details.caseDocument?.documentName;
@@ -65,7 +65,7 @@ uploadN245FormController.post(GA_UPLOAD_N245_FORM_URL, multerMiddleware, uploadN
     const claimId = getRouteParam(req, 'id');
     const currentUrl = constructResponseUrlWithIdParams(claimId, GA_UPLOAD_N245_FORM_URL);
     const redisKey = generateRedisKey(req);
-    const claim: Claim = await getCaseDataFromStore(redisKey);
+    const claim: Claim = await getStoredGeneralApplicationClaim(<AppRequest>req, redisKey);
     const contentList = getUploadFormContent(lng);
     const cancelUrl = await getCancelUrl(claimId, claim);
     const backLinkUrl = BACK_URL;

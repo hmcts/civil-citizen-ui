@@ -3,7 +3,7 @@ import {
   GENERAL_APPLICATION_CONFIRM_URL,
 } from 'routes/urls';
 import {t} from 'i18next';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   getConfirmationParameters, getGeneralApplicationConfirmationContent,
 } from 'services/features/generalApplication/submitGeneralApplicationConfirmationContent';
@@ -19,7 +19,7 @@ submitGeneralApplicationConfirmationController.get(GENERAL_APPLICATION_CONFIRM_U
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const parameters = getConfirmationParameters(req.query);
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     if (!parameters) {
       return res.redirect(getDashboardUrlForParty(claimId, claim));
     }

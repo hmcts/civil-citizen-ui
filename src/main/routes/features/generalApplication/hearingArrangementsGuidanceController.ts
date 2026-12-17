@@ -6,7 +6,7 @@ import {
   GA_HEARING_ARRANGEMENTS_GUIDANCE_URL,
 } from 'routes/urls';
 import {AppRequest} from 'models/AppRequest';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
 import { getDynamicHeaderForMultipleApplications } from 'services/features/generalApplication/generalApplicationService';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
@@ -18,7 +18,7 @@ const viewPath = 'features/generalApplication/hearing_arrangements_guidance';
 
 hearingArrangementsGuidanceController.get(GA_HEARING_ARRANGEMENTS_GUIDANCE_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   const claimId = getRouteParam(req, 'id');
-  const claim = await getClaimById(claimId, req, true);
+  const claim = await getClaimForGeneralApplication(claimId, req, true);
   const index  = queryParamNumber(req, 'index');
   const backLinkUrl = BACK_URL;
   const headerTitle = getDynamicHeaderForMultipleApplications(claim);

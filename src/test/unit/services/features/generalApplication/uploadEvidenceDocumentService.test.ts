@@ -59,7 +59,7 @@ describe('Upload Evidence Document service', () => {
       uploadDocument.caseDocument = mockCaseDocument;
       uploadDocument.fileUpload = file;
       //When
-      await saveDocumentsToUploaded('123', uploadDocument);
+      await saveDocumentsToUploaded({} as AppRequest, '123', uploadDocument);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -74,7 +74,7 @@ describe('Upload Evidence Document service', () => {
         throw new Error(TestMessages.REDIS_FAILURE);
       });
       //Then
-      await expect(saveDocumentsToUploaded('123', undefined)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveDocumentsToUploaded({} as AppRequest, '123', undefined)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
   describe('Remove document', () => {
@@ -125,7 +125,7 @@ describe('Upload Evidence Document service', () => {
           summaryRows: [],
         });
       //When
-      await getSummaryList(formattedSummary, '123', '1');
+      await getSummaryList({} as AppRequest, formattedSummary, '123', '1');
       //Then
       expect(formattedSummary.summaryList.rows[0].key.text).toEqual('test.text');
       expect(formattedSummary.summaryList.rows[0].actions.items[0].href).toEqual('/case/1/general-application/upload-documents?id=1');
@@ -155,7 +155,7 @@ describe('Upload Evidence Document service', () => {
           summaryRows: [],
         });
       //When
-      await getSummaryList(formattedSummary, '123', '1');
+      await getSummaryList({} as AppRequest, formattedSummary, '123', '1');
       //Then
       expect(formattedSummary.summaryList.rows[0].key.text).toEqual('test.text');
       expect(formattedSummary.summaryList.rows[0].actions.items[0].href).toEqual('/case/1/general-application/cosc/upload-documents?id=1');

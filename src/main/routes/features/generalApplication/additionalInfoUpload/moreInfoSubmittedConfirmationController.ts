@@ -1,7 +1,7 @@
 import { AppRequest } from 'common/models/AppRequest';
 import { NextFunction, RequestHandler, Response, Router } from 'express';
 import { generateRedisKeyForGA } from 'modules/draft-store/draftStoreService';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   GA_UPLOAD_DOCUMENT_FOR_ADDITIONAL_INFO_CONFIRMATION_URL,
   GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_SUBMITTED_URL,
@@ -20,9 +20,9 @@ moreInfoSubmittedConfirmationController.get([GA_UPLOAD_WRITTEN_REPRESENTATION_DO
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const redisKey = generateRedisKeyForGA(req);
-    await deleteGADocumentsFromDraftStore(redisKey);
+    await deleteGADocumentsFromDraftStore(<AppRequest>req, redisKey);
     res.render(viewPath, {
       confirmationTitle : t('PAGES.GENERAL_APPLICATION.UPLOAD_MORE_INFO_DOCUMENTS.CONFIRMATION_PAGE_TITLE', {lng}),
       confirmationContent: await getConfirmationContent(claimId, claim, lng),

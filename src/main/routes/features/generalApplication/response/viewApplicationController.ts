@@ -39,7 +39,7 @@ import {
 } from 'modules/draft-store/draftStoreService';
 import { isRespondentAllowedToRespond } from 'services/features/generalApplication/response/viewApplicationService';
 import { Claim } from 'models/claim';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { canUploadAddlDoc } from 'services/features/generalApplication/additionalDocumentService';
 import {
   isApplicationFullyVisibleToRespondent,
@@ -54,7 +54,7 @@ const viewPathPostResponse = 'features/generalApplication/view-applications';
 viewApplicationToRespondentController.get(GA_RESPONSE_VIEW_APPLICATION_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const claim: Claim = await getClaimForGeneralApplication(claimId, req, true);
     const applicationId = getRouteParam(req, 'appId');
     const applicationIndex = queryParamNumber(req, 'index') ?? await getApplicationIndex(claimId, applicationId, req, true);
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
@@ -83,7 +83,7 @@ viewApplicationToRespondentController.get(GA_RESPONSE_VIEW_APPLICATION_URL, (asy
     }
     await deleteDraftClaimFromStore(claimId);
 
-    await saveApplicationTypesToGaResponse(isAllowedToRespond, generateRedisKeyForGA(req), applicationResponse.case_data.generalAppType.types, applicationResponse.case_data.generalAppUrgencyRequirement);
+    await saveApplicationTypesToGaResponse(<AppRequest>req, isAllowedToRespond, generateRedisKeyForGA(req), applicationResponse.case_data.generalAppType.types, applicationResponse.case_data.generalAppUrgencyRequirement);
     res.render(viewPath, {
       backLinkUrl,
       applicationTypeCards,

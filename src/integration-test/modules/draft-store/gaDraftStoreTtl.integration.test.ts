@@ -10,6 +10,7 @@ import {
 } from '../../../main/modules/draft-store/gaHwFeesDraftStore';
 import {UploadGAFiles} from '../../../main/common/models/generalApplication/uploadGAFiles';
 import {GaHelpWithFees} from '../../../main/common/models/generalApplication/gaHelpWithFees';
+import {AppRequest} from '../../../main/common/models/AppRequest';
 
 /**
  * Faithful in-memory Redis-like store so the test exercises the real GA_JOURNEY
@@ -67,29 +68,31 @@ beforeEach(() => {
   app.locals.draftStoreClient = store;
 });
 
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
+
 describe('Integration: GA draft-store TTL handling', () => {
   describe('GA documents', () => {
     it('applies the GA-journey TTL when saving documents and reads them back', async () => {
       const files = [{caseDocument: {documentName: 'evidence.pdf'}} as unknown as UploadGAFiles];
 
-      await saveGADocumentsInDraftStore(REDIS_KEY, files);
+      await saveGADocumentsInDraftStore(draftRequest, REDIS_KEY, files);
 
       const ttl = await store.ttl(DOC_KEY);
       expect(store.set).toHaveBeenCalledWith(DOC_KEY, expect.any(String), 'EX', expect.any(Number));
       expect(ttl).toBeGreaterThan(GA_JOURNEY_TTL_SECONDS - 5);
       expect(ttl).toBeLessThanOrEqual(GA_JOURNEY_TTL_SECONDS + 2);
-      await expect(getGADocumentsFromDraftStore(REDIS_KEY)).resolves.toEqual(files);
+      await expect(getGADocumentsFromDraftStore(draftRequest, REDIS_KEY)).resolves.toEqual(files);
     });
 
     it('preserves the existing TTL (KEEPTTL) when documents are re-saved', async () => {
-      await saveGADocumentsInDraftStore(REDIS_KEY, [{} as UploadGAFiles]);
+      await saveGADocumentsInDraftStore(draftRequest, REDIS_KEY, [{} as UploadGAFiles]);
 
       // Simulate the key being part way through its life.
       await store.expireat(DOC_KEY, nowInSeconds() + 100);
       store.set.mockClear();
       store.expireat.mockClear();
 
-      await saveGADocumentsInDraftStore(REDIS_KEY, [{} as UploadGAFiles]);
+      await saveGADocumentsInDraftStore(draftRequest, REDIS_KEY, [{} as UploadGAFiles]);
 
       const ttl = await store.ttl(DOC_KEY);
       expect(store.set).toHaveBeenCalledWith(DOC_KEY, expect.any(String), 'KEEPTTL');
@@ -102,7 +105,7 @@ describe('Integration: GA draft-store TTL handling', () => {
       store.map.set(DOC_KEY, JSON.stringify([{} as UploadGAFiles]));
       expect(await store.ttl(DOC_KEY)).toBe(-1);
 
-      await saveGADocumentsInDraftStore(REDIS_KEY, [{} as UploadGAFiles]);
+      await saveGADocumentsInDraftStore(draftRequest, REDIS_KEY, [{} as UploadGAFiles]);
 
       const ttl = await store.ttl(DOC_KEY);
       expect(store.set).toHaveBeenCalledWith(DOC_KEY, expect.any(String), 'EX', expect.any(Number));
@@ -115,13 +118,13 @@ describe('Integration: GA draft-store TTL handling', () => {
     it('applies the GA-journey TTL when saving HwF details and reads them back', async () => {
       const details = Object.assign(new GaHelpWithFees(), {applyHelpWithFees: {option: 'yes'}});
 
-      await saveDraftGAHWFDetails(REDIS_KEY, details);
+      await saveDraftGAHWFDetails(draftRequest, REDIS_KEY, details);
 
       const ttl = await store.ttl(REDIS_KEY);
       expect(store.set).toHaveBeenCalledWith(REDIS_KEY, expect.any(String), 'EX', expect.any(Number));
       expect(ttl).toBeGreaterThan(GA_JOURNEY_TTL_SECONDS - 5);
       expect(ttl).toBeLessThanOrEqual(GA_JOURNEY_TTL_SECONDS + 2);
-      await expect(getDraftGAHWFDetails(REDIS_KEY)).resolves.toEqual(details);
+      await expect(getDraftGAHWFDetails(draftRequest, REDIS_KEY)).resolves.toEqual(details);
     });
   });
 });

@@ -7,7 +7,7 @@ import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
-import {getDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
+import {deleteDraftGAHWFDetails, getDraftGAHWFDetails} from 'modules/draft-store/gaHwFeesDraftStore';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 
 jest.mock('modules/draft-store/draftStoreService');
@@ -23,6 +23,7 @@ jest.mock('services/features/generalApplication/response/generalApplicationRespo
 jest.mock('modules/draft-store/gaHwFeesDraftStore', () => ({
   getDraftGAHWFDetails: jest.fn(),
   saveDraftGAHWFDetails: jest.fn(),
+  deleteDraftGAHWFDetails: jest.fn(),
 }));
 
 describe('Pay GA Application Fee Confirmation Screen Controller', () => {
@@ -69,7 +70,7 @@ describe('Pay GA Application Fee Confirmation Screen Controller', () => {
     res = createMockResponse();
     next = jest.fn();
     (draftStoreService.generateRedisKeyForGA as jest.Mock).mockReturnValue(appId);
-    (draftStoreService.deleteDraftClaimFromStore as jest.Mock).mockResolvedValue(undefined);
+    (deleteDraftGAHWFDetails as jest.Mock).mockResolvedValue(undefined);
     (getClaimById as jest.Mock).mockResolvedValue(buildClaim());
     mockGetDraft.mockResolvedValue(draftWithReference());
   });
@@ -82,7 +83,7 @@ describe('Pay GA Application Fee Confirmation Screen Controller', () => {
     }));
     expect(JSON.stringify((res.render as jest.Mock).mock.calls[0][1].confirmationContent))
       .toContain('COMMON.IF_NECESSARY_DOCUMENTS');
-    expect(draftStoreService.deleteDraftClaimFromStore).toHaveBeenCalled();
+    expect(deleteDraftGAHWFDetails).toHaveBeenCalledWith(req, appId);
     expect(next).not.toHaveBeenCalled();
   });
 

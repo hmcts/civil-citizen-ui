@@ -3,6 +3,7 @@ jest.mock('../../../../../../main/app-instance', () => jest.requireActual('../..
 
 import { app } from '../../../../../../main/app-instance';
 import { GaResponse } from 'common/models/generalApplication/response/gaResponse';
+import {AppRequest} from 'common/models/AppRequest';
 import {
   saveDraftGARespondentResponse,
   getDraftGARespondentResponse,
@@ -19,6 +20,8 @@ const mockDraftStoreClient = {
 const redisKey = 'test-key';
 let response: GaResponse;
 
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
+
 describe('draftStoreService', () => {
   beforeEach(() => {
     Object.values(mockDraftStoreClient).forEach(mock => mock.mockReset());
@@ -32,7 +35,7 @@ describe('draftStoreService', () => {
     it('should save the draft response and set expiration', async () => {
       mockDraftStoreClient.set.mockResolvedValueOnce(null);
 
-      await saveDraftGARespondentResponse(redisKey, response);
+      await saveDraftGARespondentResponse(draftRequest, redisKey, response);
       const stringfyData = JSON.stringify(response);
       expect(mockDraftStoreClient.set).toHaveBeenCalledWith(redisKey, stringfyData, 'EX', expect.any(Number));
       expect(mockDraftStoreClient.expireat).not.toHaveBeenCalled();
@@ -42,7 +45,7 @@ describe('draftStoreService', () => {
       const error = new Error('GA respondent response save failed');
       mockDraftStoreClient.set.mockRejectedValueOnce(error);
 
-      await expect(saveDraftGARespondentResponse(redisKey, response)).rejects.toBe(error);
+      await expect(saveDraftGARespondentResponse(draftRequest, redisKey, response)).rejects.toBe(error);
 
       expect(mockDraftStoreClient.set).toHaveBeenCalledTimes(1);
       expect(mockDraftStoreClient.set).toHaveBeenCalledWith(redisKey, JSON.stringify(response), 'EX', expect.any(Number));
@@ -51,7 +54,7 @@ describe('draftStoreService', () => {
     it('should set draftResponseCreatedAt and expiry when creation date is missing', async () => {
       const responseWithoutCreatedAt = new GaResponse();
 
-      await saveDraftGARespondentResponse(redisKey, responseWithoutCreatedAt);
+      await saveDraftGARespondentResponse(draftRequest, redisKey, responseWithoutCreatedAt);
 
       expect(responseWithoutCreatedAt.draftResponseCreatedAt).toBeDefined();
       expect(mockDraftStoreClient.set).toHaveBeenCalledWith(redisKey, expect.any(String), 'EX', expect.any(Number));
@@ -61,7 +64,7 @@ describe('draftStoreService', () => {
     it('should preserve existing TTL on update', async () => {
       mockDraftStoreClient.ttl.mockResolvedValueOnce(600);
 
-      await saveDraftGARespondentResponse(redisKey, response);
+      await saveDraftGARespondentResponse(draftRequest, redisKey, response);
 
       expect(mockDraftStoreClient.set).toHaveBeenCalledWith(redisKey, JSON.stringify(response), 'KEEPTTL');
       expect(mockDraftStoreClient.expireat).not.toHaveBeenCalled();
@@ -73,7 +76,7 @@ describe('draftStoreService', () => {
       const dataFromRedis = JSON.stringify(response);
       mockDraftStoreClient.get.mockResolvedValueOnce(dataFromRedis);
 
-      const result = await getDraftGARespondentResponse(redisKey);
+      const result = await getDraftGARespondentResponse(draftRequest, redisKey);
 
       expect(mockDraftStoreClient.get).toHaveBeenCalledWith(redisKey);
       expect(result).toEqual(expect.any(GaResponse));
@@ -82,7 +85,7 @@ describe('draftStoreService', () => {
     it('should return an empty GaResponse object if data is not available', async () => {
       mockDraftStoreClient.get.mockResolvedValueOnce(null);
 
-      const result = await getDraftGARespondentResponse(redisKey);
+      const result = await getDraftGARespondentResponse(draftRequest, redisKey);
 
       expect(mockDraftStoreClient.get).toHaveBeenCalledWith(redisKey);
       expect(result).toEqual(expect.any(GaResponse));
@@ -93,7 +96,7 @@ describe('draftStoreService', () => {
     it('should delete only the requested respondent response key', async () => {
       mockDraftStoreClient.del.mockResolvedValueOnce(1);
 
-      await deleteDraftGARespondentResponseFromStore(redisKey);
+      await deleteDraftGARespondentResponseFromStore(draftRequest, redisKey);
 
       expect(mockDraftStoreClient.del).toHaveBeenCalledTimes(1);
       expect(mockDraftStoreClient.del).toHaveBeenCalledWith(redisKey);

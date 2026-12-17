@@ -22,14 +22,14 @@ export const submitApplicationResponse = async (req: AppRequest): Promise<Applic
     const applicationId = getRouteParam(req, 'appId');
     const gaRedisKey = generateRedisKeyForGA(req);
     let application: Application;
-    const gaRespondentResponse = await getDraftGARespondentResponse(gaRedisKey);
+    const gaRespondentResponse = await getDraftGARespondentResponse(req, gaRedisKey);
     const generalApplication = toCcdGeneralApplicationWithResponse(gaRespondentResponse);
     if (gaRespondentResponse?.generalAppUrgencyRequirement?.generalAppUrgency === YesNoUpperCamelCase.YES) {
       application = await gaServiceClient.submitRespondToApplicationEventForUrgent(applicationId, generalApplication, req);
     } else {
       application = await gaServiceClient.submitRespondToApplicationEvent(applicationId, generalApplication, req);
     }
-    await deleteDraftGARespondentResponseFromStore(gaRedisKey);
+    await deleteDraftGARespondentResponseFromStore(req, gaRedisKey);
     return application;
   } catch (err) {
     logger.error(err);

@@ -4,7 +4,7 @@ import {
   getApplicationFromGAService,
   getCancelUrl,
 } from 'services/features/generalApplication/generalApplicationService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';
 import {getRouteParam} from 'common/utils/routeParamUtils';
@@ -17,7 +17,7 @@ applicationPaymentUnsuccessfulController.get([GA_PAYMENT_UNSUCCESSFUL_URL, GA_PA
     try {
       const claimId = getRouteParam(req, 'id');
       const appId = getRouteParam(req, 'appId');
-      const claim = await getClaimById(claimId, req, true);
+      const claim = await getClaimForGeneralApplication(claimId, req, true);
       const applicationResponse = await getApplicationFromGAService(req, appId);
       const isAdditionalFee = !!applicationResponse?.case_data?.generalAppPBADetails?.additionalPaymentServiceRef;
       const cancelUrl = await getCancelUrl(claimId, claim);

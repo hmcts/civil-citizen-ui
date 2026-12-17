@@ -28,7 +28,7 @@ import { ApplicationState } from 'common/models/generalApplication/applicationSu
 import { DocumentsViewComponent } from 'common/form/models/documents/DocumentsViewComponent';
 import {convertToPoundsFilter} from 'common/utils/currencyFormat';
 import {Claim} from 'models/claim';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {deleteDraftClaimFromStore} from 'modules/draft-store/draftStoreService';
 import {canUploadAddlDoc} from 'services/features/generalApplication/additionalDocumentService';
 import {displayToEnumKey} from 'services/translation/convertToCUI/cuiTranslation';
@@ -41,7 +41,7 @@ viewApplicationController.get(GA_VIEW_APPLICATION_URL, (async (req: AppRequest, 
   try {
     const claimId = getRouteParam(req, 'id');
     const applicationId = getRouteParam(req, 'appId');
-    const claim: Claim = await getClaimById(claimId, req, true);
+    const claim: Claim = await getClaimForGeneralApplication(claimId, req, true);
     const applicationIndex = queryParamNumber(req, 'index') ?? await getApplicationIndex(claimId, applicationId, req, true);
     const lang = req.query.lang ? req.query.lang : req.cookies.lang;
     const applicationResponse: ApplicationResponse = await getApplicationFromGAService(req, applicationId);

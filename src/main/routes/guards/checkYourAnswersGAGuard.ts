@@ -1,7 +1,7 @@
 import {Claim} from 'common/models/claim';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
 import {NextFunction, Request, Response} from 'express';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {
   GA_AGREEMENT_FROM_OTHER_PARTY_URL,
   GA_APPLICATION_COSTS_URL,
@@ -32,7 +32,7 @@ import {
 export const checkYourAnswersGAGuard = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const applicationTypes = claim.generalApplication?.applicationTypes || [];
 
     if (!applicationTypes.length) return res.redirect(applicationTypeErrorUrl(claimId));

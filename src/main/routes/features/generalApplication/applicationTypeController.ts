@@ -23,7 +23,7 @@ import {
   validateAdditionalApplicationType,
 } from 'services/features/generalApplication/generalApplicationService';
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {isQueryManagementEnabled} from '../../../app/auth/launchdarkly/launchDarklyClient';
 import {YesNo} from 'form/models/yesNo';
@@ -46,11 +46,11 @@ applicationTypeController.get(APPLICATION_TYPE_URL, (async (req: AppRequest, res
     const isAdjournHearing: boolean = req.query.isAdjournHearing === 'true';
 
     if (linkFrom === LinkFromValues.start) {
-      await deleteGAFromClaimsByUserId(req.session?.user?.id);
+      await deleteGAFromClaimsByUserId(req.session?.user?.id, req);
     }
 
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const applicationIndex = resolveApplicationTypeIndexForGet(req, claim);
 
     const showApplicationTypeError = req.query[SHOW_APPLICATION_TYPE_ERROR_QUERY_PARAM] === 'true';
@@ -98,7 +98,7 @@ applicationTypeController.post(APPLICATION_TYPE_URL, (async (req: AppRequest | R
   try {
     const claimId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     let applicationType: ApplicationType;
 
     let applicationIndex = resolveApplicationTypeIndexForPost(req, claim);
@@ -122,7 +122,7 @@ applicationTypeController.post(APPLICATION_TYPE_URL, (async (req: AppRequest | R
       const selectedSameApplicationTypeFromCya = isChangeScreenFromCya(req)
         && getByIndex(claim.generalApplication?.applicationTypes, applicationIndex)?.option === applicationType.option;
 
-      await saveApplicationType(redisKey, claim, applicationType, applicationIndex);
+      await saveApplicationType(<AppRequest>req, redisKey, claim, applicationType, applicationIndex);
 
       applicationIndex = getSavedApplicationIndex(claim, applicationIndex);
       if (selectedSameApplicationTypeFromCya) {

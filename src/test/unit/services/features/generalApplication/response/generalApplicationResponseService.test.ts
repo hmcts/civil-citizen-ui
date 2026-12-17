@@ -18,6 +18,7 @@ import {HearingArrangement, HearingTypeOptions} from 'models/generalApplication/
 import {HearingContactDetails} from 'models/generalApplication/hearingContactDetails';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';
 import {HearingSupport, SupportType} from 'models/generalApplication/hearingSupport';
+import {AppRequest} from 'models/AppRequest';
 import {UnavailableDatesGaHearing} from 'models/generalApplication/unavailableDatesGaHearing';
 import {ApplicationTypeOption} from 'models/generalApplication/applicationType';
 import {t} from 'i18next';
@@ -42,6 +43,8 @@ jest.mock('i18next', () => ({
   t: (i: string | unknown) => i,
   use: jest.fn(),
 }));
+
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
 
 describe('General Application Response service', () => {
   beforeEach(() => {
@@ -72,7 +75,7 @@ describe('General Application Response service', () => {
 
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
       //When
-      await saveRespondentAgreeToOrder('123', YesNo.NO);
+      await saveRespondentAgreeToOrder(draftRequest, '123', YesNo.NO);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -84,7 +87,7 @@ describe('General Application Response service', () => {
       //When
       mockSaveGaResponse.mockRejectedValueOnce(new Error(TestMessages.REDIS_FAILURE));
       //Then
-      await expect(saveRespondentAgreeToOrder('123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveRespondentAgreeToOrder(draftRequest, '123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -95,7 +98,7 @@ describe('General Application Response service', () => {
       //   jest.spyOn(draftStoreService, 'getDraftGARespondentResponse').mockResolvedValueOnce(new GaResponse());
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
       //When
-      await saveRespondentHearingArrangement('123', hearingArrangement);
+      await saveRespondentHearingArrangement(draftRequest, '123', hearingArrangement);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -107,7 +110,7 @@ describe('General Application Response service', () => {
       //When
       mockSaveGaResponse.mockRejectedValueOnce(new Error(TestMessages.REDIS_FAILURE));
       //Then
-      await expect(saveRespondentHearingArrangement('123', hearingArrangement)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveRespondentHearingArrangement(draftRequest, '123', hearingArrangement)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -117,7 +120,7 @@ describe('General Application Response service', () => {
       //Given
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
       //When
-      await saveRespondentHearingContactDetails('123', hearingContactDetails);
+      await saveRespondentHearingContactDetails(draftRequest, '123', hearingContactDetails);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -127,7 +130,7 @@ describe('General Application Response service', () => {
       //When
       mockSaveGaResponse.mockRejectedValueOnce(new Error(TestMessages.REDIS_FAILURE));
       //Then
-      await expect(saveRespondentHearingContactDetails('123', hearingContactDetails)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveRespondentHearingContactDetails(draftRequest, '123', hearingContactDetails)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -136,7 +139,7 @@ describe('General Application Response service', () => {
       //Given
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
       //When
-      await saveRespondentHearingSupport('123',
+      await saveRespondentHearingSupport(draftRequest, '123',
         new HearingSupport([SupportType.SIGN_LANGUAGE_INTERPRETER, SupportType.LANGUAGE_INTERPRETER, SupportType.OTHER_SUPPORT],
           'test1', 'test2', 'test3'));
       //Then
@@ -149,7 +152,7 @@ describe('General Application Response service', () => {
       //When
       mockSaveGaResponse.mockRejectedValueOnce(new Error(TestMessages.REDIS_FAILURE));
       //Then
-      await expect(saveRespondentHearingSupport('123',
+      await expect(saveRespondentHearingSupport(draftRequest, '123',
         new HearingSupport([]))).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
@@ -159,7 +162,7 @@ describe('General Application Response service', () => {
       //Given
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
       //When
-      await saveRespondentUnavailableDates('123', new UnavailableDatesGaHearing());
+      await saveRespondentUnavailableDates(draftRequest, '123', new UnavailableDatesGaHearing());
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -170,7 +173,7 @@ describe('General Application Response service', () => {
       //When
       mockSaveGaResponse.mockRejectedValueOnce(new Error(TestMessages.REDIS_FAILURE));
       //Then
-      await expect(saveRespondentUnavailableDates('123', new UnavailableDatesGaHearing())).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveRespondentUnavailableDates(draftRequest, '123', new UnavailableDatesGaHearing())).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -179,18 +182,18 @@ describe('General Application Response service', () => {
       //Given
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
       //When
-      await saveResponseUnavailabilityDatesConfirmation('123', YesNo.NO);
+      await saveResponseUnavailabilityDatesConfirmation(draftRequest, '123', YesNo.NO);
       //Then
-      expect(spy).toHaveBeenCalledWith('123', {'acceptDefendantOffer': undefined, 'agreeToOrder': undefined, 'hasUnavailableDatesHearing': 'no', 'hearingArrangement': undefined, 'hearingContactDetails': undefined, 'hearingSupport': undefined, 'respondentAgreement': undefined, 'statementOfTruth': undefined, 'uploadEvidenceDocuments': [], 'wantToUploadDocuments': undefined});
+      expect(spy).toHaveBeenCalledWith(draftRequest, '123', {'acceptDefendantOffer': undefined, 'agreeToOrder': undefined, 'hasUnavailableDatesHearing': 'no', 'hearingArrangement': undefined, 'hearingContactDetails': undefined, 'hearingSupport': undefined, 'respondentAgreement': undefined, 'statementOfTruth': undefined, 'uploadEvidenceDocuments': [], 'wantToUploadDocuments': undefined});
     });
 
     it('should save unavailable hearing dates confirmation with YES', async () => {
       //Given
       const spy = jest.spyOn(draftStoreService, 'saveDraftGARespondentResponse');
       //When
-      await saveResponseUnavailabilityDatesConfirmation('123', YesNo.YES);
+      await saveResponseUnavailabilityDatesConfirmation(draftRequest, '123', YesNo.YES);
       //Then
-      expect(spy).toHaveBeenCalledWith('123', {'acceptDefendantOffer': undefined, 'agreeToOrder': undefined, 'hasUnavailableDatesHearing': 'yes', 'hearingArrangement': undefined, 'hearingContactDetails': undefined, 'hearingSupport': undefined, 'respondentAgreement': undefined, 'statementOfTruth': undefined, 'uploadEvidenceDocuments': [], 'wantToUploadDocuments': undefined});
+      expect(spy).toHaveBeenCalledWith(draftRequest, '123', {'acceptDefendantOffer': undefined, 'agreeToOrder': undefined, 'hasUnavailableDatesHearing': 'yes', 'hearingArrangement': undefined, 'hearingContactDetails': undefined, 'hearingSupport': undefined, 'respondentAgreement': undefined, 'statementOfTruth': undefined, 'uploadEvidenceDocuments': [], 'wantToUploadDocuments': undefined});
     });
 
     it('should throw error when draft store throws error', async () => {
@@ -199,7 +202,7 @@ describe('General Application Response service', () => {
       //When
       mockSaveGaResponse.mockRejectedValueOnce(new Error(TestMessages.REDIS_FAILURE));
       //Then
-      await expect(saveResponseUnavailabilityDatesConfirmation('123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveResponseUnavailabilityDatesConfirmation(draftRequest, '123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 

@@ -3,6 +3,7 @@ import '../../setup/testSetup';
 jest.unmock('services/features/generalApplication/fee/helpWithFeeService');
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(() => 'redis-claim-key'),
+  getDraftClaimFromStore: jest.fn().mockResolvedValue(undefined),
   saveDraftClaim: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('modules/draft-store/gaHwFeesDraftStore', () => ({

@@ -8,7 +8,7 @@ import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
-import {getClaimById} from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {t} from 'i18next';
 import {Claim} from 'models/claim';
 import {
@@ -43,8 +43,8 @@ unavailableHearingDatesResponseController.get(GA_RESPONSE_UNAVAILABLE_HEARING_DA
   try {
     const lng = req.query.lang ? req.query.lang : req.cookies.lang;
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     const unavailableDates = gaResponse?.unavailableDatesHearing || new UnavailableDatesGaHearing();
     const form = new GenericForm(unavailableDates);
     await renderView(claim, form, gaResponse, req, res, lng);
@@ -59,9 +59,9 @@ unavailableHearingDatesResponseController.post(GA_RESPONSE_UNAVAILABLE_HEARING_D
     const action = req.body.action;
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     const gaRedisKey = generateRedisKeyForGA(<AppRequest>req);
-    const gaResponse = await getDraftGARespondentResponse(gaRedisKey);
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, gaRedisKey);
     const unavailableDatesForHearing = getUnavailableDatesForHearingForm(req.body);
     const form = new GenericForm(unavailableDatesForHearing);
     if (action === 'add_another-unavailableDates') {
@@ -76,7 +76,7 @@ unavailableHearingDatesResponseController.post(GA_RESPONSE_UNAVAILABLE_HEARING_D
       if (form.hasErrors()) {
         await renderView(claim, form, gaResponse, req, res, lng);
       } else {
-        await saveRespondentUnavailableDates(gaRedisKey, unavailableDatesForHearing);
+        await saveRespondentUnavailableDates(<AppRequest>req, gaRedisKey, unavailableDatesForHearing);
         res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONSE_HEARING_SUPPORT_URL));
       }
     }

@@ -3,14 +3,17 @@ import { Claim } from 'common/models/claim';
 import { UploadAdditionalDocument } from 'common/models/generalApplication/UploadAdditionalDocument';
 import { SummaryRow, summaryRow, summaryRowWithTextValue } from 'common/models/summaryList/summaryList';
 import { SummarySection, summarySection } from 'common/models/summaryList/summarySections';
-import { generateRedisKey, saveDraftClaim } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
+import {
+  getClaimForGeneralApplication,
+  saveGeneralApplicationClaim,
+} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { uploadEachSelectedFile } from './documentUpload/uploadEachSelectedFile';
 import { DeleteFileTarget, deleteRemovedGADocuments, isDeleteFileTargetFor, withDocumentId } from './documentUpload/deleteUploadedGADocuments';
 import { saveUploadErrorsToSession } from './uploadEvidenceDocumentService';
 import { createUploadOneFileError, FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
 import { t } from 'i18next';
 import { GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL } from 'routes/urls';
-import { getClaimById } from 'modules/utilityService';
 import { toGeneralApplication } from 'common/models/generalApplication/GeneralApplication';
 import { PaymentSuccessfulSectionBuilder } from '../claim/paymentSuccessfulSectionBuilder';
 import { getLng } from 'common/utils/languageToggleUtils';
@@ -45,7 +48,7 @@ export const removeSelectedDocument = async (req: AppRequest, redisKey: string, 
       return;
     }
     const removedDocuments = uploadedDocuments.splice(target.index, 1);
-    await saveDraftClaim(redisKey, claim, false, userId);
+    await saveGeneralApplicationClaim(req, redisKey, claim, false, userId);
     await deleteRemovedGADocuments(req, removedDocuments, uploadedDocuments, 'additionalDocumentService');
   } catch (error) {
     logger.error(error);
@@ -61,7 +64,7 @@ export const uploadSelectedFile = async (req: AppRequest, claim: Claim) => {
   };
   const saveDocument = async (uploadedDocument: UploadAdditionalDocument) => {
     claim.generalApplication.uploadAdditionalDocuments.push(uploadedDocument);
-    await saveDraftClaim(generateRedisKey(req), claim, false, req.session.user?.id);
+    await saveGeneralApplicationClaim(req, generateRedisKey(req), claim, false, req.session.user?.id);
   };
   const errors = await uploadEachSelectedFile(req, createDocument, saveDocument);
   saveUploadErrorsToSession(req, errors, FILE_UPLOAD_SOURCE.GA_ADDITIONAL_DOCUMENTS);
@@ -78,7 +81,7 @@ export const getContinueWithoutDocumentsErrors = (typeOfDocument?: string) => {
 
 export const getClaimDetailsById = async (req: AppRequest): Promise<Claim> => {
   try {
-    const claim = await getClaimById(req.params.id, req, true);
+    const claim = await getClaimForGeneralApplication(req.params.id, req, true);
     const gaApplication = toGeneralApplication(claim.generalApplication);
     claim.generalApplication = gaApplication;
     return claim;

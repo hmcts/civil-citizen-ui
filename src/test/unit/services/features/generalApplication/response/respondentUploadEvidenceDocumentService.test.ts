@@ -99,7 +99,7 @@ describe('Upload Respondent Evidence Document service', () => {
           summaryRows: [],
         });
       //When
-      await getSummaryList(formattedSummary, '123', '1', '345');
+      await getSummaryList({} as AppRequest, formattedSummary, '123', '1', '345');
       //Then
       expect(formattedSummary.summaryList.rows[0].key.text).toEqual('test.text');
       expect(formattedSummary.summaryList.rows[0].actions.items[0].href).toEqual('/case/1/response/general-application/345/upload-documents?id=1');
@@ -118,7 +118,7 @@ describe('Upload Respondent Evidence Document service', () => {
       uploadDocument.caseDocument = mockCaseDocument;
       uploadDocument.fileUpload = file;
       //When
-      await saveDocumentsToUploaded('123', uploadDocument);
+      await saveDocumentsToUploaded({} as AppRequest, '123', uploadDocument);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -130,7 +130,7 @@ describe('Upload Respondent Evidence Document service', () => {
       });
 
       //Then
-      await expect(saveDocumentsToUploaded('123', undefined)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveDocumentsToUploaded({} as AppRequest, '123', undefined)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 });

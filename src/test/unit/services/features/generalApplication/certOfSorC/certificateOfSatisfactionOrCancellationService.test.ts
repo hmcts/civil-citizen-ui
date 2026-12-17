@@ -73,7 +73,7 @@ describe('Certification of satisfaction or Cancellation service', () => {
       //When
       await saveCertificateOfSatisfactionOrCancellation(mockReq, mockForm.model, 'defendantFinalPaymentDate');
       //Then
-      expect(spySave).toHaveBeenCalledWith(undefined, mockClaim);
+      expect(spySave).toHaveBeenCalledWith(undefined, mockClaim, false, undefined, 'DRAFT_CLAIM');
 
     });
 
@@ -88,7 +88,7 @@ describe('Certification of satisfaction or Cancellation service', () => {
       //When
       await saveCertificateOfSatisfactionOrCancellation(mockReq, mockForm.model, 'defendantFinalPaymentDate');
       //Then
-      expect(spySave).toHaveBeenCalledWith(undefined, expectedResult);
+      expect(spySave).toHaveBeenCalledWith(undefined, expectedResult, false, undefined, 'DRAFT_CLAIM');
 
     });
 
@@ -101,7 +101,7 @@ describe('Certification of satisfaction or Cancellation service', () => {
       //When
       await saveCertificateOfSatisfactionOrCancellation(mockReq, mockForm.model, 'debtPaymentEvidence');
       //Then
-      expect(spySave).toHaveBeenCalledWith(undefined, mockClaim);
+      expect(spySave).toHaveBeenCalledWith(undefined, mockClaim, false, undefined, 'DRAFT_CLAIM');
     });
 
     it('should thrown an error', async () => {

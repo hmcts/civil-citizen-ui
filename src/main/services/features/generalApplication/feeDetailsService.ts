@@ -7,7 +7,8 @@ import { GeneralApplication, toGeneralApplication } from 'common/models/generalA
 import {ApplicationTypeOption, assertValidApplicationTypes} from 'common/models/generalApplication/applicationType';
 import { convertDateToStringFormat } from 'common/utils/dateUtils';
 import config from 'config';
-import { generateRedisKey, saveDraftClaim } from 'modules/draft-store/draftStoreService';
+import { generateRedisKey } from 'modules/draft-store/draftStoreService';
+import {saveGeneralApplicationClaim} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import {ApplicationResponse} from 'models/generalApplication/applicationResponse';
 import {getApplicationFromGAService} from 'services/features/generalApplication/generalApplicationService';
 import {CcdFee} from 'models/ccdGeneralApplication/ccdGeneralApplicationPBADetails';
@@ -46,7 +47,7 @@ export const gaApplicationFeeDetails = async (claim: Claim, req: AppRequest): Pr
   }
   claim.generalApplication = toGeneralApplication(claim.generalApplication);
   claim.generalApplication.applicationFee = gaFeeData;
-  await saveDraftClaim(generateRedisKey(req), claim, false, req.session?.user?.id);
+  await saveGeneralApplicationClaim(req, generateRedisKey(req), claim, false, req.session?.user?.id);
   return gaFeeData;
 };
 

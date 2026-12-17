@@ -138,7 +138,7 @@ describe('General Application - uploadWrittenRepresentationDocsController', () =
 
       await postHandler(req as never, res as unknown as Response, next);
 
-      expect(saveGADocumentsInDraftStore).toHaveBeenCalledWith('ga-redis-key', [documents[0]]);
+      expect(saveGADocumentsInDraftStore).toHaveBeenCalledWith(req, 'ga-redis-key', [documents[0]]);
       expect(deleteDocument).toHaveBeenCalledTimes(1);
       expect(deleteDocument).toHaveBeenCalledWith(expect.anything(), 'second');
       expect(res.redirect).toHaveBeenCalledWith(currentUrl);

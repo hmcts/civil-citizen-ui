@@ -85,3 +85,24 @@ export class GeneralApplication {
 
 export const toGeneralApplication = (generalApplication?: Partial<GeneralApplication>): GeneralApplication =>
   Object.assign(new GeneralApplication(), generalApplication);
+
+const isEmptyDraftValue = (value: unknown): boolean => {
+  if (value == null || value === '') {
+    return true;
+  }
+  if (Array.isArray(value)) {
+    return value.length === 0 || value.every(isEmptyDraftValue);
+  }
+  if (value instanceof Date) {
+    return false;
+  }
+  if (typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).every(isEmptyDraftValue);
+  }
+  return false;
+};
+
+/** An empty object or a freshly constructed application is not a saved draft. */
+export const hasStoredGeneralApplication = (
+  generalApplication?: Partial<GeneralApplication> | null,
+): boolean => generalApplication != null && !isEmptyDraftValue(generalApplication);

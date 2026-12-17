@@ -6,7 +6,7 @@ import {
   GA_RESPONSE_CONFIRMATION_URL,
   GA_RESPONSE_VIEW_APPLICATION_URL,
 } from 'routes/urls';
-import { getClaimById } from 'modules/utilityService';
+import {getClaimForGeneralApplication} from 'modules/draft-store/generalApplication/generalApplicationDraftManagerService';
 import { StatementOfTruthForm } from 'common/models/generalApplication/statementOfTruthForm';
 import { GenericForm } from 'common/form/models/genericForm';
 import { Claim } from 'common/models/claim';
@@ -55,8 +55,8 @@ gaCheckAnswersResponseController.get(
   async (req: AppRequest, res: Response, next: NextFunction) => {
     try {
       const claimId = getRouteParam(req, 'id');
-      const claim = await getClaimById(claimId, req, true);
-      const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+      const claim = await getClaimForGeneralApplication(claimId, req, true);
+      const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
       if (!hasApplicationTypes(gaResponse)) {
         return redirectToViewApplication(claimId, getRouteParam(req, 'appId'), res);
       }
@@ -72,11 +72,11 @@ gaCheckAnswersResponseController.post(GA_RESPONSE_CHECK_ANSWERS_URL, (async (req
   try {
     const claimId = getRouteParam(req, 'id');
     const appId = getRouteParam(req, 'appId');
-    const gaResponse = await getDraftGARespondentResponse(generateRedisKeyForGA(req));
+    const gaResponse = await getDraftGARespondentResponse(<AppRequest>req, generateRedisKeyForGA(req));
     if (!hasApplicationTypes(gaResponse)) {
       return redirectToViewApplication(claimId, appId, res);
     }
-    const claim = await getClaimById(claimId, req, true);
+    const claim = await getClaimForGeneralApplication(claimId, req, true);
     let statementOfTruth;
     if ((claim.isClaimant() && claim.isClaimantBusiness()) || (claim.isDefendant() && claim.isBusiness())) {
       statementOfTruth = new QualifiedStatementOfTruth(req.body.signed, req.body.name, req.body.title);
@@ -90,7 +90,7 @@ gaCheckAnswersResponseController.post(GA_RESPONSE_CHECK_ANSWERS_URL, (async (req
       await renderView(claimId, claim, form, gaResponse, req, res);
     } else {
       const redisKey = generateRedisKeyForGA(req);
-      await saveRespondentStatementOfTruth(redisKey, statementOfTruth);
+      await saveRespondentStatementOfTruth(<AppRequest>req, redisKey, statementOfTruth);
       await submitApplicationResponse(req);
       res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_RESPONSE_CONFIRMATION_URL));
     }

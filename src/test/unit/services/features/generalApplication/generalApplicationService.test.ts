@@ -101,6 +101,8 @@ jest.mock('../../../../../main/app/client/civilServiceClient');
 
 const mockGetCaseData = draftStoreService.getCaseDataFromStore as jest.Mock;
 const mockGetGaHwFDetails = getDraftGAHWFDetails as jest.Mock;
+const draftRequest = {params: {id: '123', appId: 'app'}, session: {user: {id: 'user'}}} as unknown as AppRequest;
+
 describe('General Application service', () => {
   beforeEach(() => {
     clearAllMocks();
@@ -118,7 +120,7 @@ describe('General Application service', () => {
         return claim;
       });
       //given
-      await saveUnavailabilityDatesConfirmation(claim.id, YesNo.YES);
+      await saveUnavailabilityDatesConfirmation(draftRequest, claim.id, YesNo.YES);
       //Then
       expect(claim.generalApplication.hasUnavailableDatesHearing).toEqual('yes');
       expect(spy).toHaveBeenCalled();
@@ -138,7 +140,7 @@ describe('General Application service', () => {
       });
 
       //given
-      await saveUnavailabilityDatesConfirmation(claim.id, YesNo.NO);
+      await saveUnavailabilityDatesConfirmation(draftRequest, claim.id, YesNo.NO);
       //Then
       expect(claim.generalApplication.hasUnavailableDatesHearing).toEqual('no');
       expect(claim.generalApplication.unavailableDatesHearing).toEqual(undefined);
@@ -158,7 +160,7 @@ describe('General Application service', () => {
       claim.generalApplication.orderJudges = Array.of(new OrderJudge('element1'), new OrderJudge('element2'));
       claim.generalApplication.requestingReasons = Array.of(new RequestingReason('element1'), new RequestingReason('element2'));
 
-      await removeAllOtherApplications('111', claim);
+      await removeAllOtherApplications(draftRequest, '111', claim);
 
       expect(spy).toHaveBeenCalled();
       expect(claim.generalApplication.applicationTypes.length).toEqual(1);
@@ -182,7 +184,7 @@ describe('General Application service', () => {
       });
       const spy = jest.spyOn(draftStoreService, 'saveDraftClaim');
       //When
-      await saveApplicationType('123', new Claim(), new ApplicationType(ApplicationTypeOption.ADJOURN_HEARING));
+      await saveApplicationType(draftRequest, '123', new Claim(), new ApplicationType(ApplicationTypeOption.ADJOURN_HEARING));
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -205,7 +207,7 @@ describe('General Application service', () => {
       claim.generalApplication.orderJudges = [new OrderJudge('old order')];
       claim.generalApplication.requestingReasons = [new RequestingReason('old reason')];
       //When
-      await saveApplicationType('123', claim, new ApplicationType(ApplicationTypeOption.ADJOURN_HEARING), 0);
+      await saveApplicationType(draftRequest, '123', claim, new ApplicationType(ApplicationTypeOption.ADJOURN_HEARING), 0);
       //Then
       expect(claim.generalApplication.applicationTypes[0].option).toEqual(ApplicationTypeOption.ADJOURN_HEARING);
       expect(claim.generalApplication.agreementFromOtherParty).toBeUndefined();
@@ -221,7 +223,7 @@ describe('General Application service', () => {
       const mockSaveClaim = draftStoreService.saveDraftClaim as jest.Mock;
       mockSaveClaim.mockResolvedValue(undefined);
       //Then
-      await expect(saveApplicationType('123', new Claim(), new ApplicationType(ApplicationTypeOption.OTHER_OPTION))).rejects.toThrow('Invalid general application type selected');
+      await expect(saveApplicationType(draftRequest, '123', new Claim(), new ApplicationType(ApplicationTypeOption.OTHER_OPTION))).rejects.toThrow('Invalid general application type selected');
       expect(mockSaveClaim).not.toHaveBeenCalled();
     });
     it('should not save when another persisted application type is invalid', async () => {
@@ -235,7 +237,7 @@ describe('General Application service', () => {
       const mockSaveClaim = draftStoreService.saveDraftClaim as jest.Mock;
       mockSaveClaim.mockResolvedValue(undefined);
       //Then
-      await expect(saveApplicationType('123', claim, new ApplicationType(ApplicationTypeOption.STRIKE_OUT), 1)).rejects.toThrow('Invalid general application type selected');
+      await expect(saveApplicationType(draftRequest, '123', claim, new ApplicationType(ApplicationTypeOption.STRIKE_OUT), 1)).rejects.toThrow('Invalid general application type selected');
       expect(mockSaveClaim).not.toHaveBeenCalled();
     });
     it('should not save duplicate application types', async () => {
@@ -248,7 +250,7 @@ describe('General Application service', () => {
       const mockSaveClaim = draftStoreService.saveDraftClaim as jest.Mock;
       mockSaveClaim.mockResolvedValue(undefined);
       //Then
-      await expect(saveApplicationType('123', claim, new ApplicationType(ApplicationTypeOption.VARY_ORDER), 1)).rejects.toThrow('Invalid general application type selected');
+      await expect(saveApplicationType(draftRequest, '123', claim, new ApplicationType(ApplicationTypeOption.VARY_ORDER), 1)).rejects.toThrow('Invalid general application type selected');
       expect(mockSaveClaim).not.toHaveBeenCalled();
     });
     it('should throw error when draft store throws error', async () => {
@@ -262,7 +264,7 @@ describe('General Application service', () => {
         throw new Error(TestMessages.REDIS_FAILURE);
       });
       //Then
-      await expect(saveApplicationType('123', new Claim(), new ApplicationType(ApplicationTypeOption.ADJOURN_HEARING))).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveApplicationType(draftRequest, '123', new Claim(), new ApplicationType(ApplicationTypeOption.ADJOURN_HEARING))).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -280,7 +282,7 @@ describe('General Application service', () => {
       claim.generalApplication = new GeneralApplication();
 
       //When
-      await saveAgreementFromOtherParty('123', claim, YesNo.NO);
+      await saveAgreementFromOtherParty(draftRequest, '123', claim, YesNo.NO);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -300,7 +302,7 @@ describe('General Application service', () => {
       claim.generalApplication = new GeneralApplication();
       claim.generalApplication.informOtherParties = new InformOtherParties('no', 'dont specify to the defendant');
       //When
-      await saveAgreementFromOtherParty('123', claim, YesNo.YES);
+      await saveAgreementFromOtherParty(draftRequest, '123', claim, YesNo.YES);
       //Then
       expect(spy).toHaveBeenCalled();
       expect(claim.generalApplication.informOtherParties).toBeUndefined();
@@ -317,7 +319,7 @@ describe('General Application service', () => {
       const claim = new Claim();
       claim.generalApplication = new GeneralApplication();
       //Then
-      await expect(saveAgreementFromOtherParty('123', claim, YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveAgreementFromOtherParty(draftRequest, '123', claim, YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -335,7 +337,7 @@ describe('General Application service', () => {
       claim.generalApplication = new GeneralApplication();
 
       //When
-      await saveHearingSupport('123',
+      await saveHearingSupport(draftRequest, '123',
         new HearingSupport([SupportType.SIGN_LANGUAGE_INTERPRETER, SupportType.LANGUAGE_INTERPRETER, SupportType.OTHER_SUPPORT],
           'test1', 'test2', 'test3'));
       //Then
@@ -353,7 +355,7 @@ describe('General Application service', () => {
       const claim = new Claim();
       claim.generalApplication = new GeneralApplication();
       //Then
-      await expect(saveHearingSupport('123',
+      await expect(saveHearingSupport(draftRequest, '123',
         new HearingSupport([]))).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
@@ -370,7 +372,7 @@ describe('General Application service', () => {
       const mockSaveClaim = draftStoreService.saveDraftClaim as jest.Mock;
       mockSaveClaim.mockResolvedValue(() => { return new Claim(); });
       //When
-      await saveApplicationCosts('123', YesNo.YES);
+      await saveApplicationCosts(draftRequest, '123', YesNo.YES);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -386,7 +388,7 @@ describe('General Application service', () => {
         throw new Error(TestMessages.REDIS_FAILURE);
       });
       //Then
-      await expect(saveApplicationCosts('123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveApplicationCosts(draftRequest, '123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -405,7 +407,7 @@ describe('General Application service', () => {
       const claim = new Claim();
       claim.generalApplication = new GeneralApplication();
       //When
-      await saveUnavailableDates('123', claim, new UnavailableDatesGaHearing());
+      await saveUnavailableDates(draftRequest, '123', claim, new UnavailableDatesGaHearing());
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -423,7 +425,7 @@ describe('General Application service', () => {
       const claim = new Claim();
       claim.generalApplication = new GeneralApplication();
       //Then
-      await expect(saveUnavailableDates('123', claim, new UnavailableDatesGaHearing())).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveUnavailableDates(draftRequest, '123', claim, new UnavailableDatesGaHearing())).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -517,7 +519,7 @@ describe('General Application service', () => {
     it('should throw when the general application draft is missing', async () => {
       mockGetCaseData.mockResolvedValueOnce(new Claim());
 
-      await expect(saveIfPartyWantsToUploadDoc('123', YesNo.YES)).rejects.toThrow('General application draft not found');
+      await expect(saveIfPartyWantsToUploadDoc(draftRequest, '123', YesNo.YES)).rejects.toThrow('General application draft not found');
     });
   });
 
@@ -533,7 +535,7 @@ describe('General Application service', () => {
       const mockSaveClaim = draftStoreService.saveDraftClaim as jest.Mock;
       mockSaveClaim.mockResolvedValue(() => { return new Claim(); });
       //When
-      await saveRequestingReason('123', new RequestingReason('reason'));
+      await saveRequestingReason(draftRequest, '123', new RequestingReason('reason'));
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -548,7 +550,7 @@ describe('General Application service', () => {
         throw new Error(TestMessages.REDIS_FAILURE);
       });
       //Then
-      await expect(saveRequestingReason('123', new RequestingReason('reason'))).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveRequestingReason(draftRequest, '123', new RequestingReason('reason'))).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -565,7 +567,7 @@ describe('General Application service', () => {
       const mockSaveClaim = draftStoreService.saveDraftClaim as jest.Mock;
       mockSaveClaim.mockResolvedValue(() => { return new Claim(); });
       //When
-      await saveHearingArrangement('123', hearingArrangement);
+      await saveHearingArrangement(draftRequest, '123', hearingArrangement);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -581,7 +583,7 @@ describe('General Application service', () => {
         throw new Error(TestMessages.REDIS_FAILURE);
       });
       //Then
-      await expect(saveHearingArrangement('123', hearingArrangement)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveHearingArrangement(draftRequest, '123', hearingArrangement)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -598,7 +600,7 @@ describe('General Application service', () => {
       const mockSaveClaim = draftStoreService.saveDraftClaim as jest.Mock;
       mockSaveClaim.mockResolvedValue(() => { return new Claim(); });
       //When
-      await saveHearingContactDetails('123', hearingContactDetails);
+      await saveHearingContactDetails(draftRequest, '123', hearingContactDetails);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -613,7 +615,7 @@ describe('General Application service', () => {
         throw new Error(TestMessages.REDIS_FAILURE);
       });
       //Then
-      await expect(saveHearingContactDetails('123', hearingContactDetails)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveHearingContactDetails(draftRequest, '123', hearingContactDetails)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 
@@ -767,10 +769,10 @@ describe('General Application service', () => {
       const spy = jest.spyOn(gaResponseDraftService, 'saveDraftGARespondentResponse');
       const respondentAgreement = new RespondentAgreement(YesNo.YES);
 
-      await saveRespondentAgreement('123', respondentAgreement);
+      await saveRespondentAgreement(draftRequest, '123', respondentAgreement);
       const gaResponse = new GaResponse();
       gaResponse.respondentAgreement = respondentAgreement;
-      await expect(spy).toHaveBeenCalledWith('123', gaResponse);
+      await expect(spy).toHaveBeenCalledWith(draftRequest, '123', gaResponse);
     });
 
     it('saves respondent agreement when no response stored', async () => {
@@ -779,11 +781,11 @@ describe('General Application service', () => {
       const spy = jest.spyOn(gaResponseDraftService, 'saveDraftGARespondentResponse');
       const respondentAgreement = new RespondentAgreement(YesNo.YES);
       // When
-      await saveRespondentAgreement('123', respondentAgreement);
+      await saveRespondentAgreement(draftRequest, '123', respondentAgreement);
       // Then
       const gaResponse = new GaResponse();
       gaResponse.respondentAgreement = respondentAgreement;
-      await expect(spy).toHaveBeenCalledWith('123', gaResponse);
+      await expect(spy).toHaveBeenCalledWith(draftRequest, '123', gaResponse);
     });
 
     it('overwrites respondent agreement', async () => {
@@ -793,10 +795,10 @@ describe('General Application service', () => {
       const spy = jest.spyOn(gaResponseDraftService, 'saveDraftGARespondentResponse');
       // When
       const respondentAgreement = new RespondentAgreement(YesNo.NO, 'reason for disagreement');
-      await saveRespondentAgreement('123', respondentAgreement);
+      await saveRespondentAgreement(draftRequest, '123', respondentAgreement);
       // Then
       const expectGAResponse = { respondentAgreement };
-      await expect(spy).toHaveBeenCalledWith('123', expectGAResponse);
+      await expect(spy).toHaveBeenCalledWith(draftRequest, '123', expectGAResponse);
     });
   });
 
@@ -879,9 +881,9 @@ describe('General Application service', () => {
 
       const mockSaveGAHwFDetails = saveDraftGAHWFDetails as jest.Mock;
       //When
-      await saveHelpWithFeesDetails('123', YesNo.YES, 'applyHelpWithFees');
+      await saveHelpWithFeesDetails(draftRequest, '123', YesNo.YES, 'applyHelpWithFees');
       //Then
-      expect(mockSaveGAHwFDetails).toHaveBeenCalledWith('123', gaHwfFees);
+      expect(mockSaveGAHwFDetails).toHaveBeenCalledWith(draftRequest, '123', gaHwfFees);
     });
 
     it('should save help with hwf application fee selection', async () => {
@@ -919,9 +921,9 @@ describe('General Application service', () => {
       });
       const mockSaveGAHwFDetails = saveDraftGAHWFDetails as jest.Mock;
       //When
-      await saveHelpWithFeesDetails('123', YesNo.YES, 'helpWithFeesRequested');
+      await saveHelpWithFeesDetails(draftRequest, '123', YesNo.YES, 'helpWithFeesRequested');
       //Then
-      expect(mockSaveGAHwFDetails).toHaveBeenCalledWith('123', gaHwfFees);
+      expect(mockSaveGAHwFDetails).toHaveBeenCalledWith(draftRequest, '123', gaHwfFees);
     });
 
     it('should save help with application fee reference number', async () => {
@@ -935,9 +937,9 @@ describe('General Application service', () => {
       });
       const mockSaveGAHwFDetails = saveDraftGAHWFDetails as jest.Mock;
       //When
-      await saveHelpWithFeesDetails('123', hwfReferenceNumberForm, 'helpFeeReferenceNumberForm');
+      await saveHelpWithFeesDetails(draftRequest, '123', hwfReferenceNumberForm, 'helpFeeReferenceNumberForm');
       //Then
-      expect(mockSaveGAHwFDetails).toHaveBeenCalledWith('123', gaHwfFees);
+      expect(mockSaveGAHwFDetails).toHaveBeenCalledWith(draftRequest, '123', gaHwfFees);
     });
   });
 
@@ -1167,7 +1169,7 @@ describe('Save Additional Text and Option', () => {
     const uploadFile = YesNo.YES;
     const input = 'More info';
     //When
-    await saveAdditionalText('123', input, uploadFile);
+    await saveAdditionalText(draftRequest, '123', input, uploadFile);
     //Then
     expect(spy).toHaveBeenCalled();
   });
@@ -1184,7 +1186,7 @@ describe('Save WrittenRep Text and Option', () => {
     const uploadFile = YesNo.YES;
     const input = 'WrittenRep Text';
     //When
-    await saveWrittenRepText('123', input, uploadFile);
+    await saveWrittenRepText(draftRequest, '123', input, uploadFile);
     //Then
     expect(spy).toHaveBeenCalled();
   });
@@ -1200,7 +1202,7 @@ describe('Save Accept defendant offer', () => {
     const spy = jest.spyOn(gaResponseDraftService, 'saveDraftGARespondentResponse');
     const acceptDefendantOffer = new AcceptDefendantOffer(YesNo.YES);
     //When
-    await saveAcceptDefendantOffer('123', acceptDefendantOffer);
+    await saveAcceptDefendantOffer(draftRequest, '123', acceptDefendantOffer);
     //Then
     expect(spy).toHaveBeenCalled();
   });
@@ -1210,7 +1212,7 @@ describe('Save Accept defendant offer', () => {
       const mockGetDraft = getDraftGARespondentResponse as jest.Mock;
       const mockSaveDraft = saveDraftGARespondentResponse as jest.Mock;
       mockGetDraft.mockResolvedValue(new GaResponse());
-      await saveApplicationTypesToGaResponse(true, '12345', [ApplicationTypeOption.STAY_THE_CLAIM], {
+      await saveApplicationTypesToGaResponse(draftRequest, true, '12345', [ApplicationTypeOption.STAY_THE_CLAIM], {
         generalAppUrgency: YesNoUpperCamelCase.YES,
         reasonsForUrgency: '',
         urgentAppConsiderationDate: '2025-10-10',
@@ -1228,7 +1230,7 @@ describe('Save Accept defendant offer', () => {
       jest.spyOn(gaResponseDraftService, 'getDraftGARespondentResponse').mockResolvedValueOnce(new GaResponse());
       const spy = jest.spyOn(gaResponseDraftService, 'saveDraftGARespondentResponse');
       //When
-      await saveRespondentWantToUploadDoc('123', YesNo.NO);
+      await saveRespondentWantToUploadDoc(draftRequest, '123', YesNo.NO);
       //Then
       expect(spy).toHaveBeenCalled();
     });
@@ -1240,7 +1242,7 @@ describe('Save Accept defendant offer', () => {
         throw new Error(TestMessages.REDIS_FAILURE);
       });
       //Then
-      await expect(saveRespondentWantToUploadDoc('123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
+      await expect(saveRespondentWantToUploadDoc(draftRequest, '123', YesNo.NO)).rejects.toThrow(TestMessages.REDIS_FAILURE);
     });
   });
 });
