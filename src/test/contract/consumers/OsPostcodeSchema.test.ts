@@ -70,6 +70,18 @@ describe('OS Places postcode consumer schema and HTTP boundary', () => {
     expect(validate(incompatible)).toBe(false);
   });
 
+  test('both WireMock postcode responses satisfy the consumer schema', () => {
+    const root = resolve(__dirname, '../../../../charts/civil-citizen-ui/wiremock');
+    const {mappings} = JSON.parse(readFileSync(resolve(root, 'mappings/create-claim-address.json'), 'utf8'));
+    const validate = new Ajv({allErrors: true}).compile(schema);
+    for (const [name, expected] of [['create-claim-address-search', 'MK5 7HH'], ['response-claim-address-validation', 'IG6 1JD']]) {
+      const {response} = mappings.find((rule: {name: string}) => rule.name === name);
+      const body = response.jsonBody ?? JSON.parse(readFileSync(resolve(root, '__files', response.bodyFileName), 'utf8'));
+      expect(validate(body)).toBe(true);
+      expect(body.results[0].DPA.POSTCODE).toBe(expected);
+    }
+  });
+
   test('calls the postcode endpoint with both datasets and maps consumed DPA and LPI fields', async () => {
     const scope = nock(apiUrl, {
       reqheaders: {

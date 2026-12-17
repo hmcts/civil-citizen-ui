@@ -5,7 +5,21 @@
       "priority": 5,
       "request": {
         "method": "POST",
-        "urlPath": "/rs/render"
+        "urlPath": "/rs/render",
+        "headers": {"Content-Type": {"matches": "(?i)application/json(?:\\s*;.*)?"}},
+        "bodyPatterns": [
+          {"matchesJsonSchema": {
+            "type": "object",
+            "required": ["accessKey", "templateName", "outputName", "outputFormat", "data"],
+            "properties": {
+              "accessKey": {"type": "string", "pattern": "\\S"},
+              "templateName": {"type": "string", "pattern": "\\S"},
+              "outputName": {"type": "string", "pattern": "\\S"},
+              "outputFormat": {"const": "pdf"},
+              "data": {"type": "object"}
+            }
+          }}
+        ]
       },
       "response": {
         "status": 200,

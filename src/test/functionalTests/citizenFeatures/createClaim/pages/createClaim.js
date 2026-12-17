@@ -569,8 +569,8 @@ class CreateClaim {
     await I.click('continue to payment');
   }
 
-  async verifyAndInputCardDetails() {
-    await I.waitForContent('£115.00', 60);
+  async verifyAndInputCardDetails(claimFee) {
+    await I.waitForText(`£${claimFee.toFixed(2)}`, 60);
     await I.see('Enter card details', 'h1');
     await I.see('Payment summary','h2');
     await I.see('card payment');
@@ -586,8 +586,8 @@ class CreateClaim {
     await I.fillField('#email','testxxx@hmcts.net');
     await I.click('Continue');
   }
-  async verifyConfirmYourPayment() {
-    await I.waitForContent('£115.00', 60);
+  async verifyConfirmYourPayment(claimFee) {
+    await I.waitForText(`£${claimFee.toFixed(2)}`, 60);
     await I.see('Confirm your payment','h1');
     await I.see('Payment summary','h2');
     await I.see('card payment');
@@ -595,8 +595,8 @@ class CreateClaim {
     await I.click('Confirm payment');
   }
 
-  async verifyYourPaymentWasSuccessfull() {
-    await I.waitForContent('£115', 60);
+  async verifyYourPaymentWasSuccessfull(claimFee) {
+    await I.waitForVisible(`//dt[normalize-space(.)='Total amount']/following-sibling::dd[normalize-space(.)='£${claimFee}']`, 60);
     await I.see('Your payment was');
     await I.see('successful');
     await I.see('Your payment reference number is');

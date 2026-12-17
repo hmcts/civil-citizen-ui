@@ -32,6 +32,8 @@ kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-wiremock-start
 data:
+  CuiContracts.java: |
+{{ .Files.Get "wiremock/CuiContracts.java" | indent 4 }}
   start.sh: |
 {{ .Files.Get "wiremock/start.sh" | indent 4 }}
 {{- end }}

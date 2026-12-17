@@ -7,7 +7,7 @@ const { sanitize } = require('./functionalFailureDiagnostics');
 const wiremockUrl = process.env.WIREMOCK_URL;
 const diagnosticsEnabled = process.env.FUNCTIONAL_WIREMOCK_DIAGNOSTICS === 'true' || Boolean(wiremockUrl);
 const outputDir = process.env.WIREMOCK_DIAGNOSTICS_OUTPUT_DIR || 'test-results/functional/wiremock';
-const wiremockPayloadKey = /^(?:body|bodyAsBase64|bodyPatterns|jsonBody|base64Body|formParams|formParameters|multipartPatterns|queryParams|queryParameters)$/i;
+const wiremockPayloadKey = /^(?:body|bodyAsBase64|bodyPatterns|jsonBody|base64Body|formParams|formParameters|multipartPatterns|parts|queryParams|queryParameters|key|ServiceAuthorization|location|referer|matched-stub-id)$/i;
 
 function sanitizeWiremockUrl(value) {
   return sanitize(value.replace(/([?&][^=&#]+)=([^&#]*)/g, '$1=[REDACTED]'));
@@ -32,6 +32,11 @@ function sanitizeWiremockPayload(value) {
   }
 
   return sanitize(value);
+}
+
+function countDocumentConflicts(requests) {
+  return requests.filter(event => event.wasMatched === true && event.response?.status === 409 &&
+    event.stubMapping?.name === 'thin-client-attach-documents-to-case').length;
 }
 
 async function fetchJson(endpoint, options = {}) {
@@ -64,7 +69,16 @@ async function main() {
   fs.mkdirSync(outputDir, { recursive: true });
 
   await writeDiagnostic('unmatched-requests.json', () => fetchJson('/__admin/requests/unmatched'));
-  await writeDiagnostic('request-journal.json', () => fetchJson('/__admin/requests'));
+  await writeDiagnostic('request-journal.json', async () => {
+    const journal = await fetchJson('/__admin/requests');
+    if (Array.isArray(journal.body?.requests)) {
+      journal.documentOwnershipConflicts = countDocumentConflicts(journal.body.requests);
+      if (journal.documentOwnershipConflicts) {
+        console.warn(`WireMock journal contains ${journal.documentOwnershipConflicts} document ownership conflict(s) (HTTP 409).`);
+      }
+    }
+    return journal;
+  });
   await writeDiagnostic('near-misses.json', () => fetchJson('/__admin/requests/unmatched/near-misses'));
 }
 
@@ -75,4 +89,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = {fetchJson, main, sanitizeWiremockPayload, sanitizeWiremockUrl, writeDiagnostic};
+module.exports = {countDocumentConflicts, fetchJson, main, sanitizeWiremockPayload, sanitizeWiremockUrl, writeDiagnostic};

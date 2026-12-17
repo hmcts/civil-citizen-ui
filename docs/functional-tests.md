@@ -20,7 +20,7 @@ The local mocked runner starts CUI, WireMock and in-memory session/draft stores.
 
 ## Optimised PR preview
 
-Both modes run the same baseline journeys and assertions. Optimised execution loads only baseline files and gives each file its own worker: 18 for PRs and 16 for master, compared with 13 standard workers. PR previews use optimised execution by default. `pr-values:noWiremock` restores the previous standard deployment and complete baseline selection; it does not enable extra Work Allocation or messaging services. Both modes run the complete baseline again on reruns. Master and nightly deployment remain unchanged.
+Both modes run the same baseline journeys and assertions. Optimised execution requests one worker per selected declaration file, including files with existing skips. The current manifest selects 21 files for PR and 16 for master. Standard execution requests 13 workers. PR previews use optimised execution by default. `pr-values:noWiremock` restores the previous standard deployment and complete baseline selection; it does not enable extra Work Allocation or messaging services. Both modes run the complete baseline again on reruns. Master and nightly deployment remain unchanged.
 
 | Real boundaries | Mocked boundaries |
 | --- | --- |
@@ -30,7 +30,7 @@ Real services supply persisted case/workflow state, notifications and access cha
 
 ## Baseline and coverage checks
 
-[functional-baseline.json](functional-baseline.json) records the pre-migration source revision, exact scenario identities and existing skips. PR selects 19 scenarios (14 active, five skips); master selects 17 (12 active, five skips). Nightly/on-demand coverage, including bundles and defendant linking, is outside this baseline.
+[functional-baseline.json](functional-baseline.json) records the pre-migration source revision, exact scenario identities and existing skips. DTSCCI-6133 delivered 19 PR scenarios (14 active, five skips) and 17 master scenarios (12 active, five skips). The current manifest selects 23 for PR (18 active, five skips) and 17 for master (12 active, five skips). Nightly/on-demand coverage, including bundles and defendant linking, is outside this baseline.
 
 ```sh
 yarn test:functional-baseline
@@ -44,9 +44,35 @@ node bin/functional-baseline.js compare standard-baseline-results.json optimised
 
 Use [test-pyramid.md](test-pyramid.md) for unit and integration ownership. Keep migration plans, approval records and run-by-run evidence in Jira/PRs.
 
-The baseline check verifies scenario selection. It does not start CodeceptJS or its workers.
+The baseline check loads declarations through CodeceptJS and Mocha to verify selection without running scenarios, hooks, workers or browsers.
 
 CodeceptJS 4 imports plugins through the native module loader. Keep the `.js` extension on the reporting plugin path in [codecept.conf.js](../codecept.conf.js). The [plugin-loading regression](../src/test/unit/bin/codeceptPluginLoading.test.ts) checks loading and failed, passed/retried and unexecuted reports using Codecept-created scenario identities. It awaits the reporting handlers directly, without starting workers or browsers.
+
+## Case progression comparisons (OCCC-869)
+
+The [scenario inventory](functional-progression.json) records exact file and title, selection tags, skips, owner and decision. Combine each row’s boundary and additional interactions to find its dependencies, endpoints and contract decisions. The 52 journeys include eight DTSCCI-6133 overlaps, eight other existing skips, ten retained journeys and 26 comparison candidates. Another 23 adjacent declarations have explicit exclusions. No candidate has paired execution evidence here.
+
+Run `node bin/functional-progression.js check` to reconcile the inventory with Codecept and the approved PR/master manifest. It checks named operations in declarations, setup hooks and invoked local helpers. Review dynamic calls and new adjacent areas manually.
+
+For one selection, run the same PR revision twice with the same `PROGRESSION_COMPARISON` choice. Use `pr-values:noWiremock` for standard and the default preview for optimised. Leave group, skip and full-deployment labels off. The default choice `off` leaves normal execution unchanged. Each requested comparison clears previous comparison summaries from the report directory before checking the complete PR baseline. A unique report prefix keeps results from earlier runs out of that baseline. Existing nightly and on-demand selectors stay in place.
+
+Keep the preview free of unrelated traffic because fee and postcode lookups have no case identifier. For an optimised comparison the runner records the latest WireMock journal entry before starting the baseline workers. Before running any extra journeys it checks all subsequent requests, even when the workers passed. Unmatched requests, document ownership conflicts, a missing starting entry or an incomplete journal stop the comparison. The summary records the current baseline counts in `baselineWiremock`. Earlier traffic stays in the journal and is excluded from those counts.
+
+Codecept runs each selected identity separately. The runner continues from the same journal entry through the final check. Only successful GETs matching the three known health probes are allowed between journeys. Checks cover claim amounts, service and payment order, issued document references, required mappings and unmatched requests.
+
+For each optimised `evidence` journey, the runner matches the opposing party’s setup document ID to an issued PDF and checks that a separately issued JPEG was attached to the selected case with the correct token. The summary records `setupPdfIssued`, `jpegAttached` and mapping counts. The document IDs stay private. The check does not identify the individual browser field or verify file contents.
+
+The summary records configured dependencies and contract decisions. Mapping names and counts show observed mock traffic. Failures include the stage and a count of unexecuted journeys. A failed Codecept process retains its exit code or signal even if the journal check also fails. Functional assertions cover browser and real business outcomes, including the claim fee shown on both card pages and the receipt. The summary supplies no separate proof of workflow completion, document persistence or payment settlement.
+
+Check `documentOwnershipConflicts` in `wiremock/request-journal.json` for matched attachment requests that returned HTTP 409. This count covers the available journal, which may include earlier runs. A conflict during a comparison journey fails that journey.
+
+Download both `test-results/functional/progression-<selection>-<mode>.json` files from Jenkins. The comparison checks each journey’s expected service request and card payment counts. A hearing retry requires two card visits and allows either reuse of the pending payment or one replacement. For example, run
+
+```sh
+node bin/functional-progression.js compare progression-orders-standard.json progression-orders-optimised.json
+```
+
+Run the complete mapping harness with `yarn test:wiremock-contracts` on the same revision. Record its result, both runs, durations, provider results, unmatched diagnostics and any original failures in the ticket. A successful pair covers only its named selection. New PR gating needs separate approval and ten consecutive first-attempt Jenkins passes on one revision with retries and original failures visible.
 
 ## General Applications, Notice of Change, linking and Query Management
 
@@ -96,7 +122,7 @@ yarn test:pact
 
 Mapping validation rejects missing fixtures, conflicting rules and generic catch-alls. Contract checks exercise valid and invalid requests against the complete mapping set. The [Pact interaction inventory](../src/test/contract/interaction-inventory.json) lists covered interactions and provider states; consumer tests live in [src/test/contract/consumers](../src/test/contract/consumers). Provider verification remains necessary: a mocked browser response alone does not prove compatibility.
 
-WireMock and its state extension are pinned by the preview bootstrap. Keep one mock instance: payment state is keyed by unique payment reference, so parallel journeys must never reset global state. Payment contract checks interleave twice as many payments as PR workers and verify independent completion. Do not hide unmatched requests with fallback mappings.
+The preview bootstrap pins WireMock and its state extension. Local runs also require a JDK with `javac`. The small Java extension checks multipart field counts and payment references and assigns document ownership atomically across an attachment batch. Keep one mock instance: payment state is keyed by unique payment reference, so parallel journeys must never reset global state. Payment contract checks interleave twice as many payments as PR workers and verify independent completion. Do not hide unmatched requests with fallback mappings.
 
 ## Investigating failures
 
@@ -104,4 +130,8 @@ Start with `test-results/functional/functional-failure-summary.json`, then follo
 
 If no reports exist, first inspect the earlier startup error. A plugin import failure can stop execution before any scenario runs; a subsequent `No functional reports found` assertion then describes the missing output, not a second journey failure. Deprecation warnings alone do not establish that cause.
 
-Optimised runs archive sanitised unmatched requests, near misses and request journals under `test-results/functional/wiremock/`. Any unmatched request fails verification, even if the browser passed. Raw logs may contain credentials or personal data; use the sanitised artefacts when sharing evidence.
+For an opt-in comparison, check `progression-<selection>-<mode>.json` first. The ordinary browser reports cover the prerequisite baseline. A `baseline-journal` failure stops all additional journeys. Check the current run’s `baselineWiremock` counts and the Jenkins error for a missing or incomplete journal. If there is no new comparison summary, check the initial journal read and `baseline-results.json`.
+
+For a failed journey, use its identity, `failureStage`, exit code or signal and mapping counts. Comparison workers discard console output and delete private reports, including browser assertion details. For a `codecept` failure, reproduce that scenario in a private test environment on the same revision and deployment mode. Keep the original failed result when recording a retry.
+
+Optimised runs archive sanitised unmatched requests, near misses and request journals under `test-results/functional/wiremock/`. The archived journal can include previous runs. Use the sanitised artefacts when sharing evidence because raw logs may contain credentials or personal data.

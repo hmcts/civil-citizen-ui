@@ -4,8 +4,6 @@ const restHelper = require('./restHelper');
 const {retry} = require('./retryHelper');
 const {TOTP} = require('totp-generator');
 
-let incidentMessage;
-
 const MAX_RETRIES = 60;
 const RETRY_TIMEOUT_MS = 4000;
 const READY_STATUS = 'READY';
@@ -36,6 +34,9 @@ const checkToggleEnabled = async (toggle) => {
       if (response.status === 200) {
         const json = await response.json();
         console.log('Toggle..', toggle, '...and value is..', json.toggleEnabled);
+        if (process.env.PROGRESSION_CASE_FILE && toggle === 'judgment-buffer' && json.toggleEnabled !== true) {
+          throw new Error('Judgment comparison requires the enabled buffer');
+        }
         return json.toggleEnabled;
       } else {
         throw new Error(`Error when checking toggle occurred with status : ${response.status}`);
@@ -44,58 +45,30 @@ const checkToggleEnabled = async (toggle) => {
     );
 };
 
-module.exports = {
-  waitForFinishedBusinessProcess: async (caseId, user = '') => {
-    incidentMessage = undefined;
-    const authToken = await idamHelper.accessToken(user ? user : config.applicantSolicitorUser);
-    const startedAt = Date.now();
+async function waitForBusinessProcess(caseId, user) {
+  const authToken = await idamHelper.accessToken(user);
+  const startedAt = Date.now();
+  const incident = await retry(async () => {
+    const response = await restHelper.request(
+      `${config.url.civilService}/testing-support/case/${caseId}/business-process`,
+      {'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}`}, null, 'GET');
+    if (response.status !== 200) throw new Error(`Business process lookup returned HTTP ${response.status}`);
+    const data = await response.json();
+    if (data.incidentMessage) return data.incidentMessage;
+    if (data.businessProcess && data.businessProcess.status !== 'FINISHED') {
+      throw new Error(buildBusinessProcessErrorMessage(data.businessProcess, caseId, Date.now() - startedAt, data));
+    }
+  }, MAX_RETRIES, RETRY_TIMEOUT_MS);
+  if (incident) throw new Error(`Business process failed for case: ${caseId}, incident message: ${incident}`);
+}
 
-    await retry(() => {
-      return restHelper.request(
-        `${config.url.civilService}/testing-support/case/${caseId}/business-process`,
-        {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`,
-        }, null, 'GET')
-        .then(async response => await response.json()).then(response => {
-          let businessProcess = response.businessProcess;
-          if (response.incidentMessage) {
-            incidentMessage = response.incidentMessage;
-          } else if (businessProcess && businessProcess.status !== 'FINISHED') {
-            throw new Error(buildBusinessProcessErrorMessage(businessProcess, caseId, Date.now() - startedAt, response));
-          }
-        });
-    }, MAX_RETRIES, RETRY_TIMEOUT_MS);
-    if (incidentMessage)
-      throw new Error(`Business process failed for case: ${caseId}, incident message: ${incidentMessage}`);
-  },
+module.exports = {
+  waitForFinishedBusinessProcess: (caseId, user) => waitForBusinessProcess(caseId, user || config.applicantSolicitorUser),
 
   waitForGAFinishedBusinessProcess: async (caseId, user) => {
-    incidentMessage = undefined;
-    const authToken = await idamHelper.accessToken(user);
-    const startedAt = Date.now();
     console.log('** Start waitForGAFinishedBusinessProcess to wait for GA Camunda Tasks to Start and Finish **');
-
-    await retry(() => {
-      return restHelper.request(
-        `${config.url.civilService}/testing-support/case/${caseId}/business-process`,
-        {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`,
-        }, null, 'GET')
-        .then(async response => await response.json()).then(response => {
-          let businessProcess = response.businessProcess;
-          if (response.incidentMessage) {
-            incidentMessage = response.incidentMessage;
-          } else if (businessProcess && businessProcess.status !== 'FINISHED') {
-            throw new Error(buildBusinessProcessErrorMessage(businessProcess, caseId, Date.now() - startedAt, response));
-          }
-        });
-    }, MAX_RETRIES, RETRY_TIMEOUT_MS);
+    await waitForBusinessProcess(caseId, user);
     console.log('** End of waitForGAFinishedBusinessProcess **');
-
-    if (incidentMessage)
-      throw new Error(`Business process failed for case: ${caseId}, incident message: ${incidentMessage}`);
   },
 
   assignCaseToDefendant: async (caseId, caseRole, user) => {
@@ -204,6 +177,9 @@ module.exports = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`,
       }, null, 'GET');
+    if (process.env.PROGRESSION_CASE_FILE && response.status !== 202) {
+      throw new Error(`Judgment buffer scheduler returned HTTP ${response.status}`);
+    }
     const text = await response.text();
     console.log(`run-scheduler/JudgementBuffer status: ${response.status}, body: ${text}`);
     return text;

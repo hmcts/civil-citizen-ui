@@ -62,6 +62,7 @@ module.exports = {
         sdoOrderDocument: {
           documentLink: {
             document_url: document.document_url,
+            document_hash: document.document_hash,
             document_binary_url: document.document_binary_url,
             document_filename: document.document_filename,
             category_id: 'sdo',

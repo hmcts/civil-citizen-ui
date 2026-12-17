@@ -7,7 +7,13 @@
         "method": "GET",
         "urlPath": "/fees-register/fees/lookup",
         "queryParameters": {
-          "event": {"equalTo": "issue"}
+          "service": {"equalTo": "civil money claims"},
+          "jurisdiction1": {"equalTo": "civil"},
+          "jurisdiction2": {"equalTo": "county court"},
+          "channel": {"equalTo": "default"},
+          "amount_or_volume": {"matches": "[1-9][0-9]*(?:\\.[0-9]{1,2})?"},
+          "event": {"equalTo": "issue"},
+          "keyword": {"or": [{"absent": true}, {"equalTo": "MoneyClaim"}]}
         }
       },
       "response": {
@@ -28,7 +34,13 @@
         "method": "GET",
         "urlPath": "/fees-register/fees/lookup",
         "queryParameters": {
-          "keyword": {"equalTo": "FastTrackHrg"}
+          "service": {"equalTo": "civil money claims"},
+          "jurisdiction1": {"equalTo": "civil"},
+          "jurisdiction2": {"equalTo": "civil"},
+          "channel": {"equalTo": "default"},
+          "event": {"equalTo": "hearing"},
+          "keyword": {"equalTo": "FastTrackHrg"},
+          "amount_or_volume": {"matches": "(?!10000(?:\\.0{1,2})?$)(?:(?:1[0-9]{4}|2[0-4][0-9]{3})(?:\\.[0-9]{1,2})?|25000(?:\\.0{1,2})?)"}
         }
       },
       "response": {
@@ -101,6 +113,11 @@
         "method": "GET",
         "urlPath": "/fees-register/fees/lookup",
         "queryParameters": {
+          "service": {"equalTo": "general"},
+          "jurisdiction1": {"equalTo": "civil"},
+          "jurisdiction2": {"equalTo": "civil"},
+          "channel": {"equalTo": "default"},
+          "event": {"equalTo": "general application"},
           "keyword": {"equalTo": "GeneralAppWithoutNotice"}
         }
       },

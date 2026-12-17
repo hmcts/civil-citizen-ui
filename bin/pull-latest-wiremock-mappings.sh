@@ -33,4 +33,7 @@ if [ -d ./charts/civil-citizen-ui/wiremock/mappings ]; then
   cp -r ./charts/civil-citizen-ui/wiremock/mappings/* ./wiremock/mappings/
 fi
 
+cp ./charts/civil-citizen-ui/wiremock/__files/create-claim-address-search.json ./wiremock/__files/
+sed 's|__WIREMOCK_PUBLIC_URL__|http://127.0.0.1:1111|g' ./charts/civil-citizen-ui/wiremock/mappings/thin-client-payments.json > ./wiremock/mappings/thin-client-payments.json
+
 echo "Wiremock mappings pulled successfully (cui only)"

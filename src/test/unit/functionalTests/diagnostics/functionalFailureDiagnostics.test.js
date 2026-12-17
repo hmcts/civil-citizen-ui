@@ -11,6 +11,7 @@ const {
   wiremockRequestsFromDiagnostic,
 } = require('../../../functionalTests/diagnostics/functionalFailureDiagnostics');
 const {
+  countDocumentConflicts,
   sanitizeWiremockPayload,
 } = require('../../../functionalTests/diagnostics/collectWiremockDiagnostics');
 
@@ -79,6 +80,14 @@ describe('functional failure diagnostics', () => {
     });
   });
 
+  it('counts matched ownership conflicts separately from retries, other errors and unmatched requests', () => {
+    const attachment = {wasMatched: true, stubMapping: {name: 'thin-client-attach-documents-to-case'}};
+    const success = {...attachment, response: {status: 200}};
+    const conflict = {...attachment, response: {status: 409}};
+    expect(countDocumentConflicts([success, success, conflict, {...conflict, wasMatched: false},
+      {...conflict, stubMapping: {name: 'other'}}])).toBe(1);
+  });
+
   describe('sanitizeWiremockPayload', () => {
     it('removes clear-text, encoded and matcher payloads while retaining diagnostic fields', () => {
       const diagnostic = sanitizeWiremockPayload({
@@ -87,7 +96,8 @@ describe('functional failure diagnostics', () => {
           url: '/cases/draft?name=Jane%20Citizen&postcode=AA1%201AA',
           body: '{"name":"Jane Citizen","dateOfBirth":"1990-01-01"}',
           bodyAsBase64: Buffer.from('{"phone":"07123456789"}').toString('base64'),
-          headers: {Authorization: 'Bearer private-token'},
+          headers: {Authorization: 'Bearer private-token', ServiceAuthorization: 'private-s2s', key: 'private-key'},
+          parts: [{name: 'files', fileName: 'private-name'}],
           responseDefinition: {
             status: 200,
             jsonBody: {address: '1 Private Street'},
@@ -121,6 +131,7 @@ describe('functional failure diagnostics', () => {
       });
 
       const serialized = JSON.stringify(diagnostic);
+      expect(serialized).not.toMatch(/private-s2s|private-key|private-name/);
       expect(serialized).not.toContain('Jane Citizen');
       expect(serialized).not.toContain('1990-01-01');
       expect(serialized).not.toContain('07123456789');
