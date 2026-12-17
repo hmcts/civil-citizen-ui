@@ -2,7 +2,7 @@ import {NextFunction, Response, RequestHandler} from 'express';
 import {Claim} from 'common/models/claim';
 import {getDraftClaim} from 'modules/draft-store/draftStoreManagerService';
 import {AppRequest} from 'models/AppRequest';
-import {BASE_ELIGIBILITY_URL} from 'routes/urls';
+import {BASE_ELIGIBILITY_URL} from 'routes/features/public/eligibility/urls';
 import {stashClaimOnRequest} from 'common/utils/claimRequestLocals';
 
 export const claimIssueTaskListGuard = (async (req: AppRequest, res: Response, next: NextFunction) => {

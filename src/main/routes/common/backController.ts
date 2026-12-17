@@ -1,4 +1,4 @@
-import {BACK_URL, ROOT_URL} from 'routes/urls';
+import {BACK_URL, ROOT_URL} from 'routes/common/urls';
 import {RequestHandler, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
 

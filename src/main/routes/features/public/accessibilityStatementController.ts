@@ -1,5 +1,6 @@
 import {Router} from 'express';
-import {ACCESSIBILITY_STATEMENT_URL, DASHBOARD_URL} from '../../../routes/urls';
+import {ACCESSIBILITY_STATEMENT_URL} from 'routes/common/urls';
+import {DASHBOARD_URL} from '../../../routes/urls';
 
 const accessibilityStatementController = Router();
 const accessibilityStatementViewPath = 'features/public/accessibility-statement';

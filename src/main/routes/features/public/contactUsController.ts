@@ -1,5 +1,6 @@
 import {Router} from 'express';
-import {CONTACT_US_URL, DASHBOARD_URL} from '../../urls';
+import {CONTACT_US_URL} from 'routes/common/urls';
+import {DASHBOARD_URL} from '../../urls';
 
 const contactUsController = Router();
 const contactUsViewPath = 'features/public/contact-us';
