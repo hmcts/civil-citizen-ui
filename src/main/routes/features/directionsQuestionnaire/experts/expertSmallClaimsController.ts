@@ -3,7 +3,7 @@ import {
   DQ_EXPERT_REPORT_DETAILS_URL,
   DQ_EXPERT_SMALL_CLAIMS_URL,
   DQ_GIVE_EVIDENCE_YOURSELF_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveExpertRequiredValue} from 'services/features/directionsQuestionnaire/expertRequiredValueService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

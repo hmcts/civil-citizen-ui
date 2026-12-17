@@ -3,7 +3,7 @@ import {
   DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL,
   DQ_PHONE_OR_VIDEO_HEARING_URL,
   DQ_AVAILABILITY_DATES_FOR_HEARING_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

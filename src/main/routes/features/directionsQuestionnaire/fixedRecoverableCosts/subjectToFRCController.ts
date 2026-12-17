@@ -1,9 +1,11 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL, FRC_BAND_AGREED_URL,
-  SUBJECT_TO_FRC_URL, WHY_NOT_SUBJECT_TO_FRC_URL,
-} from 'routes/urls';
+  FRC_BAND_AGREED_URL,
+  SUBJECT_TO_FRC_URL,
+  WHY_NOT_SUBJECT_TO_FRC_URL,
+} from 'routes/features/directionsQuestionnaire/urls';
 import {
   getDirectionQuestionnaire,
   saveDirectionQuestionnaire,

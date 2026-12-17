@@ -1,5 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {DQ_COURT_LOCATION_URL, DQ_WELSH_LANGUAGE_URL} from 'routes/urls';
+import {DQ_COURT_LOCATION_URL, DQ_WELSH_LANGUAGE_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {SpecificCourtLocation} from 'models/directionsQuestionnaire/hearing/specificCourtLocation';
 import {GenericForm} from 'common/form/models/genericForm';
 

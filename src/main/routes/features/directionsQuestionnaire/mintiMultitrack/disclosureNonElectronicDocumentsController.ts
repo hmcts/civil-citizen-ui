@@ -1,10 +1,10 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL,
   DQ_MULTITRACK_DISCLOSURE_NON_ELECTRONIC_DOCUMENTS_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {
   getDirectionQuestionnaire,
   saveDirectionQuestionnaire,

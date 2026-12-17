@@ -2,8 +2,9 @@ import {RequestHandler, Response, Router} from 'express';
 import {
   DQ_CONSIDER_CLAIMANT_DOCUMENTS_URL,
   DQ_DISCLOSURE_OF_DOCUMENTS_URL,
-  DQ_REQUEST_EXTRA_4WEEKS_URL, SUBJECT_TO_FRC_URL,
-} from '../../urls';
+  DQ_REQUEST_EXTRA_4WEEKS_URL,
+  SUBJECT_TO_FRC_URL,
+} from 'routes/features/directionsQuestionnaire/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

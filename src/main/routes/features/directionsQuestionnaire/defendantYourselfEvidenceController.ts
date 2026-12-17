@@ -1,5 +1,9 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {DQ_DEFENDANT_WITNESSES_URL, DQ_GIVE_EVIDENCE_YOURSELF_URL, DQ_CONFIRM_YOUR_DETAILS_URL} from '../../urls';
+import {
+  DQ_DEFENDANT_WITNESSES_URL,
+  DQ_GIVE_EVIDENCE_YOURSELF_URL,
+  DQ_CONFIRM_YOUR_DETAILS_URL,
+} from 'routes/features/directionsQuestionnaire/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericYesNo} from 'form/models/genericYesNo';

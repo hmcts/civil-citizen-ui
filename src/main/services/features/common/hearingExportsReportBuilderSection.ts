@@ -7,7 +7,7 @@ import {
   DQ_EXPERT_DETAILS_URL,
   DQ_EXPERT_REPORT_DETAILS_URL,
   PERMISSION_FOR_EXPERT_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {DirectionQuestionnaire} from 'models/directionsQuestionnaire/directionQuestionnaire';
 

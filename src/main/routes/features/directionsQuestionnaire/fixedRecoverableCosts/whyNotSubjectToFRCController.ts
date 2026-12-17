@@ -1,9 +1,7 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
-import {
-  BACK_URL, DQ_DISCLOSURE_OF_DOCUMENTS_URL,
-  WHY_NOT_SUBJECT_TO_FRC_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/urls';
+import {DQ_DISCLOSURE_OF_DOCUMENTS_URL, WHY_NOT_SUBJECT_TO_FRC_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {
   getDirectionQuestionnaire,
   saveDirectionQuestionnaire,
