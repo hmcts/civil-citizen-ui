@@ -6,7 +6,7 @@ import {
   CITIZEN_SELF_EMPLOYED_URL,
   CITIZEN_WHO_EMPLOYS_YOU_URL,
   CITIZEN_UNEMPLOYED_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
   getEmploymentForm,

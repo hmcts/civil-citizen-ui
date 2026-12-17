@@ -1,5 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_COURT_ORDERS_URL, CITIZEN_PRIORITY_DEBTS_URL} from 'routes/urls';
+import {CITIZEN_COURT_ORDERS_URL, CITIZEN_PRIORITY_DEBTS_URL} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {courtOrdersService}
   from 'services/features/response/statementOfMeans/courtOrders/courtOrdersService';

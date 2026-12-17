@@ -3,9 +3,7 @@ import {Claim} from '../../../../../../common/models/claim';
 import {summaryRow} from '../../../../../../common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from '../../../../../../common/utils/languageToggleUtils';
-import {
-  CITIZEN_BANK_ACCOUNT_URL,
-} from '../../../../../../routes/urls';
+import {CITIZEN_BANK_ACCOUNT_URL} from 'routes/features/response/urls';
 
 import {CitizenBankAccount} from '../../../../../../common/models/citizenBankAccount';
 import {BankAccountTypeValues} from '../../../../../../common/form/models/bankAndSavings/bankAccountTypeValues';

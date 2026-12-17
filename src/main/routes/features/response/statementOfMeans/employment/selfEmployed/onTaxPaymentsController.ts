@@ -2,7 +2,7 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {
   OnTaxPayments,
 } from 'form/models/statementOfMeans/employment/selfEmployed/onTaxPayments';
-import {CITIZEN_COURT_ORDERS_URL, ON_TAX_PAYMENTS_URL} from 'routes/urls';
+import {CITIZEN_COURT_ORDERS_URL, ON_TAX_PAYMENTS_URL} from 'routes/features/response/urls';
 import {
   getOnTaxPaymentsForm,
   saveTaxPaymentsData,

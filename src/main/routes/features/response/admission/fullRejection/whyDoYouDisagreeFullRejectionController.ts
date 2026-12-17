@@ -1,7 +1,7 @@
 import {NextFunction, Response, Router} from 'express';
 import {WhyDoYouDisagree} from '../../../../../common/form/models/admission/partialAdmission/whyDoYouDisagree';
 import {constructResponseUrlWithIdParams} from '../../../../../common/utils/urlFormatter';
-import {CITIZEN_TIMELINE_URL, CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL} from '../../../../urls';
+import {CITIZEN_TIMELINE_URL, CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL} from 'routes/features/response/urls';
 import {GenericForm} from '../../../../../common/form/models/genericForm';
 import {ResponseType} from '../../../../../common/form/models/responseType';
 import {

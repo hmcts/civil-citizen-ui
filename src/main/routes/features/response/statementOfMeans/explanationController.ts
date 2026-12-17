@@ -1,5 +1,5 @@
 import {NextFunction, Router} from 'express';
-import {CITIZEN_EXPLANATION_URL, RESPONSE_TASK_LIST_URL} from '../../../urls';
+import {CITIZEN_EXPLANATION_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {constructResponseUrlWithIdParams} from '../../../../common/utils/urlFormatter';
 import {
   getExplanation,

@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_CARER_URL, CITIZEN_EMPLOYMENT_URL} from 'routes/urls';
+import {CITIZEN_CARER_URL, CITIZEN_EMPLOYMENT_URL} from 'routes/features/response/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getCarer, saveCarer} from 'services/features/response/statementOfMeans/carerService';
 import {GenericForm} from 'form/models/genericForm';

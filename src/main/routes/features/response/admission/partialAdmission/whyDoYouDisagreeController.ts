@@ -5,7 +5,11 @@ import {
   saveWhyDoYouDisagreeData,
 } from 'services/features/response/admission/whyDoYouDisagreeService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {CITIZEN_TIMELINE_URL, CITIZEN_WHY_DO_YOU_DISAGREE_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  CITIZEN_TIMELINE_URL,
+  CITIZEN_WHY_DO_YOU_DISAGREE_URL,
+  RESPONSE_TASK_LIST_URL,
+} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {ResponseType} from 'form/models/responseType';
 import {PartAdmitHowMuchHaveYouPaidGuard} from 'routes/guards/partAdmitHowMuchHaveYouPaidGuard';

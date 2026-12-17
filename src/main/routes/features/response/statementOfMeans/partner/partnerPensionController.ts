@@ -1,5 +1,9 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_DEPENDANTS_URL, CITIZEN_PARTNER_DISABILITY_URL, CITIZEN_PARTNER_PENSION_URL} from '../../../../urls';
+import {
+  CITIZEN_DEPENDANTS_URL,
+  CITIZEN_PARTNER_DISABILITY_URL,
+  CITIZEN_PARTNER_PENSION_URL,
+} from 'routes/features/response/urls';
 import {PartnerPensionService} from 'services/features/response/statementOfMeans/partner/partnerPensionService';
 import {DisabilityService} from 'services/features/response/statementOfMeans/disabilityService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

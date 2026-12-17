@@ -1,6 +1,11 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {CitizenDob} from 'form/models/citizenDob';
-import {AGE_ELIGIBILITY_URL, CITIZEN_PHONE_NUMBER_URL, DOB_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  AGE_ELIGIBILITY_URL,
+  CITIZEN_PHONE_NUMBER_URL,
+  DOB_URL,
+  RESPONSE_TASK_LIST_URL,
+} from 'routes/features/response/urls';
 import {Party} from 'models/party';
 import {Claim} from 'models/claim';
 import {AgeEligibilityVerification} from 'common/utils/ageEligibilityVerification';

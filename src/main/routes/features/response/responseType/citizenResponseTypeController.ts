@@ -4,7 +4,7 @@ import {
   CITIZEN_REJECT_ALL_CLAIM_URL,
   CITIZEN_RESPONSE_TYPE_URL,
   RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {CitizenResponseType} from 'form/models/citizenResponseType';
 import {ResponseType} from 'form/models/responseType';

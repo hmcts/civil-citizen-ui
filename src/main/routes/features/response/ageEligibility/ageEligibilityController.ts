@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import {AGE_ELIGIBILITY_URL} from '../../../../routes/urls';
+import {AGE_ELIGIBILITY_URL} from 'routes/features/response/urls';
 
 const ageEligibilityController = Router();
 

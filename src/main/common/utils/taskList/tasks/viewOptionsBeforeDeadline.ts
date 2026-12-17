@@ -3,7 +3,7 @@ import {Claim} from '../../../models/claim';
 import {TaskStatus} from '../../../models/taskList/TaskStatus';
 import {t} from 'i18next';
 import {getLng} from '../../languageToggleUtils';
-import {NEW_RESPONSE_DEADLINE_URL, UNDERSTANDING_RESPONSE_OPTIONS_URL} from '../../../../routes/urls';
+import {NEW_RESPONSE_DEADLINE_URL, UNDERSTANDING_RESPONSE_OPTIONS_URL} from 'routes/features/response/urls';
 import {constructResponseUrlWithIdParams} from '../../urlFormatter';
 import {ResponseOptions} from '../../../form/models/responseDeadline';
 import {AdditionalTimeOptions} from '../../../form/models/additionalTime';

@@ -10,7 +10,7 @@ import {
   CITIZEN_REPAYMENT_PLAN_PARTIAL_URL,
   CITIZEN_RESPONSE_TYPE_URL,
   CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {PaymentOptionType} from 'common/form/models/admission/paymentOption/paymentOptionType';

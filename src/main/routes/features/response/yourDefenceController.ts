@@ -1,5 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_TIMELINE_URL, RESPONSE_YOUR_DEFENCE_URL} from '../../urls';
+import {CITIZEN_TIMELINE_URL, RESPONSE_YOUR_DEFENCE_URL} from 'routes/features/response/urls';
 import {saveYourDefence} from 'services/features/response/yourDefenceService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericForm} from 'form/models/genericForm';
