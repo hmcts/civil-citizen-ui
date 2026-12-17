@@ -12,7 +12,7 @@ import {
   DQ_PHONE_OR_VIDEO_HEARING_URL,
   VULNERABILITY_URL,
   SUPPORT_REQUIRED_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';

@@ -5,9 +5,9 @@ import {app} from '../../../main/app';
 import {
   CAN_WE_USE_COMPANY_URL,
   CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
-  RESPONSE_TASK_LIST_URL,
   TELEPHONE_MEDIATION_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/mediation/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';
