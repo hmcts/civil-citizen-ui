@@ -1,0 +1,4 @@
+const BASE_CASE_URL = '/case/:id';
+const BASE_SETTLEMENT_AGREEMENT_URL = `${BASE_CASE_URL}/settlement-agreement`;
+export const DEFENDANT_SIGN_SETTLEMENT_AGREEMENT = `${BASE_SETTLEMENT_AGREEMENT_URL}/sign-settlement-agreement`;
+export const DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION = `${BASE_SETTLEMENT_AGREEMENT_URL}/confirmation`;
