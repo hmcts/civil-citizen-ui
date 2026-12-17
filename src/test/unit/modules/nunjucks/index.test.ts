@@ -37,6 +37,7 @@ describe('Nunjucks configuration', () => {
 
     expect(res.locals.pagePath).toBe('/test');
     expect(res.locals.user).toEqual({id: 'user-id'});
+    expect(res.locals.apmConsentGranted).toBe(false);
     expect(res.locals.sessionTimeout).toEqual(expect.objectContaining({
       idleMinutesBeforeWarning: expect.any(Number),
       minutesModalVisible: expect.any(Number),
@@ -46,6 +47,30 @@ describe('Nunjucks configuration', () => {
     }));
     expect(req.cookies.nonceValue).toEqual(expect.any(String));
     expect(next).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['', false],
+    ['invalid JSON', false],
+    ['null', false],
+    ['{"analytics":"on"}', false],
+    ['{"apm":"on"}', false],
+    ['{"analytics":"on","apm":true}', false],
+    ['{"analytics":"on","apm":"off"}', false],
+    ['{"analytics":"off","apm":"on"}', true],
+    ['{"analytics":"on","apm":"on"}', true],
+  ] as const)('sets APM consent for the request with preferences %s', (value, expected) => {
+    const app = {set: jest.fn(), use: jest.fn()};
+    new Nunjucks(false).enableFor(app as never);
+    const middleware = app.use.mock.calls[0][0] as Middleware;
+    const cookies = {'money-claims-cookie-preferences': value};
+    const res = {locals: {} as Record<string, unknown>};
+    const next = jest.fn();
+
+    middleware({path: '/dashboard', cookies, session: {user: {id: 'user-id'}}}, res, next);
+
+    expect(res.locals.apmConsentGranted).toBe(expected);
+    expect(next).toHaveBeenCalledTimes(1);
   });
 
   it('translates and formats validation errors', () => {

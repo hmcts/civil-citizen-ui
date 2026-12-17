@@ -50,6 +50,20 @@ const packageDotJson = require('../../../../package.json');
 
 const dynatraceUrl = config.get<string>('services.dynatrace.url');
 
+const hasApmConsent = (cookieValue?: string): boolean => {
+  if (!cookieValue) {
+    return false;
+  }
+
+  try {
+    const preferences = JSON.parse(cookieValue);
+    // The cookie manager discards preferences missing either optional category.
+    return preferences?.apm === 'on' && preferences.analytics !== undefined;
+  } catch {
+    return false;
+  }
+};
+
 const appAssetPaths = {
   js: '/js',
   jsVendor: '/js/lib',
@@ -168,6 +182,7 @@ export class Nunjucks {
       req.cookies.nonceValue = nonceValue;
       req.cookies.nonceDataLayer = nonceDataLayer;
       res.locals.user=req.session.user;
+      res.locals.apmConsentGranted = hasApmConsent(req.cookies['money-claims-cookie-preferences']);
       res.locals.nonceWebChat = crypto.randomBytes(16).toString('base64');
       res.locals.sessionTimeout = buildSessionTimeoutLocals(res.locals.lang || req.cookies?.lang, req);
       next();

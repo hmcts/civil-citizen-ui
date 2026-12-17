@@ -3,7 +3,13 @@
    claim creation business events, where there is no case id until submission.
    Read by cookieConfig.ts once APM consent is given. Id only, never the email address. #}
 <!-- Dynatrace -->
-  <script type="text/javascript" src="{{ dynatraceUrl }}" crossorigin="anonymous"></script>
+{% if dynatraceUrl %}
+  <meta name="dt-script-url" content="{{ dynatraceUrl }}">
+  {% if apmConsentGranted %}
+    {# Let the cookie bundle register load and error handlers before the agent executes. #}
+    <script id="dynatrace-rum-script" type="text/javascript" src="{{ dynatraceUrl }}" crossorigin="anonymous" defer></script>
+  {% endif %}
+{% endif %}
 {% if user and user.id %}
   <meta name="dt-user-id" content="{{ user.id }}">
 {% endif %}

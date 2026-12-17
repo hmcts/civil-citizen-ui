@@ -189,21 +189,24 @@ describe('PR9 official presentation composition', () => {
   });
 
   it.each(['en', 'cy'])('retains the signed-in Dynatrace correlation metadata in the dashboard shell (%s)', language => {
-    const renderShell = (user?: {id?: string; email: string}) => new JSDOM(configuredPresentationEnvironment().renderString(
+    const renderShell = (user?: {id?: string; email: string}, apmConsentGranted = false) => new JSDOM(configuredPresentationEnvironment().renderString(
       '{% extends "claim-details-tpl-dashboard.njk" %}',
-      {t: formControlTranslate(language), user, dynatraceUrl: 'https://dt.example/rum.js'},
+      {t: formControlTranslate(language), user, apmConsentGranted, dynatraceUrl: 'https://dt.example/rum.js'},
     ));
-    const signedIn = renderShell({id: 'citizen-id', email: 'citizen@example.com'});
+    const user = {id: 'citizen-id', email: 'citizen@example.com'};
+    const signedIn = renderShell(user);
+    const optedIn = renderShell(user, true);
     const anonymous = renderShell();
     const missingId = renderShell({email: 'citizen@example.com'});
     try {
       expect(signedIn.window.document.querySelectorAll('meta[name="dt-user-id"]')).toHaveLength(1);
       expect(signedIn.window.document.querySelector('meta[name="dt-user-id"]')!.getAttribute('content')).toBe('citizen-id');
-      expect(signedIn.window.document.querySelector('script[src="https://dt.example/rum.js"]')).not.toBeNull();
+      expect(signedIn.window.document.querySelector('script[src="https://dt.example/rum.js"]')).toBeNull();
+      expect(optedIn.window.document.querySelectorAll('script[src="https://dt.example/rum.js"]')).toHaveLength(1);
       expect(signedIn.serialize()).not.toContain('citizen@example.com');
       expect(anonymous.window.document.querySelector('meta[name="dt-user-id"]')).toBeNull();
       expect(missingId.window.document.querySelector('meta[name="dt-user-id"]')).toBeNull();
-    } finally {signedIn.window.close(); anonymous.window.close(); missingId.window.close();}
+    } finally {signedIn.window.close(); optedIn.window.close(); anonymous.window.close(); missingId.window.close();}
   });
 
   it.each(['en', 'cy'])('exercises the saved defence GET and the separate invalid POST context (%s)', language => {
