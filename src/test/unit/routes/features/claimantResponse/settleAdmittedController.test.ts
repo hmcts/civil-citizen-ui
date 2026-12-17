@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import settleAdmittedController from 'routes/features/claimantResponse/settleAdmittedController';
-import {CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL,
+  CLAIMANT_RESPONSE_TASK_LIST_URL,
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

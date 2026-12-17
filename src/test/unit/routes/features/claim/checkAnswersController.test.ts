@@ -1,6 +1,6 @@
 import {RequestHandler, Response} from 'express';
 import claimCheckAnswersController from '../../../../../main/routes/features/claim/checkAnswersController';
-import {CLAIM_CONFIRMATION_URL, CLAIM_INCOMPLETE_SUBMISSION_URL} from 'routes/urls';
+import {CLAIM_CONFIRMATION_URL, CLAIM_INCOMPLETE_SUBMISSION_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {YesNo} from 'form/models/yesNo';
 import {Claim} from 'models/claim';

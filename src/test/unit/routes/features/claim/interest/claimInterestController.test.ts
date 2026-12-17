@@ -1,9 +1,6 @@
 import {Response} from 'express';
 import claimInterestController from '../../../../../../main/routes/features/claim/interest/claimInterestController';
-import {
-  CLAIM_INTEREST_TYPE_URL,
-  CLAIM_HELP_WITH_FEES_URL,
-} from 'routes/urls';
+import {CLAIM_INTEREST_TYPE_URL, CLAIM_HELP_WITH_FEES_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';

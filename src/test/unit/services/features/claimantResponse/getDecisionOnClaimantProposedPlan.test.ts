@@ -16,8 +16,9 @@ import {ResponseType} from 'form/models/responseType';
 import {
   CLAIMANT_RESPONSE_COURT_OFFERED_INSTALMENTS_URL,
   CLAIMANT_RESPONSE_COURT_OFFERED_SET_DATE_URL,
-  CLAIMANT_RESPONSE_REPAYMENT_PLAN_ACCEPTED_URL, CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+  CLAIMANT_RESPONSE_REPAYMENT_PLAN_ACCEPTED_URL,
+  CLAIMANT_RESPONSE_TASK_LIST_URL,
+} from 'routes/features/claimantResponse/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 
 jest.mock('../../../../../main/modules/draft-store/draftStoreService');

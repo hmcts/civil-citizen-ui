@@ -6,7 +6,7 @@ import {
   CLAIMANT_INDIVIDUAL_DETAILS_URL,
   CLAIMANT_ORGANISATION_DETAILS_URL,
   CLAIMANT_SOLE_TRADER_DETAILS_URL,
-} from 'routes/urls';
+} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Party} from 'models/party';

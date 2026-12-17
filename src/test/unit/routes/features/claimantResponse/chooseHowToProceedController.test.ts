@@ -1,7 +1,10 @@
 import config from 'config';
 import {Response} from 'express';
 import chooseHowToProceedController from 'routes/features/claimantResponse/chooseHowToProceedController';
-import {CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL,
+  CLAIMANT_RESPONSE_TASK_LIST_URL,
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

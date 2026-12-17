@@ -17,7 +17,7 @@ import {
   CLAIMANT_RESPONSE_PAYMENT_OPTION_URL,
   CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,
   CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {PaymentDate} from 'common/form/models/admission/fullAdmission/paymentOption/paymentDate';
 

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantDetailsController from '../../../../../../main/routes/features/claim/yourDetails/claimantDetailsController';
-import {CLAIMANT_PHONE_NUMBER_URL} from 'routes/urls';
+import {CLAIMANT_PHONE_NUMBER_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {PartyType} from 'models/partyType';

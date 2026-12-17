@@ -1,5 +1,5 @@
 import express from 'express';
-import {CLAIMANT_RESPONSE_INCOMPLETE_SUBMISSION_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_INCOMPLETE_SUBMISSION_URL} from 'routes/features/claimantResponse/urls';
 import {Task} from 'models/taskList/task';
 import {AppRequest} from 'common/models/AppRequest';
 import {Claim} from 'models/claim';

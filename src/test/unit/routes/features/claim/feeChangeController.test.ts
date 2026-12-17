@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import feeChangeController from '../../../../../main/routes/features/claim/feeChangeController';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';
 import {getClaimById} from 'modules/utilityService';

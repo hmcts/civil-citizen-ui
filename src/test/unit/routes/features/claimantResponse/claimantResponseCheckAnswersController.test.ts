@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantResponseCheckAnswersController from 'routes/features/claimantResponse/claimantResponseCheckAnswersController';
-import {CLAIMANT_RESPONSE_CHECK_ANSWERS_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_CHECK_ANSWERS_URL} from 'routes/features/claimantResponse/urls';
 import {getSummarySections} from 'services/features/claimantResponse/checkAnswers/checkAnswersService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import delayedFlightController from '../../../../../../main/routes/features/claim/airlines/delayedFlightController';
-import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL, FLIGHT_DETAILS_URL} from 'routes/urls';
+import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL, FLIGHT_DETAILS_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {YesNo} from 'form/models/yesNo';
 import {GenericForm} from 'form/models/genericForm';

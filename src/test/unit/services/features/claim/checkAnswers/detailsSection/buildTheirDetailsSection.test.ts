@@ -3,8 +3,8 @@ import {
   CLAIM_DEFENDANT_EMAIL_URL,
   CLAIM_DEFENDANT_INDIVIDUAL_DETAILS_URL,
   CLAIM_DEFENDANT_PHONE_NUMBER_URL,
-  DOB_URL,
-} from '../../../../../../../main/routes/urls';
+} from 'routes/features/claim/urls';
+import {DOB_URL} from '../../../../../../../main/routes/urls';
 import {
   createClaimWithBasicRespondentDetails,
   createClaimWithContactPersonDetails,

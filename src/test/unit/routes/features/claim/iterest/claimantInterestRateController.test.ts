@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantInterestRateController from '../../../../../../main/routes/features/claim/interest/claimantInterestRateController';
-import {CLAIM_INTEREST_DATE_URL} from 'routes/urls';
+import {CLAIM_INTEREST_DATE_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Interest} from 'form/models/interest/interest';

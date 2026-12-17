@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import reviewDefendantsResponseController from 'routes/features/claimantResponse/reviewDefendantsResponseController';
-import {CLAIMANT_RESPONSE_REVIEW_DEFENDANTS_RESPONSE_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  CLAIMANT_RESPONSE_REVIEW_DEFENDANTS_RESPONSE_URL,
+  CLAIMANT_RESPONSE_TASK_LIST_URL,
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {constructRepaymentPlanSection, getFinancialDetails, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

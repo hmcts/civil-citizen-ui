@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import helpWithFeesController from '../../../../../../main/routes/features/claim/details/helpWithFeesController';
-import {CLAIM_TOTAL_URL} from 'routes/urls';
+import {CLAIM_TOTAL_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {YesNo} from 'form/models/yesNo';

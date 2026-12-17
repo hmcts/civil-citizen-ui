@@ -9,13 +9,15 @@ import {RepaymentDecisionType} from 'models/claimantResponse/RepaymentDecisionTy
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
   CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
+  DETERMINATION_WITHOUT_HEARING_URL,
+  DQ_TRIED_TO_SETTLE_CLAIM_URL,
+} from 'routes/urls';
+import {
   CLAIMANT_RESPONSE_CHECK_ANSWERS_URL,
   CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL,
   CLAIMANT_RESPONSE_REVIEW_DEFENDANTS_RESPONSE_URL,
   CLAIMANT_RESPONSE_SETTLE_CLAIM_URL,
-  DETERMINATION_WITHOUT_HEARING_URL,
-  DQ_TRIED_TO_SETTLE_CLAIM_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {
   buildClaimantHearingRequirementsSection,
   buildClaimantResponseMediationSection,

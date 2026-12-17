@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import repaymentPlanAcceptedController from 'routes/features/claimantResponse/repaymentPlanAcceptedController';
-import {CLAIMANT_RESPONSE_REPAYMENT_PLAN_ACCEPTED_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_REPAYMENT_PLAN_ACCEPTED_URL} from 'routes/features/claimantResponse/urls';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 

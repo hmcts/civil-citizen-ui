@@ -1,7 +1,7 @@
 import {Response} from 'express';
 import totalAmountController from '../../../../../main/routes/features/claim/totalAmountController';
 import * as claimFeeService from 'services/features/claim/amount/claimFeesService';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {Claim} from 'models/claim';
 import {getDraftClaim} from 'modules/draft-store/draftStoreManagerService';
 import {CivilServiceClient} from 'client/civilServiceClient';

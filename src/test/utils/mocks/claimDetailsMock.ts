@@ -1,13 +1,12 @@
+import {CITIZEN_DETAILS_URL, CLAIM_DETAILS_URL} from 'routes/urls';
 import {
-  CITIZEN_DETAILS_URL,
   CLAIM_AMOUNT_URL,
   CLAIM_DEFENDANT_EMAIL_URL,
-  CLAIM_DETAILS_URL,
   CLAIM_INTEREST_DATE_URL,
   CLAIM_INTEREST_TYPE_URL,
   CLAIM_INTEREST_URL,
   CLAIM_INTEREST_RATE_URL,
-} from 'routes/urls';
+} from 'routes/features/claim/urls';
 import {SummarySections} from 'models/summaryList/summarySections';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 
