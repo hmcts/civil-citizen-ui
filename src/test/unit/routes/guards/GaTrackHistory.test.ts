@@ -1,7 +1,7 @@
 import {Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import {GaTrackHistory} from 'routes/guards/GaTrackHistory';
-import {BACK_URL} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
 
 describe('GaTrackHistory', () => {
   const upload = '/case/123/general-application/upload-documents';

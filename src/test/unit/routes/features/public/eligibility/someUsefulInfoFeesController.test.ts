@@ -1,9 +1,6 @@
 import {Request, Response} from 'express';
 import someUsefulInfoFeesController from '../../../../../../main/routes/features/public/eligibility/someUsefulInfoFeesController';
-import {
-  ELIGIBILITY_APPLY_HELP_FEES_URL,
-  ELIGIBILITY_HELP_WITH_FEES_URL,
-} from '../../../../../../main/routes/urls';
+import {ELIGIBILITY_APPLY_HELP_FEES_URL, ELIGIBILITY_HELP_WITH_FEES_URL} from 'routes/features/public/eligibility/urls';
 import {YesNo} from '../../../../../../main/common/form/models/yesNo';
 import {GenericForm} from '../../../../../../main/common/form/models/genericForm';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';

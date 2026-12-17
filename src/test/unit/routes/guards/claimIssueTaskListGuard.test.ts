@@ -1,7 +1,7 @@
 import {Claim} from 'models/claim';
 import {AppRequest} from 'common/models/AppRequest';
 import {getDraftClaim} from 'modules/draft-store/draftStoreManagerService';
-import {BASE_ELIGIBILITY_URL} from 'routes/urls';
+import {BASE_ELIGIBILITY_URL} from 'routes/features/public/eligibility/urls';
 import {claimIssueTaskListGuard} from 'routes/guards/claimIssueTaskListGuard';
 import {NextFunction, Response} from 'express';
 

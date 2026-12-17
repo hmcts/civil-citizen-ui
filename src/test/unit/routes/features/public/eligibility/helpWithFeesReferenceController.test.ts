@@ -3,7 +3,7 @@ import helpWithFeesReferenceEligibilityController from '../../../../../../main/r
 import {
   ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL,
   ELIGIBILITY_HWF_ELIGIBLE_URL,
-} from '../../../../../../main/routes/urls';
+} from 'routes/features/public/eligibility/urls';
 import {YesNo} from '../../../../../../main/common/form/models/yesNo';
 import {GenericForm} from '../../../../../../main/common/form/models/genericForm';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';

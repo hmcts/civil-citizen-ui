@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import applyForHelpWithFeesController from '../../../../../../main/routes/features/public/eligibility/applyForHelpWithFeesController';
-import {ELIGIBILITY_HELP_WITH_FEES_REFERENCE_URL} from '../../../../../../main/routes/urls';
+import {ELIGIBILITY_HELP_WITH_FEES_REFERENCE_URL} from 'routes/features/public/eligibility/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 describe('Apply for Help With Fees Controller', () => {

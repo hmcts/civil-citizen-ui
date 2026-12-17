@@ -3,7 +3,7 @@ import {NextFunction, Response} from 'express';
 import nock from 'nock';
 import request from 'supertest';
 import {app} from '../../../main/app';
-import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
+import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/common/urls';
 import {t} from 'i18next';
 import sessionTimeoutController from '../../../main/routes/sessionTimeoutController';
 import {AppRequest} from 'models/AppRequest';

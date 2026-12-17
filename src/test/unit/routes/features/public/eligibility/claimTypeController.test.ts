@@ -6,7 +6,7 @@ import {constructUrlWithNotEligibleReason} from '../../../../../../main/common/u
 import {
   NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
   ELIGIBILITY_CLAIMANT_ADDRESS_URL,
-} from '../../../../../../main/routes/urls';
+} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from '../../../../../../main/common/form/models/genericForm';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

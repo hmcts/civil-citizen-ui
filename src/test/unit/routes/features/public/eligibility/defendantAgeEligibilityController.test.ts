@@ -1,9 +1,6 @@
 import {Request, Response} from 'express';
 import defendantAgeEligibilityController from '../../../../../../main/routes/features/public/eligibility/defendantAgeEligibilityController';
-import {
-  ELIGIBILITY_CLAIMANT_AGE_URL,
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from '../../../../../../main/routes/urls';
+import {ELIGIBILITY_CLAIMANT_AGE_URL, NOT_ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {AgeEligibilityOptions} from '../../../../../../main/common/form/models/eligibility/defendant/AgeEligibilityOptions';
 import {NotEligibleReason} from '../../../../../../main/common/form/models/eligibility/NotEligibleReason';
 import {constructUrlWithNotEligibleReason} from '../../../../../../main/common/utils/urlFormatter';

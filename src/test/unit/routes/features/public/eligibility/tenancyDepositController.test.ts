@@ -3,7 +3,7 @@ import tenancyDepositController from '../../../../../../main/routes/features/pub
 import {
   ELIGIBILITY_GOVERNMENT_DEPARTMENT_URL,
   NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from '../../../../../../main/routes/urls';
+} from 'routes/features/public/eligibility/urls';
 import {YesNo} from '../../../../../../main/common/form/models/yesNo';
 import {NotEligibleReason} from '../../../../../../main/common/form/models/eligibility/NotEligibleReason';
 import {constructUrlWithNotEligibleReason} from '../../../../../../main/common/utils/urlFormatter';
