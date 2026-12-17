@@ -1,9 +1,10 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {
   MEDIATION_UPLOAD_DOCUMENTS_CONFIRMATION,
-  MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND, MEDIATION_UPLOAD_DOCUMENTS,
+  MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND,
+  MEDIATION_UPLOAD_DOCUMENTS,
   MEDIATION_UPLOAD_DOCUMENTS_CANCEL,
-} from 'routes/urls';
+} from 'routes/features/mediation/urls';
 
 import {deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'common/models/claim';

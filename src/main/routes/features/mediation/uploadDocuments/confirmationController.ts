@@ -1,8 +1,9 @@
 import {RequestHandler, Response, Router} from 'express';
 import {
   MEDIATION_UPLOAD_DOCUMENTS_CONFIRMATION,
-  START_MEDIATION_UPLOAD_FILES, VIEW_MEDIATION_DOCUMENTS,
-} from 'routes/urls';
+  START_MEDIATION_UPLOAD_FILES,
+  VIEW_MEDIATION_DOCUMENTS,
+} from 'routes/features/mediation/urls';
 
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'common/models/AppRequest';

@@ -1,9 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  MEDIATION_UPLOAD_DOCUMENTS_CANCEL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {MEDIATION_UPLOAD_DOCUMENTS_CANCEL} from 'routes/features/mediation/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {CancelDocuments} from 'models/caseProgression/cancelDocuments';
