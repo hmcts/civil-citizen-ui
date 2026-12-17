@@ -1,5 +1,5 @@
 import {RequestHandler, Response, Router} from 'express';
-import {CLAIMANT_RESPONSE_CONFIRMATION_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_CONFIRMATION_URL} from 'routes/features/claimantResponse/urls';
 import {refreshDraftStoreClaimFrom} from 'modules/utilityService';
 import {getClaimantResponseConfirmationContent} from 'services/features/claimantResponse/claimantResponseConfirmation/claimantResponseConfirmationContentService';
 import {getLng} from 'common/utils/languageToggleUtils';

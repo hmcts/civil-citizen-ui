@@ -13,7 +13,7 @@ import {
   CLAIMANT_RESPONSE_REJECTION_REASON_URL,
   CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL,
   CLAIMANT_RESPONSE_SETTLE_CLAIM_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {changeLabel} from 'common/utils/checkYourAnswer/changeButton';
 import {YesNo, YesNoUpperCase} from 'form/models/yesNo';
 import {

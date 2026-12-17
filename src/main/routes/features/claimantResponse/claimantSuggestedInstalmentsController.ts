@@ -3,9 +3,7 @@ import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {RepaymentPlanForm} from 'common/form/models/repaymentPlan/repaymentPlanForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericForm} from 'common/form/models/genericForm';
-import {
-  CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,
-} from 'routes/urls';
+import {CLAIMANT_RESPONSE_PAYMENT_PLAN_URL} from 'routes/features/claimantResponse/urls';
 import {getFinancialDetails, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {
   getClaimantSuggestedInstalmentsForm,

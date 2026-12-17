@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {CCJ_CONFIRMATION_URL} from 'routes/urls';
+import {CCJ_CONFIRMATION_URL} from 'routes/features/claimantResponse/urls';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {ccjConfirmationGuard} from 'routes/guards/ccjConfirmationGuard';
 import {AppRequest} from 'common/models/AppRequest';

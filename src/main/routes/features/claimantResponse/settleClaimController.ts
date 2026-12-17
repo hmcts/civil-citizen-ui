@@ -3,7 +3,7 @@ import {
   CLAIMANT_RESPONSE_REJECTION_REASON_URL,
   CLAIMANT_RESPONSE_SETTLE_CLAIM_URL,
   CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

@@ -1,5 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {DATE_PAID_CONFIRMATION_URL} from 'routes/urls';
+import {DATE_PAID_CONFIRMATION_URL} from 'routes/features/claimantResponse/urls';
 
 const claimSettledConfirmationController: Router = Router();
 

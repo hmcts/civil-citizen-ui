@@ -16,7 +16,10 @@ import {
   getRepaymentFrequencyForClaimantPlan,
 } from 'common/utils/repaymentUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {CCJ_EXTENDED_PAID_AMOUNT_URL, CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL} from 'routes/urls';
+import {
+  CCJ_EXTENDED_PAID_AMOUNT_URL,
+  CLAIMANT_RESPONSE_CHOOSE_HOW_TO_PROCEED_URL,
+} from 'routes/features/claimantResponse/urls';
 import {changeLabel} from 'common/utils/checkYourAnswer/changeButton';
 import {getJudgmentAmountSummary} from '../ccj/judgmentAmountSummaryService';
 import {PaymentOptionType} from 'form/models/admission/paymentOption/paymentOptionType';

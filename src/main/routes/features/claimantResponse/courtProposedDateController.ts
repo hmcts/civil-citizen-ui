@@ -13,7 +13,7 @@ import {
   CLAIMANT_RESPONSE_COURT_OFFERED_SET_DATE_URL,
   CLAIMANT_RESPONSE_REJECTION_REASON_URL,
   CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+} from 'routes/features/claimantResponse/urls';
 import {
   saveClaimantResponse,
 } from 'services/features/claimantResponse/claimantResponseService';

@@ -2,7 +2,7 @@ import { NextFunction, Request, Response, Router } from 'express';
 import {
   CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL,
   CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import { GenericForm } from 'common/form/models/genericForm';
 import { GenericYesNo } from 'common/form/models/genericYesNo';
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';
