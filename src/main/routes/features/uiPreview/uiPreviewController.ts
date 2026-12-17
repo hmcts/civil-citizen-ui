@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import {UI_PREVIEW_URL} from 'routes/urls';
+import {UI_PREVIEW_URL} from 'routes/features/uiPreview/urls';
 import {getUiPreviewPageCatalog} from 'services/features/uiPreview/pageCatalog';
 import {isUiPreviewEnabled} from 'common/utils/uiPreviewConfig';
 
