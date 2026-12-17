@@ -1,0 +1,34 @@
+# Runs this PR's preview with CIVIL and GENERALAPPLICATION cases kept by civil-service's decentralised runtime.
+# The pipeline adds this file when the PR has the label pr-values:decentralised. It needs a civil-service image with
+# the runtime, from the label civilServicePr:<n>, and pr-values:fullDeployment for work allocation and the
+# ccd-case-events topic.
+civil-service:
+  java:
+    environment:
+      CIVIL_DECENTRALISED_ENABLED: true
+      # The ccd-definition/exclusions.json entry this environment loads.
+      CIVIL_DECENTRALISED_DEFINITIONS_ENVIRONMENT: preview
+      # civil-service sends the case events it queues on to this preview's CCD case events topic, which work
+      # allocation reads. ccd-message-publisher does the same for the events the data store queues.
+      CCD_SERVICEBUS_ENABLED: true
+      CCD_SERVICEBUS_DESTINATION: ${SERVICE_NAME}-asb-ccd-case-events
+    secrets:
+      CCD_SERVICEBUS_CONNECTION_STRING:
+        secretRef: civil-sb-preview
+        key: connectionString
+  ccd:
+    ccd-data-store-api:
+      java:
+        environment:
+          # The data store hands these case types' events and reads to civil-service
+          SPRING_APPLICATION_JSON: |
+            {
+              "ccd": {
+                "decentralised": {
+                  "case-type-service-urls": {
+                    "CIVIL": "http://${SERVICE_NAME}-civil-service",
+                    "GENERALAPPLICATION": "http://${SERVICE_NAME}-civil-service"
+                  }
+                }
+              }
+            }
