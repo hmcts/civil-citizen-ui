@@ -41,6 +41,20 @@ assert_status 200 GET '/fees-register/fees/lookup?service=other&jurisdiction1=ci
 cos_fee_response=$(curl --fail --silent "${url}/fees-register/fees/lookup?service=other&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=miscellaneous&keyword=CoS")
 node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.deepEqual(fee, {code: "FEE0459", description: "Issue of a certificate of satisfaction", fee_amount: 19, version: 4});' "${cos_fee_response}"
 assert_status 404 GET '/fees-register/fees/lookup?service=other&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=general%20application&keyword=CoS'
+ga_fee_query() {
+  curl --fail --silent --get "${url}/fees-register/fees/lookup" \
+    --data-urlencode 'service=general' \
+    --data-urlencode 'jurisdiction1=civil' \
+    --data-urlencode 'jurisdiction2=civil' \
+    --data-urlencode 'channel=default' \
+    --data-urlencode 'event=general application' \
+    --data-urlencode "keyword=$1"
+}
+node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.equal(fee.code, "FEE0445"); assert.equal(fee.fee_amount, 321);' "$(ga_fee_query GAOnNotice)"
+node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.equal(fee.code, "FEE0442"); assert.equal(fee.fee_amount, 126);' "$(ga_fee_query GeneralAppWithoutNotice)"
+node -e 'const assert = require("node:assert/strict"); const fee = JSON.parse(process.argv[1]); assert.equal(fee.code, "FEE0448"); assert.equal(fee.fee_amount, 184);' "$(ga_fee_query HACFOOnNotice)"
+assert_status 404 GET '/fees-register/fees/lookup?service=general&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=miscellaneous&keyword=GAOnNotice'
+assert_status 404 GET '/fees-register/fees/lookup?service=other&jurisdiction1=civil&jurisdiction2=civil&channel=default&event=general%20application&keyword=HACFOOnNotice'
 assert_status 200 POST '/cases/draft/citizen/test-user/event' '{"event":"CREATE_LIP_CLAIM","caseDataUpdate":{}}'
 assert_status 200 GET '/cases/1111222233334444/userCaseRoles'
 assert_status 200 GET '/cases/1111222233334444'
@@ -55,6 +69,28 @@ if [ "${service_request_reference}" = "${second_service_request_reference}" ]; t
   exit 1
 fi
 node bin/test-parallel-payment-contracts.js "${url}"
+ga_payment=$(curl --fail --silent --request POST --header 'Content-Type: application/json' \
+  --data '{"amount":126,"currency":"GBP","return-url":"https://example.test/ga-payment"}' \
+  "${url}/service-request/ga-welsh-contract/card-payments")
+ga_card_query=$(node -e 'const payment=JSON.parse(process.argv[1]); const next=new URL(payment.next_url.replace("__WIREMOCK_PUBLIC_URL__", process.argv[2])); if (payment.status !== "Initiated" || Number(next.searchParams.get("amount")) !== 126) process.exit(1); console.log(next.search);' "${ga_payment}" "${url}")
+ga_card=$(curl --fail --silent "${url}/thin-pay/card${ga_card_query}")
+ga_confirm=$(curl --fail --silent "${url}/thin-pay/confirm${ga_card_query}")
+node -e '
+const assert = require("node:assert/strict");
+const cy = require("./src/main/modules/i18n/locales/cy.json");
+const en = require("./src/main/modules/i18n/locales/en.json");
+const [card, confirm] = process.argv.slice(1);
+for (const label of [
+  en.PAGES.GENERAL_APPLICATION.GA_PAYMENT.SEND_PAYMENT_CONFIRMATION,
+  en.COMMON.BUTTONS.CONTINUE,
+  cy.PAGES.GENERAL_APPLICATION.GA_PAYMENT.SEND_PAYMENT_CONFIRMATION,
+  cy.COMMON.BUTTONS.CONTINUE,
+]) assert.ok(card.includes(`>${label}<`) || card.includes(`>${label}</`), `card page missing ${label}`);
+assert.ok(confirm.includes("id=\"confirm\""), "confirm page missing the confirm control");
+for (const label of [en.COMMON.BUTTONS.CONFIRM_PAYMENT, cy.COMMON.BUTTONS.CONFIRM_PAYMENT]) {
+  assert.ok(confirm.includes(`>${label}</button>`), `confirm page missing ${label}`);
+}
+' "${ga_card}" "${ga_confirm}"
 assert_status 200 GET '/cases/documents/00000000-0000-4000-8000-000000000001'
 assert_status 200 GET '/cases/documents/00000000-0000-4000-8000-000000000001/binary'
 assert_status 204 DELETE '/cases/documents/00000000-0000-4000-8000-000000000001?permanent=true'
