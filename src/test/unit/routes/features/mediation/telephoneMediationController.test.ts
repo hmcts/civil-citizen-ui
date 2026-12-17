@@ -6,7 +6,9 @@ import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftS
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import telephoneMediationController from 'routes/features/mediation/telephoneMediationController';
-import {CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL, TELEPHONE_MEDIATION_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
+import {TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {saveMediationCarm} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 

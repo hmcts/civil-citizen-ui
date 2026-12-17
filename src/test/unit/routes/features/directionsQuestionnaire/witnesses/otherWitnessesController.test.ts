@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import otherWitnessesController from '../../../../../../main/routes/features/directionsQuestionnaire/witnesses/otherWitnessesController';
-import {DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL} from 'routes/urls';
+import {DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {YesNo} from 'form/models/yesNo';

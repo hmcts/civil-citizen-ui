@@ -16,7 +16,7 @@ import {
   CAN_WE_USE_URL,
   DONT_WANT_FREE_MEDIATION_URL,
   MEDIATION_DISAGREEMENT_URL,
-} from 'routes/urls';
+} from 'routes/features/mediation/urls';
 import {getMediation, saveMediation} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 

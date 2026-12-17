@@ -7,11 +7,9 @@ import {AppRequest} from 'models/AppRequest';
 import {UnavailableDateType} from 'models/directionsQuestionnaire/hearing/unavailableDates';
 import {MediationCarm} from 'models/mediation/mediationCarm';
 import mediationUnavailabilitySelectDatesController from 'routes/features/mediation/mediationUnavailabilitySelectDatesController';
-import {
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-  MEDIATION_UNAVAILABLE_SELECT_DATES_URL,
-  RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {MEDIATION_UNAVAILABLE_SELECT_DATES_URL} from 'routes/features/mediation/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {getMediationCarm, saveMediationCarm} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 import {ValidationError} from 'class-validator';

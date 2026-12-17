@@ -3,7 +3,10 @@ import {TaskStatus} from 'models/taskList/TaskStatus';
 import {getAvailabilityForMediationTask} from 'common/utils/taskList/tasks/availabilityForMediation';
 import {PartyType} from 'models/partyType';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {MEDIATION_CONTACT_PERSON_CONFIRMATION_URL, MEDIATION_PHONE_CONFIRMATION_URL} from 'routes/urls';
+import {
+  MEDIATION_CONTACT_PERSON_CONFIRMATION_URL,
+  MEDIATION_PHONE_CONFIRMATION_URL,
+} from 'routes/features/mediation/urls';
 import {Party} from 'models/party';
 import {MediationCarm} from 'models/mediation/mediationCarm';
 import {ClaimantResponse} from 'models/claimantResponse';

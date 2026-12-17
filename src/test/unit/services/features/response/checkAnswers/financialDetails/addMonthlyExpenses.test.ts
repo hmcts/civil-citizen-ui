@@ -1,9 +1,7 @@
 import {
   getSummarySections,
 } from '../../../../../../../main/services/features/response/checkAnswers/checkAnswersService';
-import {
-  CITIZEN_MONTHLY_EXPENSES_URL,
-} from '../../../../../../../main/routes/urls';
+import {CITIZEN_MONTHLY_EXPENSES_URL} from 'routes/features/response/urls';
 import {
   createClaimWithRegularExpenses,
 } from '../../../../../../utils/mockClaimForCheckAnswers';

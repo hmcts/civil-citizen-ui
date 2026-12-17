@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import explanationController from '../../../../../../main/routes/features/response/statementOfMeans/explanationController';
-import {RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

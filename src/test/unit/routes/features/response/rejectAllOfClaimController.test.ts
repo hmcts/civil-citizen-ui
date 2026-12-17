@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import rejectAllOfClaimController from '../../../../../main/routes/features/response/rejectAllOfClaimController';
-import {RESPONSE_TASK_LIST_URL, SEND_RESPONSE_BY_EMAIL_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL, SEND_RESPONSE_BY_EMAIL_URL} from 'routes/features/response/urls';
 import {RejectAllOfClaimType} from 'form/models/rejectAllOfClaimType';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import * as rejectAllOfClaimService from 'services/features/response/rejectAllOfClaimService';

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import viewSettlementAgreementDocument from 'routes/features/document/mediation/viewSettlementAgreementDocumentController';
-import {VIEW_MEDIATION_SETTLEMENT_AGREEMENT_DOCUMENT} from 'routes/urls';
+import {VIEW_MEDIATION_SETTLEMENT_AGREEMENT_DOCUMENT} from 'routes/features/mediation/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {MediationAgreement} from 'models/mediation/mediationAgreement';

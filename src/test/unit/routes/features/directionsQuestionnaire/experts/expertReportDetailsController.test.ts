@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import expertReportDetailsController from '../../../../../../main/routes/features/directionsQuestionnaire/experts/expertReportDetailsController';
-import {DQ_EXPERT_DETAILS_URL, DQ_EXPERT_GUIDANCE_URL} from 'routes/urls';
+import {DQ_EXPERT_DETAILS_URL, DQ_EXPERT_GUIDANCE_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import defendantYourselfEvidenceController from '../../../../../main/routes/features/directionsQuestionnaire/defendantYourselfEvidenceController';
-import {DQ_CONFIRM_YOUR_DETAILS_URL, DQ_DEFENDANT_WITNESSES_URL} from 'routes/urls';
+import {DQ_CONFIRM_YOUR_DETAILS_URL, DQ_DEFENDANT_WITNESSES_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import disclosureNonElectronicDocumentsController from '../../../../../../main/routes/features/directionsQuestionnaire/mintiMultitrack/disclosureNonElectronicDocumentsController';
-import {DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL} from 'routes/urls';
+import {DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

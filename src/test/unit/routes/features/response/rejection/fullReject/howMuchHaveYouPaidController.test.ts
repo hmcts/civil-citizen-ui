@@ -4,7 +4,7 @@ import {
   CITIZEN_FR_AMOUNT_YOU_PAID_URL,
   CITIZEN_FULL_REJECTION_YOU_PAID_LESS_URL,
   RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {RejectAllOfClaim} from 'form/models/rejectAllOfClaim';

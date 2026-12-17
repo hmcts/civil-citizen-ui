@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import considerClaimantDocumentsController from '../../../../../main/routes/features/directionsQuestionnaire/considerClaimantDocumentsController';
-import {DQ_DEFENDANT_EXPERT_EVIDENCE_URL} from 'routes/urls';
+import {DQ_DEFENDANT_EXPERT_EVIDENCE_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';

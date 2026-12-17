@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import partialAdmissionPaymentOptionController from '../../../../../../../main/routes/features/response/admission/partialAdmission/partialAdmissionPaymentOptionController';
-import {CITIZEN_PA_PAYMENT_DATE_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CITIZEN_PA_PAYMENT_DATE_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {PaymentOptionType} from 'form/models/admission/paymentOption/paymentOptionType';
 import {ResponseType} from 'form/models/responseType';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

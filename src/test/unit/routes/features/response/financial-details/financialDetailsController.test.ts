@@ -3,7 +3,8 @@ import {LoggerInstance} from 'winston';
 import financialDetailsController, {
   setFinancialDetailsControllerLogger,
 } from '../../../../../../main/routes/features/response/financialDetails/financialDetailsController';
-import {CITIZEN_BANK_ACCOUNT_URL, CITIZEN_CONTACT_THEM_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CITIZEN_BANK_ACCOUNT_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {PartyType} from 'models/partyType';

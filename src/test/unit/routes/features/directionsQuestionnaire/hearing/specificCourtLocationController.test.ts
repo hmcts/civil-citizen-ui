@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import specificCourtController from '../../../../../../main/routes/features/directionsQuestionnaire/hearing/specificCourtController';
-import {DQ_WELSH_LANGUAGE_URL} from 'routes/urls';
+import {DQ_WELSH_LANGUAGE_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

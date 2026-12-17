@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import whyDoYouDisagreeFullRejectionController from 'routes/features/response/admission/fullRejection/whyDoYouDisagreeFullRejectionController';
-import {CITIZEN_TIMELINE_URL, CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL} from 'routes/urls';
+import {CITIZEN_TIMELINE_URL, CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL} from 'routes/features/response/urls';
 import {
   getWhyDoYouDisagreeForm,
   saveWhyDoYouDisagreeData,

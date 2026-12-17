@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import expertDetailsController from '../../../../../../main/routes/features/directionsQuestionnaire/experts/expertDetailsController';
-import {DQ_GIVE_EVIDENCE_YOURSELF_URL} from 'routes/urls';
+import {DQ_GIVE_EVIDENCE_YOURSELF_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

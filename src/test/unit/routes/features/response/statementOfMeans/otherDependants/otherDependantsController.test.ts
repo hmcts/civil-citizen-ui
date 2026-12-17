@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import otherDependantsController from '../../../../../../../main/routes/features/response/statementOfMeans/otherDependants/otherDependantsController';
-import {CITIZEN_CARER_URL, CITIZEN_EMPLOYMENT_URL} from 'routes/urls';
+import {CITIZEN_CARER_URL, CITIZEN_EMPLOYMENT_URL} from 'routes/features/response/urls';
 import {Dependants} from 'form/models/statementOfMeans/dependants/dependants';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';

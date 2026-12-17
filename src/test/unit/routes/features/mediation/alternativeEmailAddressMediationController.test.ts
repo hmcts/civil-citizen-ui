@@ -4,7 +4,7 @@ import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'models/AppRequest';
 import {MediationCarm} from 'models/mediation/mediationCarm';
 import alternativeEmailAddressMediationController from 'routes/features/mediation/alternativeEmailAddressMediationController';
-import {MEDIATION_ALTERNATIVE_EMAIL_URL, MEDIATION_NEXT_3_MONTHS_URL} from 'routes/urls';
+import {MEDIATION_ALTERNATIVE_EMAIL_URL, MEDIATION_NEXT_3_MONTHS_URL} from 'routes/features/mediation/urls';
 import {getMediationCarm, saveMediationCarm} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 import en from 'modules/i18n/locales/en.json';

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import viewMediationDocuments from 'routes/features/document/mediation/viewMediationDocumentsController';
-import {VIEW_MEDIATION_DOCUMENTS} from 'routes/urls';
+import {VIEW_MEDIATION_DOCUMENTS} from 'routes/features/mediation/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';

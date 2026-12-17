@@ -1,9 +1,7 @@
 import {Claim} from 'models/claim';
 import {TaskStatus} from 'models/taskList/TaskStatus';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  CITIZEN_DETAILS_URL,
-} from 'routes/urls';
+import {CITIZEN_DETAILS_URL} from 'routes/features/response/urls';
 import {Party} from 'models/party';
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';

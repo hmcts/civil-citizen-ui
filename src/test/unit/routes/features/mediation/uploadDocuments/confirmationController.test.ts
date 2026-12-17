@@ -2,7 +2,7 @@ import {Response} from 'express';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {AppRequest} from 'models/AppRequest';
 import mediationConfirmationController from 'routes/features/mediation/uploadDocuments/confirmationController';
-import {MEDIATION_UPLOAD_DOCUMENTS_CONFIRMATION} from 'routes/urls';
+import {MEDIATION_UPLOAD_DOCUMENTS_CONFIRMATION} from 'routes/features/mediation/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 const claimId = '1111';

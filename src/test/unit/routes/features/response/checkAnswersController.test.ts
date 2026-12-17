@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import checkAnswersController from 'routes/features/response/checkAnswersController';
-import {RESPONSE_CHECK_ANSWERS_URL} from 'routes/urls';
+import {RESPONSE_CHECK_ANSWERS_URL} from 'routes/features/response/urls';
 import {getSummarySections, saveStatementOfTruth} from 'services/features/response/checkAnswers/checkAnswersService';
 import {deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {isCarmEnabledForCase, isMintiEnabledForCase} from 'app/auth/launchdarkly/launchDarklyClient';

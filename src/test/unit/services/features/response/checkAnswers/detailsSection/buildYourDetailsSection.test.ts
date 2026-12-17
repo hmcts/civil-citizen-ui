@@ -1,11 +1,7 @@
 import {
   getSummarySections,
 } from '../../../../../../../main/services/features/response/checkAnswers/checkAnswersService';
-import {
-  CITIZEN_DETAILS_URL,
-  CITIZEN_PHONE_NUMBER_URL,
-  DOB_URL,
-} from '../../../../../../../main/routes/urls';
+import {CITIZEN_DETAILS_URL, CITIZEN_PHONE_NUMBER_URL, DOB_URL} from 'routes/features/response/urls';
 import {
   createClaimWithBasicRespondentDetails,
   createClaimWithIndividualDetails,

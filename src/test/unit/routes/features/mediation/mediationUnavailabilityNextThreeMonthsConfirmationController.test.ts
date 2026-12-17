@@ -7,12 +7,9 @@ import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {MediationCarm} from 'models/mediation/mediationCarm';
 import mediationUnavailabilityNextThreeMonthsConfirmationController from 'routes/features/mediation/mediationUnavailabilityNextThreeMonthsConfirmationController';
-import {
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-  MEDIATION_NEXT_3_MONTHS_URL,
-  MEDIATION_UNAVAILABLE_SELECT_DATES_URL,
-  RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {MEDIATION_NEXT_3_MONTHS_URL, MEDIATION_UNAVAILABLE_SELECT_DATES_URL} from 'routes/features/mediation/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {getMediationCarm, saveMediationCarm} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 

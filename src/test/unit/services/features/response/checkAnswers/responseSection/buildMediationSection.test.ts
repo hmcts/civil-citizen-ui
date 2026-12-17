@@ -11,10 +11,15 @@ import {getLng} from 'common/utils/languageToggleUtils';
 import {summaryRow} from 'models/summaryList/summaryList';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
-  MEDIATION_ALTERNATIVE_CONTACT_PERSON_URL, MEDIATION_ALTERNATIVE_EMAIL_URL, MEDIATION_ALTERNATIVE_PHONE_URL,
-  MEDIATION_CONTACT_PERSON_CONFIRMATION_URL, MEDIATION_EMAIL_CONFIRMATION_URL, MEDIATION_NEXT_3_MONTHS_URL,
-  MEDIATION_PHONE_CONFIRMATION_URL, MEDIATION_UNAVAILABLE_SELECT_DATES_URL,
-} from 'routes/urls';
+  MEDIATION_ALTERNATIVE_CONTACT_PERSON_URL,
+  MEDIATION_ALTERNATIVE_EMAIL_URL,
+  MEDIATION_ALTERNATIVE_PHONE_URL,
+  MEDIATION_CONTACT_PERSON_CONFIRMATION_URL,
+  MEDIATION_EMAIL_CONFIRMATION_URL,
+  MEDIATION_NEXT_3_MONTHS_URL,
+  MEDIATION_PHONE_CONFIRMATION_URL,
+  MEDIATION_UNAVAILABLE_SELECT_DATES_URL,
+} from 'routes/features/mediation/urls';
 import {getListOfUnavailableDate} from 'services/features/directionsQuestionnaire/hearing/unavailableDatesCalculation';
 import {Claim} from 'models/claim';
 import {MediationCarm} from 'models/mediation/mediationCarm';

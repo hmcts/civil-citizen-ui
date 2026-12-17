@@ -16,7 +16,6 @@ import {
 import {
   CITIZEN_AMOUNT_YOU_PAID_URL,
   CITIZEN_FR_AMOUNT_YOU_PAID_URL,
-  CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
   CITIZEN_OWED_AMOUNT_URL,
   CITIZEN_PARTIAL_ADMISSION_PAYMENT_OPTION_URL,
   CITIZEN_PAYMENT_OPTION_URL,
@@ -25,11 +24,18 @@ import {
   CITIZEN_RESPONSE_TYPE_URL,
   CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL,
   CITIZEN_WHY_DO_YOU_DISAGREE_URL,
-  DETERMINATION_WITHOUT_HEARING_URL,
   FINANCIAL_DETAILS_URL,
   RESPONSE_YOUR_DEFENCE_URL,
-  DQ_TRIED_TO_SETTLE_CLAIM_URL, MEDIATION_CONTACT_PERSON_CONFIRMATION_URL, MEDIATION_PHONE_CONFIRMATION_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
+import {
+  CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
+  MEDIATION_CONTACT_PERSON_CONFIRMATION_URL,
+  MEDIATION_PHONE_CONFIRMATION_URL,
+} from 'routes/features/mediation/urls';
+import {
+  DETERMINATION_WITHOUT_HEARING_URL,
+  DQ_TRIED_TO_SETTLE_CLAIM_URL,
+} from 'routes/features/directionsQuestionnaire/urls';
 import {RejectAllOfClaim} from 'common/form/models/rejectAllOfClaim';
 import {RejectAllOfClaimType} from 'common/form/models/rejectAllOfClaimType';
 import {HowMuchHaveYouPaid} from 'common/form/models/admission/howMuchHaveYouPaid';

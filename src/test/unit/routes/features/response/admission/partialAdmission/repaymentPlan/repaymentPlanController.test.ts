@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import repaymentPlanController from '../../../../../../../../main/routes/features/response/admission/partialAdmission/repaymentPlan/repaymentPlanController';
-import {RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {ResponseType} from 'form/models/responseType';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

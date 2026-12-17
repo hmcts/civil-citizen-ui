@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import sentExpertReportsController from '../../../../../../main/routes/features/directionsQuestionnaire/experts/sentExpertReportsController';
-import {DQ_SHARE_AN_EXPERT_URL} from 'routes/urls';
+import {DQ_SHARE_AN_EXPERT_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
