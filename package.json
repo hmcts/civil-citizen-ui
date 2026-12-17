@@ -171,7 +171,7 @@
     "globals": "17.14.0",
     "html-webpack-plugin": "5.6.8",
     "html_codesniffer": "2.5.1",
-    "ioredis-mock": "8.13.1",
+    "ioredis-mock": "9.0.0",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "jest-junit": "17.0.0",
