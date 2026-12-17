@@ -9,7 +9,8 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore, getDraftClaimFromStore} from 'modules/draft-store/draftStoreService';
+import {getMediationClaim} from 'services/features/response/mediation/mediationClaimService';
+import {Claim} from 'models/claim';
 import {AppRequest} from 'common/models/AppRequest';
 import {t} from 'i18next';
 import {YesNo} from 'form/models/yesNo';
@@ -31,11 +32,9 @@ const renderView = (form: GenericForm<GenericYesNo>, res: Response, req: Request
   res.render(emailMediationConfirmationViewPath, {form, pageTitle, pageText, variation, isCarm: true, formatValues});
 };
 
-const getPartyPhone = async (redisKey: string, isClaimantResponse: boolean): Promise<string> => {
-  const claim = await getDraftClaimFromStore(redisKey);
-  const caseData = claim?.case_data;
-  const party = isClaimantResponse ? caseData?.applicant1 : caseData?.respondent1;
-  const partyPhone = party?.partyPhone;
+const getPartyPhone = (claim: Claim, isClaimantResponse: boolean): string => {
+  const party = isClaimantResponse ? claim?.applicant1 : claim?.respondent1;
+  const partyPhone = party?.partyPhone as string | {phone?: string} | undefined;
   const directPartyPhone = typeof partyPhone === 'string' ? partyPhone : partyPhone?.phone;
   if (directPartyPhone) {
     return directPartyPhone;
@@ -44,7 +43,7 @@ const getPartyPhone = async (redisKey: string, isClaimantResponse: boolean): Pro
     return '';
   }
 
-  const companyTelephoneNumber = caseData?.claimantResponse?.mediation?.companyTelephoneNumber;
+  const companyTelephoneNumber = claim?.claimantResponse?.mediation?.companyTelephoneNumber;
   const companyPhone = companyTelephoneNumber?.option === YesNo.YES
     ? companyTelephoneNumber?.mediationPhoneNumberConfirmation
     : companyTelephoneNumber?.mediationPhoneNumber;
@@ -52,15 +51,14 @@ const getPartyPhone = async (redisKey: string, isClaimantResponse: boolean): Pro
     return companyPhone;
   }
 
-  return caseData?.claimantResponse?.mediation?.canWeUse?.mediationPhoneNumber || '';
+  return claim?.claimantResponse?.mediation?.canWeUse?.mediationPhoneNumber || '';
 };
 
 emailMediationConfirmationController.get(MEDIATION_PHONE_CONFIRMATION_URL, (async (req, res, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await getMediationClaim(<AppRequest>req);
     const isClaimantResponse = claim.isClaimantIntentionPending();
-    const partyPhone = await getPartyPhone(redisKey, isClaimantResponse);
+    const partyPhone = getPartyPhone(claim, isClaimantResponse);
     const mediation = await getMediationCarm(<AppRequest>req);
     const form = new GenericForm(new GenericYesNo(mediation.isMediationPhoneCorrect?.option));
     renderView(form, res, req, partyPhone);
@@ -71,9 +69,8 @@ emailMediationConfirmationController.get(MEDIATION_PHONE_CONFIRMATION_URL, (asyn
 
 emailMediationConfirmationController.post(MEDIATION_PHONE_CONFIRMATION_URL, (async (req, res, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
     const claimId = req.params.id;
-    const claim = await getCaseDataFromStore(redisKey);
+    const claim = await getMediationClaim(<AppRequest>req);
     const isClaimantResponse = claim.isClaimantIntentionPending();
     const messageKey = isClaimantResponse
       ? 'ERRORS.MEDIATION_PHONE_CONFIRMATION_REQUIRED_CLAIMANT'
@@ -81,7 +78,7 @@ emailMediationConfirmationController.post(MEDIATION_PHONE_CONFIRMATION_URL, (asy
     const form = new GenericForm(new GenericYesNo(req.body.option, messageKey));
     await form.validate();
     if (form.hasErrors()) {
-      const partyPhone = await getPartyPhone(redisKey, isClaimantResponse);
+      const partyPhone = getPartyPhone(claim, isClaimantResponse);
       const formatValues = [{
         keyError: messageKey,
         keyToReplace: isClaimantResponse ? '[number]' : '[phone number]',

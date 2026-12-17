@@ -184,6 +184,35 @@ describe('Mediation - Company or Organisation - Confirm telephone number Service
       expect(mockUpdateResponseDraft).not.toHaveBeenCalled();
     });
 
+    it('should save defendant data to response draft when legacy Redis key is missing', async () => {
+      mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+      mockGetResponseDraft.mockResolvedValue(mockDraftResult(new Claim()));
+      mockUpdateResponseDraft.mockResolvedValue({});
+
+      await saveCompanyTelephoneNumberData(mockReq, new CompanyTelephoneNumber(YesNo.YES, undefined, undefined, telephoneNumber));
+
+      expect(mockGetCaseData).toHaveBeenCalledWith('redis-key', true);
+      expect(mockSaveDraftClaim).not.toHaveBeenCalled();
+      expect(mockUpdateResponseDraft).toHaveBeenCalledWith(
+        mockReq,
+        caseId,
+        expect.objectContaining({
+          mediation: expect.objectContaining({
+            companyTelephoneNumber: expect.objectContaining({
+              option: YesNo.YES,
+              mediationPhoneNumberConfirmation: telephoneNumber,
+            }),
+          }),
+        }),
+        'draft-123',
+      );
+    });
+
     it('should throw an error when store throws an error', async () => {
       mockGetCaseData.mockRejectedValue(new Error(TestMessages.REDIS_FAILURE));
 

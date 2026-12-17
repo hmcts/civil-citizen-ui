@@ -5,7 +5,8 @@ import {Claim} from 'models/claim';
 import {MediationCarm} from 'models/mediation/mediationCarm';
 import {AppRequest} from 'models/AppRequest';
 import {getRouteParam} from 'common/utils/routeParamUtils';
-import {getResponseClaimById, getResponseDraft, updateResponseDraft} from 'modules/draft-store/response/responseDraftStoreService';
+import {getResponseDraft, updateResponseDraft} from 'modules/draft-store/response/responseDraftStoreService';
+import {getMediationClaim} from './mediationClaimService';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('freeMediationService');
@@ -13,15 +14,12 @@ const logger = Logger.getLogger('freeMediationService');
 const getMediation = async (req: AppRequest): Promise<Mediation> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
+    const claim: Claim = await getMediationClaim(req, caseId);
 
-    let claim: Claim = await getCaseDataFromStore(redisKey);
-
-    if (claim.isClaimantIntentionPending()) {
+    if (claim?.isClaimantIntentionPending()) {
       return claim.claimantResponse?.mediation ?? new Mediation();
     }
 
-    claim = await getResponseClaimById(req, caseId);
     return claim?.mediation ?? new Mediation();
   } catch (error) {
     logger.error(error);
@@ -32,15 +30,12 @@ const getMediation = async (req: AppRequest): Promise<Mediation> => {
 const getMediationCarm = async (req: AppRequest): Promise<MediationCarm> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
+    const claim: Claim = await getMediationClaim(req, caseId);
 
-    let claim: Claim = await getCaseDataFromStore(redisKey);
-
-    if (claim.isClaimantIntentionPending()) {
+    if (claim?.isClaimantIntentionPending()) {
       return claim.claimantResponse?.mediationCarm ?? new MediationCarm();
     }
 
-    claim = await getResponseClaimById(req, caseId);
     return claim?.mediationCarm ?? new MediationCarm();
   } catch (error) {
     logger.error(error);
@@ -53,7 +48,7 @@ const saveMediation = async (req: AppRequest, value: any, mediationPropertyName:
     const caseId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(req);
 
-    let claim: Claim = await getCaseDataFromStore(redisKey);
+    let claim: Claim = await getCaseDataFromStore(redisKey, true);
     let draftId: string | undefined;
 
     if (!claim.isClaimantIntentionPending()) {
@@ -95,7 +90,7 @@ const saveMediationCarm = async (req: AppRequest, value: any, mediationPropertyN
     const caseId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(req);
 
-    let claim: Claim = await getCaseDataFromStore(redisKey);
+    let claim: Claim = await getCaseDataFromStore(redisKey, true);
     let draftId: string | undefined;
 
     if (!claim.isClaimantIntentionPending()) {

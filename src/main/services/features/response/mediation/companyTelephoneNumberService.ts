@@ -6,7 +6,8 @@ import {ClaimantResponse} from 'common/models/claimantResponse';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {getRouteParam} from 'common/utils/routeParamUtils';
-import {getResponseClaimById, updateResponseDraft, getResponseDraft} from 'modules/draft-store/response/responseDraftStoreService';
+import {updateResponseDraft, getResponseDraft} from 'modules/draft-store/response/responseDraftStoreService';
+import {getMediationClaim} from './mediationClaimService';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('companyTelephoneNumberService');
@@ -24,8 +25,7 @@ const filterFormWithSelection = (form: CompanyTelephoneNumber) => {
 export const getCompanyTelephoneNumberData = async (req: AppRequest): Promise<[string, CompanyTelephoneNumber]> => {
   try {
     const caseId = getRouteParam(req, 'id');
-    const redisKey = generateRedisKey(req);
-    let claim = await getCaseDataFromStore(redisKey);
+    const claim = await getMediationClaim(req, caseId);
     let telephoneNumberData = new CompanyTelephoneNumber();
 
     if (claim.isClaimantIntentionPending()) {
@@ -39,7 +39,6 @@ export const getCompanyTelephoneNumberData = async (req: AppRequest): Promise<[s
       return [contactPerson, telephoneNumberData];
     }
 
-    claim = await getResponseClaimById(req, caseId);
     const contactPerson = claim.respondent1?.partyDetails?.contactPerson;
 
     if (claim.mediation?.companyTelephoneNumber) {
@@ -60,7 +59,7 @@ export const saveCompanyTelephoneNumberData = async (req: AppRequest, form: Comp
     const caseId = getRouteParam(req, 'id');
     const redisKey = generateRedisKey(req);
 
-    let claim: Claim = await getCaseDataFromStore(redisKey);
+    let claim: Claim = await getCaseDataFromStore(redisKey, true);
     let draftId: string | undefined;
 
     if (!claim.isClaimantIntentionPending()) {

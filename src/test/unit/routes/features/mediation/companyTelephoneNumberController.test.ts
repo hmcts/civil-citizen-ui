@@ -3,6 +3,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {YesNo} from 'form/models/yesNo';
 import {CompanyTelephoneNumber} from 'form/models/mediation/companyTelephoneNumber';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import companyTelephoneNumberController from 'routes/features/mediation/companyTelephoneNumberController';
@@ -29,11 +30,16 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
   getCaseDataFromStore: jest.fn(),
 }));
 
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn(),
+}));
+
 const mockGetCompanyTelephoneNumberData = getCompanyTelephoneNumberData as jest.Mock;
 const mockSaveCompanyTelephoneNumberData = saveCompanyTelephoneNumberData as jest.Mock;
 const mockGetMediation = getMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
 const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -72,6 +78,7 @@ describe('Mediation - Company or Organisation - Confirm telephone number', () =>
     mockGetCompanyTelephoneNumberData.mockResolvedValue(['Test contact person', new CompanyTelephoneNumber()]);
     mockGetMediation.mockResolvedValue({});
     mockGetCaseData.mockResolvedValue(new Claim());
+    mockGetResponseClaimById.mockResolvedValue(new Claim());
     mockSaveCompanyTelephoneNumberData.mockResolvedValue(undefined);
   });
 

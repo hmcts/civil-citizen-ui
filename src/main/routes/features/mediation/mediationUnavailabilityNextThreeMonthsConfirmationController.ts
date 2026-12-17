@@ -10,7 +10,7 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getMediationClaim} from 'services/features/response/mediation/mediationClaimService';
 import {AppRequest} from 'common/models/AppRequest';
 import {t} from 'i18next';
 import {YesNo} from 'form/models/yesNo';
@@ -50,9 +50,8 @@ mediationUnavailabilityNextThreeMonthsConfirmationController.post(MEDIATION_NEXT
     if (form.hasErrors()) {
       renderView(form, res, req);
     } else {
-      const redisKey = generateRedisKey(<AppRequest>req);
       const claimId = req.params.id;
-      const claim = await getCaseDataFromStore(redisKey);
+      const claim = await getMediationClaim(<AppRequest>req);
       const isClaimantResponse = claim.isClaimantIntentionPending();
       const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
       await saveMediationCarm(<AppRequest>req, form.model, 'hasUnavailabilityNextThreeMonths');

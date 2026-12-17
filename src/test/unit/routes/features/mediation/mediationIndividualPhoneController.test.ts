@@ -5,6 +5,7 @@ import {CaseState} from 'form/models/claimDetails';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Mediation} from 'models/mediation/mediation';
@@ -25,10 +26,15 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
   getCaseDataFromStore: jest.fn(),
 }));
 
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn(),
+}));
+
 const mockGetMediation = getMediation as jest.Mock;
 const mockSaveMediation = saveMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
 const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -69,7 +75,8 @@ describe('Repayment Plan', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGenerateRedisKey.mockReturnValue(redisKey);
-    mockGetCaseData.mockResolvedValue(claimWithPhone('01632960001'));
+    mockGetCaseData.mockResolvedValue(new Claim());
+    mockGetResponseClaimById.mockResolvedValue(claimWithPhone('01632960001'));
     mockGetMediation.mockResolvedValue(new Mediation());
     mockSaveMediation.mockResolvedValue(undefined);
   });
@@ -93,8 +100,24 @@ describe('Repayment Plan', () => {
       expect(next).toHaveBeenCalledWith(error);
     });
 
+    it('should return phone number from response draft when legacy Redis key is missing or stale', async () => {
+      mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return claimWithPhone('01111111111');
+      });
+      mockGetResponseClaimById.mockResolvedValue(claimWithPhone('07700900123'));
+
+      const {res} = await invoke('get');
+
+      expect(mockGetCaseData).toHaveBeenCalledWith(redisKey, true);
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(expect.anything(), claimId);
+      expect(rendered(res).respondentTelNumber).toBe('07700900123');
+    });
+
     it('should return on mediation confirm your telephone number repayment plan page without partyPhone', async () => {
-      mockGetCaseData.mockResolvedValue(claimWithPhone());
+      mockGetResponseClaimById.mockResolvedValue(claimWithPhone());
 
       const {res} = await invoke('get');
 
@@ -176,7 +199,7 @@ describe('Repayment Plan', () => {
     });
 
     it('should redirect when no respondent telephone is saved and a number is entered', async () => {
-      mockGetCaseData.mockResolvedValue(claimWithPhone());
+      mockGetResponseClaimById.mockResolvedValue(claimWithPhone());
 
       const {res} = await invoke('post', {body: {option: 'no', mediationPhoneNumber: '01632960002'}});
 

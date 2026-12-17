@@ -58,6 +58,23 @@ describe('Free Telephone Mediation Controller', () => {
     mockGenerateRedisKey.mockReturnValue('12345');
   });
 
+  it('should fall back to response draft when legacy Redis key is missing', async () => {
+    mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+      if (!doNotThrowError) {
+        throw new Error('Case not found...');
+      }
+      return new Claim();
+    });
+    mockGetResponseClaimById.mockResolvedValue(claimFor(PartyType.ORGANISATION));
+
+    const {res, next} = await invoke();
+
+    expect(mockGetCaseData).toHaveBeenCalledWith('12345', true);
+    expect(mockGetResponseClaimById).toHaveBeenCalled();
+    expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({isBusiness: true}));
+    expect(next).not.toHaveBeenCalled();
+  });
+
   describe('on GET', () => {
     it('should return free telephone mediation page successfully when defendant is business', async () => {
       const claim = claimFor(PartyType.ORGANISATION);

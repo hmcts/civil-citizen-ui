@@ -101,6 +101,22 @@ describe('Mediation service', () => {
       expect(mediation.mediationDisagreement?.option).toBeTruthy();
     });
 
+    it('should return defendant mediation from response draft when legacy Redis key is missing', async () => {
+      mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+      mockGetResponseClaimById.mockResolvedValue(createClaim());
+
+      const mediation = await getMediation(mockReq);
+
+      expect(mockGetCaseData).toHaveBeenCalledWith('redis-key', true);
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(mockReq, caseId);
+      expect(mediation.canWeUse?.mediationPhoneNumber).toBe(mediationPhoneNumber);
+    });
+
     it('should rethrow error when error occurs', async () => {
       mockGetCaseData.mockRejectedValue(new Error(TestMessages.REDIS_FAILURE));
 
@@ -179,6 +195,33 @@ describe('Mediation service', () => {
       await expect(saveMediation(mockReq, {option: YesNo.NO}, 'mediationDisagreement'))
         .rejects.toThrow('[mediationService] no response draft found');
       expect(mockUpdateResponseDraft).not.toHaveBeenCalled();
+    });
+
+    it('should save defendant mediation to response draft when legacy Redis key is missing', async () => {
+      mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+      mockGetResponseDraft.mockResolvedValue(mockDraftResult(createClaim()));
+      mockUpdateResponseDraft.mockResolvedValue({});
+
+      await saveMediation(mockReq, {option: YesNo.NO}, 'mediationDisagreement');
+
+      expect(mockGetCaseData).toHaveBeenCalledWith('redis-key', true);
+      expect(mockSaveDraftClaim).not.toHaveBeenCalled();
+      expect(mockUpdateResponseDraft).toHaveBeenCalledWith(
+        mockReq,
+        caseId,
+        expect.objectContaining({
+          mediation: expect.objectContaining({
+            canWeUse: mediationExample.canWeUse,
+            mediationDisagreement: {option: YesNo.NO},
+          }),
+        }),
+        'draft-123',
+      );
     });
 
     it('should rethrow error when error occurs', async () => {

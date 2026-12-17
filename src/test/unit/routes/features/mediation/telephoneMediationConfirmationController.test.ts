@@ -3,7 +3,8 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CaseState} from 'form/models/claimDetails';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
-import {generateRedisKey, getCaseDataFromStore, getDraftClaimFromStore} from 'modules/draft-store/draftStoreService';
+import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {MediationCarm} from 'models/mediation/mediationCarm';
@@ -33,29 +34,32 @@ jest.mock('services/features/response/mediation/mediationService', () => ({
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
   getCaseDataFromStore: jest.fn(),
-  getDraftClaimFromStore: jest.fn(),
+}));
+
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn(),
 }));
 
 const mockGetMediationCarm = getMediationCarm as jest.Mock;
 const mockSaveMediationCarm = saveMediationCarm as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
 const mockGetCaseData = getCaseDataFromStore as jest.Mock;
-const mockGetDraftClaim = getDraftClaimFromStore as jest.Mock;
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
 const viewPath = 'features/common/yes-no-common-page';
 
-const defendantClaim = (): Claim => {
+const defendantClaim = (overrides: Record<string, unknown> = {respondent1: {partyPhone: {phone: '111111'}}}): Claim => {
   const claim = new Claim();
   claim.ccdState = CaseState.AWAITING_RESPONDENT_ACKNOWLEDGEMENT;
-  return claim;
+  return Object.assign(claim, overrides);
 };
 
-const claimantClaim = (): Claim => {
+const claimantClaim = (overrides: Record<string, unknown> = {}): Claim => {
   const claim = new Claim();
   claim.ccdState = CaseState.AWAITING_APPLICANT_INTENTION;
-  return claim;
+  return Object.assign(claim, overrides);
 };
 
 const invoke = async (method: 'get' | 'post', overrides: Partial<AppRequest> = {}) => {
@@ -84,10 +88,8 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGenerateRedisKey.mockReturnValue(redisKey);
-    mockGetCaseData.mockResolvedValue(defendantClaim());
-    mockGetDraftClaim.mockResolvedValue({
-      case_data: {respondent1: {partyPhone: {phone: '111111'}}},
-    });
+    mockGetCaseData.mockResolvedValue(new Claim());
+    mockGetResponseClaimById.mockResolvedValue(defendantClaim());
     mockGetMediationCarm.mockResolvedValue(new MediationCarm());
     mockSaveMediationCarm.mockResolvedValue(undefined);
   });
@@ -104,16 +106,29 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should return claimant mediation phone confirmation page when claimant response is pending', async () => {
-      mockGetCaseData.mockResolvedValue(claimantClaim());
-      mockGetDraftClaim.mockResolvedValue({
-        case_data: {applicant1: {partyPhone: {phone: '444444'}}},
-      });
+      mockGetCaseData.mockResolvedValue(claimantClaim({applicant1: {partyPhone: {phone: '444444'}}}));
 
       const {res} = await invoke('get');
 
       expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
         pageText: expect.stringContaining('444444'),
       }));
+    });
+
+    it('should return phone from response draft when legacy Redis key is missing or stale', async () => {
+      mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return defendantClaim({respondent1: {partyPhone: {phone: '000000'}}});
+      });
+      mockGetResponseClaimById.mockResolvedValue(defendantClaim({respondent1: {partyPhone: {phone: '777777'}}}));
+
+      const {res} = await invoke('get');
+
+      expect(mockGetCaseData).toHaveBeenCalledWith(redisKey, true);
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(expect.anything(), claimId);
+      expect(rendered(res).pageText).toEqual(expect.stringContaining('777777'));
     });
 
     it('should preselect option when mediation phone answer already exists', async () => {
@@ -127,9 +142,7 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should use string partyPhone when returned as a string value', async () => {
-      mockGetDraftClaim.mockResolvedValue({
-        case_data: {respondent1: {partyPhone: '222222'}},
-      });
+      mockGetResponseClaimById.mockResolvedValue(defendantClaim({respondent1: {partyPhone: '222222'}}));
 
       const {res} = await invoke('get');
 
@@ -175,14 +188,11 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should use claimant fallback phone number when claimant party phone is missing', async () => {
-      mockGetCaseData.mockResolvedValue(claimantClaim());
-      mockGetDraftClaim.mockResolvedValue({
-        case_data: {
-          claimantResponse: {
-            mediation: {canWeUse: {mediationPhoneNumber: '333333'}},
-          },
+      mockGetCaseData.mockResolvedValue(claimantClaim({
+        claimantResponse: {
+          mediation: {canWeUse: {mediationPhoneNumber: '333333'}},
         },
-      });
+      }));
 
       const {res} = await invoke('post');
 
@@ -198,22 +208,19 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
       {option: YesNo.YES, expectedPhone: '555111', otherPhone: '555222'},
       {option: YesNo.NO, expectedPhone: '555222', otherPhone: '555111'},
     ])('should redisplay the selected company phone for claimant option $option', async ({option, expectedPhone, otherPhone}) => {
-      mockGetCaseData.mockResolvedValue(claimantClaim());
-      mockGetDraftClaim.mockResolvedValue({
-        case_data: {
-          respondent1: {partyPhone: {phone: '999999'}},
-          claimantResponse: {
-            mediation: {
-              companyTelephoneNumber: {
-                option,
-                mediationPhoneNumberConfirmation: '555111',
-                mediationPhoneNumber: '555222',
-              },
-              canWeUse: {mediationPhoneNumber: '333333'},
+      mockGetCaseData.mockResolvedValue(claimantClaim({
+        respondent1: {partyPhone: {phone: '999999'}},
+        claimantResponse: {
+          mediation: {
+            companyTelephoneNumber: {
+              option,
+              mediationPhoneNumberConfirmation: '555111',
+              mediationPhoneNumber: '555222',
             },
+            canWeUse: {mediationPhoneNumber: '333333'},
           },
         },
-      });
+      }));
 
       const {res, next} = await invoke('post');
 
@@ -235,7 +242,6 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
 
     it('should return claimant validation error without a phone when no claimant phone source exists', async () => {
       mockGetCaseData.mockResolvedValue(claimantClaim());
-      mockGetDraftClaim.mockResolvedValue({case_data: {}});
 
       const {res} = await invoke('post');
 
@@ -248,7 +254,7 @@ describe('Mediation Email Mediation Confirmation Controller', () => {
     });
 
     it('should return defendant validation error without a phone when defendant party phone is missing', async () => {
-      mockGetDraftClaim.mockResolvedValue({case_data: {respondent1: {}}});
+      mockGetResponseClaimById.mockResolvedValue(defendantClaim({respondent1: {}}));
 
       const {res} = await invoke('post');
 

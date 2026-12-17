@@ -7,7 +7,7 @@ import {getMediation, saveMediation} from 'services/features/response/mediation/
 import {CLAIMANT_RESPONSE_TASK_LIST_URL, DONT_WANT_FREE_MEDIATION_URL, RESPONSE_TASK_LIST_URL} from '../../urls';
 import {NoMediationReasonOptions} from 'form/models/mediation/noMediationReasonOptions';
 import {Claim} from 'common/models/claim';
-import {getCaseDataFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
+import {getMediationClaim} from 'services/features/response/mediation/mediationClaimService';
 import {AppRequest} from 'common/models/AppRequest';
 
 const iDontWantFreeMediationViewPath = 'features/mediation/i-dont-want-free-mediation';
@@ -19,8 +19,7 @@ function renderView(form: GenericForm<NoMediationReason>, redirectUrl: string, r
 
 iDontWantFreeMediationController.get(DONT_WANT_FREE_MEDIATION_URL, (async (req, res, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
-    const claim: Claim = await getCaseDataFromStore(redisKey);
+    const claim: Claim = await getMediationClaim(<AppRequest>req);
     const redirectUrl = constructResponseUrlWithIdParams(req.params.id, claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL);
     const mediation: Mediation = await getMediation(<AppRequest>req);
     renderView(new GenericForm(mediation?.noMediationReason), redirectUrl, res);
@@ -32,8 +31,7 @@ iDontWantFreeMediationController.get(DONT_WANT_FREE_MEDIATION_URL, (async (req, 
 iDontWantFreeMediationController.post(DONT_WANT_FREE_MEDIATION_URL,
   (async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const redisKey = generateRedisKey(<AppRequest>req);
-      const claim: Claim = await getCaseDataFromStore(redisKey);
+      const claim: Claim = await getMediationClaim(<AppRequest>req);
       const redirectUrl = constructResponseUrlWithIdParams(req.params.id, claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL);
       const noMediationReasonForm = new GenericForm(new NoMediationReason(req.body.disagreeMediationOption, req.body.otherReason));
       await noMediationReasonForm.validate();

@@ -3,6 +3,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CaseState} from 'form/models/claimDetails';
 import {YesNo} from 'form/models/yesNo';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {MediationCarm} from 'models/mediation/mediationCarm';
@@ -26,10 +27,15 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
   getCaseDataFromStore: jest.fn(),
 }));
 
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn(),
+}));
+
 const mockGetMediationCarm = getMediationCarm as jest.Mock;
 const mockSaveMediationCarm = saveMediationCarm as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
 const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -64,6 +70,7 @@ describe('Mediation Unavailability Next Three Months Confirmation Controller', (
     const claim = new Claim();
     claim.ccdState = CaseState.AWAITING_RESPONDENT_ACKNOWLEDGEMENT;
     mockGetCaseData.mockResolvedValue(claim);
+    mockGetResponseClaimById.mockResolvedValue(claim);
     mockGetMediationCarm.mockResolvedValue(new MediationCarm());
     mockSaveMediationCarm.mockResolvedValue(undefined);
   });

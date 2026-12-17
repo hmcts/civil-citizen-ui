@@ -10,7 +10,7 @@ import {
 import {YesNo} from 'form/models/yesNo';
 import {getMediation, saveMediation} from 'services/features/response/mediation/mediationService';
 import {GenericYesNo} from 'form/models/genericYesNo';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getMediationClaim} from 'services/features/response/mediation/mediationClaimService';
 import {Claim} from 'common/models/claim';
 import {AppRequest} from 'common/models/AppRequest';
 
@@ -52,8 +52,7 @@ companyTelephoneNumberController.post(CAN_WE_USE_COMPANY_URL, (async (req, res, 
         await saveMediation(<AppRequest>req, new GenericYesNo(), 'mediationDisagreement');
       }
       await saveCompanyTelephoneNumberData(<AppRequest>req, form.model);
-      const redisKey = generateRedisKey(<AppRequest>req);
-      const claim: Claim = await getCaseDataFromStore(redisKey);
+      const claim: Claim = await getMediationClaim(<AppRequest>req);
       const redirectUrl = constructResponseUrlWithIdParams(req.params.id, claim.isClaimantIntentionPending() ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL);
       res.redirect(redirectUrl);
     }
