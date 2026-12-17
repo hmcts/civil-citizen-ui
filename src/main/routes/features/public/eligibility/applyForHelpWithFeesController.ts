@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {
   ELIGIBILITY_APPLY_HELP_WITH_FEES_URL,
   ELIGIBILITY_HELP_WITH_FEES_REFERENCE_URL,
-} from '../../../../routes/urls';
+} from 'routes/features/public/eligibility/urls';
 
 const applyForHelpWithFeesController = Router();
 const applyForHelpWithFeesControllerViewPath = 'features/public/eligibility/apply-for-help-with-fees';

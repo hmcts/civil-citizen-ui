@@ -3,7 +3,7 @@ import {
   ELIGIBILITY_INFORMATION_FEES_URL,
   ELIGIBILITY_APPLY_HELP_FEES_URL,
   ELIGIBILITY_HELP_WITH_FEES_URL,
-} from 'routes/urls';
+} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';

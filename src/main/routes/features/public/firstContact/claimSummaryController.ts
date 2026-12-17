@@ -1,9 +1,9 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
+import {CASE_TIMELINE_DOCUMENTS_URL} from 'routes/urls';
 import {
-  CASE_TIMELINE_DOCUMENTS_URL,
   FIRST_CONTACT_ACCESS_DENIED_URL,
   FIRST_CONTACT_CLAIM_SUMMARY_URL,
-} from 'routes/urls';
+} from 'routes/features/public/firstContact/urls';
 import {Claim} from 'models/claim';
 import {getClaimById} from 'modules/utilityService';
 import {getInterestDetails} from 'common/utils/interestUtils';

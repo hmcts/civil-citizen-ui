@@ -3,7 +3,7 @@ import {
   ELIGIBILITY_DEFENDANT_AGE_URL,
   ELIGIBILITY_GOVERNMENT_DEPARTMENT_URL,
   NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from 'routes/urls';
+} from 'routes/features/public/eligibility/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';

@@ -1,5 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {NOT_ELIGIBLE_FOR_THIS_SERVICE_URL} from '../../../urls';
+import {NOT_ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {convertToNotEligibleReason} from '../../../../common/utils/notEligibleReasonConvertor';
 
 const notEligibleController = Router();
