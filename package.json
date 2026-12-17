@@ -83,6 +83,9 @@
     "@hmcts/nodejs-logging": "4.0.4",
     "@hmcts/properties-volume": "1.4.1",
     "@launchdarkly/node-server-sdk": "9.17.1",
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/instrumentation": "0.221.0",
+    "@opentelemetry/instrumentation-express": "0.69.0",
     "@types/config": "3.3.5",
     "@types/cookie-parser": "1.4.10",
     "@types/csurf": "1.11.5",
@@ -269,7 +272,8 @@
     "@xmldom/xmldom": "0.9.12",
     "handlebars": "4.7.10",
     "copy-webpack-plugin/schema-utils": "4.8.5",
-    "@opentelemetry/api": "1.9.1"
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/instrumentation-express": "patch:@opentelemetry/instrumentation-express@npm%3A0.69.0#./.yarn/patches/opentelemetry-instrumentation-express-0.69.0-route-telemetry.patch"
   },
   "packageManager": "yarn@4.19.0",
   "wiremock": {

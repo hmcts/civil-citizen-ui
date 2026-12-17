@@ -1041,6 +1041,24 @@ describe('AppInsights module', () => {
   });
 
   describe('enable', () => {
+    it('returns false without starting telemetry in local UI preview', () => {
+      const previousNodeEnv = process.env.NODE_ENV;
+      const previousUiPreview = process.env.UI_PREVIEW_ENABLED;
+      process.env.NODE_ENV = 'e2eTest';
+      process.env.UI_PREVIEW_ENABLED = 'true';
+      try {
+        expect(new AppInsights().enable()).toBe(false);
+        expect(mockSetup).not.toHaveBeenCalled();
+        expect(mockStart).not.toHaveBeenCalled();
+        expect(mockTrackTrace).not.toHaveBeenCalled();
+      } finally {
+        if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = previousNodeEnv;
+        if (previousUiPreview === undefined) delete process.env.UI_PREVIEW_ENABLED;
+        else process.env.UI_PREVIEW_ENABLED = previousUiPreview;
+      }
+    });
+
     it('sets up appInsights using connection string when connection string is configured', () => {
       const appInsightsSdk = require('applicationinsights');
       mockConfigHas.mockImplementation((key: string) => key === 'appInsights.connectionString');
@@ -1090,7 +1108,7 @@ describe('AppInsights module', () => {
 
     it('configures sampling before start in non-prod', () => {
       process.env.LAUNCH_DARKLY_ENV = 'perftest';
-      new AppInsights().enable();
+      expect(new AppInsights().enable()).toBe(true);
       expect(mockSetup).toHaveBeenCalledWith('InstrumentationKey=test-instrumentation-key');
       expect(mockSetAutoCollectConsole).toHaveBeenCalledWith(true, false);
       expect(mockSetSendLiveMetrics).toHaveBeenCalledWith(true);
@@ -1121,7 +1139,7 @@ describe('AppInsights module', () => {
     it('logs an error and does not start when no instrumentation key is set', () => {
       mockConfigGet.mockReturnValue(undefined);
       process.env.LAUNCH_DARKLY_ENV = 'perftest';
-      new AppInsights().enable();
+      expect(new AppInsights().enable()).toBe(false);
       expect(mockSetup).not.toHaveBeenCalled();
       expect(mockStart).not.toHaveBeenCalled();
     });
