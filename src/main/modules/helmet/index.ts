@@ -57,11 +57,16 @@ const mediaSrc = [
   '*.analytics.google.com',
 ];
 
+// Google Analytics 4 sends its hits (/g/collect) to these hosts. Google's CSP guidance for GA4 lists
+// connect-src www.googletagmanager.com, *.google-analytics.com and *.google.com:
+// https://developers.google.com/tag-platform/security/guides/csp
 const connectSrc = [
   self,
   '*.gov.uk',
   googleAnalyticsDomain,
   '*.analytics.google.com',
+  '*.googletagmanager.com',
+  '*.google.com',
   dynatraceDomain,
   'cloud8-cc-geo.8x8.com',
 ];
