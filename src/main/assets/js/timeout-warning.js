@@ -454,7 +454,12 @@ TimeoutWarning.prototype.redirect = function () {
   this.redirectInFlight = true;
   fetch(this.timeOutRedirectUrl, {headers: {Accept: 'application/json'}, credentials: 'same-origin'})
     .then(function (response) {
-      if (response.status === 409) {
+      // 409 kept for servers not yet updated during deploy.
+      var contentType = (response.headers && typeof response.headers.get === 'function'
+        && response.headers.get('content-type')) || '';
+      var sessionStillActive = response.status === 409
+        || (response.status === 200 && contentType.indexOf('application/json') !== -1);
+      if (sessionStillActive) {
         // Another tab may have renewed the session. Keep the user signed in
         // only when the server provides a future expiry; otherwise the
         // timeout really has elapsed and must end the session.

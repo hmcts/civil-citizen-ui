@@ -213,6 +213,55 @@ describe('TimeoutWarning', () => {
     expect(completeRenewal).not.toHaveBeenCalled();
   });
 
+  it('synchronises a future expiry from a 200 JSON active-session response', async () => {
+    const expiresAt = Date.now() + 120000;
+    const redirectToTimeoutPage = jest.spyOn(moduleInstance, 'redirectToTimeoutPage').mockImplementation(() => undefined);
+    (global as unknown as {fetch: jest.Mock}).fetch = jest.fn().mockResolvedValue({
+      status: 200,
+      headers: {get: jest.fn().mockReturnValue('application/json; charset=utf-8')},
+      json: jest.fn().mockResolvedValue({expired: false, expiresAt}),
+    });
+
+    moduleInstance.redirect();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(moduleInstance.sessionExpiresAt).toBe(expiresAt);
+    expect(redirectToTimeoutPage).not.toHaveBeenCalled();
+  });
+
+  it('redirects to the timeout page when a 200 JSON response has no future expiry', async () => {
+    const redirectToTimeoutPage = jest.spyOn(moduleInstance, 'redirectToTimeoutPage').mockImplementation(() => undefined);
+    (global as unknown as {fetch: jest.Mock}).fetch = jest.fn().mockResolvedValue({
+      status: 200,
+      headers: {get: jest.fn().mockReturnValue('application/json')},
+      json: jest.fn().mockResolvedValue({expired: false, expiresAt: Date.now() - 1000}),
+    });
+
+    moduleInstance.redirect();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(redirectToTimeoutPage).toHaveBeenCalled();
+  });
+
+  it('does not treat a 200 HTML timeout page as an active session', async () => {
+    const json = jest.fn();
+    const expiryBefore = moduleInstance.sessionExpiresAt;
+    (global as unknown as {fetch: jest.Mock}).fetch = jest.fn().mockResolvedValue({
+      status: 200,
+      headers: {get: jest.fn().mockReturnValue('text/html; charset=utf-8')},
+      json,
+    });
+
+    moduleInstance.redirect();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(json).not.toHaveBeenCalled();
+    expect(moduleInstance.sessionExpiresAt).toBe(expiryBefore);
+  });
+
   it('redirects when a 409 response has no future expiry', async () => {
     const redirectToTimeoutPage = jest.spyOn(moduleInstance, 'redirectToTimeoutPage').mockImplementation(() => undefined);
     (global as unknown as {fetch: jest.Mock}).fetch = jest.fn().mockResolvedValue({

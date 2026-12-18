@@ -1,8 +1,16 @@
+import config from 'config';
 import {Router, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
-import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
+import {DASHBOARD_URL, SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
 
 const sessionTimeoutController = Router();
+const citizenRole: string = config.get('services.idam.citizenRole');
+
+const activeSessionStatus = (req: AppRequest) => ({
+  expired: false,
+  expiresAt: req.session.cookie?.expires?.getTime()
+    || Date.now() + (req.session.cookie?.maxAge || 0),
+});
 
 sessionTimeoutController.post(SESSION_EXTEND_URL, (req: AppRequest, res: Response) => {
   if (!req.session?.user) {
@@ -27,11 +35,14 @@ sessionTimeoutController.post(SESSION_EXTEND_URL, (req: AppRequest, res: Respons
 
 sessionTimeoutController.get(SESSION_TIMEOUT_URL, (req: AppRequest, res: Response) => {
   if (req.session?.user && req.query?.loggedOut !== '1') {
-    return res.status(409).json({
-      expired: false,
-      expiresAt: req.session.cookie?.expires?.getTime()
-        || Date.now() + (req.session.cookie?.maxAge || 0),
-    });
+    if (req.accepts(['html', 'json']) === 'json') {
+      return res.status(200).json(activeSessionStatus(req));
+    }
+    // Non-citizens keep 409: /dashboard would send them back here.
+    if (req.session.user.roles?.includes(citizenRole)) {
+      return res.redirect(DASHBOARD_URL);
+    }
+    return res.status(409).json(activeSessionStatus(req));
   }
 
   // Avoid rendering the timeout warning on the signed-out page (locals were set earlier).
