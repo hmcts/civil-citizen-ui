@@ -10,7 +10,7 @@ import {CCDClaimantLiPResponse} from 'services/translation/claimantResponse/conv
 import {CCDMediation} from '../ccdResponse/ccdMediation';
 import {CCDClaimantPayBySetDate, CCDPayBySetDate} from 'models/ccdResponse/ccdPayBySetDate';
 import {CCDClaimantPaymentOption} from 'models/ccdResponse/ccdClaimantPaymentOption';
-import {ClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD} from 'services/translation/claimantResponse/ccdRequestJudgementTranslation';
+import {ClaimantResponseRequestJudgementByAdmissionOrDeterminationToCCD} from 'models/claimantResponse/ccdRequestJudgement';
 import {CcdMediationCarm} from 'models/ccdResponse/ccdMediationCarm';
 import {CCDFixedRecoverableCostsIntermediate} from 'models/ccdResponse/ccdFixedRecoverableCostsIntermediate';
 import {CCDDisclosureOfElectronicDocuments} from 'models/ccdResponse/ccdDisclosureOfElectronicDocuments';

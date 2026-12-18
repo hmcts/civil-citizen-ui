@@ -63,9 +63,9 @@ export const toCCDSHearingSupport = (supportRequiredList: SupportRequiredList | 
   };
 };
 
-const ccdHearingSupportAdditionalRequirements = (items: SupportRequired[]): string => {
+const ccdHearingSupportAdditionalRequirements = (items: SupportRequired[] | undefined): string => {
   let supportRequirementsAdditional = '';
-  items.forEach((supportRequired: SupportRequired) => {
+  items?.forEach((supportRequired: SupportRequired) => {
     const supportedList = ccdHearingSupportRequirementListToStringFormat(supportRequired);
     if (supportedList.length) {
       supportRequirementsAdditional = supportRequirementsAdditional + `${supportRequired.fullName} :${supportedList.toString()};`;

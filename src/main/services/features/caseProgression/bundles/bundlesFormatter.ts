@@ -6,7 +6,7 @@ export class BundlesFormatter {
 
     documentsWithDates.sort((a: Bundle, b: Bundle) => {
 
-      return +b.createdOn - +a.createdOn;
+      return Number(b.createdOn) - Number(a.createdOn);
     });
 
     return documentsWithDates;

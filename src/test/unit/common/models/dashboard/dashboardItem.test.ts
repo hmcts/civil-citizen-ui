@@ -8,6 +8,8 @@ import { translate } from 'common/models/dashboard/dashboardItem';
 
 import config from 'config';
 import {Claim} from 'models/claim';
+import {Party} from 'models/party';
+import {PartyDetails} from 'form/models/partyDetails';
 
 const ocmcBaseUrl = config.get<string>('services.cmc.url');
 
@@ -55,6 +57,32 @@ describe('Dashboard Items', ()=> {
       //Then
       expect(item).not.toBeUndefined();
       expect(item.getDraftClaimDeletionDate()).toBeDefined();
+    });
+
+    it('should set claimant and defendant names on the draft dashboard item when the parties have names', () => {
+      //Given
+      const claim = new Claim();
+      claim.draftClaimCreatedAt = new Date();
+      claim.applicant1 = new Party();
+      claim.applicant1.partyDetails = new PartyDetails({partyName: 'Claimant Ltd'});
+      claim.respondent1 = new Party();
+      claim.respondent1.partyDetails = new PartyDetails({partyName: 'Defendant Ltd'});
+      //When
+      const item = toDraftClaimDashboardItem(claim);
+      //Then
+      expect(item?.claimantName).toBe('Claimant Ltd');
+      expect(item?.defendantName).toBe('Defendant Ltd');
+    });
+
+    it('should set empty claimant and defendant names on the draft dashboard item when the parties are missing', () => {
+      //Given
+      const claim = new Claim();
+      claim.draftClaimCreatedAt = new Date();
+      //When
+      const item = toDraftClaimDashboardItem(claim);
+      //Then
+      expect(item?.claimantName).toBe('');
+      expect(item?.defendantName).toBe('');
     });
 
     it('should not set a draft deletion date for legacy drafts without ttl marker', () => {
@@ -236,6 +264,41 @@ describe('Dashboard Items', ()=> {
       const status = dashboardClaim.getStatus('en');
       //Then
       expect(status).toBe('PAGES.DASHBOARD.STATUS_DEFENDANT.CASE_DISCONTINUED');
+    });
+
+    it('should use empty status parameters when dates, amount and number of days are missing', () => {
+      //Given
+      const dashboardClaim = new DashboardDefendantItem();
+      //When
+      const dashboardStatus = dashboardClaim.getDashboardStatus('en');
+      //Then
+      expect(dashboardStatus.NO_RESPONSE.parameter).toEqual([{key: 'numberOfDays', value: ''}]);
+      expect(dashboardStatus.RESPONSE_OVERDUE.parameter).toEqual([{key: 'numberOfDays', value: ''}]);
+      expect(dashboardStatus.ADMIT_PAY_BY_SET_DATE.parameter).toEqual([{key: 'paymentDate', value: ''}]);
+      expect(dashboardStatus.MORE_TIME_REQUESTED.parameter).toEqual([{key: 'responseDeadline', value: ''}]);
+      expect(dashboardStatus.REQUESTED_COUNTRY_COURT_JUDGEMENT.parameter?.[1]).toEqual({key: 'ccjRequestedDate', value: ''});
+      expect(dashboardStatus.CLAIMANT_ACCEPTED_PARTIAL_ADMISSION.parameter?.[1]).toEqual({key: 'amount', value: ''});
+    });
+
+    it('should format status parameters when dates, amount and number of days are present', () => {
+      //Given
+      const dashboardClaim = new DashboardDefendantItem();
+      dashboardClaim.numberOfDays = '10';
+      dashboardClaim.numberOfDaysOverdue = '3';
+      dashboardClaim.paymentDate = new Date(2026, 0, 5);
+      dashboardClaim.responseDeadline = new Date(2026, 1, 6);
+      dashboardClaim.ccjRequestedDate = new Date(2026, 2, 7);
+      dashboardClaim.respondToAdmittedClaimOwingAmountPounds = 150;
+      dashboardClaim.admittedAmount = 200;
+      //When
+      const dashboardStatus = dashboardClaim.getDashboardStatus('en');
+      //Then
+      expect(dashboardStatus.NO_RESPONSE.parameter).toEqual([{key: 'numberOfDays', value: '10'}]);
+      expect(dashboardStatus.RESPONSE_OVERDUE.parameter).toEqual([{key: 'numberOfDays', value: '3'}]);
+      expect(dashboardStatus.ADMIT_PAY_BY_SET_DATE.parameter).toEqual([{key: 'paymentDate', value: '5 January 2026'}]);
+      expect(dashboardStatus.MORE_TIME_REQUESTED.parameter).toEqual([{key: 'responseDeadline', value: '6 February 2026'}]);
+      expect(dashboardStatus.REQUESTED_COUNTRY_COURT_JUDGEMENT.parameter?.[1]).toEqual({key: 'ccjRequestedDate', value: '7 March 2026'});
+      expect(dashboardStatus.CLAIMANT_ACCEPTED_PARTIAL_ADMISSION.parameter?.[1]).toEqual({key: 'amount', value: '£150'});
     });
   });
 

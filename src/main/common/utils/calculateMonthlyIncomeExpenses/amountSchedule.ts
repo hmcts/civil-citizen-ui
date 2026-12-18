@@ -22,7 +22,7 @@ export class AmountSchedule {
     ];
   }
 
-  public static getSchedule(name: string): AmountSchedule | undefined {
+  public static getSchedule(name?: string): AmountSchedule | undefined {
     return AmountSchedule.getAll().find(schedule => schedule.name === name);
   }
 }

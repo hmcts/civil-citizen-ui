@@ -1,6 +1,6 @@
 import {EvidenceType} from './evidenceType';
 
 export interface EvidenceItem {
-  type?: EvidenceType
+  type?: EvidenceType | null
   description?: string
 }

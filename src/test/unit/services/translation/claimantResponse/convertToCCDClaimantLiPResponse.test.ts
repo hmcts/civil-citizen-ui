@@ -77,4 +77,10 @@ describe('toCCDClaimantLiPResponse', () => {
     expect(toCCDClaimantLiPResponse(claimantResponse).applicant1ChoosesHowToProceed)
       .toBe(CCDChoosesHowToProceed.SIGN_A_SETTLEMENT_AGREEMENT);
   });
+
+  it('should leave how the claimant chooses to proceed undefined when not answered', () => {
+    const result = toCCDClaimantLiPResponse(new ClaimantResponse());
+
+    expect(result.applicant1ChoosesHowToProceed).toBeUndefined();
+  });
 });
