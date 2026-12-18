@@ -39,4 +39,4 @@ Scenario('LiP vs LiP Multi claim', async ({api}) => {
   await ResponseSteps.EnterDQForMultiTrackClaims(claimRef);
   await ResponseSteps.CheckAndSubmit(claimRef, partAdmit);
   await api.waitForFinishedBusinessProcess();
-});
+}).tag('@thin-full-stack');
