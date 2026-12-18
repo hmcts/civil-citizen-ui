@@ -3,8 +3,8 @@ import {
   DASHBOARD_CLAIMANT_URL,
   DEFENDANT_SUMMARY_URL,
   VIEW_ORDERS_AND_NOTICES_URL,
-  VIEW_RESPONSE_TO_CLAIM,
-} from 'routes/urls';
+} from 'routes/features/dashboard/urls';
+import {VIEW_RESPONSE_TO_CLAIM} from 'routes/urls';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';

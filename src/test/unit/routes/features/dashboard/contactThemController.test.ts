@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import contactThemController from 'routes/features/dashboard/contactThemController';
-import {CITIZEN_CONTACT_THEM_URL, CLAIM_DETAILS_URL} from 'routes/urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/features/dashboard/urls';
+import {CLAIM_DETAILS_URL} from 'routes/urls';
 import {getClaimById} from 'modules/utilityService';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';

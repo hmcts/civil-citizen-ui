@@ -2,7 +2,8 @@ import {Response} from 'express';
 import i18next from 'i18next';
 import en from 'modules/i18n/locales/en.json';
 import claimSummaryController from 'routes/features/dashboard/claimSummaryController';
-import {CASE_DOCUMENT_DOWNLOAD_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {DocumentType} from 'models/document/documentType';
 import {

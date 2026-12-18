@@ -1,4 +1,5 @@
-import {DASHBOARD_CLAIMANT_URL, HEARING_FEE_APPLY_HELP_FEE_SELECTION} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {HEARING_FEE_APPLY_HELP_FEE_SELECTION} from 'routes/features/caseProgression/urls';
 import {HearingFeeInformation} from 'models/caseProgression/hearingFee/hearingFee';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {caseNumberPrettify} from 'common/utils/stringUtils';

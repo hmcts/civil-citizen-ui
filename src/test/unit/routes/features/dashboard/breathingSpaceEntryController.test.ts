@@ -15,7 +15,7 @@ import {
   BREATHING_SPACE_ENTER_URL,
   BREATHING_SPACE_INFO_URL,
   BREATHING_SPACE_START_DATE_URL,
-} from 'routes/urls';
+} from 'routes/features/dashboard/urls';
 import {BreathingSpaceType} from 'models/breathingSpace/breathingSpaceType';
 import {BreathingSpaceEnterDraft} from 'models/breathingSpace/breathingSpaceEnterDraft';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

@@ -3,7 +3,7 @@ import {
   CP_EVIDENCE_UPLOAD_SUBMISSION_URL,
   EVIDENCE_UPLOAD_DOCUMENTS_URL,
   UPLOAD_YOUR_DOCUMENTS_URL,
-} from '../../urls';
+} from 'routes/features/caseProgression/urls';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 

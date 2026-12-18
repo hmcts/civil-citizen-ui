@@ -4,7 +4,7 @@ import {
   LIFT_BREATHING_SPACE_EXIT_URL,
   DASHBOARD_URL,
   CYA_LIFT_BREATHING_SPACE_URL,
-} from '../../urls';
+} from 'routes/features/dashboard/urls';
 import {getHelpSupportLinks, getHelpSupportTitle} from 'services/dashboard/dashboardService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';

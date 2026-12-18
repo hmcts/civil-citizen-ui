@@ -9,7 +9,7 @@ import {
   PAY_HEARING_FEE_UNSUCCESSFUL_URL,
   PAY_HEARING_FEE_SUCCESSFUL_URL,
   HEARING_FEE_APPLY_HELP_FEE_SELECTION,
-} from 'routes/urls';
+} from 'routes/features/caseProgression/urls';
 import {Claim} from 'models/claim';
 import {CaseProgression} from 'common/models/caseProgression/caseProgression';
 import {Hearing} from 'models/caseProgression/hearing';

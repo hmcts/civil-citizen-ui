@@ -1,7 +1,8 @@
 import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/latestUpdateSectionBuilder';
 import {Claim} from 'models/claim';
 import {DocumentType} from 'models/document/documentType';
-import {CASE_DOCUMENT_VIEW_URL, DEFENDANT_SUMMARY_TAB_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {DEFENDANT_SUMMARY_TAB_URL} from 'routes/features/dashboard/urls';
 import {
   buildSystemGeneratedCaseDocumentUrl,
   getSystemGeneratedCaseDocumentIdByType,

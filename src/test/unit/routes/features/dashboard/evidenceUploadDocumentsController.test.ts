@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import evidenceUploadDocumentsController from 'routes/features/caseProgression/evidenceUploadDocumentsController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, EVIDENCE_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {EVIDENCE_UPLOAD_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';

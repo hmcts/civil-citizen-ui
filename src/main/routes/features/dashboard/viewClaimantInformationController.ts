@@ -1,10 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  VIEW_CLAIMANT_INFO,
-
-} from '../../urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_CLAIMANT_INFO} from 'routes/features/dashboard/urls';
 import { Claim } from 'models/claim';
 import { CCDClaim } from 'models/civilClaimResponse';
 import { Email } from 'models/Email';

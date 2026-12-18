@@ -10,10 +10,7 @@ import {
 } from 'modules/utilityService';
 import {Claim} from 'common/models/claim';
 import claim from '../../../../utils/mocks/civilClaimResponseMock.json';
-import {
-  BREATHING_SPACE_CONFIRMATION_URL,
-  DASHBOARD_CLAIMANT_URL,
-} from 'routes/urls';
+import {BREATHING_SPACE_CONFIRMATION_URL, DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {BreathingSpaceType} from 'models/breathingSpace/breathingSpaceType';

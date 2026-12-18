@@ -1,4 +1,4 @@
-import {REQUEST_FOR_RECONSIDERATION_URL} from 'routes/urls';
+import {REQUEST_FOR_RECONSIDERATION_URL} from 'routes/features/caseProgression/urls';
 import {Claim} from 'models/claim';
 import {CaseRole} from 'form/models/caseRoles';
 import {CaseProgression} from 'models/caseProgression/caseProgression';

@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import viewDefendantInformationController from 'routes/features/dashboard/viewDefendantInformationController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_DEFENDANT_INFO} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_DEFENDANT_INFO} from 'routes/features/dashboard/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {isDefendantNoCOnlineForCase} from 'app/auth/launchdarkly/launchDarklyClient';
 import {Claim} from 'models/claim';

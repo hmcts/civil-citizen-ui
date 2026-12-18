@@ -12,7 +12,7 @@ import {
   REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL,
   REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL,
   REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,
-} from 'routes/urls';
+} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

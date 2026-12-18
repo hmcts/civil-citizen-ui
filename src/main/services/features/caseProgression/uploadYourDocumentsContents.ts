@@ -1,11 +1,7 @@
 import {Claim} from 'models/claim';
-import {
-  TYPES_OF_DOCUMENTS_URL,
-  MAKE_APPLICATION_TO_COURT,
-  DEFENDANT_SUMMARY_URL,
-  DASHBOARD_CLAIMANT_URL,
-  APPLICATION_TYPE_URL,
-} from 'routes/urls';
+import {TYPES_OF_DOCUMENTS_URL, MAKE_APPLICATION_TO_COURT} from 'routes/features/caseProgression/urls';
+import {DEFENDANT_SUMMARY_URL, DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {APPLICATION_TYPE_URL} from 'routes/urls';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {UploadYourDocumentsSectionBuilder} from 'models/caseProgression/uploadYourDocumentsSectionBuilder';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

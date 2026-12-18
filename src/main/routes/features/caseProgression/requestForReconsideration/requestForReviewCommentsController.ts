@@ -1,8 +1,9 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {
-  DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL,
-} from 'routes/urls';
+  REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,
+  REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL,
+} from 'routes/features/caseProgression/urls';
 import {getClaimById} from 'modules/utilityService';
 import {Claim} from 'models/claim';
 import {GenericForm} from 'form/models/genericForm';

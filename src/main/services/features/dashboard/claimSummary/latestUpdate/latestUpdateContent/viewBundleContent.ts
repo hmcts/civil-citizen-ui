@@ -1,6 +1,6 @@
 import {ClaimSummarySection} from 'form/models/claimSummarySection';
 import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/latestUpdateSectionBuilder';
-import {DEFENDANT_SUMMARY_TAB_URL} from 'routes/urls';
+import {DEFENDANT_SUMMARY_TAB_URL} from 'routes/features/dashboard/urls';
 import {TabId} from 'routes/tabs';
 import {Claim} from 'models/claim';
 

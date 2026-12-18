@@ -27,7 +27,7 @@ import {
   WitnessSummarySection,
 } from 'models/caseProgression/uploadDocumentsUserForm';
 import uploadDocumentsController from 'routes/features/caseProgression/uploadDocumentsController';
-import {CP_CHECK_ANSWERS_URL, CP_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
+import {CP_CHECK_ANSWERS_URL, CP_UPLOAD_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {getNextYearValue} from '../../../../utils/dateUtils';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 import civilClaimResponseMock from '../../../../utils/mocks/civilClaimResponseMock.json';

@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import paymentUnsuccessfulController from '../../../../../../main/routes/features/caseProgression/hearingFee/paymentUnsuccessfulController';
-import {DASHBOARD_CLAIMANT_URL, HEARING_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {HEARING_FEE_MAKE_PAYMENT_AGAIN_URL} from 'routes/features/caseProgression/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {Claim} from 'models/claim';

@@ -1,10 +1,7 @@
 import {Claim} from 'models/claim';
-import {
-  CASE_DOCUMENT_DOWNLOAD_URL,
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  IS_CASE_READY_URL,
-} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {IS_CASE_READY_URL} from 'routes/features/caseProgression/urls';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {FinaliseYourTrialSectionBuilder} from 'models/caseProgression/trialArrangements/finaliseYourTrialSectionBuilder';
 import {DocumentType} from 'models/document/documentType';

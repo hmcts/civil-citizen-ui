@@ -1,9 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  VIEW_DEFENDANT_INFO,
-} from '../../urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_DEFENDANT_INFO} from 'routes/features/dashboard/urls';
 import { Claim } from 'models/claim';
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';
 import {getAddress, getRespondentSolicitorAddress} from 'services/features/response/contactThem/contactThemService';

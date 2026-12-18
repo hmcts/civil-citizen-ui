@@ -8,7 +8,7 @@ import {
   REQUEST_FOR_RECONSIDERATION_CYA_URL,
   REQUEST_FOR_RECONSIDERATION_URL,
   UPLOAD_YOUR_DOCUMENTS_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/caseProgression/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';

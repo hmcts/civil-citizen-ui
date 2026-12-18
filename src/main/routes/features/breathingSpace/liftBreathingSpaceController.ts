@@ -4,7 +4,7 @@ import {
   CYA_LIFT_BREATHING_SPACE_URL,
   LIFT_BREATHING_SPACE_EXIT_URL,
   DASHBOARD_CLAIMANT_URL,
-} from '../../urls';
+} from 'routes/features/dashboard/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {LiftBreathingSpaceForm, STANDARD_BREATHING_SPACE} from 'common/form/models/breathingSpace/liftBreathingSpaceForm';
 import {

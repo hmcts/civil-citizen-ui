@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import viewClaimantInformationController from 'routes/features/dashboard/viewClaimantInformationController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_CLAIMANT_INFO} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, VIEW_CLAIMANT_INFO} from 'routes/features/dashboard/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';

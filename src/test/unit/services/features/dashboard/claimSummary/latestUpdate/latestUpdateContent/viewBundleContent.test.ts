@@ -3,7 +3,7 @@ import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/late
 import {
   getViewBundle,
 } from 'services/features/dashboard/claimSummary/latestUpdate/latestUpdateContent/viewBundleContent';
-import {DEFENDANT_SUMMARY_TAB_URL} from 'routes/urls';
+import {DEFENDANT_SUMMARY_TAB_URL} from 'routes/features/dashboard/urls';
 import {TabId} from 'routes/tabs';
 import {Claim} from 'models/claim';
 

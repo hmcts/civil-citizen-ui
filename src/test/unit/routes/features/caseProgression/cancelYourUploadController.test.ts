@@ -10,7 +10,8 @@ import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
 import {cancelDocumentUpload} from 'services/features/caseProgression/cancelDocumentUpload';
 import cancelYourUploadController from 'routes/features/caseProgression/cancelYourUploadController';
-import {CP_EVIDENCE_UPLOAD_CANCEL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {CP_EVIDENCE_UPLOAD_CANCEL} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

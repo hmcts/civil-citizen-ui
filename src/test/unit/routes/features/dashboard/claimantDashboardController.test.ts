@@ -2,15 +2,12 @@ import {Response} from 'express';
 import i18next from 'i18next';
 import en from 'modules/i18n/locales/en.json';
 import claimantDashboardController from 'routes/features/dashboard/claimantDashboardController';
+import {APPLICATION_TYPE_URL, CANCEL_UNISSUED_CLAIM_URL, DATE_PAID_URL, GA_APPLICATION_SUMMARY_URL} from 'routes/urls';
 import {
-  APPLICATION_TYPE_URL,
   BREATHING_SPACE_INFO_URL,
-  CANCEL_UNISSUED_CLAIM_URL,
   BREATHING_SPACE_LIFT_URL,
   DASHBOARD_CLAIMANT_URL,
-  DATE_PAID_URL,
-  GA_APPLICATION_SUMMARY_URL,
-} from 'routes/urls';
+} from 'routes/features/dashboard/urls';
 import {getDashboardClaimById} from 'modules/utilityService';
 import {
   isBreathingSpaceEnabled,

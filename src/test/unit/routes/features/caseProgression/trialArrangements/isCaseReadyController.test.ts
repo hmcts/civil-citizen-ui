@@ -8,7 +8,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
 import isCaseReadyController from 'routes/features/caseProgression/trialArrangements/isCaseReadyController';
-import {HAS_ANYTHING_CHANGED_URL, IS_CASE_READY_URL} from 'routes/urls';
+import {HAS_ANYTHING_CHANGED_URL, IS_CASE_READY_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

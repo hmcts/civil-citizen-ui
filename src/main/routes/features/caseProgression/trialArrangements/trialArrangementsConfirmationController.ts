@@ -1,7 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL,DASHBOARD_URL,
-} from 'routes/urls';
+import {CP_FINALISE_TRIAL_ARRANGEMENTS_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 import {getClaimById} from 'modules/utilityService';
 import {
   getTrialArrangementsConfirmationContent,

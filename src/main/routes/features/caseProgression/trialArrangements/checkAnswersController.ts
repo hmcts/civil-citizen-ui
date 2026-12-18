@@ -9,7 +9,7 @@ import {
   IS_CASE_READY_URL,
   TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS,
   TRIAL_ARRANGEMENTS_HEARING_DURATION,
-} from 'routes/urls';
+} from 'routes/features/caseProgression/urls';
 import {
   getCaseInfoContents,
   getSummarySections,

@@ -4,8 +4,8 @@ import {
   DASHBOARD_CLAIMANT_URL,
   DEFENDANT_SUMMARY_URL,
   VIEW_ORDERS_AND_NOTICES_URL,
-  VIEW_RESPONSE_TO_CLAIM,
-} from 'routes/urls';
+} from 'routes/features/dashboard/urls';
+import {VIEW_RESPONSE_TO_CLAIM} from 'routes/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';

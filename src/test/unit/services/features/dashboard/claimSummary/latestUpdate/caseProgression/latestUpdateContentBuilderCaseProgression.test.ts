@@ -1,11 +1,9 @@
 import {Claim} from 'models/claim';
 import {CaseState} from 'form/models/claimDetails';
 import {PartyType} from 'models/partyType';
-import {
-  CASE_DOCUMENT_DOWNLOAD_URL,
-  DEFENDANT_SUMMARY_TAB_URL,
-  CP_FINALISE_TRIAL_ARRANGEMENTS_URL, CASE_DOCUMENT_VIEW_URL,
-} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL, CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {DEFENDANT_SUMMARY_TAB_URL} from 'routes/features/dashboard/urls';
+import {CP_FINALISE_TRIAL_ARRANGEMENTS_URL} from 'routes/features/caseProgression/urls';
 import {
   buildEvidenceUploadSection,
   buildFinaliseTrialArrangements,

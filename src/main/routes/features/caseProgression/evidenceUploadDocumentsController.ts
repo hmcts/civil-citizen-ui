@@ -1,8 +1,5 @@
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  EVIDENCE_UPLOAD_DOCUMENTS_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {EVIDENCE_UPLOAD_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import config from 'config';

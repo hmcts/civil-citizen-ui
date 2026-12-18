@@ -1,8 +1,6 @@
 import { RequestHandler, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  HEARING_FEE_CANCEL_JOURNEY,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {HEARING_FEE_CANCEL_JOURNEY} from 'routes/features/caseProgression/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 

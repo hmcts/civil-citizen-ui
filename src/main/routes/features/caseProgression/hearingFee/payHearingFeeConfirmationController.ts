@@ -1,7 +1,6 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {
-  DASHBOARD_URL, HEARING_FEE_CONFIRMATION_URL,
-} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
+import {HEARING_FEE_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {FeeType} from 'form/models/helpWithFees/feeType';

@@ -4,7 +4,7 @@ import {
   CP_EVIDENCE_UPLOAD_CANCEL,
   CP_UPLOAD_DOCUMENTS_URL,
   TYPES_OF_DOCUMENTS_URL,
-} from '../../urls';
+} from 'routes/features/caseProgression/urls';
 import {Claim} from 'models/claim';
 import {getWitnessContent} from 'services/features/caseProgression/witnessService';
 import {
