@@ -35,10 +35,13 @@ import {FeeType} from 'form/models/helpWithFees/feeType';
 import {AppRequest} from 'common/models/AppRequest';
 import {req} from '../../../utils/UserDetails';
 import { ApplicationTypeOption } from 'models/generalApplication/applicationType';
+import {CaseEvent} from 'models/events/caseEvent';
 import {ClaimUpdate} from 'models/events/eventDto';
 import {CCDGeneralApplication} from 'models/gaEvents/eventDto';
 import {isUserCaseRolesSessionCacheEnabled} from '../../../../main/app/auth/launchdarkly/launchDarklyClient';
 import {MissingPaymentReferenceError} from 'common/utils/routeParamUtils';
+import * as caseReferenceCookie from 'modules/cookie/caseReferenceCookie';
+import civilClaim from '../../../utils/mocks/civilClaimResponseMock.json';
 
 jest.mock('axios');
 jest.mock('applicationinsights', () => ({
@@ -116,6 +119,20 @@ const ccdClaimTrialArrangements : CCDClaim = {
   respondent1RevisedHearingRequirements: {revisedHearingRequirements: YesNoUpperCamelCase.YES, revisedHearingComments: 'revised'},
 };
 
+const missingIdentity = ['session', 'user'] as const;
+
+const createClientAndRequest = (missing?: 'session' | 'user') => {
+  const get = jest.fn();
+  const post = jest.fn();
+  mockedAxios.create.mockReturnValueOnce({get, post, defaults: {baseURL: baseUrl}} as unknown as AxiosInstance);
+  const user = missing === 'user' ? undefined : {id: 'user-1', accessToken: 'token'};
+  const request = {
+    params: {id: '42'},
+    session: missing === 'session' ? undefined : {user},
+  } as unknown as AppRequest;
+  return {client: new CivilServiceClient(baseUrl), request, get, post};
+};
+
 describe('Civil Service Client', () => {
   describe('get dashboard claims for claimant', () => {
     it('should return claimant claims successfully', async () => {
@@ -138,6 +155,22 @@ describe('Civil Service Client', () => {
       expect(claimantDashboardItems.claims[0].defendantName).toEqual(data.claims[0].defendantName);
       expect(claimantDashboardItems.claims[0].claimAmount).toEqual(data.claims[0].claimAmount);
       expect(claimantDashboardItems.claims[0].responseDeadline).toEqual(data.claims[0].responseDeadline);
+    });
+
+    it.each([
+      {page: '2', expected: '2'},
+      {page: 3, expected: '3'},
+      {page: ['2', '3'], expected: '2,3'},
+      {page: {page: '4'}, expected: '1'},
+      {page: ['2', {page: '4'}], expected: '1'},
+    ])('uses page $expected for claimantPage=$page', async ({page, expected}) => {
+      const {client, request, get} = createClientAndRequest();
+      Object.assign(request, {query: {claimantPage: page, defendantPage: '8'}});
+      get.mockResolvedValueOnce({data: {claims: [], totalPages: 9}});
+
+      await client.getClaimsForClaimant(request);
+
+      expect(get).toHaveBeenCalledWith(`/cases/claimant/user-1?page=${expected}`, client.getConfig(request));
     });
   });
   describe('retrieveByDefendantId', () => {
@@ -166,6 +199,19 @@ describe('Civil Service Client', () => {
       expect(actualClaims[0].case_data.legacyCaseReference).toEqual('000MC003');
       expect(actualClaims[0].case_data.applicant1?.individualFirstName).toEqual('Jane');
       expect(actualClaims[0].case_data.applicant1?.individualLastName).toEqual('Clark');
+    });
+
+    it('keeps CCD party fields in defendant search results', async () => {
+      const {client, request, post} = createClientAndRequest();
+      const applicant1 = {type: PartyType.INDIVIDUAL, individualFirstName: 'Jo', individualLastName: 'Jones'};
+      post.mockResolvedValueOnce({data: {cases: [{id: '42', case_data: {applicant1}}]}});
+
+      const [result] = await client.retrieveByDefendantId(request);
+
+      expect(result).toBeInstanceOf(CivilClaimResponse);
+      expect(result.id).toBe('42');
+      expect(result.case_data).toBeInstanceOf(Claim);
+      expect(result.case_data.applicant1).toEqual(applicant1);
     });
   });
   describe('retrieveClaimDetails request-scoped cache', () => {
@@ -209,6 +255,18 @@ describe('Civil Service Client', () => {
       expect(feeRanges.value[0].maxRange).toEqual(data[0].max_range);
     });
   });
+
+  describe('getHearingAmount', () => {
+    it('returns the hearing fee for the requested amount', async () => {
+      const {client, request, get} = createClientAndRequest();
+      const fee = {calculatedAmountInPence: '2700', code: 'FEE0440', version: '1'};
+      get.mockResolvedValueOnce({data: fee});
+
+      await expect(client.getHearingAmount(150, request)).resolves.toEqual(fee);
+      expect(get).toHaveBeenCalledWith('/fees/hearing/150', client.getConfig(request));
+    });
+  });
+
   describe('uploadDocument', () => {
     const mockBuffer = Buffer.from('<Buffer 25 50 44 73 5b 20 32 20 30 20 52 20 20 34 20 30 20 52 20>');
     const mockFile : FileUpload = {  fieldname: 'field',
@@ -216,6 +274,14 @@ describe('Civil Service Client', () => {
       mimetype: 'mimetype',
       buffer: mockBuffer,
       size: 12345,
+    };
+
+    const upload: FileUpload = {
+      fieldname: 'file',
+      originalname: 'evidence.pdf',
+      mimetype: 'application/pdf',
+      buffer: new Uint8Array([0, 128, 255]).buffer,
+      size: 3,
     };
 
     it('should upload document successfully', async () => {
@@ -271,6 +337,25 @@ describe('Civil Service Client', () => {
       const civilServiceClient = new CivilServiceClient(baseUrl, true);
       //Then
       await expect(civilServiceClient.uploadDocument(appReq, mockFile)).rejects.toThrow(TestMessages.DOCUMENT_UPLOAD_UNSUCCESSFUL);
+    });
+
+    it('sends the original filename and all bytes of an ArrayBuffer upload', async () => {
+      const {client, request, post} = createClientAndRequest();
+      post.mockResolvedValueOnce({data: {documentName: upload.originalname}});
+
+      await client.uploadDocument(request, upload);
+
+      const form: FormData = post.mock.calls[0][1];
+      const file = form.get('file') as File;
+      expect(file.name).toBe(upload.originalname);
+      expect(new Uint8Array(await file.arrayBuffer())).toEqual(new Uint8Array(upload.buffer));
+    });
+
+    it.each(missingIdentity)('propagates authentication failures on document uploads without a %s', async (missing) => {
+      const {client, request, post} = createClientAndRequest(missing);
+      const failure = new Error('Unauthorised');
+      post.mockRejectedValueOnce(failure);
+      await expect(client.uploadDocument(request, upload)).rejects.toBe(failure);
     });
   });
   describe('deleteDocument', () => {
@@ -422,6 +507,12 @@ describe('Civil Service Client', () => {
       await expect(civilServiceClient.retrieveDocumentStream(appReq, 'document-id')).rejects.toBe(error);
       expect(errorBody.destroyed).toBe(true);
     });
+
+    it('preserves a stream rejection with no error object or response to dispose', async () => {
+      const {client, request, get} = createClientAndRequest();
+      get.mockRejectedValueOnce(null);
+      await expect(client.retrieveDocumentStream(request, 'doc')).rejects.toBeNull();
+    });
   });
   describe('submitDefendantResponseEvent', () => {
     it('should submit defendant response successfully', async () => {
@@ -551,6 +642,23 @@ describe('Civil Service Client', () => {
       expect(defendantDashboardItems.claims[0].claimantName).toEqual(data[0].claimantName);
       expect(defendantDashboardItems.claims[0].claimNumber).toEqual(data[0].claimNumber);
     });
+
+    it('uses the first defendant page when its query parameter is absent', async () => {
+      const {client, request, get} = createClientAndRequest();
+      request.query = {claimantPage: '7'};
+      get.mockResolvedValueOnce({data: {claims: [], totalPages: 1}});
+
+      await client.getClaimsForDefendant(request);
+
+      expect(get).toHaveBeenCalledWith('/cases/defendant/user-1?page=1', client.getConfig(request));
+    });
+
+    it.each(missingIdentity)('propagates authentication failures on defendant case searches without a %s', async (missing) => {
+      const {client, request, get} = createClientAndRequest(missing);
+      const failure = new Error('Unauthorised');
+      get.mockRejectedValueOnce(failure);
+      await expect(client.getClaimsForDefendant(request)).rejects.toBe(failure);
+    });
   });
   describe('calculateExtendedResponseDeadline', () => {
     it('should return calculated deadline date successfully', async () => {
@@ -654,6 +762,14 @@ describe('Civil Service Client', () => {
       //Then
       await expect(civilServiceClient.getAgreedDeadlineResponseDate('1', appReq)).rejects.toThrow('error');
     });
+
+    it('parses the agreed date and leaves an absent deadline unset', async () => {
+      const {client, request, get} = createClientAndRequest();
+      get.mockResolvedValueOnce({data: '2025-02-10'}).mockResolvedValueOnce({data: ''});
+
+      await expect(client.getAgreedDeadlineResponseDate('42', request)).resolves.toEqual(new Date('2025-02-10T00:00:00Z'));
+      await expect(client.getAgreedDeadlineResponseDate('42', request)).resolves.toBeUndefined();
+    });
   });
 
   describe('getUserCaseRoles', () => {
@@ -732,6 +848,17 @@ describe('Civil Service Client', () => {
       expect(mockGet).toHaveBeenCalledTimes(2);
     });
 
+    it('retries a failed role lookup without resetting request locals', async () => {
+      const {client, request, get} = createClientAndRequest();
+      isUserCaseRolesSessionCacheEnabledMock.mockResolvedValue(false);
+      const failure = new Error('Role unavailable');
+      get.mockRejectedValueOnce(failure).mockResolvedValueOnce({data: [CaseRole.CLAIMANT]});
+
+      await expect(client.getUserCaseRoles('42', request)).rejects.toBe(failure);
+      await expect(client.getUserCaseRoles('42', request)).resolves.toBe(CaseRole.CLAIMANT);
+      expect(get).toHaveBeenCalledTimes(2);
+    });
+
     it('should call civil service on every request when the session cache kill-switch is off', async () => {
       isUserCaseRolesSessionCacheEnabledMock.mockResolvedValue(false);
       const mockGet = jest.fn().mockResolvedValue({data: [CaseRole.CLAIMANT]});
@@ -780,6 +907,61 @@ describe('Civil Service Client', () => {
 
       //Then
       await expect(civilServiceClient.retrieveClaimDetails('123', appReq)).rejects.toThrow('Claim details not available!');
+    });
+
+    describe('case reference synchronisation', () => {
+      let syncCaseReferenceCookie: jest.SpyInstance;
+
+      beforeEach(() => {
+        syncCaseReferenceCookie = jest.spyOn(caseReferenceCookie, 'syncCaseReferenceCookie');
+      });
+
+      afterEach(() => {
+        syncCaseReferenceCookie.mockRestore();
+      });
+
+      it('shares pending claim lookups and allows a retry in the same request after rejection', async () => {
+        const {client, request, get} = createClientAndRequest();
+        const failure = new Error('Claim unavailable');
+        get.mockRejectedValueOnce(failure).mockResolvedValueOnce({data: {case_data: {...civilClaim.case_data}, id: '42'}});
+        jest.spyOn(client, 'getUserCaseRoles').mockResolvedValue(CaseRole.CLAIMANT);
+
+        const first = client.retrieveClaimDetails('42', request);
+        const second = client.retrieveClaimDetails('42', request);
+        expect(get).toHaveBeenCalledTimes(1);
+        await Promise.all([expect(first).rejects.toBe(failure), expect(second).rejects.toBe(failure)]);
+
+        await expect(client.retrieveClaimDetails('42', request)).resolves.toMatchObject({id: '42'});
+        expect(get).toHaveBeenCalledTimes(2);
+        expect(request.session.caseReference).toBe('42');
+        expect(syncCaseReferenceCookie).toHaveBeenCalledTimes(1);
+        expect(syncCaseReferenceCookie).toHaveBeenCalledWith(request);
+      });
+
+      it('keeps the current case reference when the claim response has no ID', async () => {
+        const {client, request, get} = createClientAndRequest();
+        request.session.caseReference = 'previous';
+        get.mockResolvedValueOnce({data: {case_data: {...civilClaim.case_data}}});
+        jest.spyOn(client, 'getUserCaseRoles').mockResolvedValue(CaseRole.CLAIMANT);
+
+        const claim = await client.retrieveClaimDetails('42', request);
+
+        expect(claim.id).toBeUndefined();
+        expect(request.session.caseReference).toBe('previous');
+        expect(syncCaseReferenceCookie).not.toHaveBeenCalled();
+      });
+
+      it.each(missingIdentity)('checks case reference synchronisation without a %s', async (missing) => {
+        const {client, request, get} = createClientAndRequest(missing);
+        get.mockResolvedValueOnce({data: {id: '42', case_data: {...civilClaim.case_data}}})
+          .mockResolvedValueOnce({data: [CaseRole.CLAIMANT]});
+
+        const claim = await client.retrieveClaimDetails('42', request);
+
+        expect(claim.id).toBe('42');
+        expect(claim.caseRole).toBe(CaseRole.CLAIMANT);
+        expect(syncCaseReferenceCookie).toHaveBeenCalledTimes(missing === 'session' ? 0 : 1);
+      });
     });
   });
   describe('submitDefendantResponseEvent', () => {
@@ -838,6 +1020,13 @@ describe('Civil Service Client', () => {
       expect(claim.issueDate).toEqual(date);
       expect(claim.respondent1ResponseDeadline).toEqual(date);
     });
+
+    it.each(missingIdentity)('rejects event submission before calling civil-service without a %s', async (missing) => {
+      const {client, request, post} = createClientAndRequest(missing);
+      await expect(client.submitDraftClaim({}, request)).rejects.toThrow('User id is undefined');
+      expect(post).not.toHaveBeenCalled();
+    });
+
     it('should submit submitClaimSettled successfully', async () => {
       //Given
       const mockPost = jest.fn().mockResolvedValue({data: mockResponse});
@@ -1086,6 +1275,20 @@ describe('Civil Service Client', () => {
       expect(claim.issueDate).toEqual(date);
     });
 
+    it.each([
+      {method: 'submitCancelUnissuedClaim', event: CaseEvent.CANCEL_UNISSUED_CLAIM},
+      {method: 'submitEnterBreathingSpace', event: CaseEvent.ENTER_BREATHING_SPACE_SPEC},
+      {method: 'submitLiftBreathingSpace', event: CaseEvent.LIFT_BREATHING_SPACE_SPEC},
+    ] as const)('$method submits $event with the original case update', async ({method, event}) => {
+      const {client, request} = createClientAndRequest();
+      const claim = new Claim();
+      const update = {issueDate: new Date('2025-02-10')};
+      const submit = jest.spyOn(client, 'submitEvent').mockResolvedValue(claim);
+
+      await expect(client[method]('42', update, request)).resolves.toBe(claim);
+      expect(submit).toHaveBeenCalledWith(event, '42', update, request);
+    });
+
     it('should throw error when there is an error with api', async () => {
       //Given
       const date = new Date();
@@ -1215,6 +1418,21 @@ describe('Civil Service Client', () => {
       //Then
       expect(feeAmount).toEqual(Number(mockData.calculatedAmountInPence) / 100);
     });
+
+    it('preserves the fee code and version when the amount is absent', async () => {
+      const {client, request, get} = createClientAndRequest();
+      get.mockResolvedValueOnce({data: {code: 'FEE0440', version: 1}});
+      await expect(client.getClaimFeeData(150, request)).resolves.toStrictEqual({
+        code: 'FEE0440', version: 1, calculatedAmountInPence: undefined,
+      });
+    });
+
+    it('does not treat a missing fee quote as a zero fee', async () => {
+      const {client, request} = createClientAndRequest();
+      jest.spyOn(client, 'getClaimFeeData').mockResolvedValue(undefined);
+      await expect(client.getClaimAmountFee(150, request)).resolves.toBeNaN();
+    });
+
     describe('getAirlines', () => {
       const mockData = [
         {airline: 'airline 1', epimsID: '1'},
@@ -1356,6 +1574,21 @@ describe('Civil Service Client', () => {
 
       //Then
       expect(claim.id).toEqual('1');
+    });
+
+    it('logs an invalid PIN as a warning and propagates the original failure', async () => {
+      const {client, request, post} = createClientAndRequest();
+      const logger = require('@hmcts/nodejs-logging').Logger.getLogger('civilServiceClient');
+      const warn = jest.spyOn(logger, 'warn').mockImplementation();
+      const failure = Object.assign(new Error('Invalid PIN'), {response: {status: 400}});
+      post.mockRejectedValueOnce(failure);
+
+      try {
+        await expect(client.verifyPin(request, '1234', '42')).rejects.toBe(failure);
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('Pin verification failed for case reference 42'));
+      } finally {
+        warn.mockRestore();
+      }
     });
 
     it('should throw error when verify pin fails', async () => {
@@ -1925,6 +2158,17 @@ describe('Civil Service Client', () => {
       expect(notificationResponse.items).toEqual(mockNotificationInfoExpected);
     });
 
+    it('retains notifications clicked by someone else when session user details are missing', async () => {
+      const {client, request, get} = createClientAndRequest('user');
+      get.mockResolvedValueOnce({data: [{
+        id: 'notice', timeToLive: 'Click', notificationAction: {createdBy: 'Jo Jones', actionPerformed: 'Click'},
+      }]});
+
+      const notifications = await client.retrieveNotification('42', 'claimant', request);
+
+      expect(notifications.items).toMatchObject([{id: 'notice'}]);
+    });
+
     it('should get ga notification Map', async () => {
       //Given
       const mockGet = jest.fn().mockResolvedValue({data: mockGaNotificationInfo});
@@ -1993,6 +2237,13 @@ describe('Civil Service Client', () => {
       const civilServiceClient = new CivilServiceClient(baseUrl);
       //Then
       await expect(civilServiceClient.createDashboard(appReq)).rejects.toThrow('error');
+    });
+
+    it.each(missingIdentity)('propagates authentication failures when creating a dashboard without a %s', async (missing) => {
+      const {client, request, post} = createClientAndRequest(missing);
+      const failure = new Error('Unauthorised');
+      post.mockRejectedValueOnce(failure);
+      await expect(client.createDashboard(request)).rejects.toBe(failure);
     });
   });
 
