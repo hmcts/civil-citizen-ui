@@ -6,15 +6,21 @@ import {getOidcResponse, getSessionIssueTime, getUserDetails, OidcResponse} from
 import {isHmctsAccessMigrationEnabled} from '../../app/auth/launchdarkly/launchDarklyClient';
 import {
   ASSIGN_CLAIM_URL,
-  BASE_ELIGIBILITY_URL,
-  BASE_FIRST_CONTACT_URL,
-  CALLBACK_URL,
   CLAIMANT_TASK_LIST_URL,
   DASHBOARD_URL,
   ENTER_CLAIM_NUMBER_URL,
   MAKE_CLAIM,
   RETURN_TO_CLAIM_URL,
   TESTING_SUPPORT_URL,
+  CONTACT_MEDIATION_URL,
+  HEARING_FEE_PAYMENT_CONFIRMATION_URL,
+  CLAIM_FEE_PAYMENT_CONFIRMATION_URL,
+  APPLICATION_FEE_PAYMENT_CONFIRMATION_URL,
+} from 'routes/urls';
+import {BASE_ELIGIBILITY_URL} from 'routes/features/public/eligibility/urls';
+import {BASE_FIRST_CONTACT_URL} from 'routes/features/public/firstContact/urls';
+import {
+  CALLBACK_URL,
   SIGN_IN_URL,
   SIGN_OUT_URL,
   UNAUTHORISED_URL,
@@ -22,14 +28,10 @@ import {
   CONTACT_US_URL,
   TERMS_AND_CONDITIONS_URL,
   PRIVACY_POLICY_URL,
-  CONTACT_CNBC_URL,
-  CONTACT_MEDIATION_URL,
-  HEARING_FEE_PAYMENT_CONFIRMATION_URL,
-  CLAIM_FEE_PAYMENT_CONFIRMATION_URL,
-  APPLICATION_FEE_PAYMENT_CONFIRMATION_URL,
   SESSION_EXTEND_URL,
   SESSION_TIMEOUT_URL,
-} from 'routes/urls';
+} from 'routes/common/urls';
+import {CONTACT_CNBC_URL} from 'routes/features/contact/urls';
 
 import {
   getPaymentConfirmationUrl,

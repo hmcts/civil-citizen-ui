@@ -4,8 +4,8 @@ import {
   ELIGIBILITY_HWF_ELIGIBLE_URL,
   ELIGIBILITY_HWF_ELIGIBLE_REFERENCE_URL,
   ELIGIBLE_FOR_THIS_SERVICE_URL,
-  CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL,
-} from '../../../../../../main/routes/urls';
+} from 'routes/features/public/eligibility/urls';
+import {CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL} from '../../../../../../main/routes/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 import {getYouCanUseContent} from '../../../../../../main/services/features/eligibility/eligibleService';
 

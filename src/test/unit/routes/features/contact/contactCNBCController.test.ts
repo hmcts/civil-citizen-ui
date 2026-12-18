@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import contactCNBCController from 'routes/features/contact/contactCNBCController';
-import {CONTACT_CNBC_URL} from 'routes/urls';
+import {CONTACT_CNBC_URL} from 'routes/features/contact/urls';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 

@@ -1,5 +1,6 @@
 import {Router} from 'express';
-import {DASHBOARD_URL, PRIVACY_POLICY_URL} from '../../urls';
+import {DASHBOARD_URL} from '../../urls';
+import {PRIVACY_POLICY_URL} from 'routes/common/urls';
 
 const privacyPolicyController = Router();
 const privacyPolicyViewPath = 'features/public/privacy-policy';

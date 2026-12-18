@@ -4,7 +4,7 @@ import {
   ELIGIBILITY_CLAIM_TYPE_URL,
   NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
   ELIGIBILITY_CLAIMANT_ADDRESS_URL,
-} from 'routes/urls';
+} from 'routes/features/public/eligibility/urls';
 import {ClaimType} from 'models/eligibility/claimType';
 import {ClaimTypeOptions} from 'models/eligibility/claimTypeOptions';
 import {constructUrlWithNotEligibleReason} from 'common/utils/urlFormatter';

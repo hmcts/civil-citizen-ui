@@ -1,5 +1,5 @@
 import {RequestHandler, Router} from 'express';
-import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION} from 'routes/urls';
+import {DEFENDANT_SIGN_SETTLEMENT_AGREEMENT_CONFIRMATION} from 'routes/features/settlementAgreement/urls';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {
   getRespondSettlementAgreementConfirmationContent,

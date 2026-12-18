@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import contactUsController from 'routes/features/public/contactUsController';
-import {CONTACT_US_URL, DASHBOARD_URL} from 'routes/urls';
+import {CONTACT_US_URL} from 'routes/common/urls';
+import {DASHBOARD_URL} from 'routes/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 describe('Contact us page', () => {

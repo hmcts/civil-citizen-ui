@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import {CONTACT_CNBC_URL} from '../../urls';
+import {CONTACT_CNBC_URL} from 'routes/features/contact/urls';
 import config from 'config';
 
 const contactCNBCController = Router();

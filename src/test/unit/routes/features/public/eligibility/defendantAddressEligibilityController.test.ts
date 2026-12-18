@@ -1,9 +1,6 @@
 import {Request, Response} from 'express';
 import defendantAddressEligibilityController from '../../../../../../main/routes/features/public/eligibility/defendantAddressEligibilityController';
-import {
-  ELIGIBILITY_CLAIM_TYPE_URL,
-  NOT_ELIGIBLE_FOR_THIS_SERVICE_URL,
-} from '../../../../../../main/routes/urls';
+import {ELIGIBILITY_CLAIM_TYPE_URL, NOT_ELIGIBLE_FOR_THIS_SERVICE_URL} from 'routes/features/public/eligibility/urls';
 import {YesNo} from '../../../../../../main/common/form/models/yesNo';
 import {GenericForm} from '../../../../../../main/common/form/models/genericForm';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';

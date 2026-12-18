@@ -1,7 +1,7 @@
 import {NextFunction, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import monthlyExpenseIncomeCalculatorController from 'routes/calculateMonthlyIncomeExpense/monthlyExpenseIncomeCalculatorController';
-import {TOTAL_AMOUNT_CALCULATION_URL} from 'routes/urls';
+import {TOTAL_AMOUNT_CALCULATION_URL} from 'routes/common/urls';
 import {getRouteHandler} from '../../../utils/getRouteHandler';
 
 const createCalculatorResponse = () => {

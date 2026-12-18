@@ -1,6 +1,6 @@
 import {NextFunction, Response} from 'express';
 import {AppRequest} from 'models/AppRequest';
-import {BACK_URL} from 'routes/urls';
+import {BACK_URL} from 'routes/common/urls';
 
 export const GaTrackHistory = async (req: AppRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
