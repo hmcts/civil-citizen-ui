@@ -1,3 +1,4 @@
+import {PaymentDate} from 'form/models/admission/fullAdmission/paymentOption/paymentDate';
 import { Claim } from 'models/claim';
 import { translateClaimantResponseDJToCCD } from 'services/translation/claimantResponse/ccdTranslation';
 import { YesNo } from 'common/form/models/yesNo';
@@ -109,6 +110,13 @@ describe('translate draft claim to ccd version', () => {
 
     // then
     expect(ccdClaim.paymentTypeSelection).toEqual('IMMEDIATELY');
+  });
+
+  it('rejects a pay-by-set-date default judgment without a saved date', async () => {
+    const claim = new Claim();
+    jest.spyOn(claim, 'getCCJPaymentOption').mockReturnValue(PaymentOptionType.BY_SET_DATE);
+
+    await expect(translateClaimantResponseDJToCCD(claim)).rejects.toThrow('A payment date is required');
   });
 
   it('should translate the payment set date when payment option type is BY_SET_DATE', async () => {
@@ -262,6 +270,7 @@ describe('translate draft claim to ccd version', () => {
       .post('/fees/claim/calculate-interest')
       .reply(200, '0.15');
     const claim: Claim = Object.assign(new Claim(), deepCopy(mockClaim));
+    claim.claimantResponse.ccjRequest.defendantPaymentDate = new PaymentDate('2030', '5', '1');
     claim.ccdState = CaseState.JUDGMENT_REQUESTED;
 
     //When

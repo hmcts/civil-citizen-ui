@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import ccjCheckAnswersController from 'routes/features/claimantResponse/ccj/ccjCheckAnswersController';
-import {CCJ_CHECK_AND_SEND_URL} from 'routes/urls';
+import {PaymentOptionType} from 'form/models/admission/paymentOption/paymentOptionType';
+import {submitClaimantResponse} from 'services/features/claimantResponse/submission/submitClaimantResponse';
+import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
+import {CCJ_CHECK_AND_SEND_URL, CCJ_CONFIRMATION_URL, CCJ_DEFENDANT_PAYMENT_DATE_URL} from 'routes/urls';
 import {getSummarySections} from 'services/features/claimantResponse/ccj/ccjCheckAnswersService';
 import {deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
@@ -96,13 +99,42 @@ describe('Response - Check answers', () => {
   });
 });
 
+describe.each(['get', 'post'] as const)('missing CCJ payment date on %s', method => {
+  it('redirects to the payment date page and keeps the draft', async () => {
+    jest.clearAllMocks();
+    const claim = new Claim();
+    jest.spyOn(claim, 'getCCJPaymentOption').mockReturnValue(PaymentOptionType.BY_SET_DATE);
+    (getCaseDataFromStore as jest.Mock).mockResolvedValue(claim);
+
+    const {res} = await invoke(method, {body: {signed: true}});
+
+    expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CCJ_DEFENDANT_PAYMENT_DATE_URL));
+    expect(submitClaimantResponse).not.toHaveBeenCalled();
+    expect(deleteDraftClaimFromStore).not.toHaveBeenCalled();
+  });
+});
+
 describe('on Post', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (generateRedisKey as jest.Mock).mockReturnValue(claimId);
+    (getCaseDataFromStore as jest.Mock).mockResolvedValue(new Claim());
     (getClaimById as jest.Mock).mockResolvedValue(new Claim());
     (isJudgmentBufferEnabled as jest.Mock).mockResolvedValue(false);
     (getSummarySections as jest.Mock).mockResolvedValue({});
+  });
+
+  it('submits a saved payment date and redirects to confirmation', async () => {
+    const claim = new Claim();
+    jest.spyOn(claim, 'getCCJPaymentOption').mockReturnValue(PaymentOptionType.BY_SET_DATE);
+    jest.spyOn(claim, 'getCCJPaymentDate').mockReturnValue(new Date('2030-05-01'));
+    (getCaseDataFromStore as jest.Mock).mockResolvedValue(claim);
+
+    const {res} = await invoke('post', {body: {signed: true}});
+
+    expect(submitClaimantResponse).toHaveBeenCalledTimes(1);
+    expect(deleteDraftClaimFromStore).toHaveBeenCalledWith(claimId);
+    expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CCJ_CONFIRMATION_URL));
   });
 
   it('should return errors when form is incomplete', async () => {
