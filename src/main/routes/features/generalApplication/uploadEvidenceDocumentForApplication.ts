@@ -31,6 +31,7 @@ import {
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {handleMulterError} from 'services/features/generalApplication/uploadEvidenceDocumentService';
 import {getDeleteFileTarget} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const uploadEvidenceDocumentsForApplicationController = Router();
 const viewPath = 'features/generalApplication/upload_documents';
@@ -95,9 +96,8 @@ uploadEvidenceDocumentsForApplicationController.post([GA_UPLOAD_DOCUMENTS_URL, G
       });
 
     if (handleMulterError(req)) {
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
 
     const deleteFileTarget = getDeleteFileTarget(req.body.action);
@@ -108,9 +108,8 @@ uploadEvidenceDocumentsForApplicationController.post([GA_UPLOAD_DOCUMENTS_URL, G
 
     if (req.body.action === 'uploadButton') {
       await uploadSelectedFile(req, formattedSummary, claimId);
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
     const uploadDoc = new UploadGAFiles();
     const form = new GenericForm(uploadDoc);
@@ -118,9 +117,8 @@ uploadEvidenceDocumentsForApplicationController.post([GA_UPLOAD_DOCUMENTS_URL, G
     if (form.hasFieldError('fileUpload') && (claim.generalApplication?.uploadEvidenceForApplication?.length ?? 0) === 0) {
       req.session.fileUpload = JSON.stringify(createUploadOneFileError());
       req.session.fileUploadSource = FILE_UPLOAD_SOURCE.GA_UPLOAD_EVIDENCE;
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     } else {
       res.redirect(constructUrlWithIndex(constructResponseUrlWithIdParams(claimId, nextPageUrl), index));
     }

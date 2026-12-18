@@ -28,6 +28,7 @@ import {
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {handleMulterError} from 'services/features/generalApplication/uploadEvidenceDocumentService';
 import {getDeleteFileTarget} from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const uploadDocumentsForRequestWrittenRepresentation = Router();
 const viewPath = 'features/generalApplication/additionalInfoUpload/upload-documents';
@@ -75,9 +76,8 @@ uploadDocumentsForRequestWrittenRepresentation.post(GA_UPLOAD_WRITTEN_REPRESENTA
     const currentUrl = constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL);
 
     if (handleMulterError(req, FILE_UPLOAD_SOURCE.GA_WRITTEN_REPRESENTATION)) {
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
 
     const deleteFileTarget = getDeleteFileTarget(req.body.action);
@@ -88,9 +88,8 @@ uploadDocumentsForRequestWrittenRepresentation.post(GA_UPLOAD_WRITTEN_REPRESENTA
 
     if (req.body.action === 'uploadButton') {
       await uploadSelectedFile(req, FILE_UPLOAD_SOURCE.GA_WRITTEN_REPRESENTATION);
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
     const uploadDoc = new UploadGAFiles();
     const form = new GenericForm(uploadDoc);
@@ -98,9 +97,8 @@ uploadDocumentsForRequestWrittenRepresentation.post(GA_UPLOAD_WRITTEN_REPRESENTA
     if (form.hasFieldError('fileUpload') && uploadedDocuments?.length === 0) {
       req.session.fileUpload = JSON.stringify(createUploadOneFileError());
       req.session.fileUploadSource = FILE_UPLOAD_SOURCE.GA_WRITTEN_REPRESENTATION;
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     } else {
       res.redirect(constructResponseUrlWithIdAndAppIdParams(claimId, appId, GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_CYA_URL));
     }

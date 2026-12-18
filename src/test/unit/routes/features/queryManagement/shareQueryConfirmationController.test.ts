@@ -5,6 +5,8 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getCancelUrl} from 'services/features/queryManagement/queryManagementService';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+import {SESSION_SAVE_FAILED_MESSAGE} from 'common/utils/sessionUtils';
+import {failSessionSave, succeedSessionSave, trackSessionSave} from '../../../../utils/sessionSave';
 
 jest.mock('services/features/queryManagement/queryManagementService', () => ({
   getCancelUrl: jest.fn(() => '/dashboard'),
@@ -23,7 +25,7 @@ describe('Share query confirmation Controller', () => {
   let next: jest.Mock;
 
   beforeEach(() => {
-    req = {params: {id: claimId}, body: {}, query: {}, cookies: {}, session: createMockSession()};
+    req = {params: {id: claimId}, body: {}, query: {}, cookies: {}, session: createMockSession({save: succeedSessionSave()})};
     res = createMockResponse();
     next = jest.fn();
   });
@@ -38,6 +40,31 @@ describe('Share query confirmation Controller', () => {
   });
 
   describe('on POST', () => {
+    describe('when the session is saved', () => {
+      beforeEach(() => {
+        req.body = {confirmed: true};
+      });
+
+      it('should redirect only after the session is saved', async () => {
+        const {save, events} = trackSessionSave(res);
+        req.session.save = save;
+
+        await postHandler(req as AppRequest, res as unknown as Response, next);
+
+        expect(events).toEqual(['saved', 'redirected']);
+        expect(next).not.toHaveBeenCalled();
+      });
+
+      it('should show the error page and not redirect when the session cannot be saved', async () => {
+        req.session.save = failSessionSave();
+
+        await postHandler(req as AppRequest, res as unknown as Response, next);
+
+        expect(next).toHaveBeenCalledWith(new Error(SESSION_SAVE_FAILED_MESSAGE));
+        expect(res.redirect).not.toHaveBeenCalled();
+      });
+    });
+
     it('should re-render when confirmation is missing', async () => {
       await postHandler(req as AppRequest, res as unknown as Response, next);
 

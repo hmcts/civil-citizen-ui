@@ -21,6 +21,7 @@ import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreSe
 import {TTLCategory} from 'modules/draft-store/ttlConfig';
 import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const breathingSpaceCheckAnswersViewPath = 'features/dashboard/breathing-space-check-answers';
 const breathingSpaceCheckAnswersController = Router();
@@ -58,6 +59,7 @@ breathingSpaceCheckAnswersController.post(BREATHING_SPACE_CYA_URL, (async (req: 
     req.session.breathingSpaceAppliedStart = claim.breathingSpaceEnterDraft?.start
       ? new Date(claim.breathingSpaceEnterDraft.start).toISOString()
       : undefined;
+    await saveSession(req);
     const submittedClaim = await civilServiceClient.submitEnterBreathingSpace(claimId, enterBreathingCCD, req);
     await cancelBreathingSpaceEntry(req);
     submittedClaim.breathingSpaceEnterDraft = undefined;
