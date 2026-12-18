@@ -3,14 +3,12 @@
 set -eu
 
 params="$1"
-branchName="${2:-master}"
-civilServiceRef="${3:-master}"
+# The civil-service branch, tag or pr-N to take the definitions from.
+civilServiceRef="${2:-master}"
 
 rm -rf ccd-definition civil-ccd-definition
 
-# The civil-service ref decides whether the definitions come from civil-ccd-definition at branchName
-# (today) or from civil-service. See bin/pull-civil-ccd-definitions.sh.
-./bin/pull-civil-ccd-definitions.sh "${branchName}" "${civilServiceRef}"
+./bin/pull-civil-ccd-definitions.sh "${civilServiceRef}"
 
 if [ ! -d "ccd-definition/civil" ]; then
   echo "Unable to locate civil CCD definition directory at ccd-definition/civil."
