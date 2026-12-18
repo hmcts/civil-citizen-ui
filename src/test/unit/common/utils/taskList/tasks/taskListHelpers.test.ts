@@ -7,6 +7,7 @@ import {
   hasDateOfBirthIfIndividual,
   isCounterpartyCompany,
   isCounterpartyIndividual,
+  isFullAdmissionPaymentDateMissing,
   isFullAdmissionRepaymentPlanMissing,
   isFullDefenceAndNotCounterClaim,
   isNotPayImmediatelyResponse,
@@ -317,6 +318,33 @@ describe('Task List Helpers', () => {
       caseData.fullAdmission.paymentIntention = new PaymentIntention();
       caseData.fullAdmission.paymentIntention.paymentOption = PaymentOptionType.IMMEDIATELY;
       expect(isPaymentOptionMissing(caseData)).toEqual(false);
+    });
+  });
+
+  describe('isFullAdmissionPaymentDateMissing helper', () => {
+    const claimWithPaymentOption = (paymentOption?: PaymentOptionType, paymentDate?: Date): Claim => {
+      const claim = new Claim();
+      claim.fullAdmission = new FullAdmission();
+      claim.fullAdmission.paymentIntention = new PaymentIntention();
+      claim.fullAdmission.paymentIntention.paymentOption = paymentOption;
+      claim.fullAdmission.paymentIntention.paymentDate = paymentDate;
+      return claim;
+    };
+
+    it('should return true if paying by a set date without a payment date', () => {
+      expect(isFullAdmissionPaymentDateMissing(claimWithPaymentOption(PaymentOptionType.BY_SET_DATE))).toEqual(true);
+    });
+
+    it('should return false if paying by a set date with a payment date', () => {
+      expect(isFullAdmissionPaymentDateMissing(claimWithPaymentOption(PaymentOptionType.BY_SET_DATE, new Date()))).toEqual(false);
+    });
+
+    it.each([PaymentOptionType.IMMEDIATELY, PaymentOptionType.INSTALMENTS, undefined])('should return false if paymentOption is %s', (paymentOption) => {
+      expect(isFullAdmissionPaymentDateMissing(claimWithPaymentOption(paymentOption))).toEqual(false);
+    });
+
+    it('should return false if there is no full admission', () => {
+      expect(isFullAdmissionPaymentDateMissing(new Claim())).toEqual(false);
     });
   });
 

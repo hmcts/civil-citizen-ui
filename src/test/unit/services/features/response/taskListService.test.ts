@@ -192,6 +192,7 @@ describe('Response Task List service', () => {
       caseData.fullAdmission = new FullAdmission();
       caseData.fullAdmission.paymentIntention = new PaymentIntention();
       caseData.fullAdmission.paymentIntention.paymentOption = PaymentOptionType.BY_SET_DATE;
+      caseData.fullAdmission.paymentIntention.paymentDate = new Date();
 
       const respondToClaim = buildRespondToClaimSection(caseData, mockClaimId, lang);
       expect(respondToClaim.tasks[2].description).toEqual('TASK_LIST.RESPOND_TO_CLAIM.SHARE_YOUR_FINANCIAL_DETAILS');

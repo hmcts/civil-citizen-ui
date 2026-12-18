@@ -90,6 +90,18 @@ describe('Task List Builder', () => {
         expect(respondToClaimSection.tasks[1].url).toEqual(decideHowYouPayUrl);
         expect(respondToClaimSection.tasks[2].url).toEqual(shareFinancialDetailsUrl);
       });
+      it('should keep decideHowYouPayTask incomplete when paying by a set date without a payment date', () => {
+        const claim = new Claim();
+        claim.respondent1 = new Party();
+        claim.respondent1.responseType = ResponseType.FULL_ADMISSION;
+        claim.fullAdmission = new FullAdmission();
+        claim.fullAdmission.paymentIntention = new PaymentIntention();
+        claim.fullAdmission.paymentIntention.paymentOption = PaymentOptionType.BY_SET_DATE;
+        const respondToClaimSection = buildRespondToClaimSection(claim, claimId, lang);
+        expect(respondToClaimSection.tasks.length).toBe(2);
+        expect(respondToClaimSection.tasks[1].url).toEqual(decideHowYouPayUrl);
+        expect(respondToClaimSection.tasks[1].status).toEqual(TaskStatus.INCOMPLETE);
+      });
       it('should have chooseAResponseTask, whyDisagreeWithAmountClaimedTask, shareFinancialDetailsTask and repaymentPlanTask', () => {
         const claim = new Claim();
         claim.respondent1 = new Party();
