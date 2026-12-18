@@ -1,6 +1,6 @@
 import request from 'supertest';
 import {app} from '../../../main/app';
-import {VIEW_CLAIMANT_INFO} from '../../../main/routes/urls';
+import {VIEW_CLAIMANT_INFO} from 'routes/features/dashboard/urls';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
 import {Claim} from '../../../main/common/models/claim';
 import {Party} from '../../../main/common/models/party';

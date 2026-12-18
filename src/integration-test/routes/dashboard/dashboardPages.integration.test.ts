@@ -21,7 +21,7 @@ import {
   DASHBOARD_URL,
   VIEW_DEFENDANT_INFO,
   VIEW_ORDERS_AND_NOTICES_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/dashboard/urls';
 
 const claimId = '000MC6283';
 
