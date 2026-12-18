@@ -8,8 +8,9 @@ import {CaseState} from 'common/form/models/claimDetails';
 import {ClaimSummaryType} from 'common/form/models/claimSummarySection';
 import {ProposedPaymentPlanOption} from 'common/models/generalApplication/response/acceptDefendantOffer';
 import {addDaysFilterTranslated} from 'modules/nunjucks/filters/dateFilter';
-import en from '../../main/modules/i18n/locales/en.json';
-import cy from '../../main/modules/i18n/locales/cy.json';
+import {loadLocale} from './i18nLocales';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 const nunjucks = require('nunjucks');
 

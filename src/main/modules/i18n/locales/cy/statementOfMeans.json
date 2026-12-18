@@ -1,0 +1,187 @@
+{
+  "PAGES": {
+    "ARE_YOU_SEVERELY_DISABLED": {
+      "PAGE_TITLE": "Anabledd difrifol"
+    },
+    "CARER": {
+      "PAGE_TITLE": "Lwfans gofalwr"
+    },
+    "CITIZEN_BANK_ACCOUNTS": {
+      "ADD_ANOTHER": "Ychwanegu cyfrif arall",
+      "BANK_ACCOUNT": "Cyfrif {{ indx }} ",
+      "BANK_AND_SAVINGS_ACCOUNTS": "Rhestrwch eich cyfrifon banc a chyfrifon cynilo",
+      "BALANCE_IN_POUNDS": "Balans, mewn punnoedd",
+      "CURRENT_ACCOUNT": "Cyfrif cyfredol",
+      "EXAMPLE": "Rhowch minws (-) o flaen y swm os ydych yn eich gorddrafft. Er enghraifft -£804.45.",
+      "ISA": "ISA",
+      "OTHER": "Arall",
+      "PAGE_TITLE": "Eich cyfrifon banc",
+      "SAVINGS_ACCOUNT": "Cyfrif cynilo"
+    },
+    "DEBTS": {
+      "ADD": "Ychwanegu dyled",
+      "LIST": "Rhestrwch bob benthyciad neu ddyled cerdyn credyd",
+      "PAGE_TITLE": "Unrhyw ddyledion?",
+      "MONTHLY_PAYMENTS_IN_POUNDS": "Taliadau misol, mewn punnoedd",
+      "TITLE": "A oes gennych fenthyciadau neu ddyledion cerdyn credyd?",
+      "TOTAL_OWED_IN_POUNDS": "Y cyfanswm sy’n ddyledus, mewn punnoedd"
+    },
+    "DEPENDANTS": {
+      "GROUP11": "11 i 15",
+      "GROUP16": "16 i 19",
+      "HOW_MANY": "Nodwch sawl un ar gyfer pob grŵp oedran.",
+      "PAGE_TITLE": "Unrhyw ddibynyddion?",
+      "TITLE": "A oes unrhyw blant yn byw gyda chi?",
+      "UNDER": "Dan 11"
+    },
+    "DEPENDANTS_BETWEEN_16_AND_19": {
+      "ENTER_NUMBER": "Rhowch rif",
+      "FULL_TIME_EDUCATION": "mewn addysg neu hyfforddiant llawn amser",
+      "HOW_MANY": "Faint yw'r ddau",
+      "PAGE_TITLE": "Unrhyw ddibynyddion rhwng 16 a 19?",
+      "SINGLE": "sengl (di-briod a heb fod mewn partneriaeth sifil)",
+      "TITLE": "Plant 16 i 19 oed sy'n byw gyda chi"
+    },
+    "DEPENDANTS_CHILDREN_DISABILITY": {
+      "ANY_DISABLED_CHILDREN": "A oes gan unrhyw un o'r plant sy'n byw gyda chi anabledd?",
+      "PAGE_TITLE": "Unrhyw ddibynyddion gydag anabledd?"
+    },
+    "DISABILITY": {
+      "PAGE_TITLE": "A oes gennych anabledd?",
+      "TITLE": "A oes gennych anabledd?"
+    },
+    "EMPLOYMENT_STATUS": {
+      "BOTH": "Gallwch ddewis y ddau",
+      "EMPLOYED": "Cyflogedig",
+      "PAGE_TITLE": "Ydych chi'n cael eich cyflogi?",
+      "SELF_EMPLOYED": "Hunangyflogedig",
+      "STATUS": "Beth yw eich statws cyflogaeth?",
+      "TITLE": "A oes gennych swydd?"
+    },
+    "FINANCIAL_DETAILS": {
+      "ASK_DETAILS_AND_SEND": "Byddwn yn eich gofyn am y manylion ac yna byddwn yn eu hanfon at {{ applicant1Details }} i’w hadolygu.",
+      "GET_APPLICANT_CONTACT_DETAILS": "Cael manylion cyswllt {{ applicant1Details }}.",
+      "NEED_GIVE_DETAILS": "Mae arnoch angen rhoi eich manylion ariannol i {{ applicant1Details }}.",
+      "PAGE_TITLE": "Eich manylion ariannol",
+      "SEND_STATEMENT_ACCOUNTS": "Mae angen i chi anfon datganiad cyfrifon diweddaraf eich cwmni neu'ch sefydliad at {{ applicant1Details }}.",
+      "SEND_FINANCIAL_DETAILS": "Anfonwch eich manylion ariannol at {{ applicant1Details }}.",
+      "REJECT_PAY_SOONER": "Gallant wrthod eich cynnig os ydynt yn credu y gallwch dalu’n gynt.",
+      "REJECT_COURT_MAKE_NEW_PLAN": "Os byddant yn gwrthod eich cynnig, bydd y llys yn llunio cynllun newydd gan ddefnyddio eich manylion ariannol.",
+      "REVIEW_ACCOUNTS_REJECT_REPAYMENT_PLAN": "Bydd yn adolygu eich cyfrifon a gall wrthod eich cynllun ad-dalu awgrymedig os yw’n credu y gallwch dalu'n gynt.",
+      "REJECT_COURT_MAKE_NEW_PLAN_BASED": "Os yw'n gwrthod eich cynllun, bydd y llys yn gwneud cynllun newydd ar sail eich manylion ariannol."
+    },
+    "OTHER_DEPENDANTS": {
+      "DESCRIPTION": "Gall hyn gynnwys oedolion a phobl nad ydych yn byw gyda nhw.",
+      "PAGE_TITLE": "Other dependants?",
+      "TITLE": "A ydych yn cefnogi rhywun arall yn ariannol?"
+    },
+    "PARTNER": {
+      "EXAMPLE": "Er enghraifft, cariad, gŵr, gwraig neu bartner sifil.",
+      "PAGE_TITLE": "Byw gyda phartner",
+      "TITLE": "Ydych chi'n byw gyda phartner?"
+    },
+    "PARTNER_AGE": {
+      "PAGE_TITLE": "Oed y partner",
+      "TITLE": "A yw eich partner yn 18 oed neu'n hŷn?"
+    },
+    "PARTNER_DISABILITY": {
+      "PAGE_TITLE": "Partner gydag anabledd",
+      "TITLE": "A oes gan eich partner anabledd?"
+    },
+    "PARTNER_PENSION": {
+      "PAGE_TITLE": "Partner gyda phensiwn",
+      "TITLE": "A yw eich partner yn cael pensiwn?"
+    },
+    "PARTNER_SEVERE_DISABILITY": {
+      "PAGE_TITLE": "Partner gydag anabledd difrifol",
+      "TITLE": "A oes gan eich partner anabledd difrifol?\n"
+    },
+    "PRIORITY_DEBTS": {
+      "ARREARS": "'mewn ôl-ddyled' (rydych wedi methu taliadau rheolaidd)",
+      "DEBTS": "Dyledion rydych ar ei hôl hi yn eu talu",
+      "DEBTS_DETAILS": "Nodwch fanylion y dyledion lle rydych:",
+      "PAGE_TITLE": "Dyledion blaenoriaeth",
+      "REGULAR_PAYMENTS": "yn gwneud taliadau rheolaidd i glirio'r taliadau a fethwyd",
+      "TOTAL_MONTHLY_REPAYMENTS": "Cyfanswm yr ad-daliadau misol"
+    },
+    "REGULAR_EXPENSES": {
+      "ADD_ANOTHER_EXPENSE": "Ychwanegu ffynhonnell arall o wariant",
+      "AMOUNT_PAID": "Swm a dalwyd",
+      "AMOUNT_PAID_IN_POUNDS": "Y swm a dalwyd, mewn punnoedd",
+      "INCLUDE_ALL_MORTGAGES": "Dylech gynnwys pob morgais",
+      "INCLUDE_SEWERAGE_PAYMENTS": "Cynnwys taliadau carthffosiaeth",
+      "INFORMATION_NOTE": "Dewiswch bob un sy’n berthnasol. Rhaid i’r wybodaeth rydych yn ei nodi fod yn wir ac yn gywir. Peidiwch â chynnwys unrhyw ad-daliadau ar gyfer ôl-ddyledion.",
+      "PAGE_TITLE": "Beth yw eich costau rheolaidd?",
+      "PAID_EVERY": "Talwyd bob",
+      "SOURCE_OF_EXPENSES": "Ffynhonnell o wariant",
+      "TOTAL_MONTHLY_EXPENDITURE": "Cyfanswm gwariant misol",
+      "WHAT_ARE_YOUR_REGUALAR_EXPENSES": "Beth yw eich costau rheolaidd?"
+    },
+    "REGULAR_INCOME": {
+      "AMOUNT_RECEIVED": "Swm a geir",
+      "BUTTON_ADD_SOURCE": "Ychwanegu ffynhonnell arall o incwm",
+      "CHILD_TAX": "Credyd Treth Plant",
+      "CHILD_BENEFIT": "Budd-dal Plant",
+      "COUNCIL_TAX": "Cefnogaeth Treth Cyngor",
+      "INCOME_JOB": "Incwm o’ch swydd",
+      "INCOME_SUPPORT": "Cymhorthdal Incwm",
+      "INCLUDE_WAGES_OVERTIME_COMISSION": "Dylech gynnwys cyflog, goramser, comisiynau, bonwsau",
+      "JOBSEEKER_ALLOWANCE_INCOME": "Lwfans Ceisio Gwaith (yn seiliedig ar incwm)",
+      "JOBSEEKER_ALLOWANCE_CONTRIBUTION": "Lwfans Ceisio Gwaith (yn seiliedig ar gyfraniadau)",
+      "OTHER": "Arall",
+      "PAGE_TITLE": "Eich incwm rheolaidd",
+      "PENSION": "Pensiwn",
+      "RECEIVED_EVERY": "Bob",
+      "REMOVE_INCOME": "Tynnu'r ffynhonnell incwm hon",
+      "SELECT_ALL_THAT_APPLY": "Dewiswch bob un sy’n berthnasol. Rhaid i’r wybodaeth rydych yn ei rhoi fod yn wir ac yn gywir.",
+      "SOURCE_INCOME": "Ffynhonnell o incwm",
+      "TOTAL_MONTHLY": "Cyfanswm incwm misol:",
+      "UNIVERSAL_CREDIT": "Credyd Cynhwysol",
+      "WHAT_REGULAR_INCOME": "Pa incwm rheolaidd ydych chi’n ei gael?",
+      "WORKING_TAX": "Credyd Treth Gwaith"
+    },
+    "RESIDENCE": {
+      "ASSOCIATION_HOME": "Cartref cymdeithas dai neu'r cyngor",
+      "OWN_HOME": "Cartref maen nhw'n berchen arno (neu'n talu morgais arno)",
+      "HOME_TYPE": "Pa fath o dŷ?",
+      "JOIN_HOME": "Cartref rydych yn berchen arno ar y cyd (neu'n talu morgais arno ar y cyd)",
+      "OTHER": "Arall",
+      "PAGE_TITLE": "Lle’r ydych yn preswylio",
+      "RENTAL_HOME": "Cartref sy'n cael ei rentu'n breifat",
+      "TITLE": "Ble ydych chi'n byw?"
+    },
+    "SELF_EMPLOYED": {
+      "ANNUAL_TURNOVER_IN_POUNDS": "Trosiant blynyddol, mewn punnoedd",
+      "PAGE_TITLE": "Manylion yr hunangyflogaeth",
+      "TITLE": "Mewn pa fodd ydych chi’n hunangyflogedig?"
+    },
+    "SELF_EMPLOYED_BEHIND_ON_TAX_PAYMENTS": {
+      "AMOUNT": "Swm sy'n ddyledus gennych",
+      "AMOUNT_YOU_OWE_IN_POUNDS": "Y swm sy'n ddyledus gennych, mewn punnoedd",
+      "PAGE_TITLE": "Ar ei hôl hi yn talu’r dreth?",
+      "TITLE": "A ydych yn hwyr yn gwneud taliadau treth?",
+      "EXAMPLE": "Er enghraifft cyfraniadau Yswiriant Gwladol, Treth Incwm neu TAW."
+    },
+    "UNDER_18": {
+      "ABLE_TO_GET_ADVICE": "Efallai y gallwch gael cyngor am y ffurflen hawlio gan",
+      "CITIZEN_ADVICE": "Cyngor ar Bopeth (yn agor mewn ffenest newydd)",
+      "CONTENT": "Os ydych o dan 18 mae angen ichi e-bostio neu ffonio'r llys. Ni all hawlwyr gyflwyno hawliad yn erbyn rhywun dan 18 felly efallai y byddwch yn gallu stopio'r hawliad.",
+      "PAGE_TITLE": "O dan 18 oed",
+      "TITLE": "Cysylltwch â'r llys"
+    },
+    "UNEMPLOYMENT": {
+      "DESCRIPTION": "Ers faint ydych chi wedi bod yn ddi-waith?",
+      "OTHER": "Arall",
+      "PAGE_TITLE": "Yn ddi-waith neu wedi ymddeol",
+      "RETIRED": "Wedi ymddeol",
+      "TITLE": "A ydych yn ddi-waith neu wedi ymddeol?",
+      "UNEMPLOYED": "Di-waith"
+    },
+    "WHO_EMPLOYS_YOU": {
+      "ADD_ANOTHER_JOB": "Ychwanegu swydd arall",
+      "JOB": "Swydd {{ indx }} ",
+      "PAGE_TITLE": "Eich cyflogwr",
+      "WHO_EMPLOYS": "Pwy sy’n eich cyflogi"
+    }
+  }
+}

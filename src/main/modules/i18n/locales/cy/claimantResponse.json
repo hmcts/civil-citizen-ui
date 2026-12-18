@@ -1,0 +1,296 @@
+{
+  "PAGES": {
+    "CLAIMANT_FORMALISE_REPAYMENT_TYPE": {
+      "PAGE_TITLE": "Dewiswch sut i ffurfioli'r ad-dalu",
+      "WARNING_TEXT": "Am gyfnod, ni fydd y cytundeb setlo ar gael. Gall y ddau barti dal gael cytundeb wedi’i lofnodi y gellir ei anfon i’r llys yn <a class='govuk-link' href='mailto:contactocmc@justice.gov.uk'>contactocmc@justice.gov.uk</a>. Bydd y llys hefyd yn derbyn cadarnhad gan yr hawlydd bod y partïon wedi dod i gytundeb. Bydd unrhyw gytundeb a gadarnheir gyda’r llys yn gohirio’r hawliad, a gall yr hawlydd wneud cais am Ddyfarniad trwy ddefnyddio’r ffurflen <a class='govuk-link' href='https://www.gov.uk/government/publications/form-n225-request-for-judgment-and-reply-to-admission-specified-amount' target='_blank'>N225: Ask for judgment on a claim for a specified amount of money - GOV.UK (yn agor mewn tab newydd)</a> os yw’r diffynnydd wedi cyfaddef yn llawn, neu <a class='govuk-link' href='https://www.gov.uk/government/publications/form-n225a-notice-of-part-admission-specified-amount' target='_blank'>Notice of part admission (Specified amount): Form N225A - GOV.UK (yn agor mewn tab newydd)</a> am addefiad rhannol, os bydd y cytundeb yn torri i lawr, dylid anfon y ffurflen i <a class='govuk-link' href='mailto:contactocmc@justice.gov.uk'>contactocmc@justice.gov.uk</a>. Os, ar ôl 6 mis o’r dyddiad y gwnaethpwyd y cytundeb, nid yw’r hawlydd wedi gwneud cais am Ddyfarniad, yna bydd angen gwneud cais i godi’r gohiriad, trwy ddefnyddio’r ffurflen <a class='govuk-link' href='https://www.gov.uk/government/publications/form-n244-application-notice' target='_blank'>Make an application to a court (application notice): Form N244 - GOV.UK (yn agor mewn tab newydd)</a>, y dylid ei hanfon i <a class='govuk-link' href='mailto:contactocmc@justice.gov.uk'>contactocmc@justice.gov.uk</a>",
+      "REQUEST_A_CCJ": {
+        "DESCRIPTION": "Gallwch ofyn i'r llys wneud gorchymyn ffurfiol yn rhwymo'r diffynnydd i'r cynllun ad-dalu. Mae hyn yn ychwanegu enw'r diffynnydd at gofrestr CCJ, a allai ei gwneud hi'n anoddach iddynt fenthyg arian i'ch ad-dalu.",
+        "LABEL": "Gofyn am CCJ"
+      },
+      "SIGN_A_SETTLEMENT_AGREEMENT": {
+        "DESCRIPTION": "Mae hwn yn gytundeb cyfreithiol rhyngoch chi a'r diffynnydd yn cytuno i'r cynllun ad-dalu. Os ydynt ei dorri gallwch ofyn am Ddyfarniad Llys Sirol (CCJ). Byddwn yn dangos fformat awgrymedig i chi ar gyfer y cytundeb.",
+        "LABEL": "Llofnodi cytundeb setlo"
+      },
+      "TITLE": "Dewiswch sut i ffurfioli'r ad-dalu"
+    },
+    "CLAIMANT_RESPONSE": {
+      "COURT_PROPOSED_DATE": {
+        "BASED_ON": "Yn seiliedig ar y manylion ariannol a roddwyd i ni gan y diffynnydd, nid ydym yn credu y gallant dalu erbyn y dyddiad a roddwyd gennych.",
+        "COURT_CALCULATOR": "Mae cyfrifiannell y llys wedi pennu {{ paymentDate }} fel y dyddiad pryd y gallant eich talu'n llawn.",
+        "DO_YOU_ACCEPT": "Ydych chi'n derbyn dyddiad ad-dalu o {{ paymentDate }}?",
+        "IF_YOU_WANT_JUDGE": "Os ydych chi eisiau i farnwr wneud cynllun ad-dalu, mae'n rhaid i chi ofyn am ddyfarniad ar gyfer cynllun arfaethedig y llys ar y sgrin nesaf.",
+        "NO_I_WANT_JUDGE": "Nac ydw - rwyf eisiau i farnwr wneud cynllun ad-dalu newydd",
+        "PAGE_TITLE": "Ni all y diffynnydd dalu erbyn y dyddiad a roddwyd gennych",
+        "TITLE": "Ni all y diffynnydd dalu erbyn y dyddiad a roddwyd gennych"
+      },
+      "COURT_PROPOSED_PLAN": {
+        "BASED_ON": "Ar sail y manylion ariannol a ddarparwyd gan y diffynnydd, nid ydym yn credu y bydd yn gallu gwneud yr ad-daliadau hyn.",
+        "COURT_AFFORDABILITY": "Mae cyfrifiannell fforddiadwyedd y llys wedi penderfynu ar gynllun ad-dalu newydd fel y mwyaf y gall y diffynnydd ei ad-dalu.",
+        "COURT_PROPOSED_PLAN": "Cynllun ad-dalu arfaethedig y llys",
+        "DO_YOU_ACCEPT": "Ydych chi'n derbyn cynllun ad-dalu arfaethedig y llys?",
+        "FIRST_PAYMENT_DATE": "Dyddiad talu cyntaf",
+        "FREQUENCY_OF_PAYMENTS": "Amlder taliadau",
+        "IF_YOU_WANT_JUDGE": "Os ydych chi am i farnwr wneud cynllun ad-dalu, mae’n rhaid i chi dal ofyn am ddyfarniad ar gyfer cynllun arfaethedig y llys yn y sgrin nesaf.",
+        "I_WANT_ACCEPT": "Rwyf am dderbyn y cynllun ad-dalu hwn",
+        "I_WANT_JUDGE": "Rwyf am i farnwr wneud cynllun ad-dalu",
+        "LAST_PAYMENT_DATE": "Dyddiad talu terfynol",
+        "LENGTH_OF_REPAYMENT": "Hyd y cynllun ad-dalu",
+        "PAGE_TITLE": "Ni all y diffynnydd fforddio eich cynllun",
+        "REGULAR_PAYMENTS_OF": "Taliadau rheolaidd",
+        "TITLE": "Ni all y diffynnydd fforddio eich cynllun"
+      }
+    },
+    "CLAIMANT_RESPONSE_CONFIRMATION": {
+      "CLAIM_NUMBER": "Rhif eich hawliad:",
+      "COURT_BELIEVES_CAN_AFFORD": {
+        "TITLE": "If the court believes the defendant can afford your plan",
+        "CCJ_WILL_BE_ISSUED": "A County Court Judgment (CCJ) will be issued. This requires the defendant to pay according to the terms of the plan."
+      },
+      "COURT_BELIEVES_CANT_AFFORD": {
+        "TITLE": "If the court believes the defendant can not afford your plan",
+        "COURT_WILL_SET": "The court will set its own repayment terms and issue a CCJ."
+      },
+      "PAGE_TITLE": "Cadarnhad o fwriad hawlydd",
+      "PA_PAY_IMMEDIATELY": {
+        "ACCEPTED_DEFENDANT_RESPONSE": "Rydych wedi derbyn eu hymateb",
+        "DEFENDANT_TO_PAY_YOU_IMMEDIATELY": "Dywedodd y diffynnydd y byddant yn talu £{{ admittedAmount }} ynghyd â ffi’r hawliad i chi ar unwaith.",
+        "PAYMENT_BY": "Rhaid iddynt sicrhau bod yr arian gennych erbyn {{ paymentDate }}. Rhaid i unrhyw sieciau neu drosglwyddiadau banc fod wedi’u clirio yn eich cyfrif.",
+        "TELL_US_SETTLEMENT": "Mae angen i chi ddweud wrthym os ydych wedi setlo’r hawliad, er enghraifft oherwydd bod y diffynnydd wedi eich talu."
+      },
+      "ACCEPTED_DEFENDANT_RESPONSE_TO_SETTLE": {
+        "CLAIM_SETTLE": "The claim is now settled. We've emailed {{ defendantName }} to tell them."
+      },
+      "RC_DISPUTE": {
+        "NOT_PROCEED_WITH_CLAIM": "Ni wnaethoch fwrw ymlaen â'r hawliad",
+        "CLAIM_ENDED": "Mae'r hawliad bellach wedi dod i ben. Rydym wedi e-bostio {{ defendantName }} i ddweud wrthynt."
+      },
+      "SEND_FINANCIAL_DETAILS": {
+        "MAKE_SURE": "Make sure you include your claim number: {{ caseNumber }}.",
+        "THE_COURT_WILL_REVIEW": "The court will review the details to see if the defendant can afford your repayment plan.",
+        "TITLE": "Send financial details",
+        "YOU_NEED_TO_SEND": "You need to send the defendant's financial details to the court."
+      },
+      "SIGN_SETTLEMENT_AGREEMENT": {
+        "AFTER_REQUESTED": "Ar ôl i chi ofyn am CCJ gallwch ofyn i'r llys orfodi taliad.",
+        "IF_CANT_AFFORD": "Os nad ydyn nhw'n credu y gallant fforddio'r cynllun, gallant ofyn i farnwr wneud cynllun gwahanol.",
+        "IF_DONT_SIGN": "Os nad ydynt yn llofnodi’r cytundeb neu’n ei wrthod, gallwch ofyn am CCJ yn eu herbyn sy’n gorchymyn iddynt dalu yn unol â thelerau’r cynllun ad-dalu.",
+        "IF_NOT_PAID": "Os nad ydych yn cael eich talu",
+        "IF_SIGNS": "Os bydd {{ defendantName }} yn arwyddo’r cytundeb setlo ond yn torri'r telerau, gallwch ofyn am Ddyfarniad Llys Sirol (CCJ) drwy fewngofnodi i'ch cyfrif.",
+        "IF_THEY_SIGN": "Os byddant yn llofnodi'r cytundeb, caiff yr hawliad hwn ei ohirio.",
+        "THEY_MUST_RESPOND_BEFORE": "Rhaid iddynt ymateb cyn 4pm ar {{ respondByDate }}. Byddwn yn anfon e-bost atoch pan fyddant yn ymateb.",
+        "TITLE": "Rydych wedi llofnodi cytundeb setlo.",
+        "WE_EMAILED": "Rydym wedi anfon y cynllun ad-dalu a’r cytundeb setlo drwy e-bost at {{ defendantName }} iddynt ei lofnodi.",
+        "WHAT_HAPPENS_NEXT": "Beth fydd yn digwydd nesaf"
+      },
+      "REJECTED_DEFENDANT_RESPONSE": {
+        "MESSAGE": "Rydych wedi gwrthod eu hymateb",
+        "NO_MEDIATION": {
+          "WHAT_HAPPENS_NEXT_TEXT": "Byddwn yn adolygu’r achos. Mi wnawn gysylltu â chi i ddweud wrthych beth i’w wneud nesaf."
+        },
+        "YES_MEDIATION": {
+          "WHAT_HAPPENS_NEXT_TEXT_PARA_1": "Rydych wedi cytuno i roi cynnig ar gyfryngu am ddim.",
+          "WHAT_HAPPENS_NEXT_TEXT_PARA_2": "Bydd eich apwyntiad cyfryngu yn cael ei drefnu o fewn 28 diwrnod."
+        },
+        "MINTI": {
+          "WHAT_HAPPENS_NEXT_TEXT_PARA_1": "Rydych wedi penderfynu peidio â derbyn cynnig y diffynnydd ac yn dymuno parhau â'r hawliad.",
+          "REVIEW_CASE": "Byddwn yn adolygu’r achos. Mi wnawn gysylltu â chi i ddweud wrthych beth i’w wneud nesaf."
+        }
+      },
+      "MEDIATION": {
+        "WHAT_HAPPENS_NEXT_TEXT_PARA_1": "Rydych wedi penderfynu peidio â derbyn cynnig y diffynnydd ac yn dymuno parhau â'r hawliad.",
+        "WHAT_HAPPENS_NEXT_TEXT_PARA_2": "Bydd y Gwasanaeth Cyfryngu ar gyfer Hawliadau Bychain nawr yn trefnu apwyntiad cyfryngu. Byddwn yn anfon dyddiad eich apwyntiad cyfryngu atoch ar e-bost yn y 28 diwrnod nesaf.",
+        "WHAT_HAPPENS_NEXT_TEXT_PARA_3": "Os byddwch yn cytuno i setlo’r hawliad yn yr apwyntiad cyfryngu, ni fydd angen i chi fynd i’r llys.",
+        "WHAT_HAPPENS_NEXT_TEXT_PARA_4": "Os na fyddwch yn mynychu’ch apwyntiad cyfryngu, yna byddwch yn cael eich cosbi. Efallai y gorchmynnir i chi dalu costau, neu efallai y bydd y Barnwr yn gwneud dyfarniad o blaid y diffynnydd yn awtomatig."
+      },
+      "REJECTED_PAYMENT_PLAN": {
+        "MESSAGE": "You've proposed a different repayment plan"
+      },
+      "USE_THIS_ADDRESS": {
+        "TITLE": "Use this address",
+        "THE_DENFENDANT_SHOULD": "The defendant should have sent you the details - send them to:",
+        "OR_EMAIL": "Or email them to:"
+      },
+      "CCJ": {
+        "CCJ_REQUESTED": "Gofynnwyd am ddyfarniad Llys Sirol",
+        "CCJ_NEXT_STEP_MSG1": "Rydych wedi gofyn am Ddyfarniad Llys Sirol yn erbyn y diffynnydd.",
+        "CCJ_NEXT_STEP_MSG2": "Pan fyddwn wedi prosesu eich cais, byddwn yn postio copi o’r dyfarniad atoch chi ac at {{ defendantName }}.",
+        "CCJ_NEXT_STEP_MSG3": "Rydych wedi gwrthod cynllun ad-dalu’r diffynnydd a gwnaethpwyd gais am Ddyfarniad Llys Sirol yn eu herbyn.",
+        "CCJ_NEXT_STEP_MSG4": "You've requested a County Court Judgment against {{ defendantName }}.",
+        "CCJ_NEXT_STEP_MSG5": "A judge will decide what {{ defendantName }} can afford to pay, based on their financial details.",
+        "CCJ_NEXT_STEP_MSG6": "We'll contact both you and {{ defendantName }} to tell you what to do next."
+      }
+    },
+    "CLAIMANT_RESPONSE_PROCEED": {
+      "PAGE_TITLE": "Ydych chi am fwrw ymlaen â’r hawliad?",
+      "TITLE": "Ydych chi am fwrw ymlaen â’r hawliad?"
+    },
+    "CLAIMANT_SETTLE_DATE": {
+      "PAGE_TITLE": "Pryd wnaethoch chi setlo gyda'r diffynnydd?",
+      "TITLE": "Pryd wnaethoch chi setlo gyda'r diffynnydd?",
+      "PLEASE_NOTE": "Please note that the defendant has 19 days from the date of settlement to notify the court of any objection.",
+      "ADDITIONALLY": "Additionally, all matters in dispute have been agreed, meaning that no further court orders will be issued."
+    },
+    "CLAIMANT_RESPONSE_DEBT_WHEN_START": {
+      "DATE_START_OPTIONAL": "Dyma'r dyddiad y dechreuodd, nid y dyddiad y cawsoch hysbysiad amdano (dewisol).",
+      "PAGE_TITLE": "Pryd ddechreuodd o?",
+      "TITLE": "Pryd ddechreuodd o?"
+    },
+    "CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED": {
+      "PAGE_TITLE": "A yw'r diffynnydd wedi talu £{{ paidAmount }} i chi?",
+      "TITLE": "A yw'r diffynnydd wedi talu £{{ paidAmount }} i chi?"
+    },
+    "CLAIMANT_RESPONSE_FOR_FULL_DEFENCE_STATUS_PAID": {
+      "PAGE_TITLE_LESS_THAN_FULL": "Ydych chi eisiau setlo'r hawliad am y £{{ paidAmount }} mae'r diffynnydd wedi ei dalu?",
+      "TITLE_LESS_THAN_FULL": "Ydych chi eisiau setlo'r hawliad am y £{{ paidAmount }} mae'r diffynnydd wedi ei dalu?",
+      "PAGE_TITLE_IN_FULL": "Ydych chi’n cytuno bod y diffynnydd wedi talu’r £{{ paidAmount }} yn llawn?",
+      "TITLE_IN_FULL": "Ydych chi’n cytuno bod y diffynnydd wedi talu’r £{{ paidAmount }} yn llawn?",
+      "YES_HINT": "Setlo'r hawliad",
+      "NO_HINT": "Parhau â'r hawliad"
+    },
+    "CLAIMANT_REPAYMNET_PLAN_REJECT_REASON": {
+      "EXPLAIN_WHY_DEFENDANT_CAN_AFFORD": "Esboniwch pam rydych yn credu gall y diffynnydd fforddio talu mwy neu dalu'n gynt.",
+      "PAGE_TITLE": "Pam wnaethoch chi wrthod y cynllun ad-dalu?",
+      "TITLE": "Pam wnaethoch chi wrthod y cynllun ad-dalu?"
+    },
+    "CLAIMANT_RESPONSE_REPAYMENT_PLAN_ACCEPTED": {
+      "PAGE_TITLE": "Cynllun ad-dalu wedi'i dderbyn",
+      "TITLE": "Cynllun ad-dalu wedi'i dderbyn",
+      "THE_COURT_HAS_ACCEPTED_YOUR_REPAYMENT_PLAN": "Mae'r llys wedi derbyn eich cynllun ad-dalu"
+    },
+    "CLAIMANT_RESPONSE_REJECTION_REASON": {
+      "PAGE_TITLE": "Rheswm dros wrthod",
+      "TITLE": "Pam wnaethoch chi wrthod yr ymateb?"
+    },
+    "CLAIMANT_TERMS_OF_AGREEMENT": {
+      "PAGE_TITLE": "Telerau'r cytundeb",
+      "TITLE": "Telerau'r cytundeb",
+      "DETAILS": {
+        "THE_AGREEMENT": {
+          "LABEL": "Y cytundeb",
+          "REPAYMENT_PLAN_PART_ONE": "Bydd {{ defendant }} yn ad-dalu £{{ amount }} mewn rhandaliadau o £{{ paymentAmount }} pob  ",
+          "REPAYMENT_PLAN_PART_TWO": "Telir y rhandaliad cyntaf erbyn {{ firstRepaymentDate }}",
+          "PAYMENT_TEXT": "Bydd {{ fullName }} yn ad-dalu {{ amount }} mewn rhandaliadau o £{{ instalmentAmount }} pob {{ frequency }}. Telir y rhandaliad cyntaf erbyn {{ instalmentDate }}",
+          "IMMEDIATE_PLAN": "Bydd {{ fullName }} yn talu {{ amount }} ar unwaith. Bydd {{ claimant }} yn derbyn yr arian erbyn {{ paymentDate }} fan bellaf. Bydd unrhyw sieciau neu drosglwyddiadau banc wedi clirio ac yng nghyfrif {{ fullName }}'s erbyn y dyddiad hwn."
+        },
+        "COMPLETION_DATE": {
+          "LABEL": "Dyddiad cwblhau",
+          "DATE": "{{ finalRepaymentDate }}"
+        },
+        "FIRST_PARAGRAPH": "Mae'r cytundeb hwn yn setlo'r hawliad a wnaed gan {{ claimant }}  yn erbyn {{ defendant }}. Mae hyn yn cynnwys yr holl arian sy'n ddyledus yn yr hawliad, er enghraifft ffioedd llys, treuliau neu log.",
+        "SECOND_PARAGRAPH": "Ni all yr un o'r ddau barti wneud unrhyw hawliadau pellach yn ymwneud â'r achos hwn, heblaw ei orfodi.",
+        "THIRD_PARAGRAPH": "Gall y naill barti neu’r llall weld a llwytho'r cytundeb hwn o'u cyfrif Hawliadau am Arian. Dylai'r ddau barti gadw copi o'r cytundeb hwn.",
+        "IF_THE_AGREEMENT_IS_BROKEN": "Os torrir y cytundeb",
+        "CLAIMANT_REQUEST_CCJ": "Gall yr hawlydd ofyn am Ddyfarniad Llys Sirol (CCJ) am unrhyw arian sy'n dal i fod yn ddyledus o'r cytundeb hwn.",
+        "SIGN_THE_AGREEMENT": "Llofnodi'r cytundeb",
+        "AGREEMENT_NOTE": "Gwnewch yn siŵr bod y cytundeb hwn yn cynnwys popeth rydych chi wedi ei gytuno â {{ defendant }} cyn arwyddo. Ni fyddwch yn gallu newid hyn yn nes ymlaen.",
+        "CONFIRMATION": "Rwy'n cadarnhau fy mod wedi darllen a derbyn telerau'r cytundeb."
+      }
+    },
+    "ACCEPT_REPAYMENT_PLAN": {
+      "DEFENDANT_OFFERED_TO_PAY": "Mae {{ defendantName }}  wedi cynnig eich talu erbyn {{ proposedSetDate }}",
+      "DO_YOU_ACCEPT": "Ydych chi'n derbyn y cynllun ad-dalu?",
+      "NO_OPTION": "Nac ydw – byddaf yn awgrymu fy nghynllun fy hun",
+      "PAGE_TITLE": "Sut mae am dalu?",
+      "TITLE": "Sut mae am dalu?",
+      "INTEREST_HINT_TEXT": "Efallai y bydd y dyddiad talu terfynol yn ddiweddarach i adlewyrchu ychwanegu ffi’r hawliad a fydd yn cael ei ychwanegu at y dyfarniad, cytundeb setlo neu swm y taliad cynharach",
+      "NO_OPTION_HINT_TEXT": "Dylai'r diffynnydd fod wedi anfon eu manylion ariannol atoch. Bydd angen i chi eu hanfon atom. Byddwn yn cyhoeddi CCJ yn eu herbyn. Bydd telerau'r CCJ yn dibynnu a ydym yn credu y gallant fforddio eich cynllun ad-dalu a awgrymir."
+    },
+    "PARTIAL_ADMISSION_SETTLE_ADMITTED": {
+      "PAGE_TITLE": "Ydych chi eisiau setlo'r cais am y/yr {{ admittedAmount }} a addefir gan y diffynnydd?",
+      "AGREE_THEIR_REPAYMENT_PLAN": "Gallwch gytuno i'w cynllun ad-dalu neu awgrymu eich cynllun eich hun",
+      "CONTINUE_AMOUNT_YOU_CLAIMED": "Bydd yr hawliad yn parhau am y cyfanswm a hawliwyd gennych",
+      "THIS_IS_THE_TOTAL_AMOUNT": "Dyma’r cyfanswm a delir ichi, ynghyd â ffi’r hawliad.",
+      "TITLE": "Ydych chi eisiau setlo'r cais am y/yr {{ admittedAmount }} a addefir gan y diffynnydd?"
+    },
+    "REPAYMENT_PLAN_SUMMARY": {
+      "CLAIMANTS_REPAYMENT_PLAN": "The repayment plan",
+      "DEFENDANT_WILL_PAY_SET_DATE": "The defendant will pay £{{amount}} by {{paymentDate}}",
+      "IF_THINK_DEFENDANT_CAN_REPAY": "If you think the defendant can repay you sooner, you can ask a judge to set out a new repayment plan by emailing contactocmc@justice.gov.uk with your request. You’ll need to do this within the next 19 days.",
+      "IF_THINK_YOU_CANT_AFFORD": "If you think you will not be able to afford the repayment plan, you can ask a judge to set out a new plan by emailing contactocmc@justice.gov.uk with your request. You’ll need to do this within the next 19 days.",
+      "REPAYMENT_PLAN": "The repayment plan",
+      "THEY_HAVE_SUGGESTED_THIS": "They've suggested this repayment plan based on the financial details you have"
+    },
+    "REVIEW_DEFENDANTS_RESPONSE": {
+      "AGED_11_TO_15": "Faint sy’n 11 i 15 oed?",
+      "AGED_16_TO_19": "Faint sy’n 16 i 19 oed?",
+      "AGED_16_TO_19_AND_EDUCATION": "Faint sydd rhwng 16 a 19 oed ac sydd mewn addysg neu hyfforddiant llawn amser?",
+      "AGED_UNDER_11": "Faint sydd o dan 11 oed?",
+      "AMOUNT_OWED": "Swm sy'n ddyledus ganddynt?",
+      "BEHIND_ON_TAX_PAYMENTS": "Ydyn nhw ar ei hôl hi o ran taliadau treth?",
+      "CHILDREN_LIVING_WITH_THEM": "Oes unrhyw blant yn byw gyda nhw?",
+      "COURT_ORDERS": "Gorchmynion llys",
+      "COURT_ORDERS_TO_PAY": "A yw llys wedi gorchymyn iddyn nhw dalu i unrhyw un arall?",
+      "DEBTS": "Dyledion",
+      "DEBTS_BEHIND_ON": "Oes ganddyn nhw unrhyw ddyledion maen nhw ar ei hôl hi yn eu talu?",
+      "DEBTS_LOAN_OR_CREDIT_CARD": "Oes ganddyn nhw ddyledion benthyciadau neu gardiau credyd?",
+      "DOWNLOAD_EVIDENCE": "Lawrlwytho eu tystiolaeth",
+      "DOWNLOAD_RESPONSE": "Lawrlwythwch eu hymateb llawn (PDF)",
+      "DOWNLOAD_TIMELINE": "Lawrlwytho eu llinell amser o ddigwyddiadau (PDF)",
+      "EMPLOYED": "Oes ganddynt swydd?",
+      "FINANCIAL_SUPPORT": "Cymorth ariannol",
+      "FULL_ADMISSION": "Mae {{ defendant }} yn cyfaddef fod arno’r holl arian rydych chi wedi'i hawlio.",
+      "FULL_ADMISSION_PAY_BY_INSTALLMENTS": {
+        "DEFENDANT_ADMITS": "Mae {{ defendant }} yn cyfaddef fod arno’r holl arian rydych chi wedi’i hawlio ichi. Mae hyn yn cynnwys llog os hawlir a allai barhau i gronni ar y swm sy’n ddyledus hyd at ddyddiad y dyfarniad, cytundeb setlo neu daliad cynharach.",
+        "HOW_THEY_WANT_PAY": "Sut mae am eich talu chi?",
+        "THEY_OFFERED_PAY": "Maent wedi cynnig talu hynny i chi mewn rhandaliadau.",
+        "INTEREST_HINT_TEXT": "Efallai y bydd y dyddiad talu terfynol yn ddiweddarach i adlewyrchu unrhyw log ychwanegol a ffi’r hawliad a ychwanegir at y dyfarniad, cytundeb setlo neu swm y taliad cynharach"
+      },
+      "FULL_RESPONSE": "Ymateb llawn",
+      "HOW_PAID": "Sut mae’n dweud iddo dalu?",
+      "MONTHLY_EXPENSES": "Treuliau misol",
+      "MONTHLY_INCOME": "Incwm misol",
+      "PAGE_TITLE": "Adolygu ymateb y diffynnydd",
+      "PART_ADMIT_ALREADY_PAID_STATEMENT": "Dywedodd {{ defendant }} ei fod wedi talu £{{ paidAmount }} ichi, ynghyd â ffi’r hawliad. Dywedodd mai dyma'r cyfan sydd arno, nid y swm yr oeddech chi'n ei hawlio.",
+      "PART_ADMIT_NOT_PAID": {
+        "DEFENDANT_ADMITS_THEY_OWE": "Mae {{ defendant }} yn cyfaddef bod arnynt {{ paidAmount }} ichi ynghyd â ffi’r hawliad. Nid ydynt yn credu bod arnynt y swm llawn a hawlir.",
+        "THEY_OFFERED_TO_PAY_YOU": "Mae wedi cynnig talu {{ paidAmount }} ynghyd â ffi’r hawliad i chi mewn rhandaliadau. Dyma'r cyfanswm a delir ichi.",
+        "THEY_OFFERED_TO_PAY_YOU_BY_DATE": "Maen nhw wedi cynnig talu {{ paidAmount }} ynghyd â ffi’r hawliad i chi erbyn {{datePaid}}. Dyma'r cyfanswm y byddwch yn cael eich talu.",
+        "THEY_OFFERED_TO_PAY_YOU_IMMEDIATELY": "Mae wedi cynnig talu {{ paidAmount }} ynghyd â ffi’r hawliad i chi ar unwaith. Dyma'r cyfanswm a delir ichi.",
+        "WHY_THEY_DONT_OWE": "Pam nad oes arnynt y swm sy'n cael ei hawlio?"
+      },
+      "PAY_EXPENSES": "A ydynt yn talu unrhyw dreuliau?",
+      "PAYMENT_DATE": "Maent wedi cynnig talu hyn i chi erbyn {{ paymentDate }}",
+      "RECEIVE_INCOME": "A ydynt yn cael unrhyw incwm?",
+      "REJECT_CLAIM_STATEMENT": "Mae {{ defendant }} wedi gwrthod yr hawliad.",
+      "SEE_FINANCIAL_DETAILS": "Gweld eu manylion ariannol",
+      "SELF_EMPLOYMENT_DETAILS": "Manylion hunangyflogaeth",
+      "SUPPORT_ANYONE_ELSE": "A yw'n cefnogi unrhyw un arall yn ariannol?",
+      "THEIR_DEFENCE": "Eu hamddiffyniad",
+      "THEIR_EVIDENCE": "Ei dystiolaeth",
+      "THEIR_TOE": "Eu llinell amser o ddigwyddiadau",
+      "TITLE": "Ymateb y diffynnydd",
+      "TOTAL_PAID_AMOUNT": "Dyma'r cyfanswm a delir ichi, gan gynnwys ffi’r hawliad a'r llog os yw'n berthnasol.",
+      "UNABLE_TO_PAY_FULL_AMOUNT": "Pam na allant dalu'r swm llawn nawr?",
+      "WHERE_THEY_LIVE": "Lle mae'n byw?",
+      "WHEN_THEY_SAY_THEY_PAID": "Pa bryd mae’n dweud iddo dalu’r swm yma?",
+      "WHY_THEY_DISAGREE_AMOUNT": "Pam mae’n dweud nad oes arno’r swm yr oeddech chi’n ei hawlio?",
+      "WHY_THEY_DISAGREE_CLAIM": "Pam ei fod yn anghytuno â’r hawliad?",
+      "WHY_THEY_DISAGREE_EVIDENCE": "Pam ei fod anghytuno â’ch tystiolaeth?",
+      "WHY_THEY_DISAGREE_TIMELINE": "Pam eu bod yn anghytuno â’ch llinell amser?",
+      "HOW_THEY_WANT_TO_PAY_RESPONSE": "Maen nhw wedi cynnig talu {{ amount }} ynghyd â ffi’r hawliad i chi erbyn {{ paymentDate }}. Dyma'r cyfanswm y byddwch yn cael eich talu.",
+      "PART_ADMIT_HOW_THEY_WANT_TO_PAY_RESPONSE": {
+        "TITLE": "Sut mae am dalu?",
+        "SUGGESTED_REPAYMENT": "Awgrymodd y diffynnydd y cynllun ad-dalu hwn",
+        "REPAYMENT_PLAN": {
+          "FREQUENCY_OF_PAYMENTS": "Amlder taliadau",
+          "FIRST_PAYMENT_DATE": "Dyddiad talu cyntaf",
+          "FINAL_PAYMENT_DATE": "Dyddiad talu olaf",
+          "LENGTH": "Hyd y cynllun ad-dalu",
+          "LENGTH_HINT": "Gall y dyddiad hwn newid trwy ychwanegu ffi’r hawliad",
+          "REGULAR_PAYMENTS": "Taliadau rheolaidd o"
+        }
+      },
+      "WHEN_THEY_PAID_THIS_AMOUNT": "Pa bryd mae’n dweud ei fod wedi talu’r swm yma?",
+      "HOW_THEY_PAID": "Sut mae’n dweud iddo dalu?",
+      "THEY_DONT_OWE_CLAIM_AMOUNT": "Pam mae'n dweud nad oes arno’r swm yr oeddech chi'n ei hawlio?",
+      "REJECT_CLAIM_PAID_FULL_STATEMENT": "Dywedodd {{ defendant }} ei fod wedi talu £{{ paidAmount}} ichi.",
+      "REJECT_CLAIM_PAID_LESS_STATEMENT": "Dywedodd {{ defendant }} ei fod wedi talu £{{ paidAmount}} ichi. Dywedodd mai dyma'r cyfan sydd arno, nid y swm rydych chi'n ei hawlio."
+    },
+    "SETTLE_CLAIM_PART_PAYMENT_RECEIVED": {
+      "PAGE_TITLE": "Ydych chi eisiau setlo'r cais am y £{{ paidAmount }} mae'r diffynnydd wedi ei dalu?",
+      "PROCEED_WITH_CLAIM": "Bwrw ymlaen â'r hawliad",
+      "SETTLE_THE_CLAIM": "Setlo'r hawliad",
+      "TITLE": "Ydych chi eisiau setlo'r cais am y £{{ paidAmount }} mae'r diffynnydd wedi ei dalu?"
+    }
+  }
+}

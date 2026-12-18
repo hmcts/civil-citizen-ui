@@ -3,8 +3,9 @@ import {EvidenceType} from 'common/models/evidence/evidenceType';
 import {YesNo} from 'common/form/models/yesNo';
 import {ClaimSummaryType} from 'common/form/models/claimSummarySection';
 import currencyFormat from 'common/utils/currencyFormat';
-import en from '../../main/modules/i18n/locales/en.json';
-import cy from '../../main/modules/i18n/locales/cy.json';
+import {loadLocale} from './i18nLocales';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 const nunjucks = require('nunjucks');
 

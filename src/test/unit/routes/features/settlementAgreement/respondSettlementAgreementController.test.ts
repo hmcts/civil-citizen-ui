@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import i18next from 'i18next';
-import en from 'modules/i18n/locales/en.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
 import respondSettlementAgreementController from 'routes/features/settlementAgreement/respondSettlementAgreementController';
 import {
   DEFENDANT_SIGN_SETTLEMENT_AGREEMENT,
@@ -18,6 +18,7 @@ import {ResponseType} from 'form/models/responseType';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 import {settlementAgreementClaim} from '../../../../utils/settlementAgreementClaim';
+const en = loadLocale('en');
 
 jest.mock('client/civilServiceClient', () => {
   const methods = {

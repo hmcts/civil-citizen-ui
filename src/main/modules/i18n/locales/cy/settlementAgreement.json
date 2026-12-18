@@ -1,0 +1,49 @@
+{
+  "PAGES": {
+    "DEFENDANT_RESPOND_TO_SETTLEMENT_AGREEMENT": {
+      "DETAILS": {
+        "AGREEMENT_NOTE": "Gwnewch yn siŵr bod y cytundeb hwn yn cynnwys popeth rydych wedi ei gytuno â {{ claimant }} cyn ichi arwyddo. Ni fyddwch yn gallu newid hyn yn nes ymlaen.",
+        "CHOOSE_NOT_TO_SIGN": "Gallwch ddewis peidio â llofnodi’r cytundeb setlo, er enghraifft os nad ydych yn credu na allwch ei fforddio.",
+        "CLAIMANT_REQUEST_CCJ": "Gall yr hawlydd wneud cais am Ddyfarniad Llys Sirol (CCJ) ar gyfer unrhyw arian sy'n dal i fod yn ddyledus o'r cytundeb hwn.",
+        "COMPLETION_DATE": {
+          "DATE": "{{ finalRepaymentDate }}",
+          "LABEL": "Dyddiad cwblhau"
+        },
+        "FIRST_PARAGRAPH": "Mae'r cytundeb hwn yn setlo'r hawliad a wnaed gan {{ claimant }}  yn erbyn {{ defendant }}. Mae hyn yn cynnwys yr holl arian sy'n ddyledus yn yr hawliad, er enghraifft ffioedd llys, treuliau neu log.",
+        "IF_THE_AGREEMENT_IS_BROKEN": "Os torrir y cytundeb",
+        "NO": "Na - rwy’n gwrthod telerau’r cytundeb.",
+        "ON_HOLD": "Bydd yr hawliad yn cael ei ohirio ac ni all yr hawlydd wneud cais am CCJ yn eich erbyn.",
+        "REQUEST_CCJ": "Gall yr hawlydd wneud cais am CCJ yn eich erbyn i orfodi'r cynllun ad-dalu a ddangosir yn y cytundeb. Gallwch ofyn i farnwr newid y cynllun yn seiliedig ar eich manylion ariannol. Mae'r llys wedi adolygu'r cynllun ac yn credu y gallwch ei fforddio, felly efallai na fydd barnwr yn ei newid.",
+        "SECOND_PARAGRAPH": "Ni all yr un o'r ddau barti wneud unrhyw hawliadau pellach yn ymwneud â'r achos hwn, heblaw ei orfodi.",
+        "SIGN_THE_AGREEMENT": "Ydych chi eisiau llofnodi'r cytundeb setlo?",
+        "THE_AGREEMENT": {
+          "LABEL": "Y cytundeb",
+          "PAY_BY_SET_DATE": "Bydd {{ defendant }} yn talu £{{ amount }} erbyn dim hwyrach na {{ paymentDate }}.",
+          "REPAYMENT_PLAN": "Bydd {{ defendant }} yn ad-dalu £{{ amount }} mewn rhandaliadau o £{{ paymentAmount }} bob {{ frequency }}. Telir y rhandaliad cyntaf erbyn {{ firstRepaymentDate }}.",
+          "PAY_IMMEDIATELY_PLAN": "Bydd {{ defendant }} yn talu £{{ amount }} ar unwaith. Bydd {{ claimant }} yn derbyn yr arian erbyn {{ paymentDate }} fan bellaf. Bydd unrhyw sieciau neu drosglwyddiadau banc wedi clirio ac yng nghyfrif {{ defendant }}'s erbyn y dyddiad hwn."
+        },
+        "THIRD_PARAGRAPH": "Gall y naill barti neu’r llall weld a lawrlwytho'r cytundeb hwn o'u cyfrif Hawliadau am Arian. Dylai'r ddau barti gadw copi o'r cytundeb hwn.",
+        "VALID_YES_NO_OPTION": "Dewiswch Ydw - rwy'n cadarnhau fy mod wedi darllen a derbyn telerau'r cytundeb os ydych am dderbyn y cytundeb",
+        "YES": "Ydw - Rwy'n cadarnhau fy mod wedi darllen a derbyn telerau'r cytundeb."
+      },
+      "PAGE_TITLE": "Ymateb i'r cytundeb setlo",
+      "TITLE": "Ymateb i'r cytundeb setlo"
+    },
+    "DEFENDANT_RESPOND_TO_SETTLEMENT_AGREEMENT_CONFIRMATION": {
+      "ACCEPTED_SETTLEMENT_AGREEMENT_TITLE": "Rydych eich dau wedi llofnodi’r cytundeb setlo",
+      "CAN_REQUEST_CCJ": "Gall yr hawlydd wneud cais am Ddyfarniad Llys Sirol (CCJ) yn eich erbyn. Byddai’r CCJ yn gorchymyn i chi ad-dalu’r arian yn unol â thelerau’r cytundeb.",
+      "CANT_REQUEST_CCJ": "Ni all yr hawlydd wneud cais am Ddyfarniad Llys Sirol yn eich erbyn oni bai eich bod yn torri’r telerau.",
+      "CONTACT_CLAIMANT": "Cysylltwch â {{ claimantName }}",
+      "COURT_REVIEWED_PLAN": "Mae'r llys wedi adolygu'r cynllun ac yn credu y gallwch ei fforddio, felly efallai na fydd barnwr yn ei newid.",
+      "DOWNLOAD_SETTLEMENT_AGREEMENT_LINK_TEXT": "Lawrlwytho’r cytundeb setlo (PDF)",
+      "EMAIL_YOU": "Byddwn yn anfon e-bost atoch chi pan fydd yr hawlydd yn ymateb.",
+      "GET_RECEIPTS": "Gwnewch yn siŵr eich bod yn cael derbynebau am unrhyw daliadau.",
+      "PAGE_TITLE": "Respond to the settlement agreement confirmation",
+      "PAY_BY": "Mae’r cytundeb yn dweud y byddwch yn ad-dalu erbyn {{ paymentDate }}.",
+      "REJECTED_SETTLEMENT_AGREEMENT_TITLE": "Rydych wedi gwrthod y cytundeb setlo.",
+      "REQUEST_CCJ": "Os byddant yn gwneud cais am CCJ, gallwch ofyn i farnwr ystyried newid y cynllun ad-dalu, yn seiliedig ar eich manylion ariannol.",
+      "THEIR_PAYMENT_DETAILS": "os oes arnoch angen eu manylion talu.",
+      "WHAT_HAPPENS_NEXT": "Beth fydd yn digwydd nesaf"
+    }
+  }
+}

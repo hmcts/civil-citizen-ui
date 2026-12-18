@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import i18next from 'i18next';
-import en from 'modules/i18n/locales/en.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
 import claimantDashboardController from 'routes/features/dashboard/claimantDashboardController';
 import {
   APPLICATION_TYPE_URL,
@@ -58,6 +58,7 @@ import {feesHelpUrl} from 'common/utils/externalURLs';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+const en = loadLocale('en');
 
 jest.mock('modules/utilityService', () => ({
   ...jest.requireActual('modules/utilityService'),

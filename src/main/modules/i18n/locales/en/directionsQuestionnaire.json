@@ -1,0 +1,425 @@
+{
+  "DISCLOSURE_NON_ELECTRONIC_DOCUMENTS": {
+    "DETAILS": {
+      "TITLE": "What is Disclosure?",
+      "PARAGRAPH1": "You are required to share (disclose) all documents which are relevant to the claim with all parties involved.",
+      "PARAGRAPH2": "This includes all physical and electronic documents, such as invoices and contracts, as well as images, videos, text messages, and social media messages.",
+      "PARAGRAPH3": "You must disclose all relevant documents, even if you do not intend to rely on them during a hearing or if they are harmful to your claim.",
+      "PARAGRAPH4": "A list of documents from the other parties will be made available to you, and you can ask for copies of any of these documents. The other parties involved in the claim can also ask to see and inspect copies of documents you disclose.",
+      "URL": {
+        "BEFORE": "Find more information about ",
+        "TEXT": "disclosure of documents (opens in a new tab)",
+        "AFTER": "."
+      }
+    }
+  },
+  "HOW_TO_AGREE_DISCLOSURE_OF_ELECTRONIC_DOCUMENTS": {
+    "DETAILS": {
+      "TITLE": "How to agree disclosure of electronic documents",
+      "PARAGRAPH1": "Parties can agree ahead of time what electronic documents will be disclosed by all parties involved in the claim.",
+      "URL1": {
+        "BEFORE": "This can be done using the ",
+        "TEXT": "Electronic Documents Questionnaire on Gov.uk (opens in a new tab)",
+        "AFTER": "."
+      },
+      "URL2": {
+        "BEFORE": "There is more information on the Electronic Documents Questionnaire in paragraph 10 of ",
+        "TEXT": "Practice Direction 31B (opens in a new tab)",
+        "AFTER": "."
+      },
+      "URL3": {
+        "BEFORE": "You can also provide this digitally as set out in paragraph 31 of ",
+        "TEXT": "Practice Direction 31B (opens in a new tab)",
+        "AFTER": "."
+      }
+    }
+  },
+  "WHAT_ARE_FIXED_RECOVERABLE_COSTS": {
+    "TITLE": "What are Fixed Recoverable Costs?",
+    "PARA_1": "Most civil money claims valued up to and including £100,000 are subject to the Fixed Recoverable Costs Regime (FRCs).",
+    "PARA_2_1": "What are FRCs?",
+    "PARA_2": "FRCs set limits on the amount of legal costs the successful parties can claim back from the unsuccessful parties.",
+    "PARA_3": "They provide certainty to all parties involved by setting in advance the maximum amount of costs the losing party will have to pay.",
+    "URL": {
+      "BEFORE": "See Table 14 in the Civil Procedure Rules for ",
+      "TEXT": "more information on limits for FRCs (opens in new tab)",
+      "AFTER": "."
+    },
+    "PARA_4_1": "What are complexity bands?",
+    "PARA_4": "All claims subject to FRCs need to be assigned to a complexity band from 1 to 4.",
+    "PARA_5": "Band 1 is for:",
+    "PARA_5_1": "the least complex claims",
+    "PARA_5_2": "claims where only one issue is in dispute",
+    "PARA_5_3": "For example, claims where either the amount of money being claimed, or liability (legal responsibility) is in dispute.",
+    "PARA_6": "Band 2 is for:",
+    "PARA_6_1": "most other claims",
+    "PARA_6_2": "where more than one issue is in dispute",
+    "PARA_6_3": "For example, the amount of money being claimed, and liability is in dispute.",
+    "PARA_7": "Band 3 is for:",
+    "PARA_7_1": "more complex claims",
+    "PARA_7_2": "more than one issue is in dispute",
+    "PARA_7_3": "For example, noise induced hearing loss or employer liability for diseases.",
+    "PARA_8": "Band 4 is for:",
+    "PARA_8_1": "the most complex cases",
+    "PARA_8_2": "serious issues around the facts of law",
+    "PARA_9": "How is the complexity band decided?",
+    "PARA_9_1": "You may agree the complexity band with the other parties beforehand or say which band you think this claim falls into.",
+    "PARA_10": "However, if the Court disagrees, it has the power to assign a claim to whatever band it feels is appropriate."
+  },
+  "WHICH_COMPLEXITY_BAND_TO_CHOOSE": {
+    "TITLE": "Which complexity band should I use?",
+    "PARA_1_TITLE": "Band 1",
+    "PARA_1": "Any claim where only one issue is in dispute. For example, claims where only the amount of money, or liability (legal responsibility) is in dispute. Examples include:",
+    "PARA_1_POINT_1": "Personal injury claims where liability or the amount of money being claimed is disputed.",
+    "PARA_1_POINT_2": "Road traffic accidents with no claim for personal injury.",
+    "PARA_1_POINT_3": "Debt claims where there is disagreement over the facts of the claim.",
+    "PARA_2_TITLE": "Band 2",
+    "PARA_2": "Most claims where more than one issue is in dispute. For example, claims where the amount of money being claimed, and liability (legal responsibility) is in dispute. Examples include:",
+    "PARA_2_POINT_1": "Personal injury claims where liability and the amount of money being claimed is disputed.",
+    "PARA_2_POINT_2": "Road traffic accidents which include a claim for personal injury.",
+    "PARA_3_TITLE": "Band 3",
+    "PARA_3": "Any other claims where more than one issue is in dispute. For example:",
+    "PARA_3_POINT_1": "Noise induced hearing loss.",
+    "PARA_3_POINT_2": "Employer liability for diseases.",
+    "PARA_4_TITLE": "Band 4",
+    "PARA_4": "Any claim which is not suitable for bands 1 to 3. For example:",
+    "PARA_4_POINT_1": "Complex personal injury claims with serious issues around the facts or law.",
+    "URL": {
+      "TITLE": "For more information on complexity bands",
+      "BEFORE": "For more information on complexity bands see ",
+      "TEXT": "CPR 26.16 Table 2 (opens in a new tab)",
+      "AFTER": "."
+    }
+  },
+  "DOCUMENTS_TO_BE_CONSIDERED": {
+    "TITLE_WITH_CLAIMANT": "Claimant documents to be considered",
+    "TITLE_WITH_DEFENDANT": "Defendant documents to be considered"
+  },
+  "PAGES": {
+    "SUBJECT_TO_FRC": {
+      "PAGE_TITLE": "Why is this page not subject to the Fixed Recoverable Costs Regime?",
+      "TITLE": "Fixed Recoverable Costs Regime",
+      "BUTTON_TITLE": "Is the claim subject to the Fixed Recoverable Costs Regime?"
+    },
+    "FRC_BAND_AGREED": {
+      "PAGE_TITLE": "Has the complexity band been agreed with the other parties?",
+      "TITLE": "Agreement of complexity band",
+      "BUTTON_TITLE": "Has the complexity band been agreed with the other parties?"
+    },
+    "CHOOSE_COMPLEXITY_BAND": {
+      "PAGE_TITLE": "Which complexity band do you believe this claim falls into?",
+      "TITLE": "Complexity band",
+      "COMBO_BOX": {
+        "TITLE": "Which complexity band do you believe this claim falls into?",
+        "ITEM1": {
+          "TEXT": "Band 1"
+        },
+        "ITEM2": {
+          "TEXT": "Band 2"
+        },
+        "ITEM3": {
+          "TEXT": "Band 3"
+        },
+        "ITEM4": {
+          "TEXT": "Band 4"
+        }
+      }
+    },
+    "COMPLEXITY_BAND_REASON": {
+      "PAGE_TITLE": "Reasons for band selection",
+      "TITLE": "Complexity band",
+      "TEXT_AREA": {
+        "LABEL": "Reasons for band selection",
+        "HINT": "Please give your reasons (optional)"
+      }
+    },
+    "WHY_NOT_SUBJECT_TO_FRC": {
+      "PAGE_TITLE": "Fixed recoverable costs regime",
+      "TITLE": "Fixed Recoverable Costs Regime",
+      "TEXT_AREA": {
+        "LABEL": "Why is the claim not subject to the Fixed Recoverable Costs Regime?",
+        "HINT": "Please give your reasons (optional)"
+      }
+    },
+    "DOCS_FOR_DISCLOSURE": {
+      "PAGE_TITLE_WITH_CLAIMANT": "Are there any documents the claimant has that you want the court to consider?",
+      "COMPONENT_TEXT_WITH_CLAIMANT": "Are there any documents the claimants have that you want the court to consider?",
+      "PAGE_TITLE_WITH_DEFENDANT": "Are there any documents the defendant has that you want the court to consider?",
+      "COMPONENT_TEXT_WITH_DEFENDANT": "Are there any documents that defendants have that you want the court to consider?"
+    },
+    "HAS_AN_AGREEMENT_BEEN_REACHED": {
+      "PAGE_TITLE": "Has an agreement been reached about disclosure of electronic documents?",
+      "TITLE": "Disclosure of electronic documents",
+      "COMBO_BOX": {
+        "TITLE": "Has an agreement been reached between the parties involved in the claim about what electronic documents will be disclosed?",
+        "ITEM1": {
+          "TEXT": "Yes"
+        },
+        "ITEM2": {
+          "TEXT": "No, but an agreement is likely"
+        },
+        "ITEM3": {
+          "TEXT": "No"
+        }
+      }
+    },
+    "DISCLOSURE_NON_ELECTRONIC_DOCUMENTS": {
+      "PAGE_TITLE": "Disclosure of non-electronic documents",
+      "TEXT_AREA": {
+        "LABEL": "What non-electronic documents are proposed for disclosure?",
+        "HINT": "Please give details"
+      }
+    },
+    "DISCLOSURE_OF_ELECTRONIC_DOCUMENTS_ISSUES": {
+      "PAGE_TITLE": "What are the issues about disclosure of electronic documents?",
+      "TITLE": "Disclosure of electronic documents",
+      "TEXT_AREA": {
+        "LABEL": "What are the issues about disclosure of electronic documents?",
+        "HINT": "Please give details"
+      }
+    },
+    "DOCUMENTS_CONSIDERED_DETAILS": {
+      "PAGE_TITLE_WITH_CLAIMANT": "What documents does the claimant have that you would like the court to consider?",
+      "PAGE_TITLE_WITH_DEFENDANT": "What documents does the defendant have that you would like the court to consider?",
+      "TEXT_AREA": {
+        "LABEL_WITH_CLAIMANT": "What are the documents the claimants have that you want the court to consider?",
+        "LABEL_WITH_DEFENDANT": "What are the documents the defendants have that you want the court to consider?",
+        "HINT": "Please give details"
+      }
+    },
+    "CONFIRM_YOUR_DETAILS_EVIDENCE": {
+      "EMAIL_ADDRESS_OPTIONAL": "Email address (optional)",
+      "GIVE_DETAILS": "Give details of the person that will be giving evidence.",
+      "PAGE_TITLE": "Confirm your details evidence",
+      "PHONE_OPTIONAL": "Phone number (optional)",
+      "TITLE": "Confirm your details"
+    },
+    "CONSIDER_CLAIMANT_DOCUMENTS": {
+      "GIVE_DETAILS": "Give details of the documents",
+      "PAGE_TITLE": "Are there any documents the other party has that you want the court to consider?",
+      "TITLE": "Are there any documents the other party has that you want the court to consider?"
+    },
+    "DISCLOSURE_OF_DOCUMENTS": {
+      "PAGE_TITLE": "Disclosure of documents",
+      "TITLE": "Disclosure of documents",
+      "CHECKBOX_TITLE": "You can ask the court to order disclosure of documents from the other parties. Do you want to request the disclosure of electronic or non-electronic documents, or both? (optional)",
+      "WHAT_IS_THE_DIFFERENCE": "What is the difference between electronic and non-electronic documents?",
+      "TITLE_1": "Electronic documents",
+      "PARAGRAPH_1.1": "Electronic documents are any documents that can be supplied in any digital or electronic format. This includes physical documents which can be supplied in an electronic format.",
+      "PARAGRAPH_1.2": "These formats include DOC/DOCX (Word), XLS/XLSX (Excel), PPT/PPTX (PowerPoint), PDF, RTF, TXT, CSV, JPG/JPEG, PNG, BMP, TIF/TIFF.",
+      "PARAGRAPH_1.3": "For example, an invoice or contract which was a physical document, but has been scanned or photographed and can be submitted electronically is an electronic document.",
+      "TITLE_2": "Non-electronic documents",
+      "PARAGRAPH_2.1": "Non-electronic documents are physical documents which are not in a digital or electronic format. This includes electronic documents, which happen to be in a physical format.",
+      "PARAGRAPH_2.2": "For example, a print-out of an email is a non-electronic document.",
+      "TITLE_3": "More information",
+      "URL": {
+        "BEFORE": "Find more information on ",
+        "TEXT": "Practice Direction 31B (opens in new tab)",
+        "AFTER": "."
+      },
+      "ELECTRONIC_DOCS_OPTION": "Electronic documents for disclosure",
+      "NON_ELECTRONIC_DOCS_OPTION": "Non-electronic documents for disclosure"
+    },
+    "DEFENDANT_EXPERT_EVIDENCE": {
+      "EVIDENCE": "Expert evidence is an opinion based on the expertise of a specialist, for example - a building surveyor who can comment on the quality of building work.",
+      "EXPERT": "Experts usually only give written evidence. They may appear at a hearing if the experts disagree, and the court can only decide between their evidence by hearing it in person.",
+      "DECISION": "It will only be allowed if the court cannot make a decision without the expert.",
+      "LEGAL": "An expert is not a legal representative.",
+      "PAGE_TITLE": "Defendant expert evidence",
+      "TITLE": "Do you want to use expert evidence?"
+    },
+    "DEFENDANT_EXPERT_CAN_STILL_EXAMINE": {
+      "CAN_NOT_USE": "You can't use an expert in this case.",
+      "EXAMINE": "What is there to examine?",
+      "PAGE_TITLE": "Defendant expert can still examine",
+      "PHOTO_OR_VIDEO": "This could include photographs or videos.",
+      "TITLE": "Does the claim involve something an expert can still examine?"
+    },
+    "DEFENDANT_YOURSELF_EVIDENCE": {
+      "PAGE_TITLE": "Defendant yourself evidence",
+      "TITLE": "Do you want to give evidence yourself?"
+    },
+    "DETERMINATION_WITHOUT_HEARING": {
+      "CLAIM_DETERMINATION_WITHOUT_HEARING": "Do you consider that this claim is suitable for determination without a hearing,",
+      "IE": "i.e. by a judge reading and considering the case papers, witness statements and other documents filled by the parties, making a decision, and giving a note of reason for that decision?",
+      "PAGE_TITLE": "Determination without Hearing Questions",
+      "TELL_US_WHY": "Tell us why",
+      "TITLE": "Determination without hearing"
+    },
+    "EXPERT_DETAILS": {
+      "ADD_ANOTHER_EXPERT": "Add another expert",
+      "ADD_EXPERT": "Add another expert",
+      "COST_OPTIONAL": "Estimated cost (optional)",
+      "EMAIL_ADDRESS_OPTIONAL": "Email address (optional)",
+      "FIELD_OF_EXPERTISE": "Field of expertise",
+      "FIRST_NAME": "First name (Insert TBC, if expert name not known yet)",
+      "LAST_NAME": "Last name (Insert TBC, if expert name not known yet)",
+      "PAGE_TITLE": "Enter the expert’s details",
+      "PHONE_OPTIONAL": "Phone number (optional)",
+      "REMOVE_EXPERT": "Remove expert",
+      "TELL_US_WHY_NEED_EXPERT": "Tell us why you need this expert",
+      "SECTION_TITLE": "Expert Details"
+    },
+    "EXPERT_GUIDANCE": {
+      "ASK_PERMISSION": "You must ask for permission to use an expert - a judge will then decide whether the expert is necessary.",
+      "CLAIMANT": "claimant",
+      "COST_HIRING_EXPERT": "The cost of hiring an expert depends on which expert you and the other party choose.",
+      "EXPERT_REPORT": "The expert will provide a written report - they won't usually come to court in person.",
+      "FOR_EXAMPLE": "For example, they might allow a structural engineer to be used in a claim about building works or a mechanic in a claim about car repairs.",
+      "IF_JUDGE_ALLOWS": "If a judge allows you to use an expert, you'll usually have to share one expert with the other party.",
+      "IF_PERMISSION": "If you get permission to use an expert",
+      "IF_YOU_WIN": "If you win the case you may be able to recover a maximum of £750 of the cost you paid. A judge will rule on this at the end of the hearing.",
+      "JUDGE_ALLOW_EXPERT": "A judge will only allow you to use an expert if they believe they need the expert's specialist knowledge.",
+      "JUDGE_DECIDE_COST": "The judge will also decide whether the cost of the expert is reasonable compared to the value of the claim.",
+      "JUDGE_MAY_ASK": "The judge may ask one of you to make a list of 3 independent experts who can provide a written report in return for a fee.",
+      "JUDGES_RESPONSIBLE_COST": "Even though you and the other party share the cost of hiring the expert, judges are still responsible for keeping costs in proportion to value.",
+      "MUST_AVOID_DISCUSSING": "You must avoid discussing the case in detail with the 3 experts.",
+      "OTHER_PARTY_CHOOSES": "The other party then chooses one expert from the list. After that, you both need to follow these steps",
+      "PAGE_TITLE": "Expert guidance",
+      "PAY_EXPERT": "Pay the expert - you usually both share this cost.",
+      "PAYING_EXPERT": "Paying for the expert",
+      "PROVIDE_EXTRA": "Provide any extra information the expert asks for.",
+      "PROVIDE_QUESTIONS": "Provide questions for the expert to answer in a report.",
+      "RARE": "It's rare for judges to allow you to use an expert in a small claim.",
+      "SEND_EXPERT_REPORT": "Send the expert's report to the court (only one of you will have to do this).",
+      "TITLE": "Using an expert in small claims",
+      "USUALLY_SHARE_COST": "Usually you both share this cost.",
+      "WHEN_EXPERT_ALLOWED": "When an expert is allowed"
+    },
+    "EXPERT_REPORT_DETAILS": {
+      "ADD_ANOTHER": "Add another report",
+      "DATE_OF_REPORT": "Date of report",
+      "EXPERT_NAME": "Expert's name",
+      "PAGE_TITLE": "Have you already got a report written by an expert?",
+      "REPORT_DATE": "When is the report dated?",
+      "REPORT_TEXT": "Report",
+      "TITLE": "Have you already got a report written by an expert?"
+    },
+    "EXPERT_SMALL_CLAIMS": {
+      "CONTINUE": "Continue without an expert",
+      "EXPERT_NOT_REPRESENTATIVE": "An expert is not a legal representative.",
+      "NEEDS_AN_EXPERT": "I believe the case needs an expert",
+      "PAGE_TITLE": "Using an expert",
+      "RARE_FOR_A_JUDGE": "It's rare for a judge to allow you to use an expert in a small claim. Most small claims don't need an expert.",
+      "TITLE": "Using an expert"
+    },
+    "CANT_ATTEND_HEARING_IN_NEXT_12MONTHS": {
+      "CONTENT": "These should only be the dates of important events like medical appointments, other court hearing, or holidays you have already booked",
+      "PAGE_TITLE": "Are there any dates in the next 12 months when you, your experts or witnesses cannot go to a hearing?",
+      "TITLE": "Are there any dates in the next 12 months when you, your experts or witnesses cannot go to a hearing?",
+      "UNAVAILABLE_DATES": "Dates unavailable",
+      "WHY_UNAVAILABLE_FOR_MORE_THAN_30_DAYS": "Why are you, your experts or witness unavailable for {{days}} days?"
+    },
+    "OTHER_WITNESSES": {
+      "ADD_ANOTHER_WITNESS": "Add another witness",
+      "EMAIL_LABEL": "Email address (optional)",
+      "PAGE_TITLE": "Do you have other witnesses?",
+      "PHONE_LABEL": "Phone number (optional)",
+      "REMOVE_WITNESS": "Remove witness",
+      "THIS_IS_SOMEONE_WHO_CAN_CONFIRM": "This is someone who can confirm your version of events.",
+      "TITLE": "Do you have other witnesses?",
+      "WHAT_THEY_WITNESSED_LABEL": "Tell us what they witnessed",
+      "SUPPORT_REQUIREMENTS_MESSAGE": "If you or your experts have support requirements, add them as a witness.",
+      "SUPPORT_REQUIREMENTS_HEADING": "Support requirements"
+    },
+    "PERMISSION_FOR_EXPERT": {
+      "PAGE_TITLE": "Do you want to ask for the court’s permission to use an expert?",
+      "TITLE": "Permission for expert"
+    },
+    "PHONE_OR_VIDEO_HEARING": {
+      "JUDGE_DECISION": "The judge will decide if the hearing can be held by telephone or video.",
+      "PAGE_TITLE": "Do you want to ask for a telephone or video hearing?",
+      "TELL_US_WHY": "Tell us why you want a telephone or video hearing",
+      "TITLE": "Do you want to ask for a telephone or video hearing?"
+    },
+    "REQUEST_EXTRA_4WEEKS": {
+      "HINT": "You can use this time to try to settle the claim without going to a hearing. Settling without going to a hearing may avoid costs including fees.",
+      "PAGE_TITLE": "Do you want an extra 4 weeks to try to settle the claim?",
+      "TITLE": "Do you want an extra 4 weeks to try to settle the claim?",
+      "WARNING": "This will not change the response deadline. Even if an extra 4 weeks to settle the claim is agreed, you will still need to respond to the claim by the stated deadline."
+    },
+    "SENT_EXPERT_REPORTS": {
+      "OPTION_NOT_RECEIVED": "No, I have not yet received them",
+      "PAGE_TITLE": "Have you already sent expert reports to other parties?",
+      "TITLE": "Have you already sent expert reports to other parties?"
+    },
+    "SHARED_EXPERT": {
+      "IF_YOU_SHARE": "If you share an expert, you will also share the costs unless the judge decides that one party must pay the other party’s share.",
+      "PAGE_TITLE": "Do you want to share an expert with the other party?",
+      "PREPARE_REPORT": "They will prepare a report for the court on behalf of two or more of the parties, including the other party.",
+      "SINGLE_JOINT_EXPERT": "This is known as a ’single joint expert’.",
+      "WITH_CLAIMANT": "Do you want to share an expert with the claimant?",
+      "TITLE": "Do you want to share an expert with the other party?"
+    },
+    "SPECIFIC_COURT": {
+      "EXPlANATION": "You can ask for the hearing to be held at a specific court, for example, if you spend weekdays a long distance from your home. The court will consider both parties' circumstances when deciding where to hold the hearing. Find your nearest court by postcode : <a class='govuk-link' href='https://www.gov.uk/find-court-tribunal' target='_blank'>https://www.gov.uk/find-court-tribunal</a>.",
+      "PAGE_TITLE": "Specific court",
+      "SELECT_COURT": "Select a court",
+      "SELECTED_COURT": "Please select your preferred court hearing location",
+      "SELECT_VALUE": "Select a value",
+      "REASON": "Tell us why you want the hearing to be held at this court",
+      "TITLE": "Please select your preferred court hearing location."
+    },
+    "TRIED_TO_SETTLE": {
+      "BOTH_PARTIES": "Both parties must take certain steps before going to court.",
+      "PAGE_TITLE": "Have you tried to settle this claim before going to court?",
+      "STEPS": "These steps are:",
+      "STEP_ONE": "discuss the claim and negotiate with each other",
+      "STEP_TWO": "try to reach an agreement about the claim",
+      "STEP_THREE": "consider another form of dispute resolution, such as mediation",
+      "TITLE": "Tried to settle this claim?"
+    },
+    "SUPPORT_REQUIRED": {
+      "ADD_ANOTHER": "Add another person",
+      "CHOOSE_NAME": "Choose the name of the person",
+      "DISABLE": "Disabled access",
+      "ENTER_SIGN_LANGUAGE": "What sign language needs to be interpreted?",
+      "EXTRA_SUPPORT": "Tell us what other support they need",
+      "HEARING": "Hearing loop",
+      "LANGUAGE": "Language interpreter",
+      "NAME_OF_PERSON": "Name of the person who needs support",
+      "OTHER": "Other support",
+      "PAGE_TITLE": "Support required",
+      "PERSON_TEXT": "Person",
+      "SELECT_ALL_THAT_APPLY": "Select all that apply.",
+      "SIGN_LANGUAGE": "Sign language interpreter",
+      "TITLE": "Do you, your experts or witnesses need support to attend a hearing?",
+      "MEDIATION_TEXT": "This includes support for you or your representative at mediation.",
+      "WHAT_LANGUAGE": "What language needs to be interpreted?",
+      "SUPPORT_REQUIREMENTS_MESSAGE": "If you or your experts require support, but are not listed below, add them on other witness page.",
+      "SUPPORT_REQUIREMENTS_HEADING": "Support requirements"
+    },
+    "UNAVAILABLE_DATES_FOR_HEARING": {
+      "ADD_ANOTHER_DATE": "Add another date or period of time",
+      "CONTENT": "These should only be the dates of important events like medical appointments, other court hearing, or holidays you have already booked",
+      "FROM": "From",
+      "LONGER_PERIOD": "Longer period of time",
+      "PAGE_TITLE": "Unavailable dates for hearing",
+      "SINGLE_DATE": "Single date",
+      "TITLE": "Add a single date or longer period of time when you, your experts or witnesses cannot go to a hearing",
+      "TO": "To"
+    },
+    "VULNERABILITY": {
+      "PAGE_TITLE": "Vulnerability questions",
+      "QUESTION_1": "This is someone who has been the victim of domestic or other abuse, has a learning disability, physical or mental illness or reduced mental capacity. The court will look at what adjustments or support the person needs.",
+      "QUESTION_2": "Tell us who is vulnerable and what support they need",
+      "TITLE": "Are you, your experts or witnesses vulnerable in a way that the court needs to consider?"
+    },
+    "WELSH_LANGUAGE": {
+      "ENGLISH": "English",
+      "OFFICIAL_LANGUAGE": "Welsh is an official language of Wales. You can use Welsh in court hearings. Asking to speak in Welsh in your hearing will not delay the hearing or have any effect on proceedings or the outcome of a case.",
+      "OFFICIAL_LANGUAGE_MEDIATION": "Welsh is an official language of Wales. You can use Welsh in court hearings and at mediation. Asking to speak in Welsh will not delay the hearing or mediation appointment or have any effect on proceedings or the outcome of a case.",
+      "PAGE_TITLE": "Welsh language",
+      "WELSH": "Welsh",
+      "WELSH_AND_ENGLISH": "Welsh and English",
+      "WHAT_LANGUAGE_DOCUMENTS": "What languages will the documents be provided in?",
+      "WHAT_LANGUAGE_SPEAK": "What languages will you, your experts and your witnesses speak at the hearing?",
+      "WHAT_LANGUAGE_SPEAK_MEDIATION": "This includes the language that you or your representative will speak at mediation."
+    },
+    "WHY_UNAVAILABLE_FOR_HEARING": {
+      "MUST_TELL_US_WHY": "You must tell us why you, your experts or witnesses cannot go to a hearing. The court will consider the reasons when deciding when to hold the hearing.",
+      "PAGE_TITLE": "Why are they not available for hearing?",
+      "TITLE": "Why are you, your experts or witnesses unavailable for a hearing for {{days}} days?"
+    }
+  }
+}

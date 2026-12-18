@@ -1,0 +1,187 @@
+{
+  "PAGES": {
+    "ARE_YOU_SEVERELY_DISABLED": {
+      "PAGE_TITLE": "Severely disabled"
+    },
+    "CARER": {
+      "PAGE_TITLE": "Carer's allowance"
+    },
+    "CITIZEN_BANK_ACCOUNTS": {
+      "ADD_ANOTHER": "Add another account",
+      "BANK_ACCOUNT": "Account {{ indx }} ",
+      "BANK_AND_SAVINGS_ACCOUNTS": "List your bank and savings accounts",
+      "BALANCE_IN_POUNDS": "Balance, in pounds",
+      "CURRENT_ACCOUNT": "Current account",
+      "EXAMPLE": "Put a minus (-) in front of the amount if you’re overdrawn. For example £-804.45.",
+      "ISA": "ISA",
+      "OTHER": "Other",
+      "PAGE_TITLE": "Your bank accounts",
+      "SAVINGS_ACCOUNT": "Savings account"
+    },
+    "DEBTS": {
+      "ADD": "Add a debt",
+      "LIST": "List each loan or credit card debt",
+      "PAGE_TITLE": "Any debts?",
+      "MONTHLY_PAYMENTS_IN_POUNDS": "Monthly payments, in pounds",
+      "TITLE": "Do you have loans or credit card debts?",
+      "TOTAL_OWED_IN_POUNDS": "Total owed, in pounds"
+    },
+    "DEPENDANTS": {
+      "GROUP11": "11 to 15",
+      "GROUP16": "16 to 19",
+      "HOW_MANY": "Enter how many for each age group.",
+      "PAGE_TITLE": "Any dependants?",
+      "TITLE": "Do any children live with you?",
+      "UNDER": "Under 11"
+    },
+    "DEPENDANTS_BETWEEN_16_AND_19": {
+      "ENTER_NUMBER": "Enter number",
+      "FULL_TIME_EDUCATION": "in full-time education or training",
+      "HOW_MANY": "How many are both",
+      "PAGE_TITLE": "Any dependants between 16 and 19?",
+      "SINGLE": "single (unmarried and not in a civil partnership)",
+      "TITLE": "Children aged 16 to 19 living with you"
+    },
+    "DEPENDANTS_CHILDREN_DISABILITY": {
+      "ANY_DISABLED_CHILDREN": "Are any of the children that live with you disabled?",
+      "PAGE_TITLE": "Any dependants with disability?"
+    },
+    "DISABILITY": {
+      "PAGE_TITLE": "Are you disabled?",
+      "TITLE": "Are you disabled?"
+    },
+    "EMPLOYMENT_STATUS": {
+      "BOTH": "You can select both.",
+      "EMPLOYED": "Employed",
+      "PAGE_TITLE": "Are you employed?",
+      "SELF_EMPLOYED": "Self-employed",
+      "STATUS": "What's your employment status?",
+      "TITLE": "Do you have a job?"
+    },
+    "FINANCIAL_DETAILS": {
+      "ASK_DETAILS_AND_SEND": "We'll ask you for the details then we'll send them to {{ applicant1Details }} to review.",
+      "GET_APPLICANT_CONTACT_DETAILS": "Get {{ applicant1Details }} 's contact details.",
+      "NEED_GIVE_DETAILS": "You need to give {{ applicant1Details }} details of your finances.",
+      "PAGE_TITLE": "Your financial details",
+      "SEND_STATEMENT_ACCOUNTS": "'You need to send ' {{ applicant1Details }} your company or organisation's most recent statement of accounts.",
+      "SEND_FINANCIAL_DETAILS": "Send {{ applicant1Details }} your financial details",
+      "REJECT_PAY_SOONER": "They can reject your proposal if they believe you can pay sooner.",
+      "REJECT_COURT_MAKE_NEW_PLAN": "If they reject your proposal, the court will make a new plan using your financial details.",
+      "REVIEW_ACCOUNTS_REJECT_REPAYMENT_PLAN": "They'll review your accounts and can reject your suggested repayment plan if they believe you can pay sooner.",
+      "REJECT_COURT_MAKE_NEW_PLAN_BASED": "If they reject your plan, the court will make a new plan based on your financial details."
+    },
+    "OTHER_DEPENDANTS": {
+      "DESCRIPTION": "This can include adults and people you don't live with.",
+      "PAGE_TITLE": "Other dependants?",
+      "TITLE": "Do you support anyone else financially?"
+    },
+    "PARTNER": {
+      "EXAMPLE": "For example, a boyfriend, girlfriend, husband, wife or civil partner.",
+      "PAGE_TITLE": "Living with a partner",
+      "TITLE": "Do you live with a partner?"
+    },
+    "PARTNER_AGE": {
+      "PAGE_TITLE": "Partner's age",
+      "TITLE": "Is your partner aged 18 or over?"
+    },
+    "PARTNER_DISABILITY": {
+      "PAGE_TITLE": "Partner with disability",
+      "TITLE": "Is your partner disabled?"
+    },
+    "PARTNER_PENSION": {
+      "PAGE_TITLE": "Partner with pension",
+      "TITLE": "Does your partner receive a pension?"
+    },
+    "PARTNER_SEVERE_DISABILITY": {
+      "PAGE_TITLE": "Partner with severe disability",
+      "TITLE": "Is your partner severely disabled?"
+    },
+    "PRIORITY_DEBTS": {
+      "ARREARS": "'in arrears' (you've missed regular payments)",
+      "DEBTS": "Debts you're behind on",
+      "DEBTS_DETAILS": "Enter details of debts for which you're:",
+      "PAGE_TITLE": "Priority debts",
+      "REGULAR_PAYMENTS": "making regular repayments to clear the missed payments",
+      "TOTAL_MONTHLY_REPAYMENTS": "Total monthly repayments"
+    },
+    "REGULAR_EXPENSES": {
+      "ADD_ANOTHER_EXPENSE": "Add another expense",
+      "AMOUNT_PAID": "Amount paid",
+      "AMOUNT_PAID_IN_POUNDS": "Amount paid, in pounds",
+      "INCLUDE_ALL_MORTGAGES": "Include all mortgages",
+      "INCLUDE_SEWERAGE_PAYMENTS": "Include sewerage payments",
+      "INFORMATION_NOTE": "Select all that apply. The information you enter must be truthful and accurate. Do not include any arrears repayments.",
+      "PAGE_TITLE": "Your regular expenses",
+      "PAID_EVERY": "Paid every",
+      "SOURCE_OF_EXPENSES": "Source of expense",
+      "TOTAL_MONTHLY_EXPENDITURE": "Total monthly expenditure",
+      "WHAT_ARE_YOUR_REGUALAR_EXPENSES": "What are your regular expenses?"
+    },
+    "REGULAR_INCOME": {
+      "AMOUNT_RECEIVED": "Amount received",
+      "BUTTON_ADD_SOURCE": "Add another source of income",
+      "CHILD_TAX": "Child Tax Credit",
+      "CHILD_BENEFIT": "Child Benefit",
+      "COUNCIL_TAX": "Council Tax Support",
+      "INCOME_JOB": "Income from your job",
+      "INCOME_SUPPORT": "Income Support",
+      "INCLUDE_WAGES_OVERTIME_COMISSION": "Include wages, overtime, commission, bonuses",
+      "JOBSEEKER_ALLOWANCE_INCOME": "Jobseeker’s Allowance (income based)",
+      "JOBSEEKER_ALLOWANCE_CONTRIBUTION": "Jobseeker’s Allowance (contribution based)",
+      "OTHER": "Other",
+      "PAGE_TITLE": "Your regular income",
+      "PENSION": "Pension",
+      "RECEIVED_EVERY": "Received every",
+      "REMOVE_INCOME": "Remove this income source",
+      "SELECT_ALL_THAT_APPLY": "Select all that apply. The information you enter must be truthful and accurate.",
+      "SOURCE_INCOME": "Source of income",
+      "TOTAL_MONTHLY": "Total monthly income:",
+      "UNIVERSAL_CREDIT": "Universal Credit",
+      "WHAT_REGULAR_INCOME": "What regular income do you receive?",
+      "WORKING_TAX": "Working Tax Credit"
+    },
+    "RESIDENCE": {
+      "ASSOCIATION_HOME": "Council or housing association home",
+      "OWN_HOME": "Home you own yourself (or pay a mortgage on)",
+      "HOME_TYPE": "What type of housing?",
+      "JOIN_HOME": "Jointly-owned home (or jointly mortgaged home)",
+      "OTHER": "Other",
+      "PAGE_TITLE": "Your residence",
+      "RENTAL_HOME": "Private rental",
+      "TITLE": "Where do you live?"
+    },
+    "SELF_EMPLOYED": {
+      "ANNUAL_TURNOVER_IN_POUNDS": "Annual Turnover, in pounds",
+      "PAGE_TITLE": "Self employment details",
+      "TITLE": "What are you self-employed as?"
+    },
+    "SELF_EMPLOYED_BEHIND_ON_TAX_PAYMENTS": {
+      "AMOUNT": "Amount you owe",
+      "AMOUNT_YOU_OWE_IN_POUNDS": "Amount you owe, in pounds",
+      "PAGE_TITLE": "Behind on tax payments?",
+      "TITLE": "Are you behind on tax payments?",
+      "EXAMPLE": "For example National Insurance contributions, Income Tax or VAT."
+    },
+    "UNDER_18": {
+      "ABLE_TO_GET_ADVICE": "You might be able to get advice about the claim from",
+      "CITIZEN_ADVICE": "Citizens Advice (opens in a new tab)",
+      "CONTENT": "If you are under 18 you need to email or phone the court. Claimants cannot submit a claim against someone under 18 so you may be able to have the claim stopped.",
+      "PAGE_TITLE": "Under 18",
+      "TITLE": "Contact the court"
+    },
+    "UNEMPLOYMENT": {
+      "DESCRIPTION": "How long have you been unemployed?",
+      "OTHER": "Other",
+      "PAGE_TITLE": "Unemployed or retired",
+      "RETIRED": "Retired",
+      "TITLE": "Are you unemployed or retired?",
+      "UNEMPLOYED": "Unemployed"
+    },
+    "WHO_EMPLOYS_YOU": {
+      "ADD_ANOTHER_JOB": "Add another job",
+      "JOB": "Job {{ indx }} ",
+      "PAGE_TITLE": "Your employer",
+      "WHO_EMPLOYS": "Who employs you?"
+    }
+  }
+}

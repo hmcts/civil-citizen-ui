@@ -1,0 +1,302 @@
+{
+  "PAGES": {
+    "ADMISSION_PAYMENT_DATE": {
+      "FOR_EXAMPLE": "For example, {{nextDate}} {{nextMonth}} {{nextYear}}",
+      "PAGE_TITLE": "Payment date",
+      "TITLE": "What date will you pay on?"
+    },
+    "AGREED_RESPONSE_DEADLINE": {
+      "PAGE_TITLE": "Agree more time to respond",
+      "SUB_TITLE": "Enter the respond date you have agreed with {{ claimantName }}'s legal representative",
+      "SUB_TITLE_R2": "Enter the respond date you have agreed with the other party or their legal representative",
+      "TITLE": "You have already agreed to more time to respond"
+    },
+    "BILINGUAL_LANGUAGE_PREFERENCE": {
+      "DESCRIPTION_1": "You must choose which language to use to respond to this claim.",
+      "DESCRIPTION_2": " You can switch between reading information in English or Welsh at any point during your response by selecting the Cymraeg or English toggle.",
+      "DESCRIPTION_3": "Only do this directly after selecting 'Save and continue', or you may lose information that you have added to a page.",
+      "ENGLISH": "English",
+      "PAGE_TITLE": "Language",
+      "QUESTION": "In which language do you want to respond to this claim?",
+      "TITLE": "Language",
+      "WELSH": "Welsh"
+    },
+    "CITIZEN_RESPONSE_TYPE": {
+      "ACCEPT_OR_TRANSFER": "They can accept the amount you've paid and settle the claim, or ask the court to transfer the claim to a County Court hearing centre.",
+      "ADMIT_ALL": "Admit all of the claim",
+      "ADMIT_ALL_CANT_PAY": "If you admit all of the claim but can't pay immediately, you can offer to pay the claimant in instalments.",
+      "ADMIT_ALL_DEADLINE": "You have until 4pm on {{ deadline }} to admit the claim.",
+      "ADMIT_PART": "Admit part of the claim",
+      "AGAINST_INDIVIDUAL": "If the claim is against you as an individual, the hearing centre will be the nearest one to your home or business.",
+      "CANT_PAY_IMMEDIATELY": "If you can't pay immediately",
+      "CLAIMANT_ACCEPT_OFFER": "If the claimant accepts your offer, they can ask the court to enter a CCJ against you and you'll be sent an order to pay.",
+      "CLAIMANT_ACCEPT_PART_ADMISSION": "If the claimant accepts your part-admission and you can't pay immediately, you can offer to pay in instalments.",
+      "CLAIMANT_AGREES": "If the claimant agrees, they can ask court to enter a CCJ against you and you'll be sent an order to pay.",
+      "CLAIMANT_INDIVIDUAL": "If the claimant is an individual and the claim is against you as an organisation, the hearing centre will be the nearest one to their home or business.",
+      "CLAIMANT_RECEIPT": "You should ask the claimant to give you a receipt.",
+      "CLAIMANT_REJECT_OFFER": "If the claimant rejects your offer, they can ask the court to enter a CCJ against you. The court will then decide the repayment plan.",
+      "CLAIMANT_REJECT_PART_ADMISSION": "If they reject your offer, the court will decide a repayment plan.",
+      "COUNTER_CLAIM": "Reject all of the claim and counterclaim",
+      "FULL_ADMISSION": "I admit all of the claim",
+      "FULL_ADMISSION_HINT": "You agree you owe the full amount claimed.",
+      "FULL_DEFENCE_HINT": "You've either paid what you believe you owe or you reject the claim.",
+      "HEARING_CENTRE": "Hearing centre location",
+      "HOW_DO_YOU_RESPOND": "How do you respond to the claim?",
+      "IF_ADMIT_ALL": "If you admit all of the claim and want to pay it in full, including interest and claim fee, contact the claimant to arrange payment.",
+      "IF_ADMIT_ALL_AND_PAY": "If you pay at the same time as admitting the claim, you won't get a County Court Judgment (CCJ).",
+      "IF_PROCEED": "If they proceed, the claim may be transferred to a County Court hearing centre.",
+      "PAGE_TITLE": "Your claim response",
+      "PART_ADMIT": "To admit part of the claim, contact the claimant and pay the amount you believe you owe then send the court your part admission.",
+      "PART_ADMIT_DEADLINE": "You have until 4pm on {{ deadline }} to admit part of the claim.",
+      "PART_ADMISSION_HINT": "You agree you owe some money but not the full amount claimed.",
+      "PAY_IMMEDIATELY": "Pay immediately",
+      "REJECT_ALL": "Reject all of the claim",
+      "REJECT_ALL_CLAIM_TYPE": {
+        "ALREADY_PAID": "I've paid what I believe I owe",
+        "COUNTER_CLAIM": "I dispute the claim and want to make a counterclaim",
+        "DISPUTE": "I dispute all of the claim"
+      },
+      "REJECT_DEADLINE": "You have until 4pm on {{ deadline }} to reject the claim.",
+      "REJECT_PAID": "If you reject because you believe you've paid the money, the claimant has 28 days to tell you and the court whether they're proceeding with the claim.",
+      "REJECT_WHOLE_CLAIM": "If you reject all of the claim, the claim may be transferred to a County Court hearing centre.",
+      "RESPONSE_MEANING": "Find out what each response means"
+    },
+    "CLAIM_DETAILS": {
+      "AMOUNT": "Amount",
+      "AMOUNT_BREAKDOWN": "Amount breakdown",
+      "CLAIM_FEE": "Claim fee",
+      "CLAIM_FIXED_COSTS": "Fixed costs",
+      "CLAIM_HAS_BEEN_MADE_TEXT": "This is the claim that's been made in the case. It can also be found in",
+      "CLAIM_NUMBER": "Claim number",
+      "CLAIM_TOTAL": "Claim Total",
+      "DOWNLOAD_AND_VIEW_TIMELINE": "Download and view timeline",
+      "DOWNLOAD_CLAIM": "Download claim (PDF)",
+      "HEADER": "Claim details",
+      "INTEREST": "Interest",
+      "INTEREST_SNIPPET": "Interest calculated at {{ rate }}% for {{ numberOfDays }} days ({{ interestDate }} to {{ interestToDate }})",
+      "PAGE_TITLE": "Claim Details",
+      "PAGE_TITLE_NEW": "View the claim",
+      "REASON_FOR_CLAIM": "Reason for claim",
+      "THE_CLAIM": "The Claim",
+      "TIMELINE": "Timeline",
+      "TITLE": "Claim Details",
+      "VIEW_AMOUNT_BREAKDOWN": "View amount breakdown",
+      "VIEW_THE_CLAIM_PDF": "View the claim (PDF) (opens in new tab)"
+    },
+    "CLAIMANT_RESPONSE_PAYMENT_OPTION": {
+      "PAGE_TITLE": "How do you want the defendant to pay?",
+      "TITLE": "How do you want the defendant to pay?"
+    },
+    "COURT_ORDERS": {
+      "ADD_ANOTHER": "Add another court order",
+      "AMOUNT_YOU_OWE_IN_POUNDS": "Amount you owe, in pounds",
+      "CLAIM_NUMBER": "Claim number",
+      "COURT_ORDER": "Court order",
+      "MONTHLY_INSTALMENT_AMOUNT": "Monthly instalment amount",
+      "MONTHLY_INSTALMENT_IN_POUNDS": "Monthly instalment amount, in pounds",
+      "OWED_AMOUNT": "Amount you owe",
+      "PAGE_TITLE": "Any court orders?",
+      "TITLE": "Are you paying money as a result of any court orders?"
+    },
+    "DEFENDANT_TIMELINE": {
+      "PAGE_TITLE": "Add your timeline of events",
+      "THEIR_TIMELINE": "Their timeline",
+      "DOWNLOAD_AND_VIEW_TIMELINE": "Download and view their Timeline",
+      "ADD_YOUR_TIMELINE": "Add your timeline of events (optional)",
+      "INCLUDE_DATES_IF_YOU_KNOW": "Include dates if you know them.",
+      "ADD_ANY_COMMENTS": "Add any comments about their timeline (optional)"
+    },
+    "EXPLANATION": {
+      "PAGE_TITLE": "Explanation",
+      "TITLE": "Briefly explain why you can't pay immediately"
+    },
+    "NEW_RESPONSE_DEADLINE": {
+      "CONTENT": "We’ll email both you and {{ claimantName }} legal representative to confirm that you have agreed this new response date.",
+      "CONTENT_R2": "We’ll email the new response date to you and the other party or their legal representative.",
+      "PAGE_TITLE": "New response deadline",
+      "TITLE": "4pm on {{ responseDeadline }}"
+    },
+    "PARTIAL_ADMISSION_ALREADY_PAID": {
+      "PAGE_TITLE": "Already paid"
+    },
+    "PARTIAL_ADMISSION_HOW_MUCH_DO_YOU_OWE": {
+      "PAGE_TITLE": "How much do you owe?",
+      "SUBTITLE": "The total amount, including any interest claimed to date, is £{{totalAmount}}.",
+      "SUBTITLE_HINT_TEXT": "The claim fee and any fixed costs claimed are not included in this figure but are payable in addition and if judgment, settlement agreement or earlier payment is entered on an admission will be included in the total amount.",
+      "TITLE": "How much money do you admit you owe?"
+    },
+    "PARTIAL_ADMISSION_HOW_MUCH_HAVE_YOU_PAID": {
+      "FOR_EXAMPLE": "For example, ",
+      "HOW_DID": "How did you pay this amount?",
+      "HOW_MUCH": "How much have you paid?",
+      "PAGE_TITLE": "How much have you paid?",
+      "TITLE": "How much have you paid the claimant?",
+      "TOTAL_CLAIMED": "The total amount claimed is £{{totalClaimAmount}}. This includes the claim fee and any interest.",
+      "WHEN_DID": "When did you pay this amount?"
+    },
+    "PARTIAL_ADMISSION_WHY_DO_YOU_DISAGREE": {
+      "PAGE_TITLE": "Why do you disagree?",
+      "SUBTITLE": "The total amount, including any interest claimed to date, is £{{ claimAmount }}.",
+      "TITLE": "Why do you disagree with the claim amount?",
+      "LABEL": "Explain why you disagree with the claim amount"
+    },
+    "PAYMENT_OPTION": {
+      "PAGE_TITLE": "Payment option",
+      "PAGE_TITLE_FOR_PART_ADMIT": "Part Admit - Payment option",
+      "REQUEST": "The claimant can request a County Court Judgment (CCJ) against you if you don't pay immediately.",
+      "REPAYMENT": "I'll suggest a repayment plan",
+      "TITLE": "When do you want to pay?",
+      "SUBTITLE": "The total amount claimed is £{{totalAmount}}.",
+      "TOTAL_AMOUNT_HINT_TEXT1": "This amount includes interest if it has been claimed which may continue to accrue to the date of Judgment, settlement agreement or earlier payment.",
+      "TOTAL_AMOUNT_HINT_TEXT2": "The amount does not include the claim fee and any fixed costs which are payable in addition.",
+      "TITLE_FOR_PART_ADMIT": "When do you want to pay the £{{ amount }}?",
+      "TITLE_FOR_PART_ADMIT_HINT_TEXT": "The claim fee and any fixed costs claimed are payable in addition to the claim amount admitted.",
+      "YOU_MUST_CONTACT_FA": "You must contact the claimant and pay the full amount within 5 days. Any cheques or transfers must be clear in their account.",
+      "YOU_MUST_CONTACT_PA": "If the claimant accepts, you must contact the claimant and pay the full amount within 5 days. Any cheques or transfers must be clear in their account."
+    },
+    "REJECT_ALL": {
+      "FEE": "Fee",
+      "FEE_BASED": "The fee is based on the amount you`re claiming, including interest.",
+      "VIEW_CLAIM_FEES": "View claim fees"
+    },
+    "REJECT_ALL_CLAIM": {
+      "PAGE_TITLE": "Reject all of claim",
+      "TITLE": "Why do you believe you don’t owe {{ claimantName }} any money?",
+      "PAID_WHAT_I_OWE": "I’ve paid what I believe I owe",
+      "DISPUTE_CLAIM": "I dispute all of the claim",
+      "COUNTERCLAIM": "I dispute the claim and want to make a counterclaim"
+    },
+    "REPAYMENT_PLAN": {
+      "ADMIT_YOU_OWE": "You admit you owe £{{amount}}.",
+      "ADMIT_YOU_OWE_HINT_TEXT": "This amount includes interest if it has been claimed.<br>The above amount does not include the claim fee and any fixed costs claimed which are payable in addition and if judgment is entered on an admission, settlement agreement made or earlier payment, they will be included in the total amount.",
+      "DATE_FOR_FIRST_INSTALMENT": "Date for first instalment",
+      "FIRST_PAYMENT": "When will you make the first payment?",
+      "FOR_EXAMPLE": "For example, ",
+      "FOR_EXAMPLE_NEXT_MONTH": "This must be no sooner than ",
+      "HOW_OFTEN_PAYMENTS": "How often you'll make these payments?",
+      "HOW_OFTEN_RECEIVE_PAYMENTS": "How often do you want to receive these payments?",
+      "HOW_OFTEN_RECEIVE_PAYMENTS_HINT": "The court will accept the defendant's payment frequency. We'll only consider your preferred frequency if a different plan is set by a judge later.",
+      "LENGTH": "Length of repayment plan",
+      "LENGTH_HINT_TEXT": "The final payment date may be later to reflect any additional interest accrued, any fixed costs claimed and claim fee added to the judgment, settlement agreement or earlier payment amount",
+      "ADMISSION_LENGTH_HINT_TEXT": "This date may change with the addition of the claim fee and any fixed costs",
+      "PAGE_TITLE": "Your repayment plan",
+      "REGULAR_PAYMENTS": "Regular payments of",
+      "REGULAR_PAYMENTS_IN_POUNDS": "Regular payments of, in pounds",
+      "SUBTITLE": "The total amount claimed is £{{totalAmount}}.",
+      "SUBTITLE_HINT_TEXT1": "This amount includes interest if it has been claimed which may continue to accrue to the date of Judgment, settlement agreement or earlier payment.",
+      "SUBTITLE_HINT_TEXT2": "The amount does not include the claim fee and any fixed costs which are payable in addition.",
+      "TITLE": "Your repayment plan"
+    },
+    "REQUEST_MORE_TIME": {
+      "APPLY_TO_COURT": "You need to apply to the court to request more time.",
+      "CURRENT_DEADLINE": "Current response deadline: 4pm on {{ responseDeadline }}",
+      "DOWNLOAD_FORM": "Download form N244 (opens in new tab)",
+      "EMAIL_FORM": "Email the completed form N244 to: contactocmc@justice.gov.uk.",
+      "HOW_MUCH_ADDITIONAL_TIME": "How much additional time are you asking for?",
+      "IF_AGREED": "If agreed, extra time will start from {{ responseDeadline }}",
+      "MORE_THAN_28_DAYS": "More than 28 days",
+      "NO_AGREEMENT": "They do not have to agree to a request for more time.",
+      "PAGE_TITLE": "Request more time",
+      "POST": "Or, you can post the completed form to:",
+      "SELECT_SAVE_AND_CONTACT": "Select 'Save and continue' and contact {{ claimantName }}'s legal representative to request this.",
+      "SELECT_SAVE_AND_CONTACT_R2": "Select 'Save and continue' and contact the other party or their legal representative to request this.",
+      "SELECT_SAVE_AND_CONTINUE": " and select 'Save and continue'.",
+      "TELL_OTHER_PARTY": "You'll also need to tell the other party that you have applied to the court.",
+      "TELL_OTHER_PARTY_R2": "You’ll also need to inform the other party or their legal representative that you’ve applied to the court.",
+      "TITLE": "Request more time to respond",
+      "YOU_NEED_TO": "You need to",
+      "YOU_NEED_P2": "to request more time. You’ll also need to inform the other party or their legal representative that you’ve applied to the court.",
+      "UP_TO_28_DAYS": "Up to 28 days"
+    },
+    "RESPONSE_DEADLINE_OPTIONS": {
+      "CURRENT_DEADLINE": "Current response deadline: 4pm on {{ responseDeadline }}",
+      "EMAIL_FORM": "Email the completed form N244 to:",
+      "EMAIL_ADDRESS": "contact@justice.gov.uk",
+      "FORM": "Form N244 (opens in new tab)",
+      "MORE_TIME": "Do you want to request more time to respond?",
+      "OPTION_AGREED": "I have already agreed more time with {{ claimantName }}'s legal representative",
+      "OPTION_AGREED_R2": "I have already agreed more time with the other party or their legal representative",
+      "OPTION_NO": "No, I do not want to request more time",
+      "OPTION_REFUSED": "My request for more time has been refused",
+      "OPTION_YES": "Yes, I want to request more time",
+      "PAGE_TITLE": "Response deadline",
+      "POST": "Or, you can post the completed form to:",
+      "REQUEST_REFUSED": "If your request to {{ claimantName }}'s legal representative for more time has been refused, you need to make an application to the court to consider your request by downloading ",
+      "REQUEST_REFUSED_R2": "If your request to the other party or their legal representative for more time has been refused, you need to make an application to the court to consider your request by downloading ",
+      "REQUEST_REFUSED_NRO_P1": "If your request to the other party or their legal representative for more time has been refused, you need to",
+      "REQUEST_REFUSED_NRO_P2": "make an application",
+      "REQUEST_REFUSED_NRO_P3": "to the court to consider your request."
+    },
+    "SEND_YOUR_RESPONSE_BY_EMAIL": {
+      "COUNTER_CLAIM_CHOSEN": "You have chosen to counterclaim.",
+      "YOUR_DEFENCE_CANNOT_CONTINUE_ONLINE": "This means your defence cannot continue online.",
+      "FOLLOW_THESE_STEPS": "Follow these steps to download, complete and return form N9B.",
+      "YOU_MUST_PAY_FEE": "You must pay a court fee.",
+      "DO_NOT_CREATE_NEW_CLAIM": "Do not create a new claim.",
+      "CLAIM_DETAILS": {
+        "CLAIM_NUMBER": "Claim number",
+        "CLAIMANT": "Claimant",
+        "DEFENDANT": "Defendant",
+        "NEEDED_DETAILS": "You will need these claim details"
+      },
+      "DO_NOT_CREATE_NEW_CLAIM_IF_WANT_COUNTERCLAIM": "Do not create a new claim if you want to counterclaim.",
+      "USE_FORM_N9B": "Use form N9B.",
+      "EMAIL_COMPLETED": "Email completed form N9B to",
+      "EMAIL_COMPLETED_N9B": "Email completed form N9B to:",
+      "HEADER": "Reject all of the claim and counterclaim",
+      "HELP_AND_SUPPORT": "Help and support",
+      "HOW_TO_COUNTERCLAIM": "How to counterclaim?",
+      "OPEN_IN_NEW_WINDOW": "(opens in a new tab)",
+      "PAGE_TITLE": "Send your response by email",
+      "PAY_COURT_FEE": "You`ll need to pay a court fee to make a counterclaim. The court will contact you to take payment.",
+      "PDF_ADMISSION": "Download admission form (PDF, 102 KB)",
+      "PDF_DEFENCE": "Download form (PDF, 102 KB)",
+      "PDF_DEFENCE_AND_CLAIM": "Download form N9B Make a defence or counterclaim (opens in a new tab)",
+      "SEND_BY_POST": "Or, you can send the form by post to",
+      "SIGN_POST_ADDRESS": {
+        "CITY": "Harlow",
+        "NAME": "HMCTS CMC",
+        "PO_BOX": "PO BOX 12747",
+        "POST_CODE": "CM20 9RA"
+      },
+      "STEP_1": "Step 1: Download and complete form N9B",
+      "STEP_2": "Step 2: Send or post form N9B",
+      "STEP_3": "Step 3: Pay the court fee",
+      "SUPPORT_EMAIL_ADDRESS": "contactocmc@justice.gov.uk",
+      "NON_SIGN_POST_ADDRESS": {
+        "CITY": "Northampton",
+        "NAME": "St. Katharine`s House",
+        "POST_CODE": "NN1 2LH",
+        "STREET": "21-27 St. Katharine`s Street",
+        "TITLE": "Civil Money Claims"
+      },
+      "WE_MUST_RECEIVE_COMPLETED_FORM": "We must receive your completed form before <span class=\"govuk-body govuk-!-font-weight-bold\">4pm on {{ deadline }}</span>. The claim against you will continue if we do not receive this.",
+      "CLAIM_FEE": "{{percentage}}% of claim value"
+    },
+    "UNDERSTANDING_YOUR_OPTIONS": {
+      "CURRENT_DEADLINE": "Current response deadline: 4pm on {{ responseDeadline }}",
+      "HOW_MUCH_EXTRA": "How much extra time can you request?",
+      "PAGE_TITLE": "Requesting extra time",
+      "REQUEST_EXTENSION_DEFAULT": "If you want to request an extension of up to 28 days, you'll need to ask the other party's legal representative directly.",
+      "REQUEST_EXTENSION_MORE": "If you want to request an extension of more than 28 days, or if your extension request has been rejected by the other party's legal representative, you'll need to apply to the court.",
+      "REQUEST_EXTENSION_DEFAULT_R2": "If you want to request an extension of up to 28 days, you'll need to ask the other party or their legal representative directly.",
+      "REQUEST_EXTENSION_MORE_R2": "If you want to request an extension of more than 28 days, or if your extension request has been rejected by the other party or their legal representative, you'll need to apply to the court.",
+      "UNABLE_TO_RESPOND_BEFORE_DEADLINE": "If you think that you will be unable to respond to a claim before this deadline, you can request more time."
+    },
+    "YOU_HAVE_PAID_LESS": {
+      "PAGE_TITLE": "You've paid less",
+      "HEADER": "You've paid less than the total claim amount",
+      "EXPLAIN_WHY_YOU_DONT_OWE_REMAINING_AMOUNT": "You need to explain why you believe you don't owe the remaining amount.",
+      "IF_CLAIMANT_REJECTS": "If CLAIMANT_NAME rejects your explanation you might have to go to a hearing."
+    },
+    "YOUR_DEFENCE": {
+      "BRIEFLY": "Briefly explain why you disagree with the claim",
+      "FAIL": "If you fail to dispute any part of the claim the court may assume you admit it.",
+      "ACCEPT": "You should also say if you accept any parts of the claim.",
+      "TIMELINE": "Don't give us a detailed timeline - we'll ask for that separately.",
+      "TITLE": "Why do you disagree with the claim?",
+      "REASON": "Their reasons for making the claim",
+      "CLAIMANT": "Your response will be sent to {{ claimantFullName }}."
+    }
+  }
+}

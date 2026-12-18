@@ -1,0 +1,302 @@
+{
+  "PAGES": {
+    "ADMISSION_PAYMENT_DATE": {
+      "FOR_EXAMPLE": "Er enghraifft, {{nextDate}} {{nextMonth}} {{nextYear}}",
+      "PAGE_TITLE": "Dyddiad talu",
+      "TITLE": "Ar ba ddyddiad byddwch yn talu"
+    },
+    "AGREED_RESPONSE_DEADLINE": {
+      "PAGE_TITLE": "Cytuno ar fwy o amser i ymateb",
+      "SUB_TITLE": "Rhowch y dyddiad ymateb yr ydych wedi’i gytuno â chynrychiolydd cyfreithiol {{ claimantName }}",
+      "SUB_TITLE_R2": "Nodwch y dyddiad ymateb yr ydych wedi cytuno arno gyda’r parti arall neu eu cynrychiolydd cyfreithiol.",
+      "TITLE": "Rydych eisoes wedi cytuno i ragor o amser i ymateb"
+    },
+    "BILINGUAL_LANGUAGE_PREFERENCE": {
+      "DESCRIPTION_1": "Mae'n rhaid ichi ddewis pa iaith yr hoffech ei defnyddio i ymateb i'r hawliad hwn.",
+      "DESCRIPTION_2": "Gallwch ddewis darllen gwybodaeth yn Gymraeg neu'n Saesneg unrhyw bryd yn ystod eich ymateb drwy glicio ar y botwm Cymraeg neu English.",
+      "DESCRIPTION_3": "Dylech wneud hyn yn syth ar ôl clicio ar 'Cadw a pharhau', neu efallai y byddwch yn colli gwybodaeth rydych wedi'i rhoi ar y dudalen.",
+      "ENGLISH": "Saesneg",
+      "PAGE_TITLE": "Iaith",
+      "QUESTION": "Ym mha iaith yr hoffech chi ymateb i'r hawliad hwn?",
+      "TITLE": "Iaith",
+      "WELSH": "Cymraeg"
+    },
+    "CITIZEN_RESPONSE_TYPE": {
+      "ACCEPT_OR_TRANSFER": "Gallant dderbyn y swm rydych wedi'i dalu a setlo'r hawliad, neu ofyn i'r llys drosglwyddo'r hawliad i ganolfan wrandawiadau Llys Sirol.",
+      "ADMIT_ALL": "Cyfaddef i'r hawliad cyfan",
+      "ADMIT_ALL_CANT_PAY": "Os ydych yn cyfaddef i'r hawliad cyfan ond na allwch dalu ar unwaith, gallwch gynnig talu'r hawlydd mewn rhandaliadau.",
+      "ADMIT_ALL_DEADLINE": "Mae gennych tan 4pm ar {{ deadline }} i gyfaddef i'r hawliad.",
+      "ADMIT_PART": "Cyfaddef i ran o'r hawliad",
+      "AGAINST_INDIVIDUAL": "Os yw'r hawliad yn erbyn chi fel unigolyn, y ganolfan wrandawiadau fydd yr un agosaf at eich cartref neu'ch busnes.",
+      "CANT_PAY_IMMEDIATELY": "Os na allwch dalu ar unwaith",
+      "CLAIMANT_ACCEPT_OFFER": "Os bydd yr hawlydd yn derbyn eich cynnig, gall ofyn i'r llys gofnodi dyfarniad llys sirol yn eich erbyn, ac anfonir gorchymyn i dalu atoch.",
+      "CLAIMANT_ACCEPT_PART_ADMISSION": "Os bydd yr hawlydd yn derbyn eich cyfaddefiad rhannol ond na allwch dalu ar unwaith, gallwch gynnig talu mewn rhandaliadau.",
+      "CLAIMANT_AGREES": "Os bydd yr hawlydd yn cytuno, gall ofyn i'r llys gofnodi dyfarniad llys sirol yn eich erbyn, ac anfonir gorchymyn i dalu atoch.",
+      "CLAIMANT_INDIVIDUAL": "Os yw'r hawlydd yn unigolyn a bod yr hawliad yn eich erbyn chi fel sefydliad, y ganolfan wrandawiadau fydd yr un agosaf at eu cartref neu eu busnes nhw.",
+      "CLAIMANT_RECEIPT": "Dylech ofyn i'r hawlydd roi derbynneb i chi.",
+      "CLAIMANT_REJECT_OFFER": "Os bydd yr hawlydd yn gwrthod eich cynnig, gall ofyn i'r llys gofnodi dyfarniad llys sirol yn eich erbyn. Yna bydd y llys yn penderfynu ar y cynllun ad-dalu.",
+      "CLAIMANT_REJECT_PART_ADMISSION": "Os byddant yn gwrthod eich cynnig, bydd y llys yn penderfynu ar gynllun ad-dalu.",
+      "COUNTER_CLAIM": "Gwrthod yr holl hawliad a’r gwrth-hawliad",
+      "FULL_ADMISSION": "Rwy'n cyfaddef i'r hawliad cyfan",
+      "FULL_ADMISSION_HINT": "Rydych yn cytuno bod y swm llawn a hawlir yn ddyledus gennych.",
+      "FULL_DEFENCE_HINT": "Rydych naill ai wedi talu'r hyn rydych yn credu sy'n ddyledus gennych neu rydych yn gwrthod yr hawliad",
+      "HEARING_CENTRE": "Lleoliad y ganolfan wrandawiadau",
+      "HOW_DO_YOU_RESPOND": "Sut ydych chi'n ymateb i'r hawliad?",
+      "IF_ADMIT_ALL": "Os ydych yn cyfaddef i'r hawliad cyfan ac eisiau ei dalu'n llawn, gan gynnwys llog a ffi'r hawliad, cysylltwch â'r hawlydd i drefnu talu.",
+      "IF_ADMIT_ALL_AND_PAY": "Os byddwch yn talu'r un amser ag y byddwch yn cyfaddef i'r hawliad, ni fyddwch yn cael Dyfarniad Llys Sirol (CCJ).",
+      "IF_PROCEED": "Os yw'n bwrw ymlaen, gall yr hawliad gael ei drosglwyddo i ganolfan wrandawiadau Llys Sirol.",
+      "PAGE_TITLE": "Eich ymateb i’r hawliad",
+      "PART_ADMIT": "I gyfaddef i ran o'r hawliad, cysylltwch â'r hawlydd a thalu'r swm rydych yn credu sy'n ddyledus gennych. Yna anfonwch eich cyfaddefiad rhannol i'r llys.",
+      "PART_ADMIT_DEADLINE": "Mae gennych tan 4pm ar {{ deadline }} i gyfaddef yn rhannol i'r hawliad.",
+      "PART_ADMISSION_HINT": "Rydych yn cytuno bod rhywfaint o arian yn ddyledus gennych ond nid y swm llawn a hawlir.",
+      "PAY_IMMEDIATELY": "Talu ar unwaith",
+      "REJECT_ALL": "Gwrthod yr hawliad i gyd",
+      "REJECT_ALL_CLAIM_TYPE": {
+        "ALREADY_PAID": "Rwyf wedi talu'r hyn sy'n ddyledus gen i",
+        "COUNTER_CLAIM": "Rwy’n anghytuno â’r hawliad ac rwyf am wneud gwrth-hawliad",
+        "DISPUTE": "Rwy'n anghytuno â'r holl hawliad"
+      },
+      "REJECT_DEADLINE": "Mae gennych tan 4pm ar {{ deadline }} i wrthod yr hawliad cyfan.",
+      "REJECT_PAID": "Os ydych yn gwrthod oherwydd eich bod yn credu eich bod wedi talu'r arian, mae gan yr hawlydd 28 i ddweud wrthych chi a'r llys p'un a yw'n bwrw ymlaen â'r hawliad.",
+      "REJECT_WHOLE_CLAIM": "Os ydych yn gwrthod yr hawliad cyfan, gall yr hawliad gael ei drosglwyddo i ganolfan wrandawiadau Llys Sirol.",
+      "RESPONSE_MEANING": "Canfod beth mae pob ymateb yn ei olygu"
+    },
+    "CLAIM_DETAILS": {
+      "AMOUNT": "Swm",
+      "AMOUNT_BREAKDOWN": "Dadansoddiad o’r swm",
+      "CLAIM_FEE": "Ffi’r hawliad",
+      "CLAIM_FIXED_COSTS": "Costau sefydlog",
+      "CLAIM_HAS_BEEN_MADE_TEXT": "Dyma'r hawliad sydd wedi'i wneud yn yr achos. Gellir hefyd dod o hyd iddo yn yr adran",
+      "CLAIM_NUMBER": "Rhif yr hawliad",
+      "CLAIM_TOTAL": "Cyfanswm yr hawliad",
+      "DOWNLOAD_AND_VIEW_TIMELINE": "Lawrlwytho a gweld llinell amser",
+      "DOWNLOAD_CLAIM": "Lawrlwytho'r hawliad (PDF)",
+      "HEADER": "Manylion yr hawliad",
+      "INTEREST": "Llog",
+      "INTEREST_SNIPPET": "Llog wedi ei gyfrifo ar {{ rate }}% am  {{ numberOfDays }} diwrnod ({{ interestDate }} tan {{ interestToDate }})",
+      "PAGE_TITLE": "Manylion yr hawliad",
+      "PAGE_TITLE_NEW": "Gweld yr hawliad",
+      "REASON_FOR_CLAIM": "Rheswm dros yr hawliad",
+      "THE_CLAIM": "Yr hawliad",
+      "TIMELINE": "Amserlen",
+      "TITLE": "Manylion yr hawliad",
+      "VIEW_AMOUNT_BREAKDOWN": "Gweld dadansoddiad o’r swm",
+      "VIEW_THE_CLAIM_PDF": "Gweld yr hawliad (PDF) (yn agor mewn tab newydd)"
+    },
+    "CLAIMANT_RESPONSE_PAYMENT_OPTION": {
+      "PAGE_TITLE": "Sut ydych chi am i'r diffynnydd dalu?",
+      "TITLE": "Sut ydych chi am i'r diffynnydd dalu?"
+    },
+    "COURT_ORDERS": {
+      "ADD_ANOTHER": "Ychwanegu gorchymyn llys arall",
+      "AMOUNT_YOU_OWE_IN_POUNDS": "Y swm sy'n ddyledus gennych, mewn punnoedd",
+      "CLAIM_NUMBER": "Rhif yr hawliad",
+      "COURT_ORDER": "Gorchymyn llys",
+      "MONTHLY_INSTALMENT_AMOUNT": "Swm y rhandaliad bob mis",
+      "MONTHLY_INSTALMENT_IN_POUNDS": "Swm rhandaliadau misol, mewn punnoedd",
+      "OWED_AMOUNT": "Swm sy'n ddyledus gennych",
+      "PAGE_TITLE": "Unrhyw orchmynion llys?",
+      "TITLE": "A ydych yn talu arian o ganlyniad i unrhyw orchmynion llys?"
+    },
+    "DEFENDANT_TIMELINE": {
+      "PAGE_TITLE": "Ychwanegu eich amserlen digwyddiadau",
+      "THEIR_TIMELINE": "Eu llinell amser",
+      "DOWNLOAD_AND_VIEW_TIMELINE": "Lawrlwytho a gweld y Llinell Amser",
+      "ADD_YOUR_TIMELINE": "Ychwanegu eich amserlen digwyddiadau (dewisol)",
+      "INCLUDE_DATES_IF_YOU_KNOW": "Rhowch ddyddiadau os ydych yn eu gwybod.",
+      "ADD_ANY_COMMENTS": "Ychwanegu unrhyw sylwadau am eu hamserlen (dewisol)"
+    },
+    "EXPLANATION": {
+      "PAGE_TITLE": "Esboniad",
+      "TITLE": "Esboniwch yn fras pam na allwch dalu ar unwaith"
+    },
+    "NEW_RESPONSE_DEADLINE": {
+      "CONTENT": "Byddwn yn anfon neges e-bost atoch chi a chynrychiolydd cyfreithiol {{ claimantName }} i gadarnhau eich bod wedi cytuno â’r dyddiad ymateb newydd hwn.",
+      "CONTENT_R2": "Byddwn yn anfon y dyddiad ymateb newydd atoch chi a’r parti arall neu eu cynrychiolydd cyfreithiol.",
+      "PAGE_TITLE": "Terfyn amser newydd ar gyfer ymateb",
+      "TITLE": "4pm ar {{ responseDeadline }}"
+    },
+    "PARTIAL_ADMISSION_ALREADY_PAID": {
+      "PAGE_TITLE": "Eisoes wedi'i dalu"
+    },
+    "PARTIAL_ADMISSION_HOW_MUCH_DO_YOU_OWE": {
+      "PAGE_TITLE": "Faint sy’n ddyledus gennych?",
+      "SUBTITLE": "Y cyfanswm, gan gynnwys unrhyw log a hawlir hyd yn hyn, yw £{{totalAmount}}.",
+      "SUBTITLE_HINT_TEXT": "Nid yw ffi’r hawliad ac unrhyw gostau sefydlog a hawlir yn cael eu cynnwys yn y ffigwr hwn ond maent yn daladwy yn ychwanegol ac os nodir dyfarniad, cytundeb setlo neu daliad cynharach ar addefiad, byddant yn cael eu cynnwys yng nghyfanswm y swm.",
+      "TITLE": "Faint o arian ydych chi'n cyfaddef sy'n ddyledus gennych?"
+    },
+    "PARTIAL_ADMISSION_HOW_MUCH_HAVE_YOU_PAID": {
+      "FOR_EXAMPLE": "Er enghraifft,",
+      "HOW_DID": "Sut y gwnaethoch dalu’r swm hwn?",
+      "HOW_MUCH": "Faint ydych chi wedi talu?",
+      "PAGE_TITLE": "Faint o arian ydych chi wedi talu?",
+      "TITLE": "Faint ydych chi wedi ei dalu i’r hawlydd?",
+      "TOTAL_CLAIMED": "Y cyfanswm a hawlir yw £{{totalClaimAmount}}. Mae hyn yn cynnwys ffi’r hawliad ac unrhyw log.",
+      "WHEN_DID": "Pryd y gwnaethoch dalu’r swm hwn?"
+    },
+    "PARTIAL_ADMISSION_WHY_DO_YOU_DISAGREE": {
+      "PAGE_TITLE": "Pam rydych chi'n anghytuno?",
+      "SUBTITLE": "Y cyfanswm, gan gynnwys unrhyw log a hawlir hyd yn hyn, yw £{{ claimAmount }}.",
+      "TITLE": "Pam eich bod yn anghytuno â swm yr hawliad?",
+      "LABEL": "Esboniwch pam eich bod yn anghytuno â swm yr hawliad"
+    },
+    "PAYMENT_OPTION": {
+      "PAGE_TITLE": "Opsiwn talu",
+      "PAGE_TITLE_FOR_PART_ADMIT": "Cyfaddefiad rhannol - opsiwn talu",
+      "REQUEST": "Gall yr hawlydd wneud cais am Ddyfarniad Llys Sirol (CCJ) yn eich erbyn os na fyddwch yn talu ar unwaith.",
+      "REPAYMENT": "Byddaf yn awgrymu cynllun ad-dalu",
+      "TITLE": "Pryd ydych chi eisiau talu?",
+      "SUBTITLE": "Y cyfanswm a hawlir yw £{{totalAmount}}.",
+      "TOTAL_AMOUNT_HINT_TEXT1": "Mae’r swm hwn yn cynnwys llog os yw wedi’i hawlio a gall barhau i gronni hyd dyddiad y Dyfarniad, y cytundeb setlo neu daliad cynharach.",
+      "TOTAL_AMOUNT_HINT_TEXT2": "Nid yw'r swm yn cynnwys ffi’r hawliad ac unrhyw gostau sefydlog sy'n daladwy yn ychwanegol.",
+      "TITLE_FOR_PART_ADMIT": "Pryd ydych chi eisiau talu yr £{{ amount }}?",
+      "TITLE_FOR_PART_ADMIT_HINT_TEXT": "Mae ffi’r hawliad ac unrhyw gostau sefydlog a hawlwyd yn daladwy yn ogystal â’r swm a addefir.",
+      "YOU_MUST_CONTACT_FA": "Rhaid i chi gysylltu â'r hawlydd a thalu'r swm llawn o fewn 5 diwrnod. Rhaid i unrhyw sieciau neu drosglwyddiadau banc fod wedi clirio yn eu cyfrif.",
+      "YOU_MUST_CONTACT_PA": "Os bydd yr hawlydd yn derbyn, rhaid i chi gysylltu â’r hawlydd a thalu’r swm llawn o fewn 5 diwrnod. Rhaid i unrhyw sieciau neu drosglwyddiadau banc fod wedi’u clirio ac wedi’u talu i mewn i’w cyfrif."
+    },
+    "REJECT_ALL": {
+      "FEE": "Ffi",
+      "FEE_BASED": "Mae'r ffi yn seiliedig ar y swm rydych yn ei hawlio, gan gynnwys llog.",
+      "VIEW_CLAIM_FEES": "Gweld ffioedd yr hawliadau"
+    },
+    "REJECT_ALL_CLAIM": {
+      "PAGE_TITLE": "Gwrthod yr holl hawliad",
+      "TITLE": "Pam ydych yn credu nad oes unrhyw arian yn ddyledus gennych i'r {{ claimantName }}?",
+      "PAID_WHAT_I_OWE": "Rwyf wedi talu'r swm rwy'n credu sy'n ddyledus gen i",
+      "DISPUTE_CLAIM": "Rwy'n gwrthwynebu'r hawliad cyfan",
+      "COUNTERCLAIM": "Rwy'n gwrthwynebu'r hawliad ac rwyf eisiau gwneud gwrth-hawliad"
+    },
+    "REPAYMENT_PLAN": {
+      "ADMIT_YOU_OWE": "Rydych yn cyfaddef bod arnoch chi £{{amount}}.",
+      "ADMIT_YOU_OWE_HINT_TEXT": "Mae'r swm hwn yn cynnwys llog os yw wedi'i hawlio.Nid yw'r swm uchod yn cynnwys ffi’r hawliad ac unrhyw gostau sefydlog a hawlir sy'n daladwy yn ychwanegol ac os nodir dyfarniad ar addefiad, gwnaethpwyd cytundeb setlo neu daliad cynharach, byddant yn cael eu cynnwys yng nghyfanswm y swm.",
+      "DATE_FOR_FIRST_INSTALMENT": "Dyddiad ar gyfer rhandaliad cyntaf",
+      "FIRST_PAYMENT": "Pryd fyddwch chi’n gwneud y taliad cyntaf?",
+      "FOR_EXAMPLE": "Er enghraifft, ",
+      "FOR_EXAMPLE_NEXT_MONTH": "Ni ddylai hyn fod yn gynt na ",
+      "HOW_OFTEN_PAYMENTS": "Pa mor aml y byddwch chi’n gwneud y taliadau hyn",
+      "HOW_OFTEN_RECEIVE_PAYMENTS": "Pa mor aml ydych chi am dderbyn y taliadau hyn?",
+      "HOW_OFTEN_RECEIVE_PAYMENTS_HINT": "Bydd y llys yn derbyn pa mor aml mae’r diffynnydd am dalu. Byddwn ond yn ystyried eich dewis o ran pa mor aml y bydd yn talu os bydd cynllun gwahanol yn cael ei osod gan farnwr yn ddiweddarach.",
+      "LENGTH": "Hyd y cynllun ad-dalu",
+      "LENGTH_HINT_TEXT": "Efallai y bydd y dyddiad talu terfynol yn ddiweddarach i adlewyrchu unrhyw log ychwanegol a gronnwyd, unrhyw gostau sefydlog a hawlir a ffi’r hawliad a ychwanegwyd at y dyfarniad, y cytundeb setlo neu swm y taliad cynharach",
+      "ADMISSION_LENGTH_HINT_TEXT": "gall y dyddiad hwn newid trwy ychwanegu ffi’r hawliad ac unrhyw gostau sefydlog",
+      "PAGE_TITLE": "Eich cynllun ad-dalu",
+      "REGULAR_PAYMENTS": "Taliadau rheolaidd o",
+      "REGULAR_PAYMENTS_IN_POUNDS": "Taliadau rheolaidd, mewn punnoedd",
+      "SUBTITLE": "Y cyfanswm a hawlir yw £{{totalAmount}}.",
+      "SUBTITLE_HINT_TEXT1": "Mae’r swm hwn yn cynnwys llog os yw wedi’i hawlio a gall barhau i gronni hyd dyddiad y Dyfarniad, y cytundeb setlo neu daliad cynharach.",
+      "SUBTITLE_HINT_TEXT2": "Nid yw'r swm yn cynnwys ffi’r hawliad ac unrhyw gostau sefydlog sy'n daladwy yn ychwanegol.",
+      "TITLE": "Eich cynllun ad-dalu"
+    },
+    "REQUEST_MORE_TIME": {
+      "APPLY_TO_COURT": "Mae angen i chi wneud cais i’r llys i ofyn am ragor o amser.",
+      "CURRENT_DEADLINE": "Terfyn amser cyfredol ar gyfer ymateb: 4pm ar {{ responseDeadline }}",
+      "DOWNLOAD_FORM": "Dylech lawrlwytho ffurflen N244 (agor mewn tab newydd)",
+      "EMAIL_FORM": "Anfonwch y ffurflen N244 wedi’i llenwi trwy e-bost i : contactocmc@justice.gov.uk.",
+      "HOW_MUCH_ADDITIONAL_TIME": "Faint o amser ychwanegol yr ydych yn gwneud cais amdano?",
+      "IF_AGREED": "Os bydd y cais yn cael ei ganiatáu, bydd yr amser ychwanegol yn dechrau o {{ responseDeadline }}",
+      "MORE_THAN_28_DAYS": "Mwy na 28 diwrnod",
+      "NO_AGREEMENT": "Nid oes rhaid iddynt gytuno i gais am ragor o amser.",
+      "PAGE_TITLE": "Gofyn am fwy o amser",
+      "POST": "Neu gallwch bostio’r ffurflen wedi’i llenwi i:",
+      "SELECT_SAVE_AND_CONTACT": "Dewiswch ‘Cadw a pharhau’ a chysylltu â chynrychiolydd cyfreithiol {{ claimantName }} i ofyn am hyn.",
+      "SELECT_SAVE_AND_CONTACT_R2": "Dewiswch ‘Cadw a pharhau’ a chysylltu â’r parti arall neu eu cynrychiolydd cyfreithiol i wneud cais ar gyfer hyn.",
+      "SELECT_SAVE_AND_CONTINUE": " a dewis ‘Cadw a pharhau’.",
+      "TELL_OTHER_PARTY": "Bydd angen i chi hefyd ddweud wrth y parti arall eich bod wedi gwneud cais i’r llys.",
+      "TELL_OTHER_PARTY_R2": "Bydd angen i chi hefyd roi gwybod i’r parti arall neu eu cynrychiolydd cyfreithiol eich bod yn gwneud cais i’r llys.",
+      "TITLE": "Gwneud cais am ragor o amser i ymateb",
+      "YOU_NEED_TO": "Mae angen i chi",
+      "YOU_NEED_P2": "am ragor o amser. Bydd angen i chi hefyd ddweud wrth y parti arall neu eu cynrychiolydd cyfreithiol eich bod wedi gwneud cais i’r llys.",
+      "UP_TO_28_DAYS": "Hyd at 28 diwrnod"
+    },
+    "RESPONSE_DEADLINE_OPTIONS": {
+      "CURRENT_DEADLINE": "Terfyn amser cyfredol ar gyfer ymateb: 4pm ar {{ responseDeadline }}",
+      "EMAIL_FORM": "Anfonwch y ffurflen N244 wedi’i llenwi trwy e-bost i :",
+      "EMAIL_ADDRESS": "contact@justice.gov.uk",
+      "FORM": "Ffurflen N244 (yn agor mewn tab newydd)",
+      "MORE_TIME": "Ydych chi eisiau gwneud cais am ragor o amser i ymateb?",
+      "OPTION_AGREED": "Rwyf eisoes wedi cytuno ar ragor o amser gyda chynrychiolydd cyfreithiol {{ claimantName }}",
+      "OPTION_AGREED_R2": "Rwyf eisoes wedi cytuno ar ragor o amser gyda’r parti arall neu eu cynrychiolydd cyfreithiol",
+      "OPTION_NO": "Na, nid wyf eisiau gwneud cais am ragor o amser i ymateb",
+      "OPTION_REFUSED": "Mae fy nghais am ragor o amser wedi’i wrthod",
+      "OPTION_YES": "Ydw, rwyf eisiau gwneud cais am ragor o amser i ymateb",
+      "PAGE_TITLE": "Terfyn amser ar gyfer ymateb",
+      "POST": "Neu gallwch bostio’r ffurflen wedi’i llenwi i:",
+      "REQUEST_REFUSED": "Os yw eich cais i gynrychiolydd cyfreithiol {{ claimantName }} am ragor o amser i ymateb wedi’i wrthod, bydd angen i chi wneud cais i’r llys i ystyried eich cais drwy lawrlwytho",
+      "REQUEST_REFUSED_R2": "Os yw eich cais i’r parti arall neu eu cynrychiolydd cyfreithiol am ragor o amser wedi cael ei wrthod, mae angen ichi wneud cais i’r llys i ailystyried eich cais trwy lawrlwytho ",
+      "REQUEST_REFUSED_NRO_P1": "Os yw eich cais i’r parti arall neu eu cynrychiolydd cyfreithiol am ragor o amser wedi’i wrthod, mae angen i chi",
+      "REQUEST_REFUSED_NRO_P2": "wneud cais",
+      "REQUEST_REFUSED_NRO_P3": "i’r llys i ystyried eich cais."
+    },
+    "SEND_YOUR_RESPONSE_BY_EMAIL": {
+      "COUNTER_CLAIM_CHOSEN": "Rydych wedi dewis gwneud gwrth-hawliad.",
+      "YOUR_DEFENCE_CANNOT_CONTINUE_ONLINE": "Mae hyn yn golygu ni all eich amddiffyniad barhau ar-lein.",
+      "FOLLOW_THESE_STEPS": "Dilynwch y camau hyn i lwytho, llenwi a dychwelyd ffurflen N9B.",
+      "YOU_MUST_PAY_FEE": "Rhaid i chi dalu ffi'r llys.",
+      "DO_NOT_CREATE_NEW_CLAIM": "Peidiwch â chreu hawliad newydd",
+      "CLAIM_DETAILS": {
+        "CLAIM_NUMBER": "Rhif yr hawliad:",
+        "CLAIMANT": "Hawlydd",
+        "DEFENDANT": "Diffynnydd",
+        "NEEDED_DETAILS": "Bydd arnoch angen y manylion canlynol am yr hawliad:"
+      },
+      "DO_NOT_CREATE_NEW_CLAIM_IF_WANT_COUNTERCLAIM": "Peidiwch â chreu hawliad newydd os ydych eisiau gwneud gwrth-hawliad.",
+      "USE_FORM_N9B": "Defnyddiwch ffurflen N9B.",
+      "EMAIL_COMPLETED": "E-bostio'r ffurflen N9B wedi'i llenwi i:",
+      "EMAIL_COMPLETED_N9B": "E-bostio'r ffurflen N9B wedi'i llenwi i:",
+      "HEADER": "Gwrthod yr hawliad cyfan a gwneud gwrth-hawliad",
+      "HELP_AND_SUPPORT": "Cymorth a Chefnogaeth",
+      "HOW_TO_COUNTERCLAIM": "Sut i wneud gwrth-hawliad?",
+      "OPEN_IN_NEW_WINDOW": "(yn agor mewn ffenestr newydd)",
+      "PAGE_TITLE": "Anfonwch eich ymateb drwy e-bost",
+      "PAY_COURT_FEE": "Bydd angen i chi dalu ffi'r llys i wneud gwrth-hawliad. Bydd y llys yn cysylltu â chi i gymryd y taliad.",
+      "PDF_ADMISSION": "Lawrlwytho ffurflen addefiad  (PDF, 102 KB)",
+      "PDF_DEFENCE": "Lawrlwytho ffurflen  (PDF, 102 KB)",
+      "PDF_DEFENCE_AND_CLAIM": "Lawrlwytho'r ffurflen N9B Cyflwyno amddiffyniad neu wrth-hawliad (yn agor mewn ffenestr newydd)",
+      "SEND_BY_POST": "Neu, gallwch anfon y ffurflen drwy'r post i:",
+      "SIGN_POST_ADDRESS": {
+        "CITY": "Harlow",
+        "NAME": "HMCTS CMC",
+        "PO_BOX": "PO BOX 12747",
+        "POST_CODE": "CM20 9RA"
+      },
+      "STEP_1": "Cam 1: Lawrlwytho a llenwi ffurflen N9B",
+      "STEP_2": "Cam 2: Anfon neu bostio ffurflen N9B",
+      "STEP_3": "Cam 3: Talu'r ffi llys",
+      "SUPPORT_EMAIL_ADDRESS": "contactocmc@justice.gov.uk",
+      "NON_SIGN_POST_ADDRESS": {
+        "CITY": "Northampton",
+        "NAME": "St. Katharine`s House",
+        "POST_CODE": "NN1 2LH",
+        "STREET": "21-27 St. Katharine`s Street",
+        "TITLE": "Hawliadau am Arian yn y Llys Sifil"
+      },
+      "WE_MUST_RECEIVE_COMPLETED_FORM": "Rhaid i ni gael eich ffurflen wedi'i llenwi cyn <span class=\"govuk-body govuk-!-font-weight-bold\">4pm ar {{ deadline }}</span>. Bydd yr hawliad yn eich erbyn yn mynd yn ei flaen os na fyddwn yn cael eich ffurflen.",
+      "CLAIM_FEE": "% o werth hawliad"
+    },
+    "UNDERSTANDING_YOUR_OPTIONS": {
+      "CURRENT_DEADLINE": "Terfyn amser cyfredol ar gyfer ymateb: 4pm ar {{ responseDeadline }}",
+      "HOW_MUCH_EXTRA": "Faint o amser ychwanegol y gallwch wneud cais amdano?",
+      "PAGE_TITLE": "Gwneud cais am ragor o amser",
+      "REQUEST_EXTENSION_DEFAULT": "Os ydych eisiau gwneud cais am estyniad o hyd at 28 diwrnod, bydd angen i chi ofyn yn uniongyrchol i gynrychiolydd cyfreithiol y parti arall.",
+      "REQUEST_EXTENSION_MORE": "Os ydych eisiau gwneud cais am estyniad o fwy na 28 diwrnod, neu os yw eich cais am estyniad wedi’i wrthod gan gynrychiolydd cyfreithiol y parti arall, bydd angen i chi wneud cais i’r llys.",
+      "REQUEST_EXTENSION_DEFAULT_R2": "Os ydych eisiau gwneud cais am estyniad o hyd at 28 diwrnod, bydd angen i chi ofyn yn uniongyrchol i’r parti arall neu eu cynrychiolydd cyfreithiol.",
+      "REQUEST_EXTENSION_MORE_R2": "Os ydych eisiau gwneud cais am estyniad o fwy na 28 diwrnod, neu os yw eich cais am estyniad wedi’i wrthod gan y parti arall neud eu cynrychiolydd cyfreithiol, bydd angen i chi wneud cais i’r llys.",
+      "UNABLE_TO_RESPOND_BEFORE_DEADLINE": "Os ydych yn credu na fyddwch yn gallu ymateb i hawliad cyn y terfyn amser hwn, gallwch wneud cais am ragor o amser."
+    },
+    "YOU_HAVE_PAID_LESS": {
+      "PAGE_TITLE": "Rydych wedi talu llai",
+      "HEADER": "Rydych wedi talu llai na chyfanswm yr hawliad",
+      "EXPLAIN_WHY_YOU_DONT_OWE_REMAINING_AMOUNT": "Mae angen i chi egluro pam eich bod yn credu nad oes arnoch y swm sy'n weddill.",
+      "IF_CLAIMANT_REJECTS": "Os yw CLAIMANT_NAME yn gwrthod eich esboniad efallai y bydd rhaid i chi fynd i wrandawiad."
+    },
+    "YOUR_DEFENCE": {
+      "BRIEFLY": "Eglurwch yn fyr pam yr ydych chi’n anghytuno â’r hawliad",
+      "FAIL": "Os na fyddwch yn anghytuno ag unrhyw ran o’r hawliad, gallai’r llys gymryd eich bod yn derbyn yr hawliad.",
+      "ACCEPT": "Dylech ddweud hefyd os ydych chi’n derbyn unrhyw ran o’r hawliad.",
+      "TIMELINE": "Peidiwch â rhoi amserlen fanwl inni – byddwn yn gofyn am amserlen ar wahân.",
+      "TITLE": "Pam ydych chi’n anghytuno â’r hawliad?",
+      "REASON": "Eu rhesymau dros wneud yr hawliad",
+      "CLAIMANT": "Anfonir eich ymateb at {{ claimantFullName }}."
+    }
+  }
+}

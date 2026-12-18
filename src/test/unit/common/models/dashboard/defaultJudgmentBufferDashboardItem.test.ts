@@ -1,7 +1,8 @@
 import i18next from 'i18next';
 import {DashboardClaimantItem, DashboardDefendantItem} from 'common/models/dashboard/dashboardItem';
-import en from '../../../../../main/modules/i18n/locales/en.json';
-import cy from '../../../../../main/modules/i18n/locales/cy.json';
+import {loadLocale} from '../../../../utils/i18nLocales';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 describe('Default judgment buffer dashboard statuses', () => {
   beforeAll(async () => {

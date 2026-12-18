@@ -1,0 +1,59 @@
+{
+  "PAGES": {
+    "FIRST_CONTACT_SIGNPOSTING": {
+      "SUBTITLE": "If you don't respond",
+      "TITLE": "Respond to a money claim",
+      "PAGE_TITLE": "Respond to a money claim",
+      "PARAGRAPH_1": "To find the deadline date that you need to respond by refer to the letter or email you received explaining the claim. The response deadline will also be shown when you create and or login to your account.",
+      "PARAGRAPH_3": "We'll send your response to the claimant (the person or organisation who says you owe them money).",
+      "PARAGRAPH_4_CCJ_URL": "County Court Judgment (CCJ) ",
+      "PARAGRAPH_4_PART_1": "The claimant can apply for a",
+      "PARAGRAPH_4_PART_2": "against you if you don't respond before the deadline.",
+      "PARAGRAPH_5": "They can use a CCJ to get the money from you, for example by applying to the court to send bailiffs to your home or business.",
+      "PARAGRAPH_6": "A CCJ may make it harder to get credit, such as a mobile phone contract, credit card or mortgage.",
+      "START_NOW": "Start now",
+      "SUPPORT": "Support",
+      "SUPPORT_CLAIM_FEES_URL": "Money claim fees ",
+      "SUPPORT_CONTACT_US_URL": "Contact us "
+    },
+    "FIRST_CONTACT_ACCESS_DENIED": {
+      "CLICK_HERE": "Click here to try again",
+      "THERE_WAS_AN_ERROR": "There was an error during your last operation. Please try again later.",
+      "TITLE": "You are not authorised to view the claim!"
+    },
+    "FIRST_CONTACT_CLAIM_REFERENCE": {
+      "CLAIM_NUMBER": "Claim number",
+      "ENTER_CLAIM": "This is an 8-character number and is on the email or letter we sent you. It has 3 numbers then 2 letters then 3 numbers, for example 305JE126.",
+      "PAGE_TITLE": "Enter your claim number",
+      "TITLE": "Enter your claim number",
+      "CLAIM_NUMBER_HINT": "For example, 305JE126",
+      "HOW_IF_CLAIM_NUMBER_NOT_WORK": "If your claim number does not work or follow this format",
+      "THE_LETTERS_IN_YOUR_CLAIM": "The letters in your claim number should be MC, JE, JF, JG or JH. If you have a claim number with a different format it’s likely you’re in the wrong place.",
+      "CHECK_THE_EMAIL_OR_LETTER": "Check the email or letter you got when you heard about the claim against you. Make sure you follow the right link to respond to the money claim or ",
+      "READ_MORE_GUIDANCE": "read more guidance on GOV.UK.",
+      "IF_YOUR_CLAIM_NUMBER_STILL_NOT_WORK": "If your claim number still does not work then get in touch."
+    },
+    "FIRST_CONTACT_CLAIM_SUMMARY": {
+      "CLAIM_NUMBER": "Claim number",
+      "FIND_OUT": "Find out about how we use and store your ",
+      "HEADER": "Claim details",
+      "PAGE_TITLE": "Claim details",
+      "PERSONAL_INFORMATION": "personal information",
+      "PERSONAL_INFORMATION_USAGE": "How we use and store your personal information",
+      "REASON_FOR_CLAIM": "Reason for claim:",
+      "THIS_CLAIM_INFORMATION": "This claim contains personal information about you that {{ claimant }} has provided, for example your name and address.",
+      "VIEW_AMOUNT_BREAKDOWN": "View amount breakdown",
+      "WE_HAVE_SENT": "We have sent you the claim form by post. To view the claim form online or to download a copy, sign in to your account."
+    },
+    "PIN": {
+      "CONTACT_US": "contact us",
+      "CHECK_SECURITY_CODE": "Check the security code is the one we sent you. You can",
+      "FIND_PIN": "You can find it on the email or letter we sent you.",
+      "FOR_A_NEW_SECURITY_CODE": "for a new security code.",
+      "SECURITY_CODE": "Security code",
+      "TITLE": "Enter security code",
+      "CLAIM_ASSIGNED_TO_LR": "You cannot access this claim as it has been assigned to your legal representative.",
+      "PAGE_TITLE": "Enter security code"
+    }
+  }
+}

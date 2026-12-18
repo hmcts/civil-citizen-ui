@@ -1,0 +1,314 @@
+{
+  "PAGES": {
+    "CLAIM_BILINGUAL_LANGUAGE_PREFERENCE": {
+      "DESCRIPTION_1": "You must choose which language you want to use to make this claim.",
+      "DESCRIPTION_2": "If you select 'Welsh', information and documents will be presented in Welsh. But some notifications about your claim will still be in English.",
+      "ENGLISH": "English",
+      "PAGE_TITLE": "Language",
+      "QUESTION": "In what language do you want to make your claim?",
+      "TITLE": "Language",
+      "WELSH_AND_ENGLISH": "Welsh and English",
+      "WELSH": "Welsh"
+    },
+    "CLAIM_AMOUNT_BREAKDOWN": {
+      "ADD_ANOTHER_ROW": "Add another row",
+      "AMOUNT": "Amount",
+      "CLAIM_FEE": "the claim fee - this will be added automatically",
+      "THINGS_NOT_TO_INCLUDE": "Things not to include",
+      "DESCRIPTION": "Your claim could be for a single amount or made up of multiple items.",
+      "HINT": "Briefly explain each item - for example, \"broken tiles\", \"roof damage\"",
+      "INTEREST": "interest - we’ll ask about this next",
+      "REASON": "What you’re claiming for?",
+      "TITLE": "Claim amount"
+    },
+    "CLAIM_JOURNEY": {
+      "CLAIM_INTEREST": {
+        "PAGE_TITLE": "Do you want to claim interest?",
+        "TITLE": "Do you want to claim interest?",
+        "YOU_CAN_CLAIM_INTEREST": "You can claim interest on the money you say you're owed. The court will decide if you're entitled to it."
+      },
+      "CLAIMANT_INDIVIDUAL_DETAILS": {
+        "PAGE_TITLE": "Enter your details",
+        "THESE_DETAILS_ARE": "These details are shared with the person, business or organisation you are claiming from (the defendant).",
+        "TITLE": "Enter your details",
+        "TRADING": "Trading (optional)",
+        "YOUR_POSTAL_ADDRESS": "Your address"
+      },
+      "CONTINUE_CLAIMING_INTEREST": {
+        "PAGE_TITLE": "Continue claiming interest",
+        "TITLE": "Continue to claim interest after you submit your claim?"
+      },
+      "DEFENDANT_EMAIL": {
+        "PAGE_TITLE": "Their email address (optional)",
+        "PERSONAL_EMAIL": "This must be their personal email address",
+        "TITLE": "Their email address (optional)",
+        "USE_THIS_EMAIL": "We'll use this to tell them you've made a claim, as well as notifying them by post."
+      },
+      "HOW_MUCH_CONTINUE": {
+        "DAILY_INTEREST_AMOUNT": "Daily interest amount",
+        "OPTION_1": "8% per year",
+        "OPTION_2": "Specific daily interest amount",
+        "PAGE_TITLE": "How much do you want to continue claiming?",
+        "TITLE": "How much do you want to continue claiming?"
+      },
+      "INTEREST_END_DATE": {
+        "PAGE_TITLE": "When do you want to stop claiming interest?",
+        "TITLE": "When do you want to stop claiming interest?",
+        "UNTIL_CLAIM_SUBMIT_DATE": "When you submit the claim",
+        "UNTIL_SETTLED_OR_JUDGEMENT_MADE": "Continue until the claim is settled or judgment made"
+      },
+      "RESOLVE_THE_DISPUTE": {
+        "P1": {
+          "BEFORE_YOU_CLAIM": "Before you claim you should:",
+          "CONSIDER_MEDIATION": "consider mediation",
+          "TALK_TO_THE_PERSON": "talk to the person or organisation you want to claim against"
+        },
+        "P2": {
+          "HEADING": "Talk to the person or organisation",
+          "MAKE_A_CLAIM": "explaining you'll make a claim against them if they don't follow your timetable",
+          "SUGGESTING_TIMETABLE": "suggesting timetable with actions you want them to take",
+          "TELLING_THEM_WHY": "telling them why you intend to make a claim against them",
+          "TRY_TO_RESOLVE": "Try to resolve the dispute by:"
+        },
+        "PAGE_TITLE": "Try to resolve the dispute",
+        "TITLE": "Try to resolve the dispute"
+      },
+      "WHEN_CLAIM_INTEREST_FROM": {
+        "DATE_INTEREST": "Date interest applied from",
+        "FROM_A_SPECIFIC_DATE": "A particular date",
+        "FROM_CLAIM_SUBMIT_DATE": "The date you submit the claim",
+        "HINT_FROM_CLAIM_SUBMIT_DATE": "The interest will then be calculated up until the claim is settled or a Judgment has been made.",
+        "HINT_EXAMPLE_DATE": "For example the date an invoice was overdue or that you told someone they owed you the money.",
+        "PAGE_TITLE": "When are you claiming interest from?",
+        "REASON": "Explain why you're claiming for this date?",
+        "TITLE": "When are you claiming interest from?"
+      }
+    },
+    "CLAIM_SUBMITTED": {
+      "PAGE_TITLE": "Claim submitted",
+      "DOWNLOAD_CLAIM": "Download your claim form",
+      "YOUR_CLAIM_WILL_BE_ISSUED": "Your claim will be issued once your Help With Fees application has been confirmed.",
+      "WE_EMAIL_YOU_IN_5_DAYS": "We'll email you within 5 days to confirm this.",
+      "ONCE_CLAIM_ISSUED": "Once the claim is issued, ",
+      "WILL_HAVE_28_DAYS": "will have 28 days to respond to your claim.",
+      "HAS_UNTIL": "has until 4pm on ",
+      "TO_RESPOND_TO": " to respond to your claim.",
+      "THEY_CAN_REQUEST_EXTRA_DAYS": "They can request up to an extra 28 days if they need it.",
+      "YOU_CAN_REQUEST_COUNTY_COURT": "You can request a County Court Judgment against them if they don't respond by the deadline.",
+      "IF_DEFENDANT_PAYS_YOU_HEADER": "If the defendant pays you",
+      "IF_DEFENDANT_PAYS_YOU_CONTENT": "You need to sign in to your account to tell us you've been paid."
+    },
+    "CLAIMANT_INTEREST_RATE": {
+      "DIFFERENT_RATE_LABEL": "A different rate",
+      "PAGE_TITLE": "Annual rate interest you want to claim",
+      "RATE_CLAIMING": "Rate you're claiming",
+      "RATE_INFORMATION": "You can claim 8% per year unless you know that a different rate applies.",
+      "REASON": "Why you're claiming this rate?",
+      "SAME_RATE_INTEREST_8_PC": "8.00%",
+      "TITLE": "What annual rate of interest do you want to claim?",
+      "WHY_YOU_ARE_ENTITLED": "Why you're entitled to this rate?"
+    },
+    "CLAIMANT_PARTY_TYPE_SELECTION": {
+      "CLAIMING_AS_HEADER": "I'm claiming as:",
+      "CLAIMING_AS_AN_INDIVIDUAL": "An individual",
+      "CLAIMING_AS_SOLE_TRADER_OR_SELF_EMPLOYED": "A sole trader or self-employed person",
+      "CLAIMING_AS_LIMITED_COMPANY": "A limited company",
+      "CLAIMING_AS_ORGANISATION": "Another type of organisation",
+      "CLAIMING_FOR_YOURSELF": "You're claiming for yourself",
+      "CLAIMING_FOR_EXAMPLE_TRADEPERSON": "For example a tradesperson",
+      "CLAIMING_FOR_EXAMPLE_COMPANY": "For example a company that sells goods or services",
+      "CLAIMING_FOR_EXAMPLE_PARTNERSHIP_TRUST_CHARITY_CLUB_OR_ASSOCIATION": "For example a partnership, trust, charity, club or association",
+      "PAGE_TITLE": "About you and this claim",
+      "TITLE": "About you and this claim"
+    },
+    "COMPLETING_CLAIM": {
+      "ADD_INFORMATION": "add information that significantly changes your claim",
+      "CHANGE_THE_BASIS": "change the basis of your claim - for example, saying goods were undelivered instead of faulty",
+      "CHANGE_THE_NAME": "change the name of anyone involved with the claim",
+      "PAGE_TITLE": "Get the details right",
+      "YOULL_HAVE_TO_PAY": "You'll have to pay an additional fee if you want to"
+    },
+    "DEFENDANT_DETAILS": {
+      "BUSINESS_NAME": "Trading as (If you know it)",
+      "COMPANY_ADDRESS": "Company address",
+      "COMPANY_MAIN_OFFICE": "Enter the company’s main office or a company address that has a connection with the claim.",
+      "COMPANY_NAME": "Company name",
+      "CONTACT_PERSON": "Name of contact person (optional)",
+      "CONTACT_PERSON_HINT": "This might be a person you’ve discussed the claim with.",
+      "ENGLAND_OR_WALES_ADDRESS": "The address must be in England or Wales.",
+      "INVALID_CLAIM": "Your claim may be invalid if you use the wrong address.",
+      "NO_WORK_ADDRESS": "You cannot use their work address.",
+      "ORGANISATION_ADDRESS": "Organisation address",
+      "ORGANISATION_MAIN_OFFICE": "Enter the organisation’s main office or address that has a connection with the claim.",
+      "ORGANISATION_NAME": "Organisation name",
+      "PAGE_TITLES": {
+        "COMPANY": "Company details",
+        "INDIVIDUAL": "Enter the defendant’s details",
+        "ORGANISATION": "Enter organisation details",
+        "SOLE_TRADER": "Enter the defendant's details"
+      },
+      "PAYING_EXTRA": "You’ll have to pay extra fee if you later want to change the name of anyone involved with the claim.",
+      "PAYING_EXTRA_ORGANISATION": "You’ll have to pay extra fee if you later want to change the name of an organisation involved with the claim.",
+      "THEIR_ADDRESS": "Their address",
+      "USUAL_ADDRESS": "You must enter their usual or last known home address."
+    },
+    "DEFENDANT_PARTY_TYPE": {
+      "CLAIMING_AGAINST_AN_INDIVIDUAL": "An individual",
+      "CLAIMING_AGAINST_LIMITED_COMPANY": "A limited company",
+      "CLAIMING_AGAINST_ORGANISATION": "Another type of organisation",
+      "CLAIMING_AGAINST_SOLE_TRADER_OR_SELF_EMPLOYED": "A sole trader or self-employed person",
+      "CLAIMING_AGAINST_AN_INDIVIDUAL_HINT": "For example someone you lent money to",
+      "CLAIMING_AGAINST_LIMITED_COMPANY_HINT": "For example a company that sold you goods or services",
+      "CLAIMING_AGAINST_ORGANISATION_HINT": "For example a partnership, trust, charity, club or association",
+      "CLAIMING_AGAINST_SOLE_TRADER_OR_SELF_EMPLOYED_HINT": "For example a tradesperson who did work for you",
+      "PAGE_TITLE": "Who are you making the claim against?",
+      "TITLE": "Who are you making the claim against?"
+    },
+    "DEFENDANT_PHONE_NUMBER": {
+      "PAGE_TITLE": "Their phone number",
+      "TITLE": "Their phone number (optional)"
+    },
+    "DELAYED_FLIGHT": {
+      "CLAIMING_FOR_DELAYED": "Are you claiming for a delayed flight?"
+    },
+    "FLIGHT_DETAILS": {
+      "AIRLINE": "Airline",
+      "FLIGHT_DETAILS": "Enter flight details",
+      "FLIGHT_NUMBER": "Flight number",
+      "SCHEDULED_DATE": "Scheduled date of flight"
+    },
+    "INTEREST_START_DATE": {
+      "PAGE_TITLE": "claim interest from",
+      "TITLE": "Enter the date you want to claim interest from",
+      "REASON": "Explain why you’re claiming from this date?"
+    },
+    "EVIDENCE": {
+      "ADD_MORE": "Add more evidence",
+      "CONTRACTS_AND_AGREEMENTS": "Contracts and agreements",
+      "CORRESPONDENCE": "Letters, emails and other correspondence",
+      "DESCRIBE": "Describe this evidence in more detail (optional). ",
+      "EVIDENCE": "Evidence",
+      "EVIDENCE_DETAILS": {
+        "CONTRACTS_AND_AGREEMENTS": "For example, a signed contract.",
+        "CORRESPONDENCE": "For example, a letter from the other party.",
+        "EXPERT_WITNESS": "For example, a surveyor's report.",
+        "PHOTO": "For example, a photo of the work you carried out.",
+        "RECEIPTS": "For example, a receipt showing the amount you've paid.",
+        "STATEMENT_OF_ACCOUNT": "For example, a bank statement showing the amount you've paid."
+      },
+      "EVIDENCE_LIST": "Evidence Type List",
+      "EXPERT_WITNESS": "Expert witness",
+      "LIST_ANY": "List any parts of their evidence you disagree with (optional)",
+      "MAKE_SELECTION": "-- Please make a selection --",
+      "OTHER": "Other",
+      "PAGE_TITLE": "List your evidence",
+      "PHOTO": "Photo evidence",
+      "RECEIPTS": "Receipts",
+      "STATEMENT_OF_ACCOUNT": "Statements of account",
+      "SUBTITLE": "List your evidence (optional)",
+      "TELL_US": "Tell us about any evidence you wish to provide. You do not need to send us any evidence now. If your case goes to a court hearing, and is not settled, you will need to provide evidence.",
+      "TITLE": "List your evidence"
+    },
+    "FEE_CHANGE": {
+      "PAGE_TITLE": "Claim fee has changed",
+      "TITLE": "Claim fee has changed",
+      "PARAGRAPH_1": "You submitted a claim, but did not pay the claim fee, so it was not issued and sent to the other parties.",
+      "PARAGRAPH_2": "Since then the claim fee has been recalculated and is now £{{ claimFee }}.",
+      "PARAGRAPH_3": "To proceed with this claim you need to create a new claim and pay the claim fee.",
+      "BUTTON_LABEL": "Create new claim"
+    },
+    "HELP_WITH_FEES": {
+      "ENTER_NUMBER": "Enter the Help With Fees number",
+      "PAGE_TITLE": "Do you have a Help With Fees reference number?",
+      "REFERENCE_NUMBER": "Help with fees reference number",
+      "REFERENCE_NUMBER_NONE": "None",
+      "TITLE": "Do you have a Help With Fees reference number?",
+      "ONLY_ONE": "You'll only have one if you applied for Help With Fees."
+    },
+    "INTEREST_CLAIM_OPTIONS": {
+      "BREAK_DOWN_INTEREST": "Break down interest for different time periods or items",
+      "PAGE_TITLE": "How do you want to claim interest?",
+      "SAME_RATE_INTEREST": "Same rate for the whole period",
+      "TITLE": "How do you want to claim interest?",
+      "SAME_RATE_SAME_DATE_INTEREST": "<p class=\"govuk-body\">You can only use this service if any claim for interest is made at the same rate and from the same date. To claim interest at different rates or for different periods of time, you should issue your claim on paper. More information on how to do this can be found at<br><a class=\"govuk-link\" href=\"https://www.gov.uk/make-court-claim-for-money/make-claim\" target=\"_blank\">https://www.gov.uk/make-court-claim-for-money/make-claim</a>.</p>"
+    },
+    "ORGANISATION_DETAILS": {
+      "ADDRESS": "Organisation address",
+      "MAIN_OFFICE": "Enter the organisation’s main office or an organisation’s address that has a connection with the claim.",
+      "PAGE_TITLE": "Enter organisation details",
+      "TITLE": "Enter organisation details"
+    },
+    "PAYMENT_CONFIRMATION": {
+      "SUCCESSFUL": {
+        "PAGE_TITLE": "Your payment was ",
+        "PAGE_TITLE2": "successful",
+        "PAYMENT_IS": "Your payment reference number is",
+        "PAYMENT_SUMMARY": "Payment summary",
+        "CONFIRMATION": "You'll receive a confirmation email in the next hour.",
+        "PAYMENT_FOR": "Payment for",
+        "TOTAL_AMOUNT": "Total amount"
+      },
+      "UNSUCCESSFUL": {
+        "CALL_US_ON": "Or, call us on ",
+        "CLAIM_NUMBER": "Claim number: {{ claimId }}",
+        "CLAIMANT_V_DEFENDANT": "{{ claimantName }} v {{ defendantName }}",
+        "FIND_OUT_CHARGES": "Find out about call charges:",
+        "GO_BACK": "Go back and ",
+        "TRY_PAYMENT_AGAIN": "try the payment again",
+        "MAKE_YOUR_PAYMENT": " to make your payment manually, quoting the case reference above.",
+        "NO_MONEY_TAKEN": "No money has been taken from your account.",
+        "PAGE_TITLE": "Claim fee payment unsuccessful",
+        "OPEN_TIMES": "Opening times:",
+        "TITLE": "Your payment was unsuccessful"
+      }
+    },
+    "REASON": {
+      "EXTRA_FEE_IF_CHANGE_DETAILS": "You'll have to pay an extra fee if you want to change the details of the claim later.",
+      "DONT_GIVE_TIMELINE": "Don't give us a detailed timeline - we'll ask for that separately.",
+      "PAGE_TITLE": "Briefly explain your claim",
+      "TELL_US_WHY": "Tell us why you believe the defendant owes you money.",
+      "TITLE": "Briefly explain your claim"
+    },
+    "TIMELINE": {
+      "EXAMPLE": "Example timeline",
+      "EXAMPLE_ONE": "John Smith gave me a quote to replace the roof.",
+      "EXAMPLE_TWO": "We agreed and signed a contract for the work.",
+      "EXAMPLE_THREE": "I noticed a leak on the landing and told Mr Smith about this.",
+      "NO_EXACT_DATE": "If you don’t know exact date, tell us the month and year",
+      "TITLE": "Timeline of events"
+    },
+    "TOTAL_AMOUNT": {
+      "ADDITIONAL_FEES": "There may be additional fees as your case progresses.",
+      "CLAIM_FEE": "Claim fee",
+      "FIND_OUT_MORE": "Find out more about court fees (opens in a new tab)",
+      "HEARING_FEE": "Hearing fee",
+      "HOW_INTEREST_IS_CALCULATED": "How interest to date is calculated?",
+      "IF_SUCCESSFUL": "If it’s successful, you may not have to pay any or all of the claim fee.",
+      "IF_UNSUCCESSFUL": "If it’s unsuccessful, we’ll ask you to pay the claim fee shown on this page in full.",
+      "INTEREST_TO_DATE": "Interest to date",
+      "OTHER_FEES": "Other fees",
+      "PAGE_TITLE": "Total amount you’re claiming",
+      "TITLE": "Total amount you’re claiming",
+      "TOTAL_CLAIM_AMOUNT": "Total claim amount",
+      "TOTAL_WOULD_BE_LOWER": "That would mean the total claim amount would be lower than the amount shown on this page.",
+      "WE_WILL_REVIEW": "We’ll review your Help With Fees application after you submit the claim",
+      "SETTLEMENT_CLAIM_FEE": "You still pay the claim fee if the claim doesn’t go to a hearing. You can ask the defendant to pay it back if you make an out of court settlement.",
+      "YOU_DONT_HAVE_TO_PAY": "You don’t have to pay a hearing fee unless the claim goes to a hearing."
+    },
+    "FEE_AMOUNT": {
+      "TITLE": "Pay your claim fee",
+      "MESSAGE": "If you settle out of court we won't refund your claim fee. You can ask the defendant to pay back your claim fee as part of the settlement.",
+      "CONTINUE_TO_PAYMENT": "continue to payment",
+      "SYNC_WARNING": "Unfortunately, we have been unable to take you to the payment page, please retry.",
+      "CASE_PROCESSING_WARNING": "The case processing has not completed, please refresh this page in one minute. If the problem persists please contact the helpdesk 0300 123 7050."
+    },
+    "TOTAL_INTEREST": {
+      "ADD_TO_CLAIM_AMOUNT": "We’ll add it to your claim amount.",
+      "CALCULATE_INTEREST": "You need to calculate interest for the different time periods or items and let us know the total.",
+      "CALCULATION_PROOF": "Show how you calculated the amount",
+      "PAGE_TITLE": "Claim total interest",
+      "TITLE": "What is the total interest for your claim?",
+      "TOTAL_AMOUNT": "Total interest amount"
+    }
+  }
+}

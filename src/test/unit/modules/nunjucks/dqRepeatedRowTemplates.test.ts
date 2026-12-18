@@ -13,8 +13,9 @@ import {getExpertDetailsForm} from 'services/features/directionsQuestionnaire/ex
 import {generatePeopleListWithSelectedValues, getSupportRequiredForm} from 'services/features/directionsQuestionnaire/supportRequiredService';
 import {getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {dqClaim, dqForm, dqRepeatedPages, DqEditor, renderDqRepeatedPage, witnessRow} from '../../../utils/renderDqRepeatedRows';
-import en from '../../../../main/modules/i18n/locales/en.json';
-import cy from '../../../../main/modules/i18n/locales/cy.json';
+import {loadLocale} from '../../../utils/i18nLocales';
+const en = loadLocale('en');
+const cy = loadLocale('cy');
 
 jest.mock('modules/draft-store/draftStoreService');
 let dom: JSDOM;
