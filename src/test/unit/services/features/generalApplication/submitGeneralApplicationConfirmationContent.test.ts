@@ -4,7 +4,7 @@ import {
   getCoScGeneralApplicationConfirmationContent, getGeneralApplicationConfirmationContent,
 } from 'services/features/generalApplication/submitGeneralApplicationConfirmationContent';
 import {getCancelUrl, isConfirmYouPaidCCJAppType} from 'services/features/generalApplication/generalApplicationService';
-import {GA_APPLY_HELP_WITH_OUT_APPID_FEE_SELECTION} from 'routes/urls';
+import {GA_APPLY_HELP_WITH_OUT_APPID_FEE_SELECTION} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 
 jest.mock('i18next', () => ({t: (key: string) => key}));

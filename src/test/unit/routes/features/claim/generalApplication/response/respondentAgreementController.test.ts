@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import respondentAgreementController from '../../../../../../../main/routes/features/generalApplication/response/respondentAgreementController';
-import {GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL} from 'routes/urls';
+import {GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';

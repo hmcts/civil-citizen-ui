@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import hearingSupportController from '../../../../../../main/routes/features/generalApplication/hearingSupportController';
-import {PAYING_FOR_APPLICATION_URL} from 'routes/urls';
+import {PAYING_FOR_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {SupportType} from 'models/generalApplication/hearingSupport';

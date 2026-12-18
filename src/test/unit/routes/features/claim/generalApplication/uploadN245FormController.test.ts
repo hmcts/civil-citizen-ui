@@ -8,7 +8,7 @@ import {UploadGAFiles} from 'common/models/generalApplication/uploadGAFiles';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
-import {GA_UPLOAD_N245_FORM_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
+import {GA_UPLOAD_N245_FORM_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import uploadN245FormController from '../../../../../../main/routes/features/generalApplication/uploadN245FormController';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 

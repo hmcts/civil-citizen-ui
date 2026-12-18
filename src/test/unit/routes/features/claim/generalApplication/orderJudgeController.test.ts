@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import orderJudgeController from '../../../../../../main/routes/features/generalApplication/orderJudgeController';
-import {GA_REQUESTING_REASON_URL} from 'routes/urls';
+import {GA_REQUESTING_REASON_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

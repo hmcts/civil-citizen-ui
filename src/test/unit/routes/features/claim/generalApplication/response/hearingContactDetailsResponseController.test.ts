@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import hearingContactDetailsResponseController from '../../../../../../../main/routes/features/generalApplication/response/hearingContactDetailsResponseController';
-import {GA_UNAVAILABILITY_RESPONSE_CONFIRMATION_URL} from 'routes/urls';
+import {GA_UNAVAILABILITY_RESPONSE_CONFIRMATION_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';

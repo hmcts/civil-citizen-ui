@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import agreementFromOtherPartyController from '../../../../../../main/routes/features/generalApplication/agreementFromOtherPartyController';
-import {GA_APPLICATION_COSTS_URL} from 'routes/urls';
+import {GA_APPLICATION_COSTS_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

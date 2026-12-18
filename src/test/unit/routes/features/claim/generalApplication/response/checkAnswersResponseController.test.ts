@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import gaCheckAnswersResponseController from '../../../../../../../main/routes/features/generalApplication/response/checkAnswersResponseController';
-import {GA_RESPONSE_CONFIRMATION_URL, GA_RESPONSE_VIEW_APPLICATION_URL} from 'routes/urls';
+import {GA_RESPONSE_CONFIRMATION_URL, GA_RESPONSE_VIEW_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {PartyType} from 'models/partyType';

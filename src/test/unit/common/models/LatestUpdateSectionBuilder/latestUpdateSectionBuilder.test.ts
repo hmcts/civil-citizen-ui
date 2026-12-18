@@ -1,6 +1,7 @@
 import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/latestUpdateSectionBuilder';
 import {ClaimSummaryType} from 'form/models/claimSummarySection';
-import {CASE_DOCUMENT_DOWNLOAD_URL, CITIZEN_CONTACT_THEM_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/urls';
 
 describe('LatestUpdateSectionBuilder tests', ()=> {
   it('should add contactLink', ()=> {

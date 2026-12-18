@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import controller from 'routes/features/generalApplication/certOfSorC/submitCoScApplicationConfirmationController';
-import {GA_COSC_CONFIRM_URL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {GA_COSC_CONFIRM_URL} from 'routes/features/generalApplication/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
 import {Claim} from 'models/claim';
 import {CaseRole} from 'form/models/caseRoles';
 import {AppRequest} from 'models/AppRequest';

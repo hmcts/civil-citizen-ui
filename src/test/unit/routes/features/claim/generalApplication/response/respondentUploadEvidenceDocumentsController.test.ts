@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import respondentUploadEvidenceDocumentsController from '../../../../../../../main/routes/features/generalApplication/response/respondentUploadEvidenceDocmentsController';
-import {GA_RESPONDENT_HEARING_PREFERENCE_URL, GA_RESPONDENT_UPLOAD_DOCUMENT_URL} from 'routes/urls';
+import {
+  GA_RESPONDENT_HEARING_PREFERENCE_URL,
+  GA_RESPONDENT_UPLOAD_DOCUMENT_URL,
+} from 'routes/features/generalApplication/urls';
 import {FILE_UPLOAD_SOURCE} from 'common/utils/fileUploadUtils';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';

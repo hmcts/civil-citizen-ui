@@ -7,7 +7,7 @@ import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatte
 import {getClaimById} from 'modules/utilityService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {getGADocumentsFromDraftStore} from 'modules/draft-store/draftGADocumentService';
-import {GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CONFIRMATION_URL} from 'routes/urls';
+import {GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CONFIRMATION_URL} from 'routes/features/generalApplication/urls';
 import gaDirectionOrderCheckAnswersController from '../../../../../../../main/routes/features/generalApplication/directionsOrderUpload/checkAnswerController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

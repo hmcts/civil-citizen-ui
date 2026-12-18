@@ -9,7 +9,7 @@ import {
   DocumentsViewComponent,
 } from 'form/models/documents/DocumentsViewComponent';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
-import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import {documentIdExtractor} from 'common/utils/stringUtils';
 import {MEDIATION_AGREEMENT_MOCK} from '../../../../utils/mocks/Mediation/mediationAgreementMock';
 import {Claim} from 'models/claim';

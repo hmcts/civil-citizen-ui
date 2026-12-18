@@ -1,12 +1,11 @@
 import {Request, Response} from 'express';
 import qmStartController from '../../../../../main/routes/features/queryManagement/qmStartController';
+import {APPLICATION_TYPE_URL, GA_SUBMIT_OFFLINE} from 'routes/features/generalApplication/urls';
 import {
-  APPLICATION_TYPE_URL,
-  GA_SUBMIT_OFFLINE,
   QM_FOLLOW_UP_URL,
   QM_SHARE_QUERY_CONFIRMATION,
   QM_WHAT_DO_YOU_WANT_TO_DO_URL,
-} from 'routes/urls';
+} from 'routes/features/queryManagement/urls';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {
   deleteQueryManagement,

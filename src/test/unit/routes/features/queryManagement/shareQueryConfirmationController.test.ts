@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import shareQueryConfirmationController from '../../../../../main/routes/features/queryManagement/shareQueryConfirmationController';
-import {QUERY_MANAGEMENT_CREATE_QUERY} from 'routes/urls';
+import {QUERY_MANAGEMENT_CREATE_QUERY} from 'routes/features/queryManagement/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getCancelUrl} from 'services/features/queryManagement/queryManagementService';
 import {AppRequest} from 'models/AppRequest';

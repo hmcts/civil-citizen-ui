@@ -3,7 +3,7 @@ import {
   formatDocumentViewURL,
   formatDocumentWithHintText,
 } from 'common/utils/formatDocumentURL';
-import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import {DocumentType} from 'models/document/documentType';
 import {HearingDateTimeFormatter} from 'services/features/caseProgression/hearingDateTimeFormatter';
 import {alignText} from 'form/models/alignText';

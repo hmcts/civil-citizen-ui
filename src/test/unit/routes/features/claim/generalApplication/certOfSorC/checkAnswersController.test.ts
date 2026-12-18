@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import coscCheckAnswersController from '../../../../../../../main/routes/features/generalApplication/certOfSorC/checkAnswersController';
-import {GA_COSC_CONFIRM_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL} from 'routes/urls';
+import {GA_COSC_CONFIRM_URL, GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

@@ -16,7 +16,7 @@ import {
   GA_APPLICATION_SUBMITTED_URL,
   GENERAL_APPLICATION_CONFIRM_URL,
   GA_APPLICATION_COSTS_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import gaCheckAnswersController from '../../../../../../main/routes/features/generalApplication/checkAnswersController';
 import {CallbackError} from 'client/common/error/callbackError';
 import {GenericForm} from 'form/models/genericForm';

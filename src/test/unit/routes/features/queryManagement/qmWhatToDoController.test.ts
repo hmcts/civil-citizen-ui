@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import qmWhatToDoController from '../../../../../main/routes/features/queryManagement/qmWhatToDoController';
-import {QM_INFORMATION_URL, QM_SHARE_QUERY_CONFIRMATION} from 'routes/urls';
+import {QM_INFORMATION_URL, QM_SHARE_QUERY_CONFIRMATION} from 'routes/features/queryManagement/urls';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {
   getCancelUrl,

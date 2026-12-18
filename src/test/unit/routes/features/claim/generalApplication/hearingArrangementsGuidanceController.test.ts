@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import hearingArrangementsGuidanceController from '../../../../../../main/routes/features/generalApplication/hearingArrangementsGuidanceController';
-import {GA_HEARING_ARRANGEMENT_URL} from 'routes/urls';
+import {GA_HEARING_ARRANGEMENT_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';
