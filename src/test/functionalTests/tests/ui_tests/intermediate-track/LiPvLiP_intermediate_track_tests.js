@@ -54,4 +54,4 @@ Scenario('LiP vs LiP Intermediate claim', async ({api}) => {
   await ClaimantResponseSteps.settleTheClaim('No', 15000);
   await ResponseSteps.EnterClaimantDQForIntTrack(claimRef, false);
   await ClaimantResponseSteps.submitYourResponse();
-});
+}).tag('@thin-full-stack');
