@@ -54,4 +54,4 @@ Scenario('Create Lip v Lip claim - Rejected All By defendant document welsh', as
   await api.submitUploadTranslatedDoc('CLAIMANT_INTENTION');
   await LoginSteps.EnterCitizenCredentials(config.claimantCitizenUser.email, config.claimantCitizenUser.password);
   await CitizenDashboardSteps.VerifyStatusOnDashboard('Your mediation appointment will be arranged within', statusCell);
-});
+}).tag('@thin-full-stack');
