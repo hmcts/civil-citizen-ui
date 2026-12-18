@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import debtPaymentEvidenceController from '../../../../../../../main/routes/features/generalApplication/certOfSorC/debtPaymentEvidenceController';
-import {GA_CHECK_YOUR_ANSWERS_COSC_URL, GA_UPLOAD_DOCUMENTS_COSC_URL} from 'routes/urls';
+import {GA_CHECK_YOUR_ANSWERS_COSC_URL, GA_UPLOAD_DOCUMENTS_COSC_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

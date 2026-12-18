@@ -1,7 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  GA_COSC_CONFIRM_URL,
-} from 'routes/urls';
+import {GA_COSC_CONFIRM_URL} from 'routes/features/generalApplication/urls';
 import {t} from 'i18next';
 import {getClaimById} from 'modules/utilityService';
 import {

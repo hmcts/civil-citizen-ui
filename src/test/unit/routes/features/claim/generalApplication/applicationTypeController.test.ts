@@ -1,6 +1,10 @@
 import {Response} from 'express';
 import applicationTypeController from '../../../../../../main/routes/features/generalApplication/applicationTypeController';
-import {GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_CHECK_ANSWERS_URL, ORDER_JUDGE_URL} from 'routes/urls';
+import {
+  GA_AGREEMENT_FROM_OTHER_PARTY_URL,
+  GA_CHECK_ANSWERS_URL,
+  ORDER_JUDGE_URL,
+} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {YesNo} from 'form/models/yesNo';

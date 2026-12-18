@@ -1,8 +1,10 @@
 import {RequestHandler, Response, Router} from 'express';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL, QM_INFORMATION_URL, QM_SHARE_QUERY_CONFIRMATION,
+  QM_INFORMATION_URL,
+  QM_SHARE_QUERY_CONFIRMATION,
   QM_WHAT_DO_YOU_WANT_TO_DO_URL,
-} from 'routes/urls';
+} from 'routes/features/queryManagement/urls';
 
 import {GenericForm} from 'form/models/genericForm';
 import {

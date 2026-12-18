@@ -1,0 +1,14 @@
+const BASE_CASE_URL = '/case/:id';
+export const QM_BASE = `${BASE_CASE_URL}/qm`;
+export const QM_START_URL = `${QM_BASE}/start`;
+export const QM_WHAT_DO_YOU_WANT_TO_DO_URL = `${QM_BASE}/what-you-want-to-do/:qmType`;
+export const QM_FOLLOW_UP_URL = `${QM_BASE}/follow-up`;
+export const QM_INFORMATION_URL = `${QM_BASE}/information/:qmType/:qmQualifyOption`;
+export const QM_VIEW_QUERY_URL = `${QM_BASE}/view-query`;
+export const QM_CYA = `${QM_BASE}/create-query-cya`;
+export const QM_FOLLOW_UP_CYA = `${QM_BASE}/:queryId/follow-up-query-cya`;
+export const QM_SHARE_QUERY_CONFIRMATION = `${QM_BASE}/share-query`;
+export const QUERY_MANAGEMENT_CREATE_QUERY = `${QM_BASE}/create-query`;
+export const QM_CONFIRMATION_URL = `${QM_BASE}/confirmation`;
+export const QM_FOLLOW_UP_MESSAGE = `${QM_BASE}/:queryId/follow-up-message`;
+export const QM_QUERY_DETAILS_URL = `${QM_BASE}/view-query/:queryId/query-details`;

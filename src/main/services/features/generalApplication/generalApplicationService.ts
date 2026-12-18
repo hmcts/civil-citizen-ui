@@ -15,14 +15,19 @@ import {
 } from 'common/models/generalApplication/applicationType';
 import {HearingSupport} from 'models/generalApplication/hearingSupport';
 import {Claim} from 'models/claim';
+import {CANCEL_URL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
 import {
-  CANCEL_URL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, GA_ADD_ANOTHER_APPLICATION_URL, GA_APPLICATION_COSTS_URL,
+  GA_ADD_ANOTHER_APPLICATION_URL,
+  GA_APPLICATION_COSTS_URL,
   GA_APPLICATION_RESPONSE_SUMMARY_URL,
   GA_CHECK_ANSWERS_URL,
   GA_APPLICATION_SUMMARY_URL,
   GA_RESPONSE_VIEW_APPLICATION_URL,
-  GA_VIEW_APPLICATION_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL, INFORM_OTHER_PARTIES_URL, ORDER_JUDGE_URL,
-} from 'routes/urls';
+  GA_VIEW_APPLICATION_URL,
+  GA_WANT_TO_UPLOAD_DOCUMENTS_URL,
+  INFORM_OTHER_PARTIES_URL,
+  ORDER_JUDGE_URL,
+} from 'routes/features/generalApplication/urls';
 import {YesNo, YesNoUpperCamelCase} from 'common/form/models/yesNo';
 import {AppRequest} from 'common/models/AppRequest';
 import {FormValidationError} from 'common/form/validationErrors/formValidationError';

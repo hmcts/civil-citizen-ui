@@ -11,7 +11,7 @@ import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {
   GA_UPLOAD_ADDITIONAL_DOCUMENTS_CYA_URL,
   GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {getSummaryList} from 'services/features/generalApplication/additionalDocumentService';
 import uploadAdditionalDocumentsController from '../../../../../../../main/routes/features/generalApplication/additionalDocuments/uploadAdditionalDocumentsController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';

@@ -4,7 +4,7 @@ import {getClaimById} from 'modules/utilityService';
 import {getByIndexOrLast} from 'services/features/generalApplication/generalApplicationService';
 import {queryParamNumber} from 'common/utils/requestUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import { GA_UPLOAD_N245_FORM_URL} from 'routes/urls';
+import {GA_UPLOAD_N245_FORM_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {applicationTypeErrorUrl} from 'routes/guards/generalApplication/applicationTypeGuard';
 import {getRouteParam} from 'common/utils/routeParamUtils';

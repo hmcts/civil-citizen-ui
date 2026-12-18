@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import payingForApplicationController from '../../../../../../main/routes/features/generalApplication/payingForApplicationController';
-import {GA_CHECK_ANSWERS_URL} from 'routes/urls';
+import {GA_CHECK_ANSWERS_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

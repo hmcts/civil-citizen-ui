@@ -1,5 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {BACK_URL, GA_CHECK_ANSWERS_URL, PAYING_FOR_APPLICATION_URL} from 'routes/urls';
+import {BACK_URL} from 'routes/urls';
+import {GA_CHECK_ANSWERS_URL, PAYING_FOR_APPLICATION_URL} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications} from 'services/features/generalApplication/generalApplicationService';

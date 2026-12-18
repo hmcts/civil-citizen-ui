@@ -1,10 +1,10 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_HEARING_ARRANGEMENT_URL,
   GA_HEARING_ARRANGEMENTS_GUIDANCE_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {getClaimById} from 'modules/utilityService';
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';

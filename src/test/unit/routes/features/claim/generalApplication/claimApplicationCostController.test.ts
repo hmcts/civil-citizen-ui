@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimApplicationCostController from '../../../../../../main/routes/features/generalApplication/claimApplicationCostController';
-import {ORDER_JUDGE_URL} from 'routes/urls';
+import {ORDER_JUDGE_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

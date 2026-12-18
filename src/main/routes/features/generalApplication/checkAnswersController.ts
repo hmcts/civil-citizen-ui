@@ -4,8 +4,9 @@ import {
   GA_CHECK_ANSWERS_URL,
   GA_APPLICATION_COSTS_URL,
   GENERAL_APPLICATION_CONFIRM_URL,
-  GA_APPLICATION_SUBMITTED_URL, BACK_URL,
-} from 'routes/urls';
+  GA_APPLICATION_SUBMITTED_URL,
+} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl, getDynamicHeaderForMultipleApplications, saveStatementOfTruth} from 'services/features/generalApplication/generalApplicationService';

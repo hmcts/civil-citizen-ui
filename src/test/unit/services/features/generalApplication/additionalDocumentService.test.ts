@@ -9,7 +9,7 @@ import { summaryRowWithTextValue } from 'common/models/summaryList/summaryList';
 import { constructResponseUrlWithIdAndAppIdParams } from 'common/utils/urlFormatter';
 import { generateRedisKey, saveDraftClaim } from 'modules/draft-store/draftStoreService';
 import { getClaimById } from 'modules/utilityService';
-import { GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL } from 'routes/urls';
+import {GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import { TypeOfDocumentSectionMapper } from 'services/features/caseProgression/TypeOfDocumentSectionMapper';
 import { deleteRemovedGADocuments } from 'services/features/generalApplication/documentUpload/deleteUploadedGADocuments';
 import {

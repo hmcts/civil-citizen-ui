@@ -3,7 +3,14 @@ import {AppRequest} from 'models/AppRequest';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import config from 'config';
 import {getClaimById} from 'modules/utilityService';
-import {BACK_URL, QM_CONFIRMATION_URL, QM_CYA, QM_FOLLOW_UP_CYA, QM_FOLLOW_UP_MESSAGE, QUERY_MANAGEMENT_CREATE_QUERY} from 'routes/urls';
+import {BACK_URL} from 'routes/urls';
+import {
+  QM_CONFIRMATION_URL,
+  QM_CYA,
+  QM_FOLLOW_UP_CYA,
+  QM_FOLLOW_UP_MESSAGE,
+  QUERY_MANAGEMENT_CREATE_QUERY,
+} from 'routes/features/queryManagement/urls';
 import {getCancelUrl, saveQueryManagement} from 'services/features/queryManagement/queryManagementService';
 import {createQuery, getSummarySections} from 'services/features/queryManagement/createQueryCheckYourAnswerService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

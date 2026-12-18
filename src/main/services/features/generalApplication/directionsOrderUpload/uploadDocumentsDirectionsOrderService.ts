@@ -2,10 +2,8 @@ import {SummarySection} from 'models/summaryList/summarySections';
 import {UploadGAFiles} from 'models/generalApplication/uploadGAFiles';
 import {t} from 'i18next';
 import {SummaryRow, summaryRow, summaryRowHtml} from 'models/summaryList/summaryList';
-import {
-  CASE_DOCUMENT_VIEW_URL,
-  GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL,
-} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
+import {GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';

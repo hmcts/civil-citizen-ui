@@ -8,10 +8,7 @@ import {OrderJudge} from 'common/models/generalApplication/orderJudge';
 import {RequestingReason} from 'common/models/generalApplication/requestingReason';
 import {NextFunction, Request, Response} from 'express';
 import {checkYourAnswersGAGuard} from 'routes/guards/checkYourAnswersGAGuard';
-import {
-  GA_AGREEMENT_FROM_OTHER_PARTY_URL,
-  GA_APPLICATION_COSTS_URL,
-} from 'routes/urls';
+import {GA_AGREEMENT_FROM_OTHER_PARTY_URL, GA_APPLICATION_COSTS_URL} from 'routes/features/generalApplication/urls';
 import {
   UnavailableDatePeriodGaHearing,
   UnavailableDatesGaHearing,

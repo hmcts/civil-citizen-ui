@@ -1,7 +1,7 @@
 import config from 'config';
 import { NextFunction, Response, Router } from 'express';
 import { AppRequest } from 'common/models/AppRequest';
-import { GA_APPLICATION_RESPONSE_SUMMARY_URL } from 'routes/urls';
+import {GA_APPLICATION_RESPONSE_SUMMARY_URL} from 'routes/features/generalApplication/urls';
 import { getCancelUrl } from 'services/features/generalApplication/generalApplicationService';
 import { GaServiceClient } from 'client/gaServiceClient';
 import { getClaimById } from 'modules/utilityService';

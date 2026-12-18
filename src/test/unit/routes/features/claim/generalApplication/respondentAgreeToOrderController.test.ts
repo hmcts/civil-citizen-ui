@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import respondentAgreeToOrderController from '../../../../../../main/routes/features/generalApplication/respondentAgreeToOrderController';
-import {GA_RESPONDENT_AGREEMENT_URL, GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL} from 'routes/urls';
+import {
+  GA_RESPONDENT_AGREEMENT_URL,
+  GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL,
+} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {ApplicationTypeOption} from 'models/generalApplication/applicationType';

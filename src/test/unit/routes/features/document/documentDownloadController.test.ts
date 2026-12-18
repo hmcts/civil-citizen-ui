@@ -1,7 +1,7 @@
 import {Response} from 'express';
 import {PassThrough, Readable} from 'stream';
 import documentDownloadController from 'routes/features/document/documentDownloadController';
-import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {FileStreamResponse} from 'models/FileStreamResponse';
 import {AppRequest} from 'models/AppRequest';

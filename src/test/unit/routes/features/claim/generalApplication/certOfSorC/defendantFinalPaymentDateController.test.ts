@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import defendantPaymentDateController from '../../../../../../../main/routes/features/generalApplication/certOfSorC/defendantFinalPaymentDateController';
-import {GA_DEBT_PAYMENT_EVIDENCE_COSC_URL} from 'routes/urls';
+import {GA_DEBT_PAYMENT_EVIDENCE_COSC_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

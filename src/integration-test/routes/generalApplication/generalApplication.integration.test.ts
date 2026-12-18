@@ -14,12 +14,11 @@ import {
   GA_ASK_PROOF_OF_DEBT_PAYMENT_GUIDANCE_URL,
   PAYING_FOR_APPLICATION_URL,
   GA_RESPONSE_CONFIRMATION_URL,
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
   GA_RESPONSE_CHECK_ANSWERS_URL,
   GENERAL_APPLICATION_CONFIRM_URL,
   GA_COSC_CONFIRM_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/generalApplication/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from '../../../main/routes/urls';
 import applicationTypeController from '../../../main/routes/features/generalApplication/applicationTypeController';
 import payingForApplicationController from '../../../main/routes/features/generalApplication/payingForApplicationController';
 import gaCheckAnswersResponseController

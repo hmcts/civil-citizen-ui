@@ -18,16 +18,15 @@ jest.mock('services/features/response/submitConfirmation/submitConfirmationServi
   getClaimWithExtendedPaymentDeadline: jest.fn().mockResolvedValue(undefined),
 }));
 import {app} from '../../../main/app';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from '../../../main/routes/urls';
 import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
   QM_FOLLOW_UP_CYA,
   QM_FOLLOW_UP_MESSAGE,
   QM_QUERY_DETAILS_URL,
   QM_VIEW_QUERY_URL,
   QUERY_MANAGEMENT_CREATE_QUERY,
   QM_SHARE_QUERY_CONFIRMATION,
-} from '../../../main/routes/urls';
+} from 'routes/features/queryManagement/urls';
 import {civilServiceClientMock, draftStoreServiceMock} from '../../setup/sharedMocks';
 import {asUser, installSessionUserInjector} from '../../setup/sessionHelper';
 import {CaseRole} from '../../../main/common/form/models/caseRoles';

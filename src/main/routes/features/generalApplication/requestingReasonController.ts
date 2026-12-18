@@ -1,8 +1,6 @@
 import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
-import {
-  BACK_URL,
-  GA_REQUESTING_REASON_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/urls';
+import {GA_REQUESTING_REASON_URL} from 'routes/features/generalApplication/urls';
 import { GenericForm } from 'common/form/models/genericForm';
 import { AppRequest } from 'common/models/AppRequest';
 import { generateRedisKey } from 'modules/draft-store/draftStoreService';

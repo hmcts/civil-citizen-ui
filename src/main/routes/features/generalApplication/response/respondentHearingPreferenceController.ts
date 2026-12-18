@@ -1,9 +1,9 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_RESPONDENT_HEARING_PREFERENCE_URL,
   GA_RESPONSE_HEARING_ARRANGEMENT_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {

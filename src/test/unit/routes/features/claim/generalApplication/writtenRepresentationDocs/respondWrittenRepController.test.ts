@@ -12,7 +12,7 @@ import {
 import {
   GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_CYA_URL,
   GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import respondWrittenRepController from '../../../../../../../main/routes/features/generalApplication/writtenRepresentationDocs/respondToWrittenRepController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

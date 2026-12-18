@@ -1,9 +1,6 @@
 import {RequestHandler, Response, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL,
-  GA_APPLY_HELP_WITH_FEES,
-  GA_APPLY_HELP_WITH_FEES_START,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {GA_APPLY_HELP_WITH_FEES, GA_APPLY_HELP_WITH_FEES_START} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';
 import {getApplicationFeeContentPageDetails} from 'services/features/generalApplication/applicationFee/helpWithApplicationFeeContent';

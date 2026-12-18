@@ -1,5 +1,9 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {DASHBOARD_CLAIMANT_URL, GA_PAY_ADDITIONAL_FEE_URL, GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {
+  GA_PAY_ADDITIONAL_FEE_URL,
+  GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL,
+} from 'routes/features/generalApplication/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericYesNo} from 'form/models/genericYesNo';

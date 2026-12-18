@@ -2,11 +2,11 @@ import { ApplicationEvent } from 'common/models/gaEvents/applicationEvent';
 import { AppRequest } from 'common/models/AppRequest';
 import { buildSummarySectionForAdditionalDoc, getClaimDetailsById, prepareCCDData } from 'services/features/generalApplication/additionalDocumentService';
 import { caseNumberPrettify } from 'common/utils/stringUtils';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_UPLOAD_ADDITIONAL_DOCUMENTS_CYA_URL,
   GA_UPLOAD_ADDITIONAL_DOCUMENTS_SUBMITTED_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import { GaServiceClient } from 'client/gaServiceClient';
 import { getCancelUrl } from 'services/features/generalApplication/generalApplicationService';
 import { NextFunction, RequestHandler, Response, Router } from 'express';

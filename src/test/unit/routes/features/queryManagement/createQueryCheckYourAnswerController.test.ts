@@ -1,6 +1,12 @@
 import {Response} from 'express';
 import createQueryCheckYourAnswerController from '../../../../../main/routes/features/queryManagement/createQueryCheckYourAnswerController';
-import {QM_CONFIRMATION_URL, QM_CYA, QM_FOLLOW_UP_CYA, QM_FOLLOW_UP_MESSAGE, QUERY_MANAGEMENT_CREATE_QUERY} from 'routes/urls';
+import {
+  QM_CONFIRMATION_URL,
+  QM_CYA,
+  QM_FOLLOW_UP_CYA,
+  QM_FOLLOW_UP_MESSAGE,
+  QUERY_MANAGEMENT_CREATE_QUERY,
+} from 'routes/features/queryManagement/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {getCancelUrl, saveQueryManagement} from 'services/features/queryManagement/queryManagementService';

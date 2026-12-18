@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import acceptDefendantOfferController from '../../../../../../../main/routes/features/generalApplication/response/acceptDefendantOfferController';
-import {CASE_DOCUMENT_VIEW_URL, GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
+import {GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';

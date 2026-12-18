@@ -7,7 +7,7 @@ import { FileUpload } from 'models/caseProgression/fileUpload';
 import * as draftService from 'modules/draft-store/draftStoreService';
 import * as draftServiceGA from 'modules/draft-store/draftGADocumentService';
 import { getSummaryList, buildSummarySection } from 'services/features/generalApplication/writtenRepresentation/writtenRepresentationDocsService';
-import { GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL } from 'routes/urls';
+import {GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL} from 'routes/features/generalApplication/urls';
 import { constructResponseUrlWithIdAndAppIdParams } from 'common/utils/urlFormatter';
 import * as generalApplicationResponseStoreService from 'services/features/generalApplication/response/generalApplicationResponseStoreService';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';

@@ -1,4 +1,5 @@
-import {BACK_URL, DASHBOARD_URL, GA_SUBMIT_OFFLINE} from 'routes/urls';
+import {BACK_URL, DASHBOARD_URL} from 'routes/urls';
+import {GA_SUBMIT_OFFLINE} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {RequestHandler, Response, Router} from 'express';
 import {t} from 'i18next';

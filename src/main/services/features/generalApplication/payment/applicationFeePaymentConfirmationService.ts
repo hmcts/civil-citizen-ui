@@ -1,11 +1,12 @@
 import {AppRequest} from 'models/AppRequest';
 import {
   GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL,
-  GA_APPLY_HELP_WITH_FEE_SELECTION, GA_PAYMENT_SUCCESSFUL_COSC_URL,
+  GA_APPLY_HELP_WITH_FEE_SELECTION,
+  GA_PAYMENT_SUCCESSFUL_COSC_URL,
   GA_PAYMENT_SUCCESSFUL_URL,
   GA_PAYMENT_UNSUCCESSFUL_URL,
   GA_PAYMENT_UNSUCCESSFUL_COSC_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {getGaFeePaymentStatus} from '../applicationFee/generalApplicationFeePaymentService';
 import {ApplicationResponse} from 'models/generalApplication/applicationResponse';
 import {getApplicationFromGAService} from 'services/features/generalApplication/generalApplicationService';

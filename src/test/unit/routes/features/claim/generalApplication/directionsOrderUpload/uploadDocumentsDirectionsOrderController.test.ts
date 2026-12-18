@@ -14,7 +14,7 @@ import {
 import {
   GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CYA_URL,
   GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import uploadDocumentsDirectionsOrderController from '../../../../../../../main/routes/features/generalApplication/directionsOrderUpload/uploadDocumentsDirectionsOrderController';
 import {createMockResponse, getRouteHandler} from '../../../../../../utils/getRouteHandler';
 

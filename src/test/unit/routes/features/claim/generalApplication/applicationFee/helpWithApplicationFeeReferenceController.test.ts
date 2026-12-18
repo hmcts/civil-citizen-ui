@@ -3,7 +3,7 @@ import helpWithApplicationFeeReferenceController from '../../../../../../../main
 import {
   GA_APPLICATION_FEE_CONFIRMATION_URL,
   GA_APPLY_HELP_WITH_FEE_SELECTION,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {ApplyHelpFeesReferenceForm} from 'form/models/caseProgression/hearingFee/applyHelpFeesReferenceForm';
 import {GaHelpWithFees} from 'models/generalApplication/gaHelpWithFees';
 import {YesNo} from 'form/models/yesNo';

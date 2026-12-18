@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import addAnotherApplicationController from '../../../../../../main/routes/features/generalApplication/addAnotherApplicationController';
-import {APPLICATION_TYPE_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
+import {APPLICATION_TYPE_URL, GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';

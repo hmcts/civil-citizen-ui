@@ -26,7 +26,7 @@ import {
   GA_WANT_TO_UPLOAD_DOCUMENTS_URL,
   INFORM_OTHER_PARTIES_URL,
   ORDER_JUDGE_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/generalApplication/urls';
 
 const CLAIM_ID = '000MC123';
 const APP_ID = 'GA-1001';

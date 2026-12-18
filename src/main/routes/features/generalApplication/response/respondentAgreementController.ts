@@ -2,11 +2,11 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'common/models/AppRequest';
 import {GenericForm} from 'common/form/models/genericForm';
 import { generateRedisKey, generateRedisKeyForGA, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_RESPONDENT_AGREEMENT_URL,
   GA_RESPONDENT_WANT_TO_UPLOAD_DOCUMENT_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {getCancelUrl, saveRespondentAgreement} from 'services/features/generalApplication/generalApplicationService';
 import {RespondentAgreement} from 'common/models/generalApplication/response/respondentAgreement';
 import {Claim} from 'common/models/claim';

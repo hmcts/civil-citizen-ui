@@ -7,13 +7,15 @@ import {
 import {getClaimById} from 'modules/utilityService';
 import {t} from 'i18next';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import {
-  CASE_DOCUMENT_VIEW_URL,
-  GA_MAKE_WITH_NOTICE_DOCUMENT_VIEW_URL, GA_PAY_ADDITIONAL_FEE_URL,
-  GA_PROVIDE_MORE_INFORMATION_URL, GA_RESPOND_ADDITIONAL_INFO_URL,
+  GA_MAKE_WITH_NOTICE_DOCUMENT_VIEW_URL,
+  GA_PAY_ADDITIONAL_FEE_URL,
+  GA_PROVIDE_MORE_INFORMATION_URL,
+  GA_RESPOND_ADDITIONAL_INFO_URL,
   GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL,
   GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {documentIdExtractor} from 'common/utils/stringUtils';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {DocumentType} from 'models/document/documentType';

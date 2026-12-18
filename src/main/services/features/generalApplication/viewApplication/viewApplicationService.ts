@@ -36,7 +36,7 @@ import { buildResponseSummaries } from './addViewApplicationResponseRows';
 import { documentIdExtractor } from 'common/utils/stringUtils';
 import { buildResponseFromCourtSection } from './responseFromCourtService';
 import { CourtResponseSummaryList } from 'common/models/generalApplication/CourtResponseSummary';
-import { CASE_DOCUMENT_VIEW_URL } from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/features/document/urls';
 import { t } from 'i18next';
 import { GaDocumentType } from 'models/generalApplication/gaDocumentType';
 import {displayToEnumKey} from 'services/translation/convertToCUI/cuiTranslation';

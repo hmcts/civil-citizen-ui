@@ -1,9 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  BACK_URL,
-  QM_SHARE_QUERY_CONFIRMATION,
-  QUERY_MANAGEMENT_CREATE_QUERY,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/urls';
+import {QM_SHARE_QUERY_CONFIRMATION, QUERY_MANAGEMENT_CREATE_QUERY} from 'routes/features/queryManagement/urls';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {getCancelUrl} from 'services/features/queryManagement/queryManagementService';
 import {AppRequest} from 'models/AppRequest';

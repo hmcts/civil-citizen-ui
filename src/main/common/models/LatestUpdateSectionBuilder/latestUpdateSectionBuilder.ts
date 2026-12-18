@@ -1,6 +1,7 @@
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {ClaimSummarySection, ClaimSummaryType} from 'form/models/claimSummarySection';
-import {CASE_DOCUMENT_DOWNLOAD_URL, CITIZEN_CONTACT_THEM_URL} from 'routes/urls';
+import {CASE_DOCUMENT_DOWNLOAD_URL} from 'routes/features/document/urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/urls';
 import {buildSystemGeneratedCaseDocumentUrl} from 'models/document/systemGeneratedCaseDocuments';
 
 export class LatestUpdateSectionBuilder extends PageSectionBuilder {

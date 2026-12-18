@@ -1,8 +1,6 @@
 import {NextFunction, Response, Router} from 'express';
-import {
-  BACK_URL, QM_CYA,
-  QUERY_MANAGEMENT_CREATE_QUERY,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/urls';
+import {QM_CYA, QUERY_MANAGEMENT_CREATE_QUERY} from 'routes/features/queryManagement/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {summarySection, SummarySection} from 'models/summaryList/summarySections';

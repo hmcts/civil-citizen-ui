@@ -1,7 +1,7 @@
 import express, {NextFunction, Request, Response} from 'express';
 import request from 'supertest';
 import controller from 'routes/features/generalApplication/response/respondentUploadEvidenceDocmentsController';
-import {GA_RESPONDENT_UPLOAD_DOCUMENT_URL} from 'routes/urls';
+import {GA_RESPONDENT_UPLOAD_DOCUMENT_URL} from 'routes/features/generalApplication/urls';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
 import {FILE_UPLOAD_SOURCE} from 'common/utils/fileUploadUtils';
