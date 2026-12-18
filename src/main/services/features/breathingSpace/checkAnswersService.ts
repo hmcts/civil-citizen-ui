@@ -3,7 +3,7 @@ import {SummaryRow, summaryRow} from 'common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {BREATHING_SPACE_LIFT_URL} from 'routes/urls';
+import {BREATHING_SPACE_LIFT_URL} from 'routes/features/dashboard/urls';
 
 export const getSummaryRows = (claimId: string, claim: Claim, lang: string): SummaryRow[] => {
   const liftBreathing = claim.breathingSpace?.liftBreathing;

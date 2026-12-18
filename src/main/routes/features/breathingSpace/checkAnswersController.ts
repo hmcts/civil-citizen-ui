@@ -1,5 +1,11 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {BREATHING_SPACE_LIFT_URL, CYA_LIFT_BREATHING_SPACE_URL, DASHBOARD_URL, LIFT_BREATHING_SPACE_EXIT_URL, LIFT_BREATHING_SPACE_CONFIRMATION_URL} from '../../urls';
+import {
+  BREATHING_SPACE_LIFT_URL,
+  CYA_LIFT_BREATHING_SPACE_URL,
+  DASHBOARD_URL,
+  LIFT_BREATHING_SPACE_EXIT_URL,
+  LIFT_BREATHING_SPACE_CONFIRMATION_URL,
+} from 'routes/features/dashboard/urls';
 import {getSummaryRows} from 'services/features/breathingSpace/checkAnswersService';
 import {getHelpSupportLinks, getHelpSupportTitle} from 'services/dashboard/dashboardService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
