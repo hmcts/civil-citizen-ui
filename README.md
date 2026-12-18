@@ -52,6 +52,38 @@ $ yarn webpack
 Run:
 
 ```bash
+$ yarn start### Running the application
+
+Install dependencies by executing the following command:
+
+ ```bash
+$ yarn install
+ ```
+Bundle:
+
+```bash
+$ yarn webpack
+```
+
+Run:
+
+```bash
+$ yarn start### Running the application
+
+Install dependencies by executing the following command:
+
+ ```bash
+$ yarn install
+ ```
+Bundle:
+
+```bash
+$ yarn webpack
+```
+
+Run:
+
+```bash
 $ yarn start
 ```
 
