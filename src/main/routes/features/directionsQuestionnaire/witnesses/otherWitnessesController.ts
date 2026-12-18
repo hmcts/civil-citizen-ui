@@ -7,14 +7,15 @@ import {
 import {OtherWitnesses} from '../../../../common/models/directionsQuestionnaire/witnesses/otherWitnesses';
 import {constructResponseUrlWithIdParams} from '../../../../common/utils/urlFormatter';
 import {
+  getDqClaim,
   saveDirectionQuestionnaire,
 } from '../../../../services/features/directionsQuestionnaire/directionQuestionnaireService';
 import {
   getOtherWitnessDetailsForm,
   getOtherWitnesses,
 } from '../../../../services/features/directionsQuestionnaire/otherWitnessesService';
-import {generateRedisKey,getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
+import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const otherWitnessesController = Router();
 const otherWitnessesViewPath = 'features/directionsQuestionnaire/witnesses/otherWitnesses/other-witnesses';
@@ -30,7 +31,9 @@ function renderView(form: GenericForm<OtherWitnesses>, res: Response): void {
 
 otherWitnessesController.get(DQ_DEFENDANT_WITNESSES_URL, async (req: AppRequest, res, next: NextFunction) => {
   try {
-    const claim = await getCaseDataFromStore(generateRedisKey(req));
+    const caseId = getRouteParam(<AppRequest>req, 'id');
+    const claim = await getDqClaim(<AppRequest>req, caseId);
+
     const form = new GenericForm(await getOtherWitnesses(req));
     res.render(otherWitnessesViewPath, {form, isDefendant: claim.isDefendantNotResponded(), pageTitle: 'PAGES.OTHER_WITNESSES.TITLE'});
   } catch (error) {
@@ -47,8 +50,8 @@ otherWitnessesController.post(DQ_DEFENDANT_WITNESSES_URL,
       if (form.hasErrors()) {
         renderView(form, res);
       } else {
-        await saveDirectionQuestionnaire(generateRedisKey(req as unknown as AppRequest), form.model, dqPropertyName, dqParentName);
-        res.redirect(constructResponseUrlWithIdParams(req.params.id, DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL));
+        await saveDirectionQuestionnaire(req as unknown as AppRequest, form.model, dqPropertyName, dqParentName);
+        res.redirect(constructResponseUrlWithIdParams(getRouteParam(req as unknown as AppRequest, 'id'), DQ_NEXT_12MONTHS_CAN_NOT_HEARING_URL));
       }
     } catch (error) {
       logger.error(`Error when POST : other witness  - ${error.message}`);
