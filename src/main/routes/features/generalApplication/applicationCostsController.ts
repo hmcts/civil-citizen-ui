@@ -1,10 +1,10 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_APPLICATION_COSTS_URL,
   GA_CLAIM_APPLICATION_COST_URL,
   GA_UPLOAD_N245_FORM_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {
   ApplicationTypeOption, ApplicationTypeOptionSelection,

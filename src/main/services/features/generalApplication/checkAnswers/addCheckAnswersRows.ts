@@ -17,8 +17,10 @@ import {
   COSC_FINAL_PAYMENT_DATE_URL,
   GA_DEBT_PAYMENT_EVIDENCE_COSC_URL,
   GA_UPLOAD_DOCUMENTS_COSC_URL,
-  GA_ADD_ANOTHER_APPLICATION_URL, GA_UPLOAD_N245_FORM_URL, GA_UNAVAILABILITY_CONFIRMATION_URL,
-} from 'routes/urls';
+  GA_ADD_ANOTHER_APPLICATION_URL,
+  GA_UPLOAD_N245_FORM_URL,
+  GA_UNAVAILABILITY_CONFIRMATION_URL,
+} from 'routes/features/generalApplication/urls';
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';
 import { YesNo, YesNoUpperCase } from 'form/models/yesNo';
 import { UnavailableDateType } from 'models/generalApplication/unavailableDatesGaHearing';

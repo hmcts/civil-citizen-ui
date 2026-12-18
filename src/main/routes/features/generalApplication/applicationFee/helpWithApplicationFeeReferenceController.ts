@@ -1,10 +1,11 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
+import {DASHBOARD_CLAIMANT_URL, GENERIC_HELP_FEES_URL} from 'routes/urls';
 import {
-  DASHBOARD_CLAIMANT_URL, GA_APPLICATION_FEE_CONFIRMATION_URL,
-  GA_APPLY_HELP_WITH_FEE_REFERENCE, GA_APPLY_HELP_WITH_FEE_SELECTION,
+  GA_APPLICATION_FEE_CONFIRMATION_URL,
+  GA_APPLY_HELP_WITH_FEE_REFERENCE,
+  GA_APPLY_HELP_WITH_FEE_SELECTION,
   GA_APPLY_HELP_WITH_FEES_START,
-  GENERIC_HELP_FEES_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {GenericForm} from 'form/models/genericForm';
 
 import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

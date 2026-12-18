@@ -1,9 +1,9 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CONFIRMATION_URL,
   GA_UPLOAD_DOCUMENT_DIRECTIONS_ORDER_CYA_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';
 import {caseNumberPrettify} from 'common/utils/stringUtils';

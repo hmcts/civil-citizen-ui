@@ -1,5 +1,10 @@
 import {NextFunction, Response, Router} from 'express';
-import {GA_APPLY_HELP_WITH_FEE_SELECTION, GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL, GA_PAYMENT_UNSUCCESSFUL_URL, GA_PAYMENT_UNSUCCESSFUL_COSC_URL} from 'routes/urls';
+import {
+  GA_APPLY_HELP_WITH_FEE_SELECTION,
+  GA_APPLY_HELP_ADDITIONAL_FEE_SELECTION_URL,
+  GA_PAYMENT_UNSUCCESSFUL_URL,
+  GA_PAYMENT_UNSUCCESSFUL_COSC_URL,
+} from 'routes/features/generalApplication/urls';
 import {
   getApplicationFromGAService,
   getCancelUrl,

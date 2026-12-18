@@ -1,9 +1,9 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_RESPONSE_HEARING_SUPPORT_URL,
   GA_RESPONSE_UNAVAILABLE_HEARING_DATES_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';

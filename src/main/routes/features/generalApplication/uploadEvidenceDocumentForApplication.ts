@@ -1,9 +1,11 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {
   GA_HEARING_ARRANGEMENTS_GUIDANCE_URL,
-  GA_UPLOAD_DOCUMENTS_URL, GA_UPLOAD_DOCUMENTS_COSC_URL, GA_CHECK_YOUR_ANSWERS_COSC_URL,
-  BACK_URL,
-} from 'routes/urls';
+  GA_UPLOAD_DOCUMENTS_URL,
+  GA_UPLOAD_DOCUMENTS_COSC_URL,
+  GA_CHECK_YOUR_ANSWERS_COSC_URL,
+} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {Claim} from 'models/claim';

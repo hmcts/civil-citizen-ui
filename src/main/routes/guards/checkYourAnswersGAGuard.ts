@@ -15,7 +15,7 @@ import {
   GA_WANT_TO_UPLOAD_DOCUMENTS_URL,
   INFORM_OTHER_PARTIES_URL,
   ORDER_JUDGE_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {
   ApplicationType,
   ApplicationTypeOption,

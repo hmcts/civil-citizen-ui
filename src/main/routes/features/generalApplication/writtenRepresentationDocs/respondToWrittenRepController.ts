@@ -1,11 +1,11 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
   GA_MAKE_WITH_NOTICE_DOCUMENT_VIEW_URL,
   GA_PROVIDE_MORE_INFORMATION_URL,
   GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_CYA_URL,
   GA_UPLOAD_WRITTEN_REPRESENTATION_DOCS_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {AppRequest} from 'models/AppRequest';
 import {caseNumberPrettify, documentIdExtractor} from 'common/utils/stringUtils';
 import {getClaimById} from 'modules/utilityService';

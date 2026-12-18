@@ -5,7 +5,7 @@ import {getClaimById} from 'modules/utilityService';
 import {getByIndexOrLast} from 'services/features/generalApplication/generalApplicationService';
 import {queryParamNumber} from 'common/utils/requestUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/urls';
+import {GA_WANT_TO_UPLOAD_DOCUMENTS_URL} from 'routes/features/generalApplication/urls';
 
 export const uploadN245FormControllerGuard = async (req: Request, res: Response, next: NextFunction) => {
   try {

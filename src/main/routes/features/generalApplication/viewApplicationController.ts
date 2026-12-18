@@ -5,8 +5,8 @@ import {
   GA_UPLOAD_ADDITIONAL_DOCUMENTS_URL,
   GA_APPLY_HELP_WITH_FEE_SELECTION,
   GA_APPLICATION_SUMMARY_URL,
-  DASHBOARD_CLAIMANT_URL, UPLOAD_YOUR_DOCUMENTS_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
+import {DASHBOARD_CLAIMANT_URL, UPLOAD_YOUR_DOCUMENTS_URL} from 'routes/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import {
   getApplicantDocuments,

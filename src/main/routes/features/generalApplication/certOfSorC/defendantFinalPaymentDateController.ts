@@ -1,10 +1,7 @@
 import {NextFunction, Request, Response, Router} from 'express';
 import {DefendantFinalPaymentDate} from 'form/models/certOfSorC/defendantFinalPaymentDate';
-import {
-  COSC_FINAL_PAYMENT_DATE_URL,
-  GA_DEBT_PAYMENT_EVIDENCE_COSC_URL,
-  BACK_URL,
-} from 'routes/urls';
+import {COSC_FINAL_PAYMENT_DATE_URL, GA_DEBT_PAYMENT_EVIDENCE_COSC_URL} from 'routes/features/generalApplication/urls';
+import {BACK_URL} from 'routes/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getCancelUrl} from 'services/features/generalApplication/generalApplicationService';

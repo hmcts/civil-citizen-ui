@@ -1,9 +1,10 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {
   GA_APPLY_HELP_WITH_FEE_SELECTION,
-  GA_APPLY_HELP_WITH_OUT_APPID_FEE_SELECTION, GA_VIEW_APPLICATION_URL,
+  GA_APPLY_HELP_WITH_OUT_APPID_FEE_SELECTION,
+  GA_VIEW_APPLICATION_URL,
   GENERAL_APPLICATION_CONFIRM_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdAndAppIdParams, constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericYesNo} from 'form/models/genericYesNo';

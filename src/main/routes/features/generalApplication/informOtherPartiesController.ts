@@ -4,11 +4,8 @@ import { InformOtherParties } from 'common/models/generalApplication/informOther
 import {constructResponseUrlWithIdParams, constructUrlWithIndex} from 'common/utils/urlFormatter';
 import { NextFunction, RequestHandler, Response, Router } from 'express';
 import { generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
-import {
-  BACK_URL,
-  GA_APPLICATION_COSTS_URL,
-  INFORM_OTHER_PARTIES_URL,
-} from 'routes/urls';
+import {BACK_URL} from 'routes/urls';
+import {GA_APPLICATION_COSTS_URL, INFORM_OTHER_PARTIES_URL} from 'routes/features/generalApplication/urls';
 import { getCancelUrl, getLast, saveInformOtherParties } from 'services/features/generalApplication/generalApplicationService';
 import {
   ApplicationTypeOptionSelection,

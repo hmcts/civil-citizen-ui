@@ -2,7 +2,7 @@ import { AppRequest } from 'common/models/AppRequest';
 import { NextFunction, RequestHandler, Response, Router } from 'express';
 import { deleteDraftClaimFromStore, generateRedisKey } from 'modules/draft-store/draftStoreService';
 import { getClaimById } from 'modules/utilityService';
-import { GA_UPLOAD_ADDITIONAL_DOCUMENTS_SUBMITTED_URL } from 'routes/urls';
+import {GA_UPLOAD_ADDITIONAL_DOCUMENTS_SUBMITTED_URL} from 'routes/features/generalApplication/urls';
 import { getContentForBody, getContentForCloseButton, getContentForPanel } from 'services/features/generalApplication/additionalDocumentService';
 import { getCancelUrl } from 'services/features/generalApplication/generalApplicationService';
 import {getRouteParam} from 'common/utils/routeParamUtils';

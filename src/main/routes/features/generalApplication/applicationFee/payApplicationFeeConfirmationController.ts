@@ -1,7 +1,6 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL, GA_APPLICATION_FEE_CONFIRMATION_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {GA_APPLICATION_FEE_CONFIRMATION_URL} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {t} from 'i18next';

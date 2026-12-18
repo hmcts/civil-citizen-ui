@@ -4,7 +4,7 @@ import {
   APPLICATION_FEE_PAYMENT_CONFIRMATION_URL,
   GA_APPLY_HELP_WITH_FEE_SELECTION,
   GA_APPLY_HELP_WITH_FEES,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {Claim} from 'models/claim';

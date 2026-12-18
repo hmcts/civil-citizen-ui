@@ -12,11 +12,12 @@ import {Claim} from 'models/claim';
 import {YesNo} from 'form/models/yesNo';
 import {AppRequest} from 'models/AppRequest';
 import {generateRedisKeyForGA} from 'modules/draft-store/draftStoreService';
+import {BACK_URL} from 'routes/urls';
 import {
-  BACK_URL,
-  GA_RESPONSE_HEARING_SUPPORT_URL, GA_RESPONSE_UNAVAILABLE_HEARING_DATES_URL,
+  GA_RESPONSE_HEARING_SUPPORT_URL,
+  GA_RESPONSE_UNAVAILABLE_HEARING_DATES_URL,
   GA_UNAVAILABILITY_RESPONSE_CONFIRMATION_URL,
-} from 'routes/urls';
+} from 'routes/features/generalApplication/urls';
 import {
   getRespondToApplicationCaption,
   saveResponseUnavailabilityDatesConfirmation,
