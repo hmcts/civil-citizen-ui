@@ -3,7 +3,7 @@ import {Claim} from 'models/claim';
 import {summaryRow} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {CLAIM_EVIDENCE_URL} from 'routes/urls';
+import {CLAIM_EVIDENCE_URL} from 'routes/features/claim/urls';
 import {EvidenceItem} from 'form/models/evidence/evidenceItem';
 import {convertToEvidenceTypeToTranslationKey} from 'models/evidence/evidenceType';
 

@@ -12,7 +12,7 @@ import {
   CLAIM_DEFENDANT_PARTY_TYPE_URL,
   CLAIM_REASON_URL,
   CLAIM_RESOLVING_DISPUTE_URL,
-} from 'routes/urls';
+} from 'routes/features/claim/urls';
 import {YesNo} from 'common/form/models/yesNo';
 import {Task} from 'models/taskList/task';
 

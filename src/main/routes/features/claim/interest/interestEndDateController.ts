@@ -1,8 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  CLAIM_INTEREST_END_DATE_URL,
-  CLAIM_HELP_WITH_FEES_URL,
-} from 'routes/urls';
+import {CLAIM_INTEREST_END_DATE_URL, CLAIM_HELP_WITH_FEES_URL} from 'routes/features/claim/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {InterestEndDate} from 'form/models/interest/interestEndDate';
 import {InterestEndDateType} from 'form/models/claimDetails';

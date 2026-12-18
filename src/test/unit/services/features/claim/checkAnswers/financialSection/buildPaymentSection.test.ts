@@ -3,9 +3,7 @@ import {
   createCCJClaimWithClaimResponseDetailsForPayBySetDate,
 } from '../../../../../../utils/mockClaimForCheckAnswers';
 import {getSummarySections} from 'services/features/claimantResponse/ccj/ccjCheckAnswersService';
-import {
-  CCJ_PAID_AMOUNT_URL,
-} from 'routes/urls';
+import {CCJ_PAID_AMOUNT_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 
 jest.mock('../../../../../../../main/modules/i18n');

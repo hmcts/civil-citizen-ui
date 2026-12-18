@@ -4,10 +4,7 @@ import {
   saveClaimantBilingualLangPreference,
   getCookieLanguage,
 } from 'services/features/response/bilingualLangPreferenceService';
-import {
-  CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL,
-  CLAIMANT_TASK_LIST_URL,
-} from '../../urls';
+import {CLAIM_BILINGUAL_LANGUAGE_PREFERENCE_URL, CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {GenericYesNo} from 'common/form/models/genericYesNo';
 import {createOrLoadDraft} from 'modules/draft-store/draftStoreManagerService';

@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import partPaymentReceivedController from 'routes/features/claimantResponse/partPaymentReceivedController';
-import {CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  CLAIMANT_RESPONSE_PART_PAYMENT_RECEIVED_URL,
+  CLAIMANT_RESPONSE_TASK_LIST_URL,
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';

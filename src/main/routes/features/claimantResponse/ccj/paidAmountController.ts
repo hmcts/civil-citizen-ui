@@ -4,7 +4,7 @@ import {
   CCJ_EXTENDED_PAID_AMOUNT_URL,
   CCJ_PAID_AMOUNT_SUMMARY_URL,
   CCJ_PAID_AMOUNT_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';

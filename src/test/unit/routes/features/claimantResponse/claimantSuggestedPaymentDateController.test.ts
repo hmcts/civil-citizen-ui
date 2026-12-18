@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import claimantSuggestedPaymentDateController from 'routes/features/claimantResponse/claimantSuggestedPaymentDateController';
-import {CLAIMANT_RESPONSE_PAYMENT_DATE_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  CLAIMANT_RESPONSE_PAYMENT_DATE_URL,
+  CLAIMANT_RESPONSE_TASK_LIST_URL,
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {getDecisionOnClaimantProposedPlan} from 'services/features/claimantResponse/getDecisionOnClaimantProposedPlan';

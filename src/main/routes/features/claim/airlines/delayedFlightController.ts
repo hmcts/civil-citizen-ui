@@ -1,6 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from '../../../../common/form/models/genericForm';
-import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL, DELAYED_FLIGHT_URL, FLIGHT_DETAILS_URL} from '../../../urls';
+import {CLAIM_DEFENDANT_COMPANY_DETAILS_URL, DELAYED_FLIGHT_URL, FLIGHT_DETAILS_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {getDelayedFlight, saveDelayedFlight} from 'services/features/claim/delayedFlightService';
 import {GenericYesNo} from 'common/form/models/genericYesNo';

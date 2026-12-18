@@ -5,7 +5,7 @@ import {
 } from 'services/features/common/defendantDetailsService';
 import {PartyType} from 'models/partyType';
 import {GenericForm} from 'form/models/genericForm';
-import {CLAIM_DEFENDANT_EMAIL_URL} from 'routes/urls';
+import {CLAIM_DEFENDANT_EMAIL_URL} from 'routes/features/claim/urls';
 import defendantDetailsController from '../../../../../../main/routes/features/claim/defendant/defendantDetailsController';
 
 jest.mock('services/features/common/defendantDetailsService');

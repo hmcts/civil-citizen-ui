@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import completingClaimController from '../../../../../main/routes/features/claim/completingClaimController';
-import {CLAIMANT_TASK_LIST_URL} from 'routes/urls';
+import {CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {saveCompletingClaim} from 'services/features/claim/completingClaimService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';

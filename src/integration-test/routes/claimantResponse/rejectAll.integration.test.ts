@@ -14,7 +14,7 @@ import {
   CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,
   CLAIMANT_RESPONSE_SETTLE_ADMITTED_CLAIM_URL,
   CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {t} from 'i18next';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
 import {translateCCDCaseDataToCUIModel} from '../../../main/services/translation/convertToCUI/cuiTranslation';

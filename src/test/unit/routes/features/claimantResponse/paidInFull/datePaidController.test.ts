@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import datePaidViewController from 'routes/features/claimantResponse/paidInFull/datePaidController';
-import {DATE_PAID_CONFIRMATION_URL, DATE_PAID_URL} from 'routes/urls';
+import {DATE_PAID_CONFIRMATION_URL, DATE_PAID_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';

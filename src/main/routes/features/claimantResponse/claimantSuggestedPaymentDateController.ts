@@ -1,8 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {PaymentDate} from 'form/models/admission/fullAdmission/paymentOption/paymentDate';
-import {
-  CLAIMANT_RESPONSE_PAYMENT_DATE_URL,
-} from 'routes/urls';
+import {CLAIMANT_RESPONSE_PAYMENT_DATE_URL} from 'routes/features/claimantResponse/urls';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

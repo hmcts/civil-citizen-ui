@@ -3,7 +3,7 @@ import {Claim} from 'models/claim';
 import {summaryRow, summaryRowWithTextValue} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {CLAIM_TIMELINE_URL} from 'routes/urls';
+import {CLAIM_TIMELINE_URL} from 'routes/features/claim/urls';
 import {TimelineRow} from 'form/models/timeLineOfEvents/timelineRow';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 

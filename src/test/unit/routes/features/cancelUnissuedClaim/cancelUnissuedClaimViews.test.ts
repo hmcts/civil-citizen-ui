@@ -3,10 +3,7 @@ import nock from 'nock';
 import request from 'supertest';
 import {t} from 'i18next';
 import {app} from '../../../../../main/app';
-import {
-  CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL,
-  CANCEL_UNISSUED_CLAIM_URL,
-} from 'routes/urls';
+import {CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL, CANCEL_UNISSUED_CLAIM_URL} from 'routes/features/claim/urls';
 import {mockCivilClaim} from '../../../../utils/mockDraftStore';
 
 jest.mock('../../../../../main/modules/oidc');

@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import claimantIntentionToProceedController from 'routes/features/claimantResponse/claimantIntentionToProceedController';
-import {CLAIMANT_RESPONSE_INTENTION_TO_PROCEED_URL, CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  CLAIMANT_RESPONSE_INTENTION_TO_PROCEED_URL,
+  CLAIMANT_RESPONSE_TASK_LIST_URL,
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

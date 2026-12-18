@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantResponseConfirmationController from 'routes/features/claimantResponse/claimantResponseConfirmationController';
-import {CLAIMANT_RESPONSE_CONFIRMATION_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_CONFIRMATION_URL} from 'routes/features/claimantResponse/urls';
 import {refreshDraftStoreClaimFrom} from 'modules/utilityService';
 import {getRespondToSettlementAgreementDeadline} from 'services/features/claimantResponse/signSettlmentAgreementService';
 import {getClaimantResponseConfirmationContent} from 'services/features/claimantResponse/claimantResponseConfirmation/claimantResponseConfirmationContentService';

@@ -1,6 +1,7 @@
 import {Response} from 'express';
 import createDraftClaimController from '../../../../../main/routes/features/claim/createDraftClaim';
-import {BILINGUAL_LANGUAGE_PREFERENCE_URL, CLAIM_CHECK_ANSWERS_URL} from 'routes/urls';
+import {BILINGUAL_LANGUAGE_PREFERENCE_URL} from 'routes/urls';
+import {CLAIM_CHECK_ANSWERS_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {saveDraftClaimToCache, cloneDefaultDraftClaimCaseData} from 'modules/draft-store/draftClaimCache';

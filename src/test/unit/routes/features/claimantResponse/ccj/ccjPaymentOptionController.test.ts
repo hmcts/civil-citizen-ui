@@ -5,7 +5,7 @@ import {
   CCJ_DEFENDANT_PAYMENT_DATE_URL,
   CCJ_PAYMENT_OPTIONS_URL,
   CCJ_REPAYMENT_PLAN_INSTALMENTS_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

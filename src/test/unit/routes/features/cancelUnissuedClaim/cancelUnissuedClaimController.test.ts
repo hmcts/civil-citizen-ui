@@ -1,9 +1,6 @@
 import {AppRequest} from 'models/AppRequest';
 import cancelUnissuedClaimController from '../../../../../main/routes/features/cancelUnissuedClaim/cancelUnissuedClaimController';
-import {
-  CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL,
-  CANCEL_UNISSUED_CLAIM_URL,
-} from 'routes/urls';
+import {CANCEL_UNISSUED_CLAIM_CONFIRMATION_URL, CANCEL_UNISSUED_CLAIM_URL} from 'routes/features/claim/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {deleteDraftClaimFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';

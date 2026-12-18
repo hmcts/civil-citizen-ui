@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import defendantPaymentDateController from 'routes/features/claimantResponse/ccj/defendantPaymentDateController';
-import {CCJ_CHECK_AND_SEND_URL, CCJ_DEFENDANT_PAYMENT_DATE_URL} from 'routes/urls';
+import {CCJ_CHECK_AND_SEND_URL, CCJ_DEFENDANT_PAYMENT_DATE_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimantResponse, saveClaimantResponse} from 'services/features/claimantResponse/claimantResponseService';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

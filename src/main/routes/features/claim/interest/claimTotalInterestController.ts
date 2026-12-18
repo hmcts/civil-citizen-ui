@@ -1,5 +1,5 @@
 import {NextFunction, Router, Response, Request, RequestHandler} from 'express';
-import {CLAIM_HELP_WITH_FEES_URL, CLAIM_INTEREST_TOTAL_URL} from 'routes/urls';
+import {CLAIM_HELP_WITH_FEES_URL, CLAIM_INTEREST_TOTAL_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {TotalInterest} from 'form/models/interest/totalInterest';

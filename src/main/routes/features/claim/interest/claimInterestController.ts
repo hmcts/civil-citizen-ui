@@ -1,9 +1,5 @@
 import * as express from 'express';
-import {
-  CLAIM_INTEREST_URL,
-  CLAIM_INTEREST_TYPE_URL,
-  CLAIM_HELP_WITH_FEES_URL,
-} from  '../../../../routes/urls';
+import {CLAIM_INTEREST_URL, CLAIM_INTEREST_TYPE_URL, CLAIM_HELP_WITH_FEES_URL} from 'routes/features/claim/urls';
 import {GenericForm} from '../../../../common/form/models/genericForm';
 import {GenericYesNo} from '../../../../common/form/models/genericYesNo';
 import {YesNo} from '../../../../common/form/models/yesNo';

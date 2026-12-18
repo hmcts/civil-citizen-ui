@@ -2,7 +2,7 @@ import {NextFunction, Response} from 'express';
 import {Task} from 'models/taskList/task';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
-import {CLAIMANT_RESPONSE_INCOMPLETE_SUBMISSION_URL} from 'routes/urls';
+import {CLAIMANT_RESPONSE_INCOMPLETE_SUBMISSION_URL} from 'routes/features/claimantResponse/urls';
 import { getClaimById } from 'modules/utilityService';
 import {outstandingClaimantResponseTasks } from 'services/features/claimantResponse/claimantResponseTasklistService/claimantResponseTasklistService';
 import { constructResponseUrlWithIdParams } from 'common/utils/urlFormatter';

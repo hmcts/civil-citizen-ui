@@ -1,7 +1,7 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import {RepaymentPlanSummary} from 'common/form/models/admission/repaymentPlanSummary';
-import {CCJ_REPAYMENT_PLAN_CLAIMANT_URL} from 'routes/urls';
+import {CCJ_REPAYMENT_PLAN_CLAIMANT_URL} from 'routes/features/claimantResponse/urls';
 import {getClaimById} from 'modules/utilityService';
 import {PaymentOptionType} from 'common/form/models/admission/paymentOption/paymentOptionType';
 import {t} from 'i18next';

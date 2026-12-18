@@ -5,7 +5,7 @@ import {
   CLAIM_INTEREST_URL,
   CLAIM_INTEREST_RATE_URL,
   CLAIM_INTEREST_START_DATE_URL,
-} from 'routes/urls';
+} from 'routes/features/claim/urls';
 import {
   claimWithClaimAmountDifferentRate,
   claimWithClaimAmountParticularDate,

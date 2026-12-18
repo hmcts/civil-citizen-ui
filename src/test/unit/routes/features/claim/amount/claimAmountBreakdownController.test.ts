@@ -4,7 +4,7 @@ import * as claimAmountbreakdownService
   from '../../../../../../main/services/features/claim/amount/claimAmountBreakdownService';
 import {AmountBreakdown} from 'form/models/claim/amount/amountBreakdown';
 import {ClaimAmountRow} from 'form/models/claim/amount/claimAmountRow';
-import {CLAIM_INTEREST_URL} from 'routes/urls';
+import {CLAIM_INTEREST_URL} from 'routes/features/claim/urls';
 import {AppRequest} from 'models/AppRequest';
 import {GenericForm} from 'form/models/genericForm';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';

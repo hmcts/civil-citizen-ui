@@ -1,9 +1,6 @@
 import {NextFunction, Request, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
-import {
-  CCJ_CHECK_AND_SEND_URL,
-  CCJ_REPAYMENT_PLAN_INSTALMENTS_URL,
-} from 'routes/urls';
+import {CCJ_CHECK_AND_SEND_URL, CCJ_REPAYMENT_PLAN_INSTALMENTS_URL} from 'routes/features/claimantResponse/urls';
 import {AppRequest} from 'models/AppRequest';
 import {ClaimantResponse} from 'models/claimantResponse';
 import {InstalmentFirstPaymentDate} from 'models/claimantResponse/ccj/instalmentFirstPaymentDate';

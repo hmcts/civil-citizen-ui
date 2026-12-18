@@ -1,5 +1,8 @@
 import {NextFunction,RequestHandler, Response, Router} from 'express';
-import {CLAIM_FEE_PAYMENT_CONFIRMATION_URL, CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID} from 'routes/urls';
+import {
+  CLAIM_FEE_PAYMENT_CONFIRMATION_URL,
+  CLAIM_FEE_PAYMENT_CONFIRMATION_URL_WITH_UNIQUE_ID,
+} from 'routes/features/claim/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getRedirectUrl} from 'services/features/claim/payment/claimFeePaymentConfirmationService';
 import {AppRequest} from 'common/models/AppRequest';

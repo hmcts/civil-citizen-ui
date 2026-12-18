@@ -1,8 +1,5 @@
 import {NextFunction, Request, Response, Router} from 'express';
-import {
-  CCJ_DEFENDANT_DOB_URL,
-  CCJ_PAID_AMOUNT_URL,
-} from 'routes/urls';
+import {CCJ_DEFENDANT_DOB_URL, CCJ_PAID_AMOUNT_URL} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {ExpertCanStillExamine} from 'models/directionsQuestionnaire/experts/expertCanStillExamine';

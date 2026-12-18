@@ -5,7 +5,7 @@ import {
   CLAIMANT_RESPONSE_PAYMENT_OPTION_URL,
   CLAIMANT_RESPONSE_PAYMENT_PLAN_URL,
   CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {
   saveClaimantResponse,

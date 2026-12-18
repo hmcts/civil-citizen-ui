@@ -1,9 +1,5 @@
 import {getSummarySections} from '../../../../../../../main/services/features/claim/checkAnswers/checkAnswersService';
-import {
-  CLAIMANT_DOB_URL,
-  CLAIMANT_INDIVIDUAL_DETAILS_URL,
-  CLAIMANT_PHONE_NUMBER_URL,
-} from '../../../../../../../main/routes/urls';
+import {CLAIMANT_DOB_URL, CLAIMANT_INDIVIDUAL_DETAILS_URL, CLAIMANT_PHONE_NUMBER_URL} from 'routes/features/claim/urls';
 import {
   createClaimWithApplicantIndividualDetails,
   createClaimWithBasicApplicantDetails,

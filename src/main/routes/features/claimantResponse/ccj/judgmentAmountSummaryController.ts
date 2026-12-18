@@ -1,8 +1,5 @@
 import {NextFunction, Response, Router} from 'express';
-import {
-  CCJ_PAID_AMOUNT_SUMMARY_URL,
-  CCJ_PAYMENT_OPTIONS_URL,
-} from 'routes/urls';
+import {CCJ_PAID_AMOUNT_SUMMARY_URL, CCJ_PAYMENT_OPTIONS_URL} from 'routes/features/claimantResponse/urls';
 import {generateRedisKey, getCaseDataFromStore } from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';

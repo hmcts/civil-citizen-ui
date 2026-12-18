@@ -1,6 +1,6 @@
 import config from 'config';
 import {NextFunction, Request, RequestHandler, Response} from 'express';
-import {CLAIMANT_RESPONSE_TASK_LIST_URL} from '../../routes/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from 'routes/features/claimantResponse/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {AppRequest} from 'common/models/AppRequest';

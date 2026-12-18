@@ -2,7 +2,7 @@ import {NextFunction, Response, Router} from 'express';
 import {
   CCJ_EXTENDED_PAID_AMOUNT_SUMMARY_URL,
   CLAIMANT_RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+} from 'routes/features/claimantResponse/urls';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';

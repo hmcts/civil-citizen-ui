@@ -9,7 +9,7 @@ import {
   CLAIMANT_ORGANISATION_DETAILS_URL,
   CLAIMANT_SOLE_TRADER_DETAILS_URL,
   DELAYED_FLIGHT_URL,
-} from '../../../routes/urls';
+} from 'routes/features/claim/urls';
 
 const redirectToPage = (partyType: PartyType, res: Response, claimantOrDefendant: ClaimantOrDefendant) => {
   switch (partyType) {

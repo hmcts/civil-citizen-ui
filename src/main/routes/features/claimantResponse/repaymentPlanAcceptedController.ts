@@ -1,5 +1,5 @@
 import {NextFunction, Response, Router} from 'express';
-import {CLAIMANT_RESPONSE_REPAYMENT_PLAN_ACCEPTED_URL} from '../../urls';
+import {CLAIMANT_RESPONSE_REPAYMENT_PLAN_ACCEPTED_URL} from 'routes/features/claimantResponse/urls';
 
 const repaymentPlanAcceptedPath = 'features/claimantResponse/repayment-plan-accepted';
 const repaymentPlanAcceptedController = Router();

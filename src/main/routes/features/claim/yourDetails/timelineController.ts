@@ -1,6 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
-import {CLAIM_EVIDENCE_URL, CLAIM_TIMELINE_URL} from 'routes/urls';
+import {CLAIM_EVIDENCE_URL, CLAIM_TIMELINE_URL} from 'routes/features/claim/urls';
 import {ClaimantTimeline} from 'form/models/timeLineOfEvents/claimantTimeline';
 import {GenericForm} from 'form/models/genericForm';
 import {getDateInThePast} from 'common/utils/dateUtils';

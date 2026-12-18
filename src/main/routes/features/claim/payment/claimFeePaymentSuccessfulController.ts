@@ -1,7 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  DASHBOARD_URL, PAY_CLAIM_FEE_SUCCESSFUL_URL,
-} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/urls';
+import {PAY_CLAIM_FEE_SUCCESSFUL_URL} from 'routes/features/claim/urls';
 import {
   getPaymentSuccessfulBodyContent, getPaymentSuccessfulButtonContent,
   getPaymentSuccessfulPanelContent,

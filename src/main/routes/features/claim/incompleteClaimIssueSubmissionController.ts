@@ -1,7 +1,5 @@
 import {NextFunction, Router, RequestHandler} from 'express';
-import {
-  CLAIM_INCOMPLETE_SUBMISSION_URL, CLAIMANT_TASK_LIST_URL,
-} from '../../urls';
+import {CLAIM_INCOMPLETE_SUBMISSION_URL, CLAIMANT_TASK_LIST_URL} from 'routes/features/claim/urls';
 import {getDraftClaim} from 'modules/draft-store/draftStoreManagerService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';
