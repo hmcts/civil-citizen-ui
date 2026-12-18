@@ -1,7 +1,8 @@
 import {Claim} from 'models/claim';
 import {ClaimSummaryContent} from 'form/models/claimSummarySection';
 import {TableCell} from 'models/summaryList/summaryList';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, MAKE_APPLICATION_TO_COURT} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {MAKE_APPLICATION_TO_COURT} from 'routes/features/caseProgression/urls';
 import {t} from 'i18next';
 import {BundlesFormatter} from 'services/features/caseProgression/bundles/bundlesFormatter';
 import {formatDocumentViewURL} from 'common/utils/formatDocumentURL';

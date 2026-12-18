@@ -7,7 +7,7 @@ import {getLng} from 'common/utils/languageToggleUtils';
 import {
   REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,
   REQUEST_FOR_RECONSIDERATION_URL,
-} from 'routes/urls';
+} from 'routes/features/caseProgression/urls';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {ClaimSummarySection} from 'form/models/claimSummarySection';

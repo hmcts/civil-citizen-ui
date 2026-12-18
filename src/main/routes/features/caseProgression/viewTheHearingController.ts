@@ -1,8 +1,9 @@
+import {VIEW_THE_HEARING_URL} from 'routes/features/caseProgression/urls';
 import {
-  VIEW_THE_HEARING_URL,
   DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL, VIEW_ORDERS_AND_NOTICES_URL,
-} from 'routes/urls';
+  DEFENDANT_SUMMARY_URL,
+  VIEW_ORDERS_AND_NOTICES_URL,
+} from 'routes/features/dashboard/urls';
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {AppRequest} from 'models/AppRequest';
 import config from 'config';

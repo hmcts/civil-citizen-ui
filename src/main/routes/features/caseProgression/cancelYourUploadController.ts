@@ -1,5 +1,6 @@
 import {NextFunction, RequestHandler, Router} from 'express';
-import {CP_EVIDENCE_UPLOAD_CANCEL,  DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from '../../urls';
+import {CP_EVIDENCE_UPLOAD_CANCEL} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {AppRequest} from 'common/models/AppRequest';
 import config from 'config';
 import {CivilServiceClient} from 'client/civilServiceClient';

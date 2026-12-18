@@ -1,7 +1,5 @@
-import {
-  APPLY_HELP_WITH_FEES_REFERENCE,
-  DASHBOARD_CLAIMANT_URL,
-} from 'routes/urls';
+import {APPLY_HELP_WITH_FEES_REFERENCE} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {currencyFormatWithNoTrailingZeros} from 'common/utils/currencyFormat';

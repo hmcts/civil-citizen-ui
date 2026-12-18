@@ -1,8 +1,5 @@
-import {
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
-  REQUEST_FOR_RECONSIDERATION_CANCEL_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {REQUEST_FOR_RECONSIDERATION_CANCEL_URL} from 'routes/features/caseProgression/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {RequestHandler, Router} from 'express';
 import {

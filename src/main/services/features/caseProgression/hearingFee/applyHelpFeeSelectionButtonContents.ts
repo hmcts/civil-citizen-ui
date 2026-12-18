@@ -1,5 +1,5 @@
 import {PageSectionBuilder} from 'common/utils/pageSectionBuilder';
-import {HEARING_FEE_CANCEL_JOURNEY} from 'routes/urls';
+import {HEARING_FEE_CANCEL_JOURNEY} from 'routes/features/caseProgression/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 
 export const getButtonsContents  = (claimId : string) => {

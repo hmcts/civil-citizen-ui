@@ -1,9 +1,13 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {
-  APPLY_HELP_WITH_FEES_REFERENCE, APPLY_HELP_WITH_FEES_START,
-  DASHBOARD_CLAIMANT_URL, GENERIC_HELP_FEES_URL, HEARING_FEE_APPLY_HELP_FEE_SELECTION,
-  HEARING_FEE_CANCEL_JOURNEY, HEARING_FEE_CONFIRMATION_URL,
-} from 'routes/urls';
+  APPLY_HELP_WITH_FEES_REFERENCE,
+  APPLY_HELP_WITH_FEES_START,
+  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
+  HEARING_FEE_CANCEL_JOURNEY,
+  HEARING_FEE_CONFIRMATION_URL,
+} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
+import {GENERIC_HELP_FEES_URL} from 'routes/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';

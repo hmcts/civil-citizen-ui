@@ -5,7 +5,10 @@ import {saveCaseProgression} from 'services/features/caseProgression/caseProgres
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {PaymentInformation} from 'models/feePayment/paymentInformation';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_PAYMENT_CONFIRMATION_URL} from 'routes/urls';
+import {
+  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
+  HEARING_FEE_PAYMENT_CONFIRMATION_URL,
+} from 'routes/features/caseProgression/urls';
 import {saveUserId} from 'modules/draft-store/paymentSessionStoreService';
 import {getClaimById} from 'modules/utilityService';
 import {getRouteParam, isUsablePathSegment} from 'common/utils/routeParamUtils';

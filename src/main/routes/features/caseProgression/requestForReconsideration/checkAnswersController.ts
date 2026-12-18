@@ -3,10 +3,11 @@ import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'common/models/claim';
 import {AppRequest} from 'common/models/AppRequest';
 import {
-  REQUEST_FOR_RECONSIDERATION_URL, REQUEST_FOR_RECONSIDERATION_CANCEL_URL,
+  REQUEST_FOR_RECONSIDERATION_URL,
+  REQUEST_FOR_RECONSIDERATION_CANCEL_URL,
   REQUEST_FOR_RECONSIDERATION_CONFIRMATION_URL,
   REQUEST_FOR_RECONSIDERATION_CYA_URL,
-} from 'routes/urls';
+} from 'routes/features/caseProgression/urls';
 import {
   getSummarySections,
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewService';

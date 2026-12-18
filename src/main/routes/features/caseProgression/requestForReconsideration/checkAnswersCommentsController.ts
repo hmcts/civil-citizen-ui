@@ -5,8 +5,9 @@ import {AppRequest} from 'common/models/AppRequest';
 import {
   REQUEST_FOR_RECONSIDERATION_CANCEL_URL,
   REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL,
-  REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL,
-} from 'routes/urls';
+  REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,
+  REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL,
+} from 'routes/features/caseProgression/urls';
 import {
   getSummarySectionsComments,
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewService';

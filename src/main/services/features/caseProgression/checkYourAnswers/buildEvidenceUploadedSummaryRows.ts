@@ -8,9 +8,7 @@ import {
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getLng} from 'common/utils/languageToggleUtils';
-import {
-  CP_UPLOAD_DOCUMENTS_URL,
-} from 'routes/urls';
+import {CP_UPLOAD_DOCUMENTS_URL} from 'routes/features/caseProgression/urls';
 import {
   ExpertSection,
   FileOnlySection, ReferredToInTheStatementSection,

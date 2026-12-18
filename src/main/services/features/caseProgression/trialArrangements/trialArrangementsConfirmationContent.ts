@@ -1,6 +1,6 @@
 import {ClaimSummarySection} from 'form/models/claimSummarySection';
 import {Claim} from 'models/claim';
-import {VIEW_ORDERS_AND_NOTICES_URL} from 'routes/urls';
+import {VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
 import {
   FinaliseYourTrialSectionBuilder,
 } from 'models/caseProgression/trialArrangements/finaliseYourTrialSectionBuilder';

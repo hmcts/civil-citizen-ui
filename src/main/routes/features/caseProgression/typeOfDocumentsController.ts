@@ -2,11 +2,10 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {
   CP_UPLOAD_DOCUMENTS_URL,
   TYPES_OF_DOCUMENTS_URL,
-  DASHBOARD_CLAIMANT_URL,
-  DEFENDANT_SUMMARY_URL,
   UPLOAD_YOUR_DOCUMENTS_URL,
-  APPLICATION_TYPE_URL,
-} from '../../urls';
+} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {APPLICATION_TYPE_URL} from '../../urls';
 import {AppRequest} from 'common/models/AppRequest';
 
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
