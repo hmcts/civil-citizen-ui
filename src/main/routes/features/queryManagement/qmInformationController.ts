@@ -1,16 +1,18 @@
 import {RequestHandler, Response, Router} from 'express';
 import {
   BACK_URL,
+  CCJ_PAID_AMOUNT_URL,
+  DATE_PAID_URL,
+  UPLOAD_YOUR_DOCUMENTS_URL,
+  BILINGUAL_LANGUAGE_PREFERENCE_URL,
+} from 'routes/urls';
+import {
   QM_FOLLOW_UP_URL,
   QM_INFORMATION_URL,
   QM_VIEW_QUERY_URL,
-  CCJ_PAID_AMOUNT_URL,
-  DATE_PAID_URL,
   QUERY_MANAGEMENT_CREATE_QUERY,
-  UPLOAD_YOUR_DOCUMENTS_URL,
-  BILINGUAL_LANGUAGE_PREFERENCE_URL,
   QM_SHARE_QUERY_CONFIRMATION,
-} from 'routes/urls';
+} from 'routes/features/queryManagement/urls';
 
 import {
   QualifyingQuestionTypeOption,

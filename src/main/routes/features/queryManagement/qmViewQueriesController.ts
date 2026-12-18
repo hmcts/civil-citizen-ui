@@ -1,8 +1,6 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {
-  DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL,
-  QM_VIEW_QUERY_URL,
-} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {QM_VIEW_QUERY_URL} from 'routes/features/queryManagement/urls';
 import { Claim } from 'models/claim';
 import { AppRequest } from 'models/AppRequest';
 import config from 'config';

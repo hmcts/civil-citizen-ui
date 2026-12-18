@@ -1,7 +1,5 @@
 import {Router} from 'express';
-import {
-  QM_CONFIRMATION_URL,
-} from 'routes/urls';
+import {QM_CONFIRMATION_URL} from 'routes/features/queryManagement/urls';
 import {getCancelUrl} from 'services/features/queryManagement/queryManagementService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
