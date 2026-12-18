@@ -2,7 +2,7 @@ import express, {Request, Response} from 'express';
 import request from 'supertest';
 import createQueryController from 'routes/features/queryManagement/createQueryController';
 import followUpController from 'routes/features/queryManagement/sendFollowUpQueryController';
-import {QUERY_MANAGEMENT_CREATE_QUERY, QM_FOLLOW_UP_MESSAGE} from 'routes/urls';
+import {QUERY_MANAGEMENT_CREATE_QUERY, QM_FOLLOW_UP_MESSAGE} from 'routes/features/queryManagement/urls';
 import {getClaimById} from 'modules/utilityService';
 import * as service from 'services/features/queryManagement/queryManagementService';
 import {Claim} from 'models/claim';
