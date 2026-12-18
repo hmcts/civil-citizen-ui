@@ -7,5 +7,12 @@
 {% if user and user.id %}
   <meta name="dt-user-id" content="{{ user.id }}">
 {% endif %}
+{# Claimant or defendant on the claim being viewed, captured by Dynatrace as a RUM session
+   property so the journeys both parties share can be told apart (DTSCCI-7234). Set per page,
+   never stored, because one person can hold either role on different claims. Absent outside a
+   claim. The matching x-hmcts-user-type response header feeds the same value to Business Events. #}
+{% if hmctsUserType %}
+  <script nonce="{{ nonceValue }}">window.hmctsUserType = "{{ hmctsUserType }}";</script>
+{% endif %}
 <!-- End Dynatrace -->
 {% endif %}
