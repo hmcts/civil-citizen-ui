@@ -25,6 +25,10 @@ cookiesController.post(COOKIES_URL, (async (req: AppRequest<CookiesModel>, res: 
   cookie.analytics = req.body.analytics;
   cookie.apm = req.body.apm;
   res.cookie('money-claims-cookie-preferences', cookie, {sameSite: 'lax'});
+  // The incoming request cookie predates a withdrawal submitted on this page.
+  if (cookie.apm !== 'on') {
+    res.locals.apmConsentGranted = false;
+  }
   res.render(cookiesViewPath, {
     cookiePreferences: cookie,
     redirectUrl: DASHBOARD_URL,

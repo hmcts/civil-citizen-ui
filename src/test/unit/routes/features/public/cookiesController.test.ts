@@ -3,12 +3,13 @@ import cookiesController, {defaultCookiePreferences} from 'routes/features/publi
 import {COOKIES_URL, DASHBOARD_URL} from 'routes/urls';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
+import {renderProductionPage} from '../../../../utils/renderProductionPage';
 
 const pageTitle = 'PAGES.COOKIES.TITLE';
 const viewPath = 'features/public/cookies/cookies-view';
 
-const invoke = async (method: 'get' | 'post', req: Partial<AppRequest>) => {
-  const res = createMockResponse();
+const invoke = async (method: 'get' | 'post', req: Partial<AppRequest>, locals = {}) => {
+  const res = {...createMockResponse(), locals};
   await getRouteHandler(cookiesController, method, COOKIES_URL)(
     req as AppRequest,
     res as unknown as Response,
@@ -52,5 +53,17 @@ describe('Cookies page', () => {
       redirectUrl: DASHBOARD_URL,
       pageTitle,
     }));
+  });
+
+  it('omits Dynatrace from the POST response when the user withdraws existing APM consent', async () => {
+    const res = await invoke('post', {
+      cookies: {'money-claims-cookie-preferences': JSON.stringify({analytics: 'on', apm: 'on'})},
+      body: {analytics: 'on', apm: 'off'},
+    }, {apmConsentGranted: true});
+    const [view, locals] = res.render.mock.calls[0];
+    const html = renderProductionPage(view + '.njk', {dynatraceUrl: '/rum.js', ...res.locals, ...locals});
+
+    expect(html).toContain('name="dt-script-url"');
+    expect(html).not.toContain('src="/rum.js"');
   });
 });

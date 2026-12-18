@@ -19,6 +19,9 @@ const getDynatraceUserId = (): string | undefined => {
 // does not outlive the browser session, and written here rather than server side
 // so it is only ever set after the citizen has accepted APM cookies.
 const DT_USER_ID_COOKIE = 'dt-user-id';
+const DT_SCRIPT_ID = 'dynatrace-rum-script';
+const PREFERENCES_COOKIE_NAME = 'money-claims-cookie-preferences';
+let localApmConsent = false;
 
 const cookieAttributes = (): string =>
   `path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
@@ -31,14 +34,59 @@ const clearDynatraceUserIdCookie = (): void => {
   document.cookie = `${DT_USER_ID_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; ${cookieAttributes()}`;
 };
 
-const updateDynatracePreference = (preferences: Preferences) => {
-  const dtrum = window.dtrum;
+const hasPersistedApmConsent = (): boolean => {
+  const prefix = `${PREFERENCES_COOKIE_NAME}=`;
+  try {
+    const cookie = document.cookie.split(/;\s*/).find(entry => entry.startsWith(prefix));
+    if (!cookie) {
+      return false;
+    }
+    const preferences = JSON.parse(decodeURIComponent(cookie.slice(prefix.length)));
+    return preferences?.apm === 'on' && preferences.analytics !== undefined;
+  } catch {
+    return false;
+  }
+};
 
-  if (dtrum === undefined) {
+const stopWaitingForDynatrace = (): void => {
+  document.removeEventListener('load', onDynatraceScriptEvent, true);
+  document.removeEventListener('error', onDynatraceScriptEvent, true);
+};
+
+const onDynatraceScriptEvent = (event: Event): void => {
+  const script = event.target as HTMLScriptElement;
+  if (script.tagName !== 'SCRIPT') {
     return;
   }
 
-  if (preferences.apm === 'on') {
+  if (event.type === 'error') {
+    // Only the initial script has our ID. The agent can fetch another script from Dynatrace.
+    if (script.id === DT_SCRIPT_ID || /^https:\/\/[\w.-]+\.dynatrace\.com\//.test(script.src)) {
+      stopWaitingForDynatrace();
+      script.remove();
+      document.getElementById(DT_SCRIPT_ID)?.remove();
+    }
+    return;
+  }
+
+  if (window.dtrum) {
+    // Another tab can withdraw consent without sending a preference event here.
+    applyDynatracePreference(localApmConsent && hasPersistedApmConsent());
+  }
+};
+
+const applyDynatracePreference = (apmConsentGranted: boolean): void => {
+  if (!apmConsentGranted) {
+    clearDynatraceUserIdCookie();
+  }
+
+  const dtrum = window.dtrum;
+  if (!dtrum) {
+    return;
+  }
+
+  stopWaitingForDynatrace();
+  if (apmConsentGranted) {
     dtrum.enable();
     dtrum.enableSessionReplay();
 
@@ -51,10 +99,44 @@ const updateDynatracePreference = (preferences: Preferences) => {
       setDynatraceUserIdCookie(userId);
     }
   } else {
-    clearDynatraceUserIdCookie();
     dtrum.disableSessionReplay();
     dtrum.disable();
   }
+};
+
+const prepareDynatraceScript = (): void => {
+  const existing = document.getElementById(DT_SCRIPT_ID);
+  // A server-rendered agent may still need disabling if consent changed during page load.
+  if (!existing && !localApmConsent) {
+    return;
+  }
+
+  const url = document.querySelector<HTMLMetaElement>('meta[name="dt-script-url"]')?.content;
+  if (!url) {
+    return;
+  }
+
+  document.addEventListener('load', onDynatraceScriptEvent, true);
+  document.addEventListener('error', onDynatraceScriptEvent, true);
+  if (existing) {
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.id = DT_SCRIPT_ID;
+  script.type = 'text/javascript';
+  script.crossOrigin = 'anonymous';
+  script.src = url;
+  document.head.appendChild(script);
+};
+
+const updateDynatracePreference = (preferences: Preferences): void => {
+  localApmConsent = preferences.apm === 'on';
+  if (!window.dtrum) {
+    prepareDynatraceScript();
+  }
+
+  applyDynatracePreference(localApmConsent);
 };
 
 cookieManager.on('UserPreferencesLoaded', (preferences: Preferences) => {
@@ -69,7 +151,7 @@ cookieManager.on('UserPreferencesSaved', (preferences: Preferences) => {
 
 const config = {
   userPreferences: {
-    cookieName: 'money-claims-cookie-preferences',
+    cookieName: PREFERENCES_COOKIE_NAME,
   },
   cookieManifest: [
     {
@@ -114,7 +196,7 @@ cookieManager.init(config);
 declare global {
   interface Window {
     dataLayer: Record<string, unknown>[];
-    dtrum: DtrumApi;
+    dtrum?: DtrumApi;
   }
 }
 
