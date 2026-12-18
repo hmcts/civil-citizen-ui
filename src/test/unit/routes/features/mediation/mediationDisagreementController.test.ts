@@ -4,6 +4,7 @@ import {MediationIndividualPhoneNumber} from 'common/form/models/mediation/media
 import {CaseState} from 'form/models/claimDetails';
 import {YesNo} from 'form/models/yesNo';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {ClaimantResponse} from 'models/claimantResponse';
@@ -30,10 +31,15 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
   getCaseDataFromStore: jest.fn(),
 }));
 
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn(),
+}));
+
 const mockGetMediation = getMediation as jest.Mock;
 const mockSaveMediation = saveMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
 const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -72,7 +78,8 @@ describe('Mediation Disagreement', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGenerateRedisKey.mockReturnValue(redisKey);
-    mockGetCaseData.mockResolvedValue(claimOfType(PartyType.INDIVIDUAL));
+    mockGetCaseData.mockResolvedValue(new Claim());
+    mockGetResponseClaimById.mockResolvedValue(claimOfType(PartyType.INDIVIDUAL));
     mockGetMediation.mockResolvedValue(new Mediation());
     mockSaveMediation.mockResolvedValue(undefined);
   });
@@ -110,7 +117,7 @@ describe('Mediation Disagreement', () => {
     it('should redirect page when NO', async () => {
       const {res} = await invoke('post', {body: {option: 'no'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, expect.objectContaining({option: YesNo.NO}), 'mediationDisagreement');
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), expect.objectContaining({option: YesNo.NO}), 'mediationDisagreement');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, DONT_WANT_FREE_MEDIATION_URL));
     });
 
@@ -118,14 +125,30 @@ describe('Mediation Disagreement', () => {
       const {res} = await invoke('post', {body: {option: 'yes'}});
 
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_URL));
-      expect(mockSaveMediation).not.toHaveBeenCalledWith(redisKey, undefined, 'canWeUse');
+      expect(mockSaveMediation).not.toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), undefined, 'canWeUse');
     });
 
     it('should redirect page when YES and applicant type is ORGANISATION', async () => {
-      mockGetCaseData.mockResolvedValue(claimOfType(PartyType.ORGANISATION));
+      mockGetResponseClaimById.mockResolvedValue(claimOfType(PartyType.ORGANISATION));
 
       const {res} = await invoke('post', {body: {option: 'yes'}});
 
+      expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_COMPANY_URL));
+    });
+
+    it('should use response draft party type when legacy Redis key is missing', async () => {
+      mockGetCaseData.mockImplementation(async (_key: string, doNotThrowError?: boolean) => {
+        if (!doNotThrowError) {
+          throw new Error('Case not found...');
+        }
+        return new Claim();
+      });
+      mockGetResponseClaimById.mockResolvedValue(claimOfType(PartyType.COMPANY));
+
+      const {res} = await invoke('post', {body: {option: 'yes'}});
+
+      expect(mockGetCaseData).toHaveBeenCalledWith(redisKey, true);
+      expect(mockGetResponseClaimById).toHaveBeenCalledWith(expect.anything(), claimId);
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_COMPANY_URL));
     });
 
@@ -136,10 +159,11 @@ describe('Mediation Disagreement', () => {
       claim.claimantResponse.mediation = new Mediation();
       claim.claimantResponse.mediation.canWeUse = new MediationIndividualPhoneNumber(YesNo.YES, '6000000');
       mockGetCaseData.mockResolvedValue(claim);
+      mockGetMediation.mockResolvedValue(claim.claimantResponse.mediation);
 
       const {res} = await invoke('post', {body: {option: 'yes'}});
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(redisKey, undefined, 'canWeUse');
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), undefined, 'canWeUse');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, CAN_WE_USE_COMPANY_URL));
     });
 

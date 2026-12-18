@@ -10,7 +10,7 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getMediationClaim} from 'services/features/response/mediation/mediationClaimService';
 import {AppRequest} from 'common/models/AppRequest';
 import {t} from 'i18next';
 import {YesNo} from 'form/models/yesNo';
@@ -34,8 +34,7 @@ const renderView = (form: GenericForm<GenericYesNo>, res: Response, req: Request
 
 mediationUnavailabilityNextThreeMonthsConfirmationController.get(MEDIATION_NEXT_3_MONTHS_URL, (async (req, res, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(<AppRequest>req);
     const form = new GenericForm(new GenericYesNo(mediation.hasUnavailabilityNextThreeMonths?.option));
     renderView(form, res, req);
   } catch (error) {
@@ -51,17 +50,16 @@ mediationUnavailabilityNextThreeMonthsConfirmationController.post(MEDIATION_NEXT
     if (form.hasErrors()) {
       renderView(form, res, req);
     } else {
-      const redisKey = generateRedisKey(<AppRequest>req);
       const claimId = req.params.id;
-      const claim = await getCaseDataFromStore(redisKey);
+      const claim = await getMediationClaim(<AppRequest>req);
       const isClaimantResponse = claim.isClaimantIntentionPending();
       const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
-      await saveMediationCarm(redisKey, form.model, 'hasUnavailabilityNextThreeMonths');
+      await saveMediationCarm(<AppRequest>req, form.model, 'hasUnavailabilityNextThreeMonths');
       if (optionSelected === YesNo.NO){
-        await saveMediationCarm(redisKey, true, 'hasAvailabilityMediationFinished');
+        await saveMediationCarm(<AppRequest>req, true, 'hasAvailabilityMediationFinished');
         res.redirect(constructResponseUrlWithIdParams(claimId, url));
       } else {
-        await saveMediationCarm(redisKey, false, 'hasAvailabilityMediationFinished');
+        await saveMediationCarm(<AppRequest>req, false, 'hasAvailabilityMediationFinished');
         res.redirect(constructResponseUrlWithIdParams(claimId, MEDIATION_UNAVAILABLE_SELECT_DATES_URL));
       }
     }

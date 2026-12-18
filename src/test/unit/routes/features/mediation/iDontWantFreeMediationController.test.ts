@@ -4,6 +4,7 @@ import {CaseState} from 'form/models/claimDetails';
 import {NoMediationReason} from 'form/models/mediation/noMediationReason';
 import {NoMediationReasonOptions} from 'form/models/mediation/noMediationReasonOptions';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Mediation} from 'models/mediation/mediation';
@@ -22,10 +23,15 @@ jest.mock('modules/draft-store/draftStoreService', () => ({
   getCaseDataFromStore: jest.fn(),
 }));
 
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn(),
+}));
+
 const mockGetMediation = getMediation as jest.Mock;
 const mockSaveMediation = saveMediation as jest.Mock;
 const mockGenerateRedisKey = generateRedisKey as jest.Mock;
 const mockGetCaseData = getCaseDataFromStore as jest.Mock;
+const mockGetResponseClaimById = getResponseClaimById as jest.Mock;
 
 const claimId = '1111';
 const redisKey = '12345';
@@ -58,6 +64,7 @@ describe('I dont want free meditation', () => {
     jest.clearAllMocks();
     mockGenerateRedisKey.mockReturnValue(redisKey);
     mockGetCaseData.mockResolvedValue(new Claim());
+    mockGetResponseClaimById.mockResolvedValue(new Claim());
     mockGetMediation.mockResolvedValue(new Mediation());
     mockSaveMediation.mockResolvedValue(undefined);
   });
@@ -100,8 +107,7 @@ describe('I dont want free meditation', () => {
         body: {disagreeMediationOption: NoMediationReasonOptions.OTHER, otherReason: 'Other reason'},
       });
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(
-        redisKey,
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}),
         expect.objectContaining({
           iDoNotWantMediationReason: NoMediationReasonOptions.OTHER,
           otherReason: 'Other reason',
@@ -116,8 +122,7 @@ describe('I dont want free meditation', () => {
         body: {disagreeMediationOption: NoMediationReasonOptions.NOT_SURE, otherReason: 'unused'},
       });
 
-      expect(mockSaveMediation).toHaveBeenCalledWith(
-        redisKey,
+      expect(mockSaveMediation).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}),
         expect.objectContaining({
           iDoNotWantMediationReason: NoMediationReasonOptions.NOT_SURE,
           otherReason: '',

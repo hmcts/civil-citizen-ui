@@ -79,7 +79,7 @@ describe('Mediation Alternative Contact Person Confirmation Controller', () => {
     it('should redirect to the mediation phone confirmation page', async () => {
       const {res} = await invoke('post', {body: {alternativeContactPerson: 'Joe Bloggs'}});
 
-      expect(mockSaveMediationCarm).toHaveBeenCalledWith(redisKey, expect.anything(), 'alternativeMediationContactPerson');
+      expect(mockSaveMediationCarm).toHaveBeenCalledWith(expect.objectContaining({params: {id: claimId}}), expect.anything(), 'alternativeMediationContactPerson');
       expect(res.redirect).toHaveBeenCalledWith(constructResponseUrlWithIdParams(claimId, MEDIATION_PHONE_CONFIRMATION_URL));
     });
 

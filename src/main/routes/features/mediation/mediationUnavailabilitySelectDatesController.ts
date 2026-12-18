@@ -8,7 +8,7 @@ import {
   getMediationCarm,
   saveMediationCarm,
 } from 'services/features/response/mediation/mediationService';
-import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
+import {getMediationClaim} from 'services/features/response/mediation/mediationClaimService';
 import {AppRequest} from 'common/models/AppRequest';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
@@ -32,8 +32,7 @@ const renderView = (form: GenericForm<UnavailableDates>, res: Response, req: Req
 
 mediationUnavailabilitySelectDatesController.get(MEDIATION_UNAVAILABLE_SELECT_DATES_URL, (async (req, res, next: NextFunction) => {
   try {
-    const redisKey = generateRedisKey(<AppRequest>req);
-    const mediation = await getMediationCarm(redisKey);
+    const mediation = await getMediationCarm(<AppRequest>req);
     const form = new GenericForm(mediation.unavailableDatesForMediation);
     renderView(form, res, req);
   } catch (error) {
@@ -49,13 +48,12 @@ mediationUnavailabilitySelectDatesController.post(MEDIATION_UNAVAILABLE_SELECT_D
     if (form.hasErrors()) {
       renderView(form, res, req);
     } else {
-      const redisKey = generateRedisKey(<AppRequest>req);
       const claimId = req.params.id;
-      const claim = await getCaseDataFromStore(redisKey);
+      const claim = await getMediationClaim(<AppRequest>req);
       const isClaimantResponse = claim.isClaimantIntentionPending();
       const url = isClaimantResponse ? CLAIMANT_RESPONSE_TASK_LIST_URL : RESPONSE_TASK_LIST_URL;
-      await saveMediationCarm(redisKey, form.model, 'unavailableDatesForMediation');
-      await saveMediationCarm(redisKey, true, 'hasAvailabilityMediationFinished');
+      await saveMediationCarm(<AppRequest>req, form.model, 'unavailableDatesForMediation');
+      await saveMediationCarm(<AppRequest>req, true, 'hasAvailabilityMediationFinished');
       res.redirect(constructResponseUrlWithIdParams(claimId, url));
     }
   } catch (error) {
