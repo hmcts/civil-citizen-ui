@@ -1,0 +1,14 @@
+{
+  "name": "citizen-dashboard-claim-lists",
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/cases/(claimant|defendant)/someID",
+    "queryParameters": {"page": {"equalTo": "1"}}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"Content-Type": "application/json"},
+    "jsonBody": {"claims": [], "totalPages": 1}
+  }
+}
