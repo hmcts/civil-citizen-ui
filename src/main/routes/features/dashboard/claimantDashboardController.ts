@@ -1,11 +1,10 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {
   BREATHING_SPACE_INFO_URL,
-  CANCEL_UNISSUED_CLAIM_URL,
   BREATHING_SPACE_LIFT_URL,
   DASHBOARD_CLAIMANT_URL,
-  DATE_PAID_URL,
-} from '../../urls';
+} from 'routes/features/dashboard/urls';
+import {CANCEL_UNISSUED_CLAIM_URL, DATE_PAID_URL} from '../../urls';
 import {
   extractOrderDocumentIdFromNotification,
   getContactCourtLink,

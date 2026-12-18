@@ -1,5 +1,5 @@
 import { t } from 'i18next';
-import {DASHBOARD_URL} from 'routes/urls';
+import {DASHBOARD_URL} from 'routes/features/dashboard/urls';
 
 const DEFAULT_PAGE_NUMBER = 1;
 

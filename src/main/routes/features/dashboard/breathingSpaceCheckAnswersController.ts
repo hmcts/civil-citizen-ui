@@ -5,7 +5,7 @@ import {
   BREATHING_SPACE_CYA_URL,
   BREATHING_SPACE_START_DATE_URL,
   DASHBOARD_CLAIMANT_URL,
-} from '../../urls';
+} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {getRouteParam} from 'common/utils/routeParamUtils';

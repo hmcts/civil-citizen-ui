@@ -3,7 +3,7 @@ import {
   BREATHING_SPACE_CANCEL_URL,
   BREATHING_SPACE_ENTER_URL,
   DASHBOARD_CLAIMANT_URL,
-} from '../../urls';
+} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
