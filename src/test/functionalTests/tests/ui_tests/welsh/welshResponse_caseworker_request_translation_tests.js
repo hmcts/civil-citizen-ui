@@ -31,7 +31,7 @@ Scenario('01 Create spec LR v LIP and assign to defendant LIP', async ({ api }) 
   securityCode = await caseData.respondent1PinToPostLRspec.accessCode;
   console.log('claim number', claimNumber);
   console.log('Security code', securityCode);
-});
+}).tag('@thin-full-stack');
 
 Scenario('02 Welsh Response with PartAdmit - SetDate', async () => {
   await LoginSteps.EnterCitizenCredentials(config.defendantCitizenUser.email, config.defendantCitizenUser.password);
@@ -56,7 +56,7 @@ Scenario('02 Welsh Response with PartAdmit - SetDate', async () => {
   await ResponseSteps.EnterDQForSmallClaims(claimRef, true);
   await ResponseSteps.CheckAndSubmit(claimRef, partAdmit);
   sharedData.language = 'en';
-});
+}).tag('@thin-full-stack');
 
 /*
 Scenario('Caseworker Uploads Translated Documents', async ({wa}) => {

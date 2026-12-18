@@ -17,7 +17,7 @@ import {checkYourAnswersClaimGuard} from 'routes/guards/checkYourAnswersGuard';
 import {StatementOfTruthFormClaimIssue} from 'form/models/statementOfTruth/statementOfTruthFormClaimIssue';
 import {QualifiedStatementOfTruthClaimIssue} from 'form/models/statementOfTruth/qualifiedStatementOfTruthClaimIssue';
 import {isFirstTimeInPCQ} from 'routes/guards/pcqGuardClaim';
-import {isCarmEnabledForCase, isDraftClaimDatabaseEnabled} from '../../../app/auth/launchdarkly/launchDarklyClient';
+import {isCarmEnabledForCase} from '../../../app/auth/launchdarkly/launchDarklyClient';
 import {ValidationError, Validator} from 'class-validator';
 import {EmailValidationWithMessage} from 'form/models/EmailValidationWithMessage';
 import {PhoneValidationWithMessage} from 'form/models/PhoneValidationWithMessage';
@@ -208,7 +208,7 @@ const persistDraftAfterSubmit = async (
   }
   try {
     const helpWithFees = claim.claimDetails?.helpWithFees?.option === YesNo.YES;
-    if (await isDraftClaimDatabaseEnabled() && !helpWithFees) {
+    if (!helpWithFees) {
       await storeSubmittedDraftInDatabase(req, submittedClaim, draftId);
     } else {
       await deleteDraftClaim(req, draftId);
