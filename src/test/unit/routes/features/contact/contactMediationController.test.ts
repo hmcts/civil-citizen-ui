@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import contactMediationController from 'routes/features/contact/contactMediationController';
-import {CONTACT_MEDIATION_URL} from 'routes/urls';
+import {CONTACT_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {AppRequest} from 'models/AppRequest';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 

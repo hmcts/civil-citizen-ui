@@ -1,5 +1,9 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_REJECT_ALL_CLAIM_URL, RESPONSE_TASK_LIST_URL, SEND_RESPONSE_BY_EMAIL_URL} from '../../urls';
+import {
+  CITIZEN_REJECT_ALL_CLAIM_URL,
+  RESPONSE_TASK_LIST_URL,
+  SEND_RESPONSE_BY_EMAIL_URL,
+} from 'routes/features/response/urls';
 import {getRejectAllOfClaim, saveRejectAllOfClaim} from 'services/features/response/rejectAllOfClaimService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericForm} from 'form/models/genericForm';

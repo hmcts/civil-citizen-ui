@@ -5,7 +5,7 @@ import {constructResponseUrlWithIdParams} from '../../../../common/utils/urlForm
 import {
   CITIZEN_WHY_DO_YOU_DISAGREE_URL,
   CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL,
-} from '../../../../routes/urls';
+} from 'routes/features/response/urls';
 import {getLng} from '../../../../common/utils/languageToggleUtils';
 import {t} from 'i18next';
 import {ResponseType} from '../../../../common/form/models/responseType';

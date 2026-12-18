@@ -11,7 +11,7 @@ import {
   CITIZEN_TIMELINE_URL,
   CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL,
   CITIZEN_WHY_DO_YOU_DISAGREE_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {
   ceateClaimWithPartialAdmission,
   createClaimWithBasicRespondentDetails,

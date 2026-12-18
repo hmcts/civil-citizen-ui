@@ -4,9 +4,9 @@ import {AppRequest} from 'common/models/AppRequest';
 import {
   MEDIATION_TYPE_OF_DOCUMENTS,
   MEDIATION_UPLOAD_DOCUMENTS,
-  DEFENDANT_SUMMARY_URL,
   START_MEDIATION_UPLOAD_FILES,
-} from 'routes/urls';
+} from 'routes/features/mediation/urls';
+import {DEFENDANT_SUMMARY_URL} from 'routes/urls';
 
 import {GenericForm} from 'form/models/genericForm';
 import {Claim} from 'models/claim';

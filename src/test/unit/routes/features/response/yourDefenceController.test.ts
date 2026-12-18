@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import yourDefenceController from '../../../../../main/routes/features/response/yourDefenceController';
-import {CITIZEN_TIMELINE_URL} from 'routes/urls';
+import {CITIZEN_TIMELINE_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

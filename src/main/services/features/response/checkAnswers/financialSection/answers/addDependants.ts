@@ -3,9 +3,7 @@ import {Claim} from '../../../../../../common/models/claim';
 import {summaryRow} from '../../../../../../common/models/summaryList/summaryList';
 import {t} from 'i18next';
 import {getLng} from '../../../../../../common/utils/languageToggleUtils';
-import {
-  CITIZEN_DEPENDANTS_URL,
-} from '../../../../../../routes/urls';
+import {CITIZEN_DEPENDANTS_URL} from 'routes/features/response/urls';
 import {YesNoUpperCase} from '../../../../../../common/form/models/yesNo';
 
 const changeLabel = (lang: string ): string => t('COMMON.BUTTONS.CHANGE', { lng: getLng(lang) });

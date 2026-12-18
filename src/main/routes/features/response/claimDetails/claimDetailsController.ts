@@ -2,11 +2,11 @@ import {NextFunction, RequestHandler, Response, Router} from 'express';
 import {
   CASE_DOCUMENT_VIEW_URL,
   CASE_TIMELINE_DOCUMENTS_URL,
-  CLAIM_DETAILS_URL,
   DASHBOARD_CLAIMANT_URL,
   DEFENDANT_SUMMARY_URL,
   VIEW_ORDERS_AND_NOTICES_URL,
 } from 'routes/urls';
+import {CLAIM_DETAILS_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {getInterestDetails} from 'common/utils/interestUtils';
 import {getFixedCost, getTotalAmountWithInterestAndFeesAndFixedCost} from 'modules/claimDetailsService';

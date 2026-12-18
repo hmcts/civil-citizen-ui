@@ -7,7 +7,7 @@ import {
   CITIZEN_EMPLOYMENT_URL,
   CITIZEN_WHO_EMPLOYS_YOU_URL,
   CITIZEN_SELF_EMPLOYED_URL,
-} from '../../../../../../routes/urls';
+} from 'routes/features/response/urls';
 
 import {currencyFormatWithNoTrailingZeros} from '../../../../../../common/utils/currencyFormat';
 import {YesNoUpperCase} from '../../../../../../common/form/models/yesNo';

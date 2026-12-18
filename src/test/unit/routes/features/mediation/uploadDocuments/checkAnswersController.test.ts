@@ -6,7 +6,10 @@ import {AppRequest} from 'models/AppRequest';
 import {Party} from 'models/party';
 import {UploadDocuments} from 'models/mediation/uploadDocuments/uploadDocuments';
 import mediationDocumentUploadCheckAnswerController from 'routes/features/mediation/uploadDocuments/checkAnswersController';
-import {MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND, MEDIATION_UPLOAD_DOCUMENTS_CONFIRMATION} from 'routes/urls';
+import {
+  MEDIATION_UPLOAD_DOCUMENTS_CHECK_AND_SEND,
+  MEDIATION_UPLOAD_DOCUMENTS_CONFIRMATION,
+} from 'routes/features/mediation/urls';
 import {saveMediationUploadedDocuments} from 'services/features/mediation/uploadDocuments/mediationCheckAnswersService';
 import {getTypeOfDocuments} from '../../../../../utils/mocks/Mediation/uploadFilesMediationMocks';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../../utils/getRouteHandler';

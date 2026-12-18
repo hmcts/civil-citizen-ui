@@ -1,10 +1,6 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {
-  CITIZEN_BANK_ACCOUNT_URL,
-  CITIZEN_CONTACT_THEM_URL,
-  FINANCIAL_DETAILS_URL,
-  RESPONSE_TASK_LIST_URL,
-} from 'routes/urls';
+import {CITIZEN_BANK_ACCOUNT_URL, FINANCIAL_DETAILS_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
+import {CITIZEN_CONTACT_THEM_URL} from 'routes/urls';
 import {Claim} from 'models/claim';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {PartyType} from 'models/partyType';

@@ -2,7 +2,7 @@ import {Task} from '../../../models/taskList/task';
 import {Claim} from '../../../models/claim';
 import {TaskStatus} from '../../../models/taskList/TaskStatus';
 import {constructResponseUrlWithIdParams} from '../../../../common/utils/urlFormatter';
-import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from '../../../../routes/urls';
+import {CITIZEN_FREE_TELEPHONE_MEDIATION_URL} from 'routes/features/mediation/urls';
 import {YesNo} from '../../../../common/form/models/yesNo';
 import {getLng} from '../../../../common/utils/languageToggleUtils';
 import {t} from 'i18next';

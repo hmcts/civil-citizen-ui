@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import citizenPhoneController from 'routes/features/response/citizenPhoneNumber/citizenPhoneController';
-import {CITIZEN_PHONE_NUMBER_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CITIZEN_PHONE_NUMBER_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {getTelephoneFromStore, saveTelephoneToStore} from 'services/features/claim/yourDetails/phoneService';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {isCarmEnabledForCase} from 'app/auth/launchdarkly/launchDarklyClient';

@@ -5,10 +5,7 @@ import {
   getSelfEmployedAsForm,
   saveSelfEmployedAsData,
 } from 'services/features/response/statementOfMeans/employment/selfEmployed/selfEmployedAsService';
-import {
-  CITIZEN_SELF_EMPLOYED_URL,
-  ON_TAX_PAYMENTS_URL,
-} from 'routes/urls';
+import {CITIZEN_SELF_EMPLOYED_URL, ON_TAX_PAYMENTS_URL} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {AppRequest} from 'common/models/AppRequest';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';

@@ -1,9 +1,7 @@
 import {
   getSummarySections,
 } from '../../../../../../../main/services/features/response/checkAnswers/checkAnswersService';
-import {
-  CITIZEN_RESIDENCE_URL,
-} from '../../../../../../../main/routes/urls';
+import {CITIZEN_RESIDENCE_URL} from 'routes/features/response/urls';
 import {
   createClaimWithResidence,
   createClaimWithResidenceOther,

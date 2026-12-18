@@ -6,7 +6,8 @@ import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftS
 import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import companyTelephoneNumberController from 'routes/features/mediation/companyTelephoneNumberController';
-import {CAN_WE_USE_COMPANY_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {CAN_WE_USE_COMPANY_URL} from 'routes/features/mediation/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {
   getCompanyTelephoneNumberData,
   saveCompanyTelephoneNumberData,

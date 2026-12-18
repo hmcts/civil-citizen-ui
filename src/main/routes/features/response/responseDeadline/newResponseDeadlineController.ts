@@ -3,7 +3,7 @@ import {
   AGREED_TO_MORE_TIME_URL,
   RESPONSE_TASK_LIST_URL,
   NEW_RESPONSE_DEADLINE_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {AppRequest} from 'models/AppRequest';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

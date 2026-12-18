@@ -5,7 +5,7 @@ import {
   CITIZEN_DEPENDANTS_EDUCATION_URL,
   CITIZEN_DEPENDANTS_URL,
   CITIZEN_OTHER_DEPENDANTS_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import dependantsService from '../../../../../services/features/response/statementOfMeans/dependants/dependantsService';
 import {hasDisabledChildren} from 'services/features/response/statementOfMeans/dependants/childrenDisabilityService';

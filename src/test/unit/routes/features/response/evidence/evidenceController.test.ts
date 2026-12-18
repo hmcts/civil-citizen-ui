@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import evidenceController from '../../../../../../main/routes/features/response/evidence/evidenceController';
-import {RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {Evidence} from 'form/models/evidence/evidence';
 import {EvidenceItem} from 'form/models/evidence/evidenceItem';

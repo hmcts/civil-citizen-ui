@@ -5,10 +5,7 @@ import {
   saveBilingualLangPreference,
   getCookieLanguage,
 } from 'services/features/response/bilingualLangPreferenceService';
-import {
-  BILINGUAL_LANGUAGE_PREFERENCE_URL,
-  RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+import {BILINGUAL_LANGUAGE_PREFERENCE_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {GenericForm} from 'common/form/models/genericForm';
 import {GenericYesNo} from 'common/form/models/genericYesNo';
 import {languagePreferenceGuard} from 'routes/guards/languagePreferenceGuard';

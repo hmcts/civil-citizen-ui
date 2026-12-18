@@ -11,8 +11,9 @@ import {
   MEDIATION_CONTACT_PERSON_CONFIRMATION_URL,
   MEDIATION_EMAIL_CONFIRMATION_URL,
   MEDIATION_NEXT_3_MONTHS_URL,
-  MEDIATION_PHONE_CONFIRMATION_URL, MEDIATION_UNAVAILABLE_SELECT_DATES_URL,
-} from 'routes/urls';
+  MEDIATION_PHONE_CONFIRMATION_URL,
+  MEDIATION_UNAVAILABLE_SELECT_DATES_URL,
+} from 'routes/features/mediation/urls';
 import {YesNo } from 'form/models/yesNo';
 import {getListOfUnavailableDate} from 'services/features/directionsQuestionnaire/hearing/unavailableDatesCalculation';
 import {escapeHtml} from 'common/utils/escapeHtml';

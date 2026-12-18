@@ -2,7 +2,7 @@ import {Request, Response} from 'express';
 import repaymentPlanController, {
   getFirstPaymentExampleDate,
 } from '../../../../../../../../main/routes/features/response/admission/fullAdmission/repaymentPlan/repaymentPlanController';
-import {RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {FullAdmission} from 'models/fullAdmission';
 import {PaymentIntention} from 'form/models/admission/paymentIntention';

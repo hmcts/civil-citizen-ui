@@ -5,7 +5,7 @@ import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Party} from 'models/party';
 import startMediationUploadDocumentsController from 'routes/features/mediation/uploadDocuments/startMediationUploadDocumentsController';
-import {START_MEDIATION_UPLOAD_FILES} from 'routes/urls';
+import {START_MEDIATION_UPLOAD_FILES} from 'routes/features/mediation/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

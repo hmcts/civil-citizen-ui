@@ -2,7 +2,7 @@ import {Task} from 'models/taskList/task';
 import {Claim} from 'models/claim';
 import {TaskStatus} from 'models/taskList/TaskStatus';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {CITIZEN_DETAILS_URL} from 'routes/urls';
+import {CITIZEN_DETAILS_URL} from 'routes/features/response/urls';
 import {
   hasAllCarmRequiredFields,
   hasCorrespondenceAndPrimaryAddress,

@@ -4,7 +4,7 @@ import {
   DQ_MULTITRACK_CLAIMANT_DOCUMENTS_TO_BE_CONSIDERED_URL,
   DQ_MULTITRACK_DISCLOSURE_NON_ELECTRONIC_DOCUMENTS_URL,
   DQ_MULTITRACK_DISCLOSURE_OF_ELECTRONIC_DOCUMENTS_ISSUES_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {DirectionQuestionnaire} from 'models/directionsQuestionnaire/directionQuestionnaire';

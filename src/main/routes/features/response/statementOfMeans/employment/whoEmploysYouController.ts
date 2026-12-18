@@ -1,5 +1,9 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_COURT_ORDERS_URL, CITIZEN_SELF_EMPLOYED_URL, CITIZEN_WHO_EMPLOYS_YOU_URL} from '../../../../urls';
+import {
+  CITIZEN_COURT_ORDERS_URL,
+  CITIZEN_SELF_EMPLOYED_URL,
+  CITIZEN_WHO_EMPLOYS_YOU_URL,
+} from 'routes/features/response/urls';
 import {
   getEmployers,
   saveEmployers,

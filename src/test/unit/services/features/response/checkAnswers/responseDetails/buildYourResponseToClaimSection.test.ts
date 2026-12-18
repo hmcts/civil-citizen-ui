@@ -6,7 +6,7 @@ import {
   CITIZEN_ALREADY_PAID_URL,
   CITIZEN_REJECT_ALL_CLAIM_URL,
   CITIZEN_RESPONSE_TYPE_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {
   ceateClaimWithPartialAdmission,
   createClaimWithFullRejection,

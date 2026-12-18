@@ -12,7 +12,7 @@ import {
   MEDIATION_ALTERNATIVE_PHONE_URL,
   MEDIATION_EMAIL_CONFIRMATION_URL,
   MEDIATION_PHONE_CONFIRMATION_URL,
-} from 'routes/urls';
+} from 'routes/features/mediation/urls';
 import {getMediationCarm, saveMediationCarm} from 'services/features/response/mediation/mediationService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 

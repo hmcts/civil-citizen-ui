@@ -1,7 +1,7 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import {GenericForm} from 'form/models/genericForm';
 import {ConfirmYourDetailsEvidence} from 'form/models/confirmYourDetailsEvidence';
-import {DQ_CONFIRM_YOUR_DETAILS_URL, DQ_DEFENDANT_WITNESSES_URL} from 'routes/urls';
+import {DQ_CONFIRM_YOUR_DETAILS_URL, DQ_DEFENDANT_WITNESSES_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {
   getConfirmYourDetailsEvidence,
   getConfirmYourDetailsEvidenceForm, saveDirectionQuestionnaire,

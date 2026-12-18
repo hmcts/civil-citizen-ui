@@ -1,5 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {UNDERSTANDING_RESPONSE_OPTIONS_URL} from '../../urls';
+import {UNDERSTANDING_RESPONSE_OPTIONS_URL} from 'routes/features/response/urls';
 import {getStashedClaimOrFromStore} from 'common/utils/claimRequestLocals';
 import {deadLineGuard} from 'routes/guards/deadLineGuard';
 const understandingYourOptionsController = Router();

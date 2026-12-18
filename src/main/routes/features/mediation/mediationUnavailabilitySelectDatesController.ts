@@ -1,8 +1,7 @@
 import {NextFunction, Router, Response, Request, RequestHandler} from 'express';
-import {
-  CLAIMANT_RESPONSE_TASK_LIST_URL,
-  MEDIATION_UNAVAILABLE_SELECT_DATES_URL, RESPONSE_TASK_LIST_URL,
-} from '../../urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from '../../urls';
+import {MEDIATION_UNAVAILABLE_SELECT_DATES_URL} from 'routes/features/mediation/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {
   getMediationCarm,

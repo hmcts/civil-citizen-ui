@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import subjectToFRCController from '../../../../../../main/routes/features/directionsQuestionnaire/fixedRecoverableCosts/subjectToFRCController';
-import {FRC_BAND_AGREED_URL, WHY_NOT_SUBJECT_TO_FRC_URL} from 'routes/urls';
+import {FRC_BAND_AGREED_URL, WHY_NOT_SUBJECT_TO_FRC_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {YesNo} from 'form/models/yesNo';

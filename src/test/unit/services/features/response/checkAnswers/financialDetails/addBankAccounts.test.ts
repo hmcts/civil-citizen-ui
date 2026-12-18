@@ -1,9 +1,7 @@
 import {
   getSummarySections,
 } from '../../../../../../../main/services/features/response/checkAnswers/checkAnswersService';
-import {
-  CITIZEN_BANK_ACCOUNT_URL,
-} from '../../../../../../../main/routes/urls';
+import {CITIZEN_BANK_ACCOUNT_URL} from 'routes/features/response/urls';
 import {
   createClaimWithOneBankAccount,
   createClaimWithBankAccounts,

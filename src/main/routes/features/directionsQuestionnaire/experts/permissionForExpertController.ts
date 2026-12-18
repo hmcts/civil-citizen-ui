@@ -3,7 +3,7 @@ import {
   DQ_EXPERT_CAN_STILL_EXAMINE_URL,
   DQ_GIVE_EVIDENCE_YOURSELF_URL,
   PERMISSION_FOR_EXPERT_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {GenericForm} from 'form/models/genericForm';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {GenericYesNo} from 'form/models/genericYesNo';

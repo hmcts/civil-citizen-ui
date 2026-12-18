@@ -19,7 +19,7 @@ import {
   CITIZEN_REPAYMENT_PLAN_PARTIAL_URL,
   CITIZEN_RESIDENCE_URL,
   CITIZEN_RESPONSE_TYPE_URL,
-} from '../../../../../../../main/routes/urls';
+} from 'routes/features/response/urls';
 import {PaymentOptionType} from '../../../../../../../main/common/form/models/admission/paymentOption/paymentOptionType';
 import * as constVal from '../../../../../../utils/checkAnswersConstants';
 import {formatDateToFullDate} from '../../../../../../../main/common/utils/dateUtils';

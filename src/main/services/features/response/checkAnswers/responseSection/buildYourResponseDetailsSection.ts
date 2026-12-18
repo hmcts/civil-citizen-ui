@@ -14,7 +14,7 @@ import {
   CITIZEN_WHY_DO_YOU_DISAGREE_FULL_REJECTION_URL,
   CITIZEN_WHY_DO_YOU_DISAGREE_URL,
   RESPONSE_YOUR_DEFENCE_URL,
-} from 'routes/urls';
+} from 'routes/features/response/urls';
 import {formatDateToFullDate} from 'common/utils/dateUtils';
 import {DefendantTimeline} from 'form/models/timeLineOfEvents/defendantTimeline';
 import {YesNo} from 'form/models/yesNo';

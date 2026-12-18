@@ -6,10 +6,7 @@ import {
 } from 'services/features/directionsQuestionnaire/expertDetailsService';
 import {saveDirectionQuestionnaire} from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {
-  DQ_EXPERT_DETAILS_URL,
-  DQ_GIVE_EVIDENCE_YOURSELF_URL,
-} from 'routes/urls';
+import {DQ_EXPERT_DETAILS_URL, DQ_GIVE_EVIDENCE_YOURSELF_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'common/models/AppRequest';
 

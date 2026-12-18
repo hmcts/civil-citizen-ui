@@ -1,6 +1,6 @@
 import {NextFunction, Request, Response, Router} from 'express';
 import {PaymentDate} from '../../../../../../common/form/models/admission/fullAdmission/paymentOption/paymentDate';
-import {CITIZEN_PAYMENT_DATE_URL, RESPONSE_TASK_LIST_URL} from '../../../../../urls';
+import {CITIZEN_PAYMENT_DATE_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {GenericForm} from '../../../../../../common/form/models/genericForm';
 import {constructResponseUrlWithIdParams} from '../../../../../../common/utils/urlFormatter';
 import {

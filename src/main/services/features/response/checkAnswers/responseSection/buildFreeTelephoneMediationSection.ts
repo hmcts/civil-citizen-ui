@@ -8,7 +8,7 @@ import {
   CAN_WE_USE_COMPANY_URL,
   CAN_WE_USE_URL,
   CITIZEN_FREE_TELEPHONE_MEDIATION_URL,
-} from 'routes/urls';
+} from 'routes/features/mediation/urls';
 import {YesNo, YesNoUpperCase} from 'form/models/yesNo';
 import {CompanyTelephoneNumber} from 'form/models/mediation/companyTelephoneNumber';
 

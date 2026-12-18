@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import confirmYourDetailsEvidenceController from '../../../../../main/routes/features/directionsQuestionnaire/confirmYourDetailsEvidenceController';
-import {DQ_DEFENDANT_WITNESSES_URL} from 'routes/urls';
+import {DQ_DEFENDANT_WITNESSES_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

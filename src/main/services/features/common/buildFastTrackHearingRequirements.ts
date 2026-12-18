@@ -20,8 +20,9 @@ import {
   DQ_TRIED_TO_SETTLE_CLAIM_URL,
   FRC_BAND_AGREED_URL,
   REASON_FOR_FRC_BAND_URL,
-  SUBJECT_TO_FRC_URL, WHY_NOT_SUBJECT_TO_FRC_URL,
-} from 'routes/urls';
+  SUBJECT_TO_FRC_URL,
+  WHY_NOT_SUBJECT_TO_FRC_URL,
+} from 'routes/features/directionsQuestionnaire/urls';
 import {changeLabel} from 'common/utils/checkYourAnswer/changeButton';
 import {
   getFormattedAnswerForYesNoNotReceived,

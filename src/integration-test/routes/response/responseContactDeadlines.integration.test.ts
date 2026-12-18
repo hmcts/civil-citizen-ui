@@ -2,7 +2,7 @@ import request from 'supertest';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {app} from '../../../main/app';
-import {DOB_URL, REQUEST_MORE_TIME_URL, UNDERSTANDING_RESPONSE_OPTIONS_URL} from '../../../main/routes/urls';
+import {DOB_URL, REQUEST_MORE_TIME_URL, UNDERSTANDING_RESPONSE_OPTIONS_URL} from 'routes/features/response/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';

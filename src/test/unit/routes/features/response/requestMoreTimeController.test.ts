@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import requestMoreTimeController from 'routes/features/response/requestMoreTimeController';
-import {REQUEST_MORE_TIME_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {REQUEST_MORE_TIME_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {isCuiGaNroEnabled} from 'app/auth/launchdarkly/launchDarklyClient';
 import {Claim} from 'models/claim';

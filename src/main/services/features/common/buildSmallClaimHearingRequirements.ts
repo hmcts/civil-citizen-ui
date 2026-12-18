@@ -4,7 +4,7 @@ import {SummarySection} from 'models/summaryList/summarySections';
 import {summaryRow} from 'models/summaryList/summaryList';
 import {t} from 'i18next';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {DETERMINATION_WITHOUT_HEARING_URL} from 'routes/urls';
+import {DETERMINATION_WITHOUT_HEARING_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {changeLabel} from 'common/utils/checkYourAnswer/changeButton';
 import {getEmptyStringIfUndefined} from 'common/utils/checkYourAnswer/formatAnswer';
 import {DirectionQuestionnaire} from 'models/directionsQuestionnaire/directionQuestionnaire';

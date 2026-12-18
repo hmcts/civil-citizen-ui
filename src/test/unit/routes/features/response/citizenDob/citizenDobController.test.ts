@@ -1,6 +1,11 @@
 import {Response} from 'express';
 import citizenDobController from 'routes/features/response/citizenDob/citizenDobController';
-import {AGE_ELIGIBILITY_URL, CITIZEN_PHONE_NUMBER_URL, DOB_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {
+  AGE_ELIGIBILITY_URL,
+  CITIZEN_PHONE_NUMBER_URL,
+  DOB_URL,
+  RESPONSE_TASK_LIST_URL,
+} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';

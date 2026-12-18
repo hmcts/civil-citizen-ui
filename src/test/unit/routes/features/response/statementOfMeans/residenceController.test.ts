@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import residenceController from '../../../../../../main/routes/features/response/statementOfMeans/residenceController';
-import {CITIZEN_PARTNER_URL} from 'routes/urls';
+import {CITIZEN_PARTNER_URL} from 'routes/features/response/urls';
 import {ResidenceType} from 'form/models/statementOfMeans/residence/residenceType';
 import {FREE_TEXT_MAX_LENGTH} from 'form/validators/validationConstraints';
 import {Claim} from 'models/claim';

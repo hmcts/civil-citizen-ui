@@ -1,6 +1,9 @@
 import {Response} from 'express';
 import unavailableDatesForHearingController from '../../../../../../main/routes/features/directionsQuestionnaire/hearing/unavailableDatesForHearingController';
-import {DQ_PHONE_OR_VIDEO_HEARING_URL, DQ_UNAVAILABLE_FOR_HEARING_URL} from 'routes/urls';
+import {
+  DQ_PHONE_OR_VIDEO_HEARING_URL,
+  DQ_UNAVAILABLE_FOR_HEARING_URL,
+} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {UnavailableDateType} from 'common/models/directionsQuestionnaire/hearing/unavailableDates';

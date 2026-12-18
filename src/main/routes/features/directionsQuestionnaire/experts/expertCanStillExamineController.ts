@@ -3,7 +3,7 @@ import {
   DQ_EXPERT_CAN_STILL_EXAMINE_URL,
   DQ_EXPERT_DETAILS_URL,
   DQ_GIVE_EVIDENCE_YOURSELF_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {
   getDirectionQuestionnaire,
   saveDirectionQuestionnaire,

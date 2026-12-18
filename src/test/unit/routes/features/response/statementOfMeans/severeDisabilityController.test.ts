@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import severeDisabilityController from '../../../../../../main/routes/features/response/statementOfMeans/severeDisabilityController';
-import {CITIZEN_RESIDENCE_URL} from 'routes/urls';
+import {CITIZEN_RESIDENCE_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

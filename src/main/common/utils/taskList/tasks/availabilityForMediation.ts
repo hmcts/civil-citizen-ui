@@ -5,7 +5,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
   MEDIATION_CONTACT_PERSON_CONFIRMATION_URL,
   MEDIATION_PHONE_CONFIRMATION_URL,
-} from 'routes/urls';
+} from 'routes/features/mediation/urls';
 import {getLng} from 'common/utils/languageToggleUtils';
 import {t} from 'i18next';
 import {MediationCarm} from 'models/mediation/mediationCarm';

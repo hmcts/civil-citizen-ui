@@ -2,7 +2,7 @@ import {RequestHandler, Response, Router} from 'express';
 import {
   DETERMINATION_WITHOUT_HEARING_URL,
   DQ_EXPERT_SMALL_CLAIMS_URL,
-} from '../../../urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {
   DeterminationWithoutHearing,
 } from 'models/directionsQuestionnaire/hearing/determinationWithoutHearing';

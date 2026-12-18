@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import expertCanStillExamineController from '../../../../../../main/routes/features/directionsQuestionnaire/experts/expertCanStillExamineController';
-import {DQ_EXPERT_DETAILS_URL, DQ_GIVE_EVIDENCE_YOURSELF_URL} from 'routes/urls';
+import {DQ_EXPERT_DETAILS_URL, DQ_GIVE_EVIDENCE_YOURSELF_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';

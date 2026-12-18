@@ -7,7 +7,9 @@ import {YesNo} from 'common/form/models/yesNo';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getCaseDataFromStore, generateRedisKey} from 'modules/draft-store/draftStoreService';
 import {getMediation, saveMediation} from 'services/features/response/mediation/mediationService';
-import {CAN_WE_USE_URL, CLAIMANT_RESPONSE_TASK_LIST_URL, RESPONSE_TASK_LIST_URL} from '../../urls';
+import {CAN_WE_USE_URL} from 'routes/features/mediation/urls';
+import {CLAIMANT_RESPONSE_TASK_LIST_URL} from '../../urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {GenericYesNo} from 'common/form/models/genericYesNo';
 import {AppRequest} from 'common/models/AppRequest';
 

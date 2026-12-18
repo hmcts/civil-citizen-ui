@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import paymentDateController from '../../../../../../../../main/routes/features/response/admission/fullAdmission/paymentOption/paymentDateController';
-import {RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {Claim} from 'models/claim';
 import {FullAdmission} from 'models/fullAdmission';
 import {PaymentIntention} from 'form/models/admission/paymentIntention';

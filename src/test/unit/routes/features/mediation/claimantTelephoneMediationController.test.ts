@@ -5,7 +5,7 @@ import {Claim} from 'models/claim';
 import {AppRequest} from 'models/AppRequest';
 import {Party} from 'models/party';
 import claimantTelephoneMediationController from 'routes/features/mediation/claimantTelephoneMediationController';
-import {MEDIATION_CLAIMANT_PHONE_URL, MEDIATION_PHONE_CONFIRMATION_URL} from 'routes/urls';
+import {MEDIATION_CLAIMANT_PHONE_URL, MEDIATION_PHONE_CONFIRMATION_URL} from 'routes/features/mediation/urls';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('i18next', () => ({

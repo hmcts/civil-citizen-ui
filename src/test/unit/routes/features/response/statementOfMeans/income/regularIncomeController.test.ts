@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import regularIncomeController from '../../../../../../../main/routes/features/response/statementOfMeans/income/regularIncomeController';
-import {CITIZEN_EXPLANATION_URL} from 'routes/urls';
+import {CITIZEN_EXPLANATION_URL} from 'routes/features/response/urls';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Claim} from 'models/claim';

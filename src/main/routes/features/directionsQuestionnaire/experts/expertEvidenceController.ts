@@ -3,7 +3,7 @@ import {
   DQ_DEFENDANT_EXPERT_EVIDENCE_URL,
   DQ_GIVE_EVIDENCE_YOURSELF_URL,
   DQ_SENT_EXPERT_REPORTS_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {
   getGenericOption,
   getGenericOptionFormDirectionQuestionnaire,

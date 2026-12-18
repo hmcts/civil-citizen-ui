@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import whyUnavailableForHearingController from '../../../../../../main/routes/features/directionsQuestionnaire/hearing/whyUnavailableForHearingController';
-import {DQ_PHONE_OR_VIDEO_HEARING_URL} from 'routes/urls';
+import {DQ_PHONE_OR_VIDEO_HEARING_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

@@ -1,5 +1,5 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_COURT_ORDERS_URL, CITIZEN_UNEMPLOYED_URL} from 'routes/urls';
+import {CITIZEN_COURT_ORDERS_URL, CITIZEN_UNEMPLOYED_URL} from 'routes/features/response/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {Unemployment} from 'form/models/statementOfMeans/unemployment/unemployment';
 import {UnemploymentDetails} from 'form/models/statementOfMeans/unemployment/unemploymentDetails';

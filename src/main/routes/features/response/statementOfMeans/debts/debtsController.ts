@@ -1,5 +1,5 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
-import {CITIZEN_DEBTS_URL, CITIZEN_MONTHLY_EXPENSES_URL} from 'routes/urls';
+import {CITIZEN_DEBTS_URL, CITIZEN_MONTHLY_EXPENSES_URL} from 'routes/features/response/urls';
 import {Debts} from 'form/models/statementOfMeans/debts/debts';
 import {DebtItems} from 'form/models/statementOfMeans/debts/debtItems';
 import {Claim} from 'models/claim';

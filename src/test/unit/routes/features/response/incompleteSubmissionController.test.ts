@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import incompleteSubmissionController from 'routes/features/response/incompleteSubmissionController';
-import {RESPONSE_INCOMPLETE_SUBMISSION_URL, RESPONSE_TASK_LIST_URL} from 'routes/urls';
+import {RESPONSE_INCOMPLETE_SUBMISSION_URL, RESPONSE_TASK_LIST_URL} from 'routes/features/response/urls';
 import {generateRedisKey, getCaseDataFromStore} from 'modules/draft-store/draftStoreService';
 import {outstandingTasksFromCase} from 'services/features/common/taskListService';
 import {isCarmEnabledForCase} from 'app/auth/launchdarkly/launchDarklyClient';

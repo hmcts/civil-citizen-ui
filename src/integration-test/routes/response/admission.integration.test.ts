@@ -21,7 +21,7 @@ import {
   CITIZEN_SEVERELY_DISABLED_URL,
   FINANCIAL_DETAILS_URL,
   RESPONSE_TASK_LIST_URL,
-} from '../../../main/routes/urls';
+} from 'routes/features/response/urls';
 import {createClaimWithBasicApplicantDetails} from '../../../test/utils/mockClaimForCheckAnswers';
 import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {Claim} from '../../../main/common/models/claim';

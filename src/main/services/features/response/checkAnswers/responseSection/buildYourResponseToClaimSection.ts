@@ -9,7 +9,7 @@ import {
   CITIZEN_RESPONSE_TYPE_URL,
   CITIZEN_ALREADY_PAID_URL,
   CITIZEN_REJECT_ALL_CLAIM_URL,
-} from '../../../../../routes/urls';
+} from 'routes/features/response/urls';
 import {YesNo,YesNoUpperCase} from '../../../../../common/form/models/yesNo';
 
 const changeLabel = (lang: string ): string => t('COMMON.BUTTONS.CHANGE', { lng: getLng(lang) });

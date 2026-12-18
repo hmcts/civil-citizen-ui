@@ -9,7 +9,7 @@ import {
   CITIZEN_PARTNER_PENSION_URL,
   CITIZEN_PARTNER_DISABILITY_URL,
   CITIZEN_PARTNER_SEVERE_DISABILITY_URL,
-} from '../../../../../../routes/urls';
+} from 'routes/features/response/urls';
 import {YesNo,YesNoUpperCase} from '../../../../../../common/form/models/yesNo';
 
 const changeLabel = (lang: string ): string => t('COMMON.BUTTONS.CHANGE', { lng: getLng(lang) });

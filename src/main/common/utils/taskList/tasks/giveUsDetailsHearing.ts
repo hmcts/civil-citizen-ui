@@ -8,7 +8,7 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
   DETERMINATION_WITHOUT_HEARING_URL,
   DQ_TRIED_TO_SETTLE_CLAIM_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {isIntermediateTrack, isMultiTrack} from 'form/models/claimType';
 
 const checkTaskCompleteForTrack = (claim: Claim, defendantDQ: DirectionQuestionnaire, mintiApplicable: boolean): boolean => {

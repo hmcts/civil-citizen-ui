@@ -6,7 +6,7 @@ import {
   DQ_AVAILABILITY_DATES_FOR_HEARING_URL,
   DQ_PHONE_OR_VIDEO_HEARING_URL,
   DQ_UNAVAILABLE_FOR_HEARING_URL,
-} from 'routes/urls';
+} from 'routes/features/directionsQuestionnaire/urls';
 import {getDirectionQuestionnaire, saveDirectionQuestionnaire} from 'services/features/directionsQuestionnaire/directionQuestionnaireService';
 import {UnavailableDates} from 'common/models/directionsQuestionnaire/hearing/unavailableDates';
 import {getUnavailableDatesForm} from 'services/features/directionsQuestionnaire/hearing/unavailableDatesForHearingService';

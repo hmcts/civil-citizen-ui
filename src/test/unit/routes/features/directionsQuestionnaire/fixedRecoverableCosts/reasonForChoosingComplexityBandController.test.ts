@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import reasonForChoosingComplexityBandController from '../../../../../../main/routes/features/directionsQuestionnaire/fixedRecoverableCosts/reasonForChoosingComplexityBandController';
-import {DQ_DISCLOSURE_OF_DOCUMENTS_URL} from 'routes/urls';
+import {DQ_DISCLOSURE_OF_DOCUMENTS_URL} from 'routes/features/directionsQuestionnaire/urls';
 import {Claim} from 'models/claim';
 import {Party} from 'models/party';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
