@@ -13,7 +13,7 @@ import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/apply
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
 
-import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
+import {getDashboardClaimById} from 'modules/utilityService';
 import {
   buildSystemGeneratedCaseDocumentUrl,
   getSystemGeneratedCaseDocumentIdByType,
@@ -81,6 +81,10 @@ const hearingNoticeFallbackDashboardUrl = (
 
 async function getDashboardNotificationRedirectUrl(locationName: string, claimId: string, req: AppRequest) : Promise<string> {
 
+  if (locationName === 'PAY_HEARING_FEE_URL') {
+    await getDashboardClaimById(claimId, req, true);
+    return getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), req);
+  }
   let redirectUrl;
   const claim = await civilServiceClient.retrieveClaimDetails(claimId, req);
 
@@ -109,10 +113,6 @@ async function getDashboardNotificationRedirectUrl(locationName: string, claimId
       redirectUrl = hearingNoticeFallback;
       break;
     }
-    case 'PAY_HEARING_FEE_URL':
-      await saveDraftClaim(generateRedisKey(req), claim, true, req.session.user?.id);
-      redirectUrl = getRedirectUrl(claimId, new GenericYesNo(YesNo.NO), req);
-      break;
     case 'VIEW_FINAL_ORDER': {
       // Preserve the notification's document identity (SDO vs final order) and resolve only
       // that document's language variant. Do not substitute another order on the case.

@@ -3,7 +3,7 @@ import {CivilServiceClient} from 'client/civilServiceClient';
 import {getClaimRequestForReconsideration} from '../../../../../utils/mockClaimForCheckAnswers';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
-import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
+import {updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {getClaimById} from 'modules/utilityService';
 import * as checkAnswersService from 'services/features/caseProgression/requestForReconsideration/requestForReviewService';
 import requestForReconsiderationCommentsCheckAnswersController from 'routes/features/caseProgression/requestForReconsideration/checkAnswersCommentsController';
@@ -21,7 +21,8 @@ jest.mock('client/civilServiceClient', () => {
 });
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
-  deleteDraftClaim: jest.fn(),
+  generateRedisKey: jest.fn(() => 'case-and-user'),
+  updateJourneyClaim: jest.fn(),
 }));
 
 jest.mock('modules/utilityService', () => ({
@@ -32,7 +33,6 @@ const civilServiceMethods = new CivilServiceClient('http://localhost') as unknow
   submitRequestForReconsideration: jest.Mock;
 };
 const mockGetClaimById = getClaimById as jest.Mock;
-const mockDeleteDraftClaim = deleteDraftClaim as jest.Mock;
 
 const claimId = '1692795793361508';
 const viewPath = 'features/caseProgression/requestForReconsideration/check-answers';
@@ -55,7 +55,6 @@ describe('Request for Reconsideration comments check answers', () => {
     claim.totalClaimAmount = 1000;
     mockGetClaimById.mockResolvedValue(claim);
     civilServiceMethods.submitRequestForReconsideration.mockResolvedValue(claim);
-    mockDeleteDraftClaim.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -104,7 +103,7 @@ describe('Request for Reconsideration comments check answers', () => {
       await postHandler(req, res as unknown as Response, jest.fn());
 
       expect(civilServiceMethods.submitRequestForReconsideration).toHaveBeenCalledWith(claimId, expect.any(Object), req);
-      expect(mockDeleteDraftClaim).toHaveBeenCalledWith(req);
+      expect(updateJourneyClaim).toHaveBeenCalledWith('case-and-user', expect.any(Function));
       expect(res.redirect).toHaveBeenCalledWith(
         constructResponseUrlWithIdParams(claimId, REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL),
       );
@@ -121,6 +120,7 @@ describe('Request for Reconsideration comments check answers', () => {
         next,
       );
 
+      expect(updateJourneyClaim).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledWith(error);
     });
   });

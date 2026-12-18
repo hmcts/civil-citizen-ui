@@ -75,6 +75,7 @@ import {
   extractCcdFieldErrors,
   extractCcdFieldMessagesWithoutId,
 } from 'client/common/error/callbackError';
+import {reconsiderationRejection} from 'client/common/error/reconsiderationRejection';
 import {
   buildAuthenticatedConfig,
   buildAuthorizationOnlyConfig,
@@ -596,6 +597,7 @@ export class CivilServiceClient {
         // the message instead of a generic 500 page. Throwing here replaces the axios error
         // that executeRequest would otherwise re-throw.
         if (status === HTTP_STATUS_UNPROCESSABLE_ENTITY) {
+          if (event === CaseEvent.REQUEST_FOR_RECONSIDERATION) throw reconsiderationRejection(body);
           const fieldErrors = extractCcdFieldErrors(body);
           const callbackMessages = [
             ...extractCallbackOnlyMessage(body),

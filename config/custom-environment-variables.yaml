@@ -1,6 +1,9 @@
 services:
   civilService:
     url: CIVIL_SERVICE_URL
+    reconsiderationStates:
+      __name: REQUEST_FOR_RECONSIDERATION_STATES
+      __format: json
   postcodeLookup:
     ordnanceSurveyApiKey: ORDNANCE_SURVEY_API_KEY
     ordnanceSurveyApiUrl: ORDNANCE_SURVEY_API_URL

@@ -6,39 +6,39 @@ import {PaymentInformation} from 'models/feePayment/paymentInformation';
 import {FeeType} from 'form/models/helpWithFees/feeType';
 import {getRedirectUrlCommon} from 'services/features/caseProgression/hearingFee/paymentServiceUtils';
 import {getFeePaymentRedirectInformation, getFeePaymentStatus} from 'services/features/feePayment/feePaymentService';
-import {generateRedisKey, getCaseDataFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
-import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
+import {generateRedisKey, getCaseDataFromStore, updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {saveUserId} from 'modules/draft-store/paymentSessionStoreService';
-import {getClaimById} from 'modules/utilityService';
 
 jest.mock('modules/draft-store/draftStoreService', () => ({
-  generateRedisKey: jest.fn(), getCaseDataFromStore: jest.fn(), saveDraftClaim: jest.fn(),
+  generateRedisKey: jest.fn(), getCaseDataFromStore: jest.fn(), updateJourneyClaim: jest.fn(),
 }));
-jest.mock('services/features/caseProgression/caseProgressionService', () => ({saveCaseProgression: jest.fn()}));
 jest.mock('services/features/feePayment/feePaymentService', () => ({
   getFeePaymentRedirectInformation: jest.fn(), getFeePaymentStatus: jest.fn(),
 }));
 jest.mock('modules/draft-store/paymentSessionStoreService', () => ({saveUserId: jest.fn()}));
-jest.mock('modules/utilityService', () => ({getClaimById: jest.fn()}));
+jest.mock('modules/utilityService', () => ({getDashboardClaimById: jest.fn()}));
 
 const stored = jest.mocked(getCaseDataFromStore);
 const redirect = jest.mocked(getFeePaymentRedirectInformation);
 const status = jest.mocked(getFeePaymentStatus);
-const save = jest.mocked(saveCaseProgression);
 const saveOwner = jest.mocked(saveUserId);
-const latest = jest.mocked(getClaimById);
-const saveDraft = jest.mocked(saveDraftClaim);
 const claimWith = (paymentReference?: string): Claim => ({
   caseProgression: {hearing: {paymentInformation: {paymentReference, nextUrl: '/pending-payment'}}},
 } as Claim);
 
 describe('hearing fee payment references', () => {
   let req: AppRequest;
+  let cached: Partial<Claim>;
   beforeEach(() => {
     jest.resetAllMocks();
     req = {params: {id: '123'}, session: {user: {id: 'owner'}}} as unknown as AppRequest;
     jest.mocked(generateRedisKey).mockReturnValue('123owner');
-    save.mockResolvedValue(undefined);
+    cached = {};
+    jest.mocked(updateJourneyClaim).mockImplementation(async (_key, update) => {
+      const updated = update(cached);
+      if (updated) cached = updated;
+      return updated;
+    });
     saveOwner.mockResolvedValue(undefined);
   });
 
@@ -49,7 +49,7 @@ describe('hearing fee payment references', () => {
       expect(await getRedirectUrlCommon('123', req)).toBe(constructResponseUrlWithIdParams('123', HEARING_FEE_APPLY_HELP_FEE_SELECTION));
       expect(redirect).toHaveBeenCalledWith('123', FeeType.HEARING, req);
       expect(status).not.toHaveBeenCalled();
-      expect(save).not.toHaveBeenCalled();
+      expect(updateJourneyClaim).not.toHaveBeenCalled();
       expect(saveOwner).not.toHaveBeenCalled();
     },
   );
@@ -61,7 +61,8 @@ describe('hearing fee payment references', () => {
     expect(await getRedirectUrlCommon('123', req)).toBe(constructResponseUrlWithIdParams('123', HEARING_FEE_PAYMENT_CONFIRMATION_URL));
     expect(redirect).not.toHaveBeenCalled();
     expect(status).toHaveBeenCalledWith('123', 'RC-HEARING', FeeType.HEARING, req);
-    expect(save).toHaveBeenCalledWith(req, claim.caseProgression.hearing.paymentInformation, 'paymentInformation', 'hearing');
+    expect(updateJourneyClaim).toHaveBeenCalledWith('123owner', expect.any(Function));
+    expect(cached.caseProgression.hearing.paymentInformation).toEqual(claim.caseProgression.hearing.paymentInformation);
     expect(saveOwner).toHaveBeenCalledWith('123', FeeType.HEARING, 'owner');
   });
 
@@ -78,7 +79,7 @@ describe('hearing fee payment references', () => {
     const replacement = {paymentReference: 'RC-NEW', nextUrl: '/new-payment'} as PaymentInformation;
     redirect.mockResolvedValue(replacement);
     expect(await getRedirectUrlCommon('123', req)).toBe('/new-payment');
-    expect(save).toHaveBeenLastCalledWith(req, replacement, 'paymentInformation', 'hearing');
+    expect(cached.caseProgression.hearing.paymentInformation).toEqual(replacement);
     expect(status).toHaveBeenCalledTimes(1);
   });
 
@@ -97,16 +98,12 @@ describe('hearing fee payment references', () => {
     claim.paymentSyncError = false;
     const expected = structuredClone(claim);
     expected.paymentSyncError = true;
-    const writes: Parameters<typeof saveDraftClaim>[] = [];
-    saveDraft.mockImplementation(async (key, draft, doNotThrowError, owner) => {
-      writes.push([key, structuredClone(draft), doNotThrowError, owner]);
-    });
-    latest.mockResolvedValue(claim);
+    cached = claim;
     redirect.mockRejectedValue(new Error('payment unavailable'));
     expect(await getRedirectUrlCommon('123', req)).toBe(constructResponseUrlWithIdParams('123', HEARING_FEE_APPLY_HELP_FEE_SELECTION));
-    expect(latest).toHaveBeenCalledWith('123', req, true);
-    expect(writes).toEqual([['123owner', expected, true, 'owner']]);
-    expect(saveDraft).toHaveBeenCalledTimes(1);
+    expect(updateJourneyClaim).toHaveBeenCalledTimes(1);
+    expect(updateJourneyClaim).toHaveBeenCalledWith('123owner', expect.any(Function));
+    expect(cached).toEqual(expected);
     expect(status).not.toHaveBeenCalled();
   });
 

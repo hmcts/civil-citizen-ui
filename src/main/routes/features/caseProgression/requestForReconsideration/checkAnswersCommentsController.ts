@@ -1,5 +1,4 @@
 import {NextFunction, RequestHandler, Response, Router} from 'express';
-import {deleteDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'common/models/claim';
 import {AppRequest} from 'common/models/AppRequest';
 import {
@@ -12,20 +11,14 @@ import {
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {
-  translateDraftRequestForReconsiderationToCCD,
-} from 'services/translation/caseProgression/requestForReconsideration/convertToCCDRequestForReconsideration';
-import config from 'config';
-import {CivilServiceClient} from 'client/civilServiceClient';
-import {
   getCommentsCYACaseInfoContents,
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewCommentsService';
 import {getClaimById} from 'modules/utilityService';
+import {checkReviewAvailability, handleReviewSubmitError, submitReview} from './reconsiderationHandlers';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
 const checkAnswersViewPath = 'features/caseProgression/requestForReconsideration/check-answers';
 const requestForReconsiderationCommentsCheckAnswersController = Router();
-const civilServiceApiBaseUrl = config.get<string>('services.civilService.url');
-const civilServiceClient: CivilServiceClient = new CivilServiceClient(civilServiceApiBaseUrl);
 
 function renderView(res: Response, claim: Claim, claimId: string, lang: string) {
   const caseInfoContents = getCommentsCYACaseInfoContents(claimId, claim);
@@ -37,7 +30,7 @@ function renderView(res: Response, claim: Claim, claimId: string, lang: string) 
   res.render(checkAnswersViewPath, {summarySections, caseInfoContents, backLinkUrl, cancelUrl});
 }
 
-requestForReconsiderationCommentsCheckAnswersController.get(REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL,
+requestForReconsiderationCommentsCheckAnswersController.get(REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL, checkReviewAvailability,
   (  async (req: AppRequest, res: Response, next: NextFunction) => {
     try {
       const claimId = getRouteParam(req, 'id');
@@ -50,16 +43,13 @@ requestForReconsiderationCommentsCheckAnswersController.get(REQUEST_FOR_RECONSID
     }
   })as RequestHandler);
 
-requestForReconsiderationCommentsCheckAnswersController.post(REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL, (async (req: AppRequest, res: Response, next: NextFunction) => {
+requestForReconsiderationCommentsCheckAnswersController.post(REQUEST_FOR_RECONSIDERATION_COMMENTS_CYA_URL, checkReviewAvailability, (async (req: AppRequest, res: Response, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
-    const claim = await getClaimById(claimId, req, true);
-    const requestForReconsiderationCCD = translateDraftRequestForReconsiderationToCCD(claim);
-    await civilServiceClient.submitRequestForReconsideration(claimId, requestForReconsiderationCCD, req);
-    await deleteDraftClaim(req);
+    await submitReview(claimId, req);
     res.redirect(constructResponseUrlWithIdParams(claimId, REQUEST_FOR_RECONSIDERATION_COMMENTS_CONFIRMATION_URL));
   } catch (error) {
-    next(error);
+    handleReviewSubmitError(error, req, res, next);
   }
 })as RequestHandler);
 

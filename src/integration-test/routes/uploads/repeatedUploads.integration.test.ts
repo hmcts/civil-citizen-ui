@@ -13,14 +13,14 @@ import {UploadDocuments as MediationUploads, TypeOfDocuments, TypeOfMediationDoc
 import {getUploadDocumentsForm as getMediationForm} from 'services/features/mediation/uploadDocuments/uploadDocumentsService';
 import {CP_UPLOAD_DOCUMENTS_URL, TYPES_OF_DOCUMENTS_URL, CP_CHECK_ANSWERS_URL} from 'routes/urls';
 import {getClaimById} from 'modules/utilityService';
-import {getCaseDataFromStore, saveDraftClaim, deleteDraftClaimFromStore} from 'modules/draft-store/draftStoreService';
+import {getCaseDataFromStore, saveDraftClaim, deleteDraftClaimFromStore, updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {CaseRole} from 'form/models/caseRoles';
 import {getTypeDocumentForm, getUploadDocumentsForm} from 'services/features/caseProgression/caseProgressionService';
 import {renderUploadPage} from '../../../test/utils/renderUploadForms';
 import {dqClaim} from '../../../test/utils/renderDqRepeatedRows';
 const {JSDOM} = require('jsdom');
 const qs = require('qs');
-jest.mock('modules/draft-store/draftStoreService', () => ({getCaseDataFromStore: jest.fn(), saveDraftClaim: jest.fn(), deleteDraftClaimFromStore: jest.fn(), generateRedisKey: jest.fn(() => 'local-store')}));
+jest.mock('modules/draft-store/draftStoreService', () => ({getCaseDataFromStore: jest.fn(), saveDraftClaim: jest.fn(), updateJourneyClaim: jest.fn(), deleteDraftClaimFromStore: jest.fn(), generateRedisKey: jest.fn(() => 'local-store')}));
 jest.mock('modules/utilityService', () => ({getClaimById: jest.fn()}));
 jest.mock('client/civilServiceClient', () => {
   const uploadDocument = jest.fn(async () => ({documentName: 'new.txt', documentLink: {document_url: '/new', document_binary_url: '/new/binary', document_filename: 'new.txt'}}));
@@ -395,9 +395,14 @@ describe.each([false, true])('check-and-send recovery after dashboard refresh (c
     refreshed.caseProgression = toCUICaseProgression(ccd);
     const client = jest.requireMock('client/civilServiceClient');
     client.retrieveClaimDetails.mockResolvedValue(refreshed);
+    jest.mocked(updateJourneyClaim).mockImplementationOnce(async (key, update) => {
+      const updated = update(cached);
+      await saveDraftClaim(key, updated as typeof cached);
+      return updated;
+    });
     const dashboard = jest.requireActual('modules/utilityService').getDashboardClaimById;
     await dashboard(id, {session: {user: {id: 'local-user'}}, cookies: {}} as AppRequest, true);
-    expect(cached).toBe(refreshed);
+    expect(cached).toEqual(refreshed);
     expect(cached.caseProgression[ownKey]).toBeUndefined();
     expect((cached.caseProgression.claimantUploadDocuments.disclosure[0].caseDocument as UploadEvidenceDocumentType).documentUpload.document_filename).toBe('claimant-saved.pdf');
     expect((cached.caseProgression.defendantUploadDocuments.disclosure[0].caseDocument as UploadEvidenceDocumentType).documentUpload.document_filename).toBe('defendant-saved.pdf');

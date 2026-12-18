@@ -36,7 +36,7 @@ export const getClaimantOrDefendant = (claim: Claim) => {
   return claim.caseRole == CaseRole.CLAIMANT ? claim.getDefendantFullName() : claim.getClaimantFullName();
 };
 
-export const getNameRequestForReconsideration = (claim: Claim): string => {
+export const getNameRequestForReconsideration = (claim: Claim) => {
   return claim.caseRole == CaseRole.CLAIMANT ? 'requestForReviewClaimant' : 'requestForReviewDefendant';
 };
 
@@ -47,12 +47,14 @@ export const getRequestForReconsiderationConfirmationContent = (claim: Claim, la
 export function getConfirmationPageSection(claim: Claim, lang: string, redirectUrl: string): ClaimSummarySection[] {
   const title = 'PAGES.REQUEST_FOR_RECONSIDERATION.CONFIRMATION.WHAT_HAPPENS_NEXT';
   const date = claim.caseProgression?.requestForReconsiderationDeadline;
-  return new FinaliseYourTrialSectionBuilder()
-    .addMainTitle(title)
-    .addParagraph('PAGES.REQUEST_FOR_RECONSIDERATION.CONFIRMATION.PARAGRAPH_1', {
-      claimantOrDefendant:getClaimantOrDefendant(claim),
+  const content = new FinaliseYourTrialSectionBuilder().addMainTitle(title);
+  if (date) {
+    content.addParagraph('PAGES.REQUEST_FOR_RECONSIDERATION.CONFIRMATION.PARAGRAPH_1', {
+      claimantOrDefendant: getClaimantOrDefendant(claim),
       date: formatDateToFullDate(date, lang),
-    })
+    });
+  }
+  return content
     .addParagraph('PAGES.REQUEST_FOR_RECONSIDERATION.CONFIRMATION.PARAGRAPH_2')
     .addParagraph('PAGES.REQUEST_FOR_RECONSIDERATION.CONFIRMATION.PARAGRAPH_3')
     .addButton(t('COMMON.BUTTONS.CLOSE_AND_RETURN_TO_CASE_OVERVIEW', {lng:lang}), constructResponseUrlWithIdParams(claim.id, redirectUrl))

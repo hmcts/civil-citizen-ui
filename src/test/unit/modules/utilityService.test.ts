@@ -4,8 +4,7 @@ import {Claim} from 'models/claim';
 import {BusinessProcess} from 'models/businessProcess';
 import {AppRequest, AppSession} from 'models/AppRequest';
 import {Party} from 'models/party';
-import {deleteDraftClaimFromStore, generateRedisKey, getCaseDataFromStore, getDraftClaimFromStore, saveDraftClaim} from 'modules/draft-store/draftStoreService';
-import {TTLCategory} from 'modules/draft-store/ttlConfig';
+import {generateRedisKey, getCaseDataFromStore, updateJourneyClaim} from 'modules/draft-store/draftStoreService';
 import {syncCaseReferenceCookie} from 'modules/cookie/caseReferenceCookie';
 import {ClaimantResponse} from 'models/claimantResponse';
 import {GeneralApplication} from 'models/generalApplication/GeneralApplication';
@@ -13,13 +12,14 @@ import {ApplicationType, ApplicationTypeOption} from 'models/generalApplication/
 import {GenericYesNo} from 'form/models/genericYesNo';
 import {YesNo} from 'form/models/yesNo';
 
+jest.mock('ioredis', () => jest.fn());
 jest.mock('modules/draft-store/draftStoreService', () => ({
   generateRedisKey: jest.fn(),
   getCaseDataFromStore: jest.fn(),
   saveDraftClaim: jest.fn(),
   deleteDraftClaimFromStore: jest.fn(),
   getClaimById: jest.fn(),
-  getDraftClaimFromStore: jest.fn(),
+  updateJourneyClaim: jest.fn(),
 }));
 
 jest.mock('modules/cookie/caseReferenceCookie', () => ({
@@ -146,14 +146,14 @@ describe('Utility service', () => {
       cachedClaim.claimantResponse = new ClaimantResponse();
       const latestClaim = { id: '1645882162449409' } as Claim;
 
-      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
+      jest.mocked(updateJourneyClaim).mockImplementationOnce(async (_key, update) => update(cachedClaim));
       jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
 
       const result = await getDashboardClaimById(request.params.id, request, true);
 
       expect(result).toBe(latestClaim);
       expect(result.claimantResponse).toBe(cachedClaim.claimantResponse);
-      expect(saveDraftClaim as jest.Mock).toHaveBeenCalled();
+      expect(updateJourneyClaim).toHaveBeenCalled();
     });
 
     it('should preserve an in-progress general application draft from cache', async () => {
@@ -162,7 +162,7 @@ describe('Utility service', () => {
       cachedClaim.generalApplication = new GeneralApplication(new ApplicationType(ApplicationTypeOption.STAY_THE_CLAIM));
       const latestClaim = { id: '1645882162449409' } as Claim;
 
-      (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(cachedClaim);
+      jest.mocked(updateJourneyClaim).mockImplementationOnce(async (_key, update) => update(cachedClaim));
       jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latestClaim);
 
       const result = await getDashboardClaimById(request.params.id, request, true);
@@ -170,11 +170,39 @@ describe('Utility service', () => {
       expect(result.generalApplication).toBe(cachedClaim.generalApplication);
     });
 
+    it.each(['requestForReviewClaimant', 'requestForReviewDefendant'] as const)(
+      'preserves %s when returning to the dashboard while refreshing the deadline',
+      async (field) => {
+        const cachedClaim = new Claim();
+        cachedClaim.applicant1 = new Party();
+        const draft = {textArea: 'Please change the order'};
+        cachedClaim.caseProgression = {[field]: draft, requestForReconsiderationDeadline: new Date('2026-11-20')};
+        const latest = new Claim();
+        const deadline = new Date('2026-11-27');
+        latest.caseProgression = {requestForReconsiderationDeadline: deadline};
+        jest.mocked(updateJourneyClaim).mockImplementationOnce(async (_key, update) => update(cachedClaim));
+        jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(latest);
+
+        const result = await getDashboardClaimById(request.params.id, request, true);
+
+        expect(result.caseProgression).toEqual({[field]: draft, requestForReconsiderationDeadline: deadline});
+      },
+    );
+
     it('should throw an error if the claim does not exist in civil service', async () => {
       (getCaseDataFromStore as jest.Mock).mockResolvedValueOnce(new Claim());
       jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValueOnce(null as unknown as Claim);
 
       await expect(getDashboardClaimById(request.params.id, request, true)).rejects.toThrow('Case not found...');
+    });
+
+    it.each([undefined, {}])('propagates a failed case read without updating the draft when the session is %p', async session => {
+      const expiredRequest = {params: request.params, session} as AppRequest;
+      const error = new Error('Session expired');
+      jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockRejectedValueOnce(error);
+
+      await expect(getDashboardClaimById(request.params.id, expiredRequest)).rejects.toBe(error);
+      expect(updateJourneyClaim).not.toHaveBeenCalled();
     });
   });
 
@@ -185,10 +213,8 @@ describe('Utility service', () => {
     let req: AppRequest;
     let claim: Claim;
     let retrieveClaim: jest.SpyInstance;
-    const readDraft = getDraftClaimFromStore as jest.Mock;
-    const deleteDraft = deleteDraftClaimFromStore as jest.Mock;
-    const saveDraft = saveDraftClaim as jest.Mock;
-    let savedClaims: Claim[];
+    let cached: Partial<Claim>;
+    let saved: Partial<Claim>;
 
     beforeEach(() => {
       jest.restoreAllMocks();
@@ -204,12 +230,13 @@ describe('Utility service', () => {
         }),
       });
       retrieveClaim = jest.spyOn(CivilServiceClient.prototype, 'retrieveClaimDetails').mockResolvedValue(claim);
-      (generateRedisKey as jest.Mock).mockReturnValue(redisKey);
-      readDraft.mockReset().mockResolvedValue({});
-      deleteDraft.mockReset().mockResolvedValue(undefined);
-      savedClaims = [];
-      saveDraft.mockReset().mockImplementation(async (_key: string, saved: Claim) => {
-        savedClaims.push(JSON.parse(JSON.stringify(saved)));
+      jest.mocked(generateRedisKey).mockReturnValue(redisKey);
+      cached = undefined;
+      saved = undefined;
+      jest.mocked(updateJourneyClaim).mockImplementation(async (_key, update) => {
+        const updated = update(cached);
+        saved = updated;
+        return updated;
       });
     });
 
@@ -218,16 +245,11 @@ describe('Utility service', () => {
     });
 
     const expectSavedClaim = (key: string, expectedResponse: ClaimantResponse) => {
-      expect(readDraft).toHaveBeenCalledTimes(1);
-      expect(readDraft).toHaveBeenCalledWith(key, true);
       expect(retrieveClaim).toHaveBeenCalledTimes(1);
       expect(retrieveClaim).toHaveBeenCalledWith(claimId, req);
-      expect(deleteDraft).toHaveBeenCalledTimes(1);
-      expect(deleteDraft).toHaveBeenCalledWith(key);
-      expect(saveDraft).toHaveBeenCalledTimes(1);
-      expect(saveDraft).toHaveBeenCalledWith(key, claim, true, userId, TTLCategory.JOURNEY_CACHE);
-      expect(deleteDraft.mock.invocationCallOrder[0]).toBeLessThan(saveDraft.mock.invocationCallOrder[0]);
-      expect(savedClaims[0].claimantResponse).toEqual(JSON.parse(JSON.stringify(expectedResponse)));
+      expect(updateJourneyClaim).toHaveBeenCalledTimes(1);
+      expect(updateJourneyClaim).toHaveBeenCalledWith(key, expect.any(Function), true);
+      expect(saved.claimantResponse).toBe(expectedResponse);
       expect(req.session.caseReference).toBe(claimId);
     };
 
@@ -241,13 +263,12 @@ describe('Utility service', () => {
     });
 
     it.each([
-      ['absent cache entry', undefined],
-      ['null cache entry', null],
-      ['missing case data', {}],
-      ['missing cached response', {case_data: {}}],
-      ['null cached response', {case_data: {claimantResponse: null}}],
-    ])('retains the CCD response for %s', async (_description, cachedClaim) => {
-      readDraft.mockResolvedValue(cachedClaim);
+      {description: 'absent case data', data: undefined},
+      {description: 'null case data', data: null},
+      {description: 'missing cached response', data: {}},
+      {description: 'null cached response', data: {claimantResponse: null}},
+    ])('retains the CCD response for $description', async ({data}) => {
+      cached = data;
       const response = claim.claimantResponse;
 
       expect(await refreshDraftStoreClaimFrom(req, true)).toBe(claim);
@@ -261,19 +282,19 @@ describe('Utility service', () => {
         fullAdmitSetDateAcceptPayment: new GenericYesNo(YesNo.NO),
       });
       const generalApplication = new GeneralApplication(new ApplicationType(ApplicationTypeOption.STAY_THE_CLAIM));
-      readDraft.mockResolvedValue({case_data: {claimantResponse: response, generalApplication}});
+      cached = {claimantResponse: response, generalApplication};
 
       const result = await refreshDraftStoreClaimFrom(req, true);
 
       expect(result.claimantResponse).toBe(response);
       expect(result.generalApplication).toBe(generalApplication);
       expectSavedClaim(redisKey, response);
-      expect(savedClaims[0].generalApplication).toEqual(JSON.parse(JSON.stringify(generalApplication)));
+      expect(saved.generalApplication).toBe(generalApplication);
     });
 
     it('does not merge an existing empty response with the translated response', async () => {
       const response = new ClaimantResponse();
-      readDraft.mockResolvedValue({case_data: {claimantResponse: response}});
+      cached = {claimantResponse: response};
 
       await refreshDraftStoreClaimFrom(req, true);
 
@@ -281,54 +302,31 @@ describe('Utility service', () => {
       expectSavedClaim(redisKey, response);
     });
 
-    it('throws when civil service has no claim without deleting or saving the draft', async () => {
+    it('throws when civil service has no claim without updating the draft', async () => {
       retrieveClaim.mockResolvedValue(null);
 
       await expect(refreshDraftStoreClaimFrom(req, true)).rejects.toThrow('Case not found...');
 
-      expect(deleteDraft).not.toHaveBeenCalled();
-      expect(saveDraft).not.toHaveBeenCalled();
+      expect(updateJourneyClaim).not.toHaveBeenCalled();
       expect(req.session.caseReference).toBeUndefined();
     });
 
-    it('propagates a cache-read failure before retrieving or replacing the claim', async () => {
-      const error = new Error('cache read failed');
-      readDraft.mockRejectedValue(error);
-
-      await expect(refreshDraftStoreClaimFrom(req, true)).rejects.toBe(error);
-
-      expect(retrieveClaim).not.toHaveBeenCalled();
-      expect(deleteDraft).not.toHaveBeenCalled();
-      expect(saveDraft).not.toHaveBeenCalled();
-    });
-
-    it('propagates a backend-read failure without deleting or saving the draft', async () => {
+    it('propagates a backend-read failure without updating the draft', async () => {
       const error = new Error('backend read failed');
       retrieveClaim.mockRejectedValue(error);
 
       await expect(refreshDraftStoreClaimFrom(req, true)).rejects.toBe(error);
 
-      expect(deleteDraft).not.toHaveBeenCalled();
-      expect(saveDraft).not.toHaveBeenCalled();
-    });
-
-    it('propagates a delete failure without attempting a write', async () => {
-      const error = new Error('cache delete failed');
-      deleteDraft.mockRejectedValue(error);
-
-      await expect(refreshDraftStoreClaimFrom(req, true)).rejects.toBe(error);
-
-      expect(saveDraft).not.toHaveBeenCalled();
+      expect(updateJourneyClaim).not.toHaveBeenCalled();
       expect(req.session.caseReference).toBeUndefined();
     });
 
-    it('propagates a write failure without reporting a successful refresh', async () => {
-      const error = new Error('cache write failed');
-      saveDraft.mockRejectedValue(error);
+    it('propagates a cache update failure without reporting a successful refresh', async () => {
+      const error = new Error('cache update failed');
+      jest.mocked(updateJourneyClaim).mockRejectedValueOnce(error);
 
       await expect(refreshDraftStoreClaimFrom(req, true)).rejects.toBe(error);
 
-      expect(deleteDraft).toHaveBeenCalledWith(redisKey);
       expect(req.session.caseReference).toBeUndefined();
     });
   });

@@ -3,35 +3,43 @@
 {% from "../../../macro/csrf.njk" import csrfProtection %}
 {% from "../../dashboard/item-content.njk" import itemContent %}
 
+{% if not form %}
+  {% set languageToggle %}
+    <a class="govuk-!-font-size-19 govuk-link language" href="?lang={{ 'en' if lang == 'cy' else 'cy' }}&amp;reviewUnavailable=true">{{ 'English' if lang == 'cy' else 'Cymraeg' }}</a>
+  {% endset %}
+{% endif %}
+
 {% block nestedContent %}
 
   {% for content in requestForReviewContents %}
     {{ itemContent(content,t) }}
   {% endfor %}
 
-  <form method="post" novalidate>
-    {{ csrfProtection(csrf) }}
+  {% if form %}
+    <form method="post" novalidate>
+      {{ csrfProtection(csrf) }}
 
-    {{ govukTextarea({
-      name: "textArea",
-      id: "textArea",
-      label: {
-        text: t('PAGES.REQUEST_FOR_RECONSIDERATION.REQUEST_FOR_REVIEW_COMMENTS.MAIN_TITLE'),
-        classes: "govuk-visually-hidden"
-      },
-      attributes: {
-        "aria-label":  t('PAGES.REQUEST_FOR_RECONSIDERATION.REQUEST_FOR_REVIEW_COMMENTS.MAIN_TITLE')
-      },
-      value: form.model.textArea,
-      rows:"5",
-      errorMessage: {
-        html: t(form.errorFor("textArea"))
-      } if form.hasFieldError("textArea")
-    }) }}
+      {{ govukTextarea({
+        name: "textArea",
+        id: "textArea",
+        label: {
+          text: t('PAGES.REQUEST_FOR_RECONSIDERATION.REQUEST_FOR_REVIEW_COMMENTS.MAIN_TITLE'),
+          classes: "govuk-visually-hidden"
+        },
+        attributes: {
+          "aria-label":  t('PAGES.REQUEST_FOR_RECONSIDERATION.REQUEST_FOR_REVIEW_COMMENTS.MAIN_TITLE')
+        },
+        value: form.model.textArea,
+        rows:"5",
+        errorMessage: {
+          html: t(form.errorFor("textArea"))
+        } if form.hasFieldError("textArea")
+      }) }}
 
-    {% for content in buttonContents %}
-      {{ itemContent(content,t) }}
-    {% endfor %}
-  </form>
+      {% for content in buttonContents %}
+        {{ itemContent(content,t) }}
+      {% endfor %}
+    </form>
+  {% endif %}
 
 {% endblock %}

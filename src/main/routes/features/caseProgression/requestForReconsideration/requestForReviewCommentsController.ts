@@ -22,12 +22,12 @@ import {
   getRequestForReviewCommentsContent,
   getButtonContent,
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewCommentsContent';
+import {checkReviewAvailability, requestForReviewViewPath} from './reconsiderationHandlers';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 
-const requestForReviewViewPath = 'features/caseProgression/requestForReconsideration/request-for-review.njk';
 const requestForReviewCommentsController = Router();
 
-requestForReviewCommentsController.get(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, (async (req, res, next: NextFunction) => {
+requestForReviewCommentsController.get(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, checkReviewAvailability, (async (req, res, next: NextFunction) => {
   try {
     const claimId = getRouteParam(req, 'id');
     const claim = await getClaimById(claimId, req, true);
@@ -38,7 +38,7 @@ requestForReviewCommentsController.get(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,
   }
 }) as RequestHandler);
 
-requestForReviewCommentsController.post(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL,(async (req, res, next) => {
+requestForReviewCommentsController.post(REQUEST_FOR_RECONSIDERATION_COMMENTS_URL, checkReviewAvailability, (async (req, res, next) => {
   try {
     const form = new GenericForm(new RequestForReviewCommentsForm(req.body.textArea));
     const claimId = getRouteParam(req, 'id');

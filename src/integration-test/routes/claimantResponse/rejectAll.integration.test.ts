@@ -365,12 +365,17 @@ describe('Integration: claimant-response navigation and cache recovery', () => {
     originalStore = app.locals.draftStoreClient;
     entries = new Map([[otherUserKey, 'unrelated draft']]);
     writes = [];
+    const set = jest.fn(async (key: string, value: string, mode: string, ttl: number) => {
+      writes.push({key, value: JSON.parse(value), mode, ttl});
+      entries.set(key, value);
+      return 'OK';
+    });
     app.locals.draftStoreClient = {
       get: jest.fn(async (key: string) => entries.get(key) ?? null),
-      set: jest.fn(async (key: string, value: string, mode: string, ttl: number) => {
-        writes.push({key, value: JSON.parse(value), mode, ttl});
-        entries.set(key, value);
-        return 'OK';
+      set,
+      eval: jest.fn(async (_script: string, _keys: number, key: string, expected: string, value: string, ttl: number, expiry: string) => {
+        if ((entries.get(key) ?? '') !== expected) return 0;
+        return set(key, value, expiry === 'renew' || !entries.has(key) ? 'EX' : 'KEEPTTL', ttl);
       }),
       del: jest.fn(async (key: string) => Number(entries.delete(key))),
       ttl: jest.fn(async (key: string) => entries.has(key) ? 3600 : -2),
