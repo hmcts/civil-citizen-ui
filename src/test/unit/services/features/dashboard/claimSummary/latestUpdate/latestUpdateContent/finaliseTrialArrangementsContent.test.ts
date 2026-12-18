@@ -1,6 +1,7 @@
 import {LatestUpdateSectionBuilder} from 'models/LatestUpdateSectionBuilder/latestUpdateSectionBuilder';
 import {t} from 'i18next';
-import {CP_FINALISE_TRIAL_ARRANGEMENTS_URL, DEFENDANT_SUMMARY_TAB_URL} from 'routes/urls';
+import {CP_FINALISE_TRIAL_ARRANGEMENTS_URL} from 'routes/features/caseProgression/urls';
+import {DEFENDANT_SUMMARY_TAB_URL} from 'routes/features/dashboard/urls';
 import {Claim} from 'models/claim';
 import {
   getFinaliseTrialArrangements,

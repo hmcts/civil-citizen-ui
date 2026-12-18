@@ -15,10 +15,7 @@ import {
 } from 'services/features/dashboard/breathingSpaceEntryService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
 import {AppRequest} from 'models/AppRequest';
-import {
-  BREATHING_SPACE_ENTER_URL,
-  BREATHING_SPACE_START_DATE_URL,
-} from 'routes/urls';
+import {BREATHING_SPACE_ENTER_URL, BREATHING_SPACE_START_DATE_URL} from 'routes/features/dashboard/urls';
 
 jest.mock('modules/draft-store/draftStoreService');
 jest.mock('i18next', () => ({

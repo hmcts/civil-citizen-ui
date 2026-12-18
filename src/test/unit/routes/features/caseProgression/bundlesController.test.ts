@@ -7,7 +7,8 @@ import {AppRequest} from 'models/AppRequest';
 import {caseNumberPrettify} from 'common/utils/stringUtils';
 import {getBundlesContent} from 'services/features/caseProgression/bundles/bundlesService';
 import bundlesController from 'routes/features/caseProgression/bundlesController';
-import {BUNDLES_URL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {BUNDLES_URL} from 'routes/features/caseProgression/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

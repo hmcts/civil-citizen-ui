@@ -1,6 +1,6 @@
 import {Response} from 'express';
 import claimantClaimSummaryController from 'routes/features/dashboard/claimantClaimSummaryController';
-import {DASHBOARD_CLAIMANT_URL, OLD_DASHBOARD_CLAIMANT_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, OLD_DASHBOARD_CLAIMANT_URL} from 'routes/features/dashboard/urls';
 import * as urlFormatter from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';

@@ -4,7 +4,7 @@ import * as paymentConfirmationService from 'services/features/caseProgression/h
 import {deleteUserId} from 'modules/draft-store/paymentSessionStoreService';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {FeeType} from 'form/models/helpWithFees/feeType';
-import {PAY_HEARING_FEE_SUCCESSFUL_URL} from 'routes/urls';
+import {PAY_HEARING_FEE_SUCCESSFUL_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/draft-store/paymentSessionStoreService', () => ({

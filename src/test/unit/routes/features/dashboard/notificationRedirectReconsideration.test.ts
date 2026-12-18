@@ -3,7 +3,10 @@ import {CivilServiceClient} from 'client/civilServiceClient';
 import {Claim} from 'models/claim';
 import {DocumentType} from 'models/document/documentType';
 import {SystemGeneratedCaseDocuments} from 'models/document/systemGeneratedCaseDocuments';
-import {DASHBOARD_NOTIFICATION_REDIRECT, DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT} from 'routes/urls';
+import {
+  DASHBOARD_NOTIFICATION_REDIRECT,
+  DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT,
+} from 'routes/features/dashboard/urls';
 import controller from '../../../../../main/routes/features/dashboard/notificationRedirectController';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 

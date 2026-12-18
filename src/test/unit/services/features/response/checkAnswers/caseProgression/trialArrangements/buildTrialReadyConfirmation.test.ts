@@ -1,4 +1,8 @@
-import {HAS_ANYTHING_CHANGED_URL, IS_CASE_READY_URL, TRIAL_ARRANGEMENTS_HEARING_DURATION} from 'routes/urls';
+import {
+  HAS_ANYTHING_CHANGED_URL,
+  IS_CASE_READY_URL,
+  TRIAL_ARRANGEMENTS_HEARING_DURATION,
+} from 'routes/features/caseProgression/urls';
 import {
   getClaimWithDefendantTrialArrangements,
 } from '../../../../../../../utils/mockClaimForCheckAnswers';

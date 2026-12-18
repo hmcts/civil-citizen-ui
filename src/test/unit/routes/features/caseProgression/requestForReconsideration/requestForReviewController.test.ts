@@ -9,7 +9,10 @@ import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {getClaimById} from 'modules/utilityService';
 import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
 import requestForReviewController from 'routes/features/caseProgression/requestForReconsideration/requestForReviewController';
-import {REQUEST_FOR_RECONSIDERATION_CYA_URL, REQUEST_FOR_RECONSIDERATION_URL} from 'routes/urls';
+import {
+  REQUEST_FOR_RECONSIDERATION_CYA_URL,
+  REQUEST_FOR_RECONSIDERATION_URL,
+} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

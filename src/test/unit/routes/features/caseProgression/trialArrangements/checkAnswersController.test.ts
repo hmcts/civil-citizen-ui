@@ -14,7 +14,7 @@ import {
   TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS,
   TRIAL_ARRANGEMENTS_HEARING_DURATION,
   CANCEL_TRIAL_ARRANGEMENTS,
-} from 'routes/urls';
+} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

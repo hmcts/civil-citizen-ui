@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import applyHelpFeeSelectionController from '../../../../../../main/routes/features/caseProgression/hearingFee/applyHelpFeeSelectionController';
-import {APPLY_HELP_WITH_FEES} from 'routes/urls';
+import {APPLY_HELP_WITH_FEES} from 'routes/features/caseProgression/urls';
 import {YesNo} from 'form/models/yesNo';
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/applyHelpFeeSelectionService';
 import {getClaimById, refreshDraftStoreClaimFrom} from 'modules/utilityService';

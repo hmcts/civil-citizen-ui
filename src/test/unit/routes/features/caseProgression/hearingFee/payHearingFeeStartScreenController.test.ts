@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import payHearingFeeStartScreenController from '../../../../../../main/routes/features/caseProgression/hearingFee/payHearingFeeStartScreenController';
-import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {CaseRole} from 'form/models/caseRoles';
 import {CivilServiceClient} from 'client/civilServiceClient';

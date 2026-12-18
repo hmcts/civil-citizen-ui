@@ -1,15 +1,14 @@
 import {Response} from 'express';
 import notificationRedirectController from 'routes/features/dashboard/notificationRedirectController';
+import {BUNDLES_URL} from 'routes/features/caseProgression/urls';
+import {CASE_DOCUMENT_VIEW_URL, QM_VIEW_QUERY_URL} from 'routes/urls';
 import {
-  BUNDLES_URL,
-  CASE_DOCUMENT_VIEW_URL,
   DASHBOARD_CLAIMANT_URL,
   DASHBOARD_NOTIFICATION_REDIRECT,
   DASHBOARD_NOTIFICATION_REDIRECT_DOCUMENT,
   DEFENDANT_SUMMARY_URL,
-  QM_VIEW_QUERY_URL,
   VIEW_ORDERS_AND_NOTICES_URL,
-} from 'routes/urls';
+} from 'routes/features/dashboard/urls';
 import {CivilServiceClient} from 'client/civilServiceClient';
 import {generateRedisKey, saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {getRedirectUrl} from 'services/features/caseProgression/hearingFee/applyHelpFeeSelectionService';

@@ -1,4 +1,7 @@
-import {HEARING_FEE_APPLY_HELP_FEE_SELECTION, HEARING_FEE_PAYMENT_CONFIRMATION_URL} from 'routes/urls';
+import {
+  HEARING_FEE_APPLY_HELP_FEE_SELECTION,
+  HEARING_FEE_PAYMENT_CONFIRMATION_URL,
+} from 'routes/features/caseProgression/urls';
 import {constructResponseUrlWithIdParams} from 'common/utils/urlFormatter';
 import {AppRequest} from 'models/AppRequest';
 import {Claim} from 'models/claim';

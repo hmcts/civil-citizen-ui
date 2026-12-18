@@ -4,7 +4,7 @@ import {
 import {
   FinaliseYourTrialSectionBuilder,
 } from 'models/caseProgression/trialArrangements/finaliseYourTrialSectionBuilder';
-import {VIEW_ORDERS_AND_NOTICES_URL} from 'routes/urls';
+import {VIEW_ORDERS_AND_NOTICES_URL} from 'routes/features/dashboard/urls';
 import {Claim} from 'models/claim';
 import {plainToInstance} from 'class-transformer';
 import {CaseRole} from 'form/models/caseRoles';

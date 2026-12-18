@@ -8,7 +8,10 @@ import {getClaimById} from 'modules/utilityService';
 import {saveCaseProgression} from 'services/features/caseProgression/caseProgressionService';
 import {getHearingDurationAndOtherInformation} from 'services/features/caseProgression/trialArrangements/hearingDurationAndOtherInformation';
 import hearingDurationController from 'routes/features/caseProgression/trialArrangements/hearingDurationAndOtherInformationController';
-import {TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS, TRIAL_ARRANGEMENTS_HEARING_DURATION} from 'routes/urls';
+import {
+  TRIAL_ARRANGEMENTS_CHECK_YOUR_ANSWERS,
+  TRIAL_ARRANGEMENTS_HEARING_DURATION,
+} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('modules/utilityService', () => ({

@@ -11,8 +11,8 @@ import {
   DASHBOARD_CLAIMANT_URL,
   DEFENDANT_SUMMARY_URL,
   VIEW_ORDERS_AND_NOTICES_URL,
-  VIEW_THE_JUDGMENT_URL,
-} from 'routes/urls';
+} from 'routes/features/dashboard/urls';
+import {VIEW_THE_JUDGMENT_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {

@@ -12,7 +12,9 @@ import {
   getRequestForReconsiderationDocumentForConfirmation,
 } from 'services/features/caseProgression/requestForReconsideration/requestForReviewContent';
 import requestForReconsiderationConfirmationController from 'routes/features/caseProgression/requestForReconsideration/confirmationController';
-import {CASE_DOCUMENT_VIEW_URL, DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL, REQUEST_FOR_RECONSIDERATION_CONFIRMATION_URL} from 'routes/urls';
+import {CASE_DOCUMENT_VIEW_URL} from 'routes/urls';
+import {DASHBOARD_CLAIMANT_URL, DEFENDANT_SUMMARY_URL} from 'routes/features/dashboard/urls';
+import {REQUEST_FOR_RECONSIDERATION_CONFIRMATION_URL} from 'routes/features/caseProgression/urls';
 import {createMockResponse, getRouteHandler} from '../../../../../utils/getRouteHandler';
 
 jest.mock('client/civilServiceClient', () => {
