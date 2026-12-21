@@ -56,4 +56,4 @@ Scenario('LipvLip Applicant GA creation e2e tests - Request for more info', asyn
   await I.amOnPage('/dashboard');
   await I.click(claimNumber);
   await verifyNotificationTitleAndContent(claimNumber, orderMoreInformationNotif.title, orderMoreInformationNotif.content);
-});
+}).tag('@thin-full-stack');

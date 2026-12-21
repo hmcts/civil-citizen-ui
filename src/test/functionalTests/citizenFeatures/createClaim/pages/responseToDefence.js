@@ -53,7 +53,24 @@ const yyyy = String(d.getFullYear());
 class ResponseToDefence {
 
   async open(caseReference) {
-    await I.amOnPage(`/case/${caseReference}/claimant-response/task-list`);
+    const taskListPath = `/case/${caseReference}/claimant-response/task-list`;
+    const testUrl = require('../../../../config').TestUrl;
+
+    await I.usePlaywrightTo('open claimant response task list', async ({page}) => {
+      const response = await page.goto(new URL(taskListPath, testUrl).href, {
+        waitUntil: 'domcontentloaded',
+      });
+
+      if (!response || !response.ok()) {
+        throw new Error(`Claimant response navigation failed: ${response?.status()}`);
+      }
+
+      await page.waitForURL(url => url.pathname === taskListPath);
+      await page.getByRole('heading', {level: 1}).first().waitFor({
+        state: 'visible',
+        timeout: 60000,
+      });
+    });
   }
 
   async verifyDashboard() {
