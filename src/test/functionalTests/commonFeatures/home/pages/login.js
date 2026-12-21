@@ -23,7 +23,12 @@ const buttons = {
 
 class LoginPage {
   async #signOutIfNeeded() {
-    const isSignedIn = await I.grabNumberOfVisibleElements('a[href="/logout"]');
+    const isSignedIn = await I.usePlaywrightTo('check citizen session', async ({page}) => {
+      const logoutUrl = new URL('/logout', config.TestUrl).href;
+      const cookies = await page.context().cookies(logoutUrl);
+      return cookies.some(cookie => cookie.name === 'citizen-ui-session') ||
+        await page.locator('a[href="/logout"]').first().isVisible();
+    });
 
     if (isSignedIn) {
       // The timeout warning stores the expiry in localStorage, which survives
@@ -40,8 +45,7 @@ class LoginPage {
         }
       });
       await I.usePlaywrightTo('complete citizen sign-out', async ({page}) => {
-        const logoutUrl = await page.locator('a[href="/logout"]')
-          .first().evaluate(element => element.href);
+        const logoutUrl = new URL('/logout', config.TestUrl).href;
         let endSessionStatus;
 
         const trackEndSession = response => {
