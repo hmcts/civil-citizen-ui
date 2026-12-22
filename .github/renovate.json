@@ -39,11 +39,12 @@
   ],
   "packageRules": [
     {
-      "description": "Match the seven-day Yarn npm age gate for routine updates",
+      "description": "Keep routine npm updates outside Yarn's seven-day age gate",
       "matchDatasources": [
         "npm"
       ],
-      "minimumReleaseAge": "7 days",
+      "minimumReleaseAge": "8 days",
+      "minimumReleaseAgeBehaviour": "timestamp-required",
       "internalChecksFilter": "strict",
       "prCreation": "not-pending"
     },
@@ -223,32 +224,11 @@
       "allowedVersions": "<6.1.0"
     },
     {
-      "description": "@types/config 4 is an empty stub package (types ship with config itself).",
-      "matchPackageNames": [
-        "@types/config"
-      ],
-      "allowedVersions": "<4.0.0"
-    },
-    {
-      "description": "@types/glob 9 is an empty stub package (types ship with glob itself).",
-      "matchPackageNames": [
-        "@types/glob"
-      ],
-      "allowedVersions": "<9.0.0"
-    },
-    {
-      "description": "@types/uuid 11 is an empty stub package (types ship with uuid itself).",
-      "matchPackageNames": [
-        "@types/uuid"
-      ],
-      "allowedVersions": "<11.0.0"
-    },
-    {
-      "description": "Keep Node types on the supported Node 24 runtime.",
+      "description": "Keep Node types on the Node 26 runtime (.nvmrc, engines, Dockerfile).",
       "matchPackageNames": [
         "@types/node"
       ],
-      "allowedVersions": "<25.0.0"
+      "allowedVersions": "<27.0.0"
     },
     {
       "description": "Keep the Multer 2 types used by the integrated upload handlers.",
