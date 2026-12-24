@@ -142,7 +142,7 @@
     "@pact-foundation/pact": "17.1.4",
     "@pact-foundation/pact-cli": "19.0.0",
     "@pact-foundation/pact-node": "10.18.0",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@types/chai": "5.2.3",
     "@types/git-rev-sync": "2.0.2",
     "@types/jest": "30.0.0",
