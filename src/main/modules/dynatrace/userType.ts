@@ -1,0 +1,75 @@
+/**
+ * Exposes whether the signed in user is the claimant or the defendant on the claim they are
+ * viewing, so Dynatrace can attribute the journeys both parties share (DTSCCI-7234).
+ *
+ * Roughly 164 of the in case routes carry no role in the path, mediation and General Application
+ * among them, so those page views land on both the claimant and the defendant dashboards and
+ * overstate each. The value is published two ways, agreed with the Dynatrace team:
+ *
+ * - `window.hmctsUserType`, read as a RUM session property. A plain variable rather than a call to
+ *   the RUM API, because the Classic and 3rd Gen APIs differ and a variable keeps the capture
+ *   configuration on their side.
+ * - the `x-hmcts-user-type` response header, folded into their existing Business Events.
+ *
+ * Published from the claim retrieval path, where the claim has already been built, so this adds no
+ * further call to civil-service. See the note on the session cache in DTSCCI-5946: anything that
+ * resolved the role for itself would reintroduce one per page view.
+ */
+import {Response} from 'express';
+import {AppRequest} from 'models/AppRequest';
+import {Claim} from 'common/models/claim';
+
+export const USER_TYPE_HEADER = 'x-hmcts-user-type';
+export const USER_TYPE_LOCAL = 'hmctsUserType';
+
+export type HmctsUserType = 'claimant' | 'defendant';
+
+/**
+ * Reads the user type from the claim.
+ *
+ * Defers to Claim.isClaimant() and Claim.isDefendant() rather than reading caseRole here, so the
+ * application has one answer to which side a user is on. Restating the enum mapping in this module
+ * would leave two that could drift apart, and those methods are already covered by their own tests.
+ */
+export const resolveUserType = (claim?: Claim): HmctsUserType | undefined => {
+  if (typeof claim?.isClaimant !== 'function' || typeof claim?.isDefendant !== 'function') {
+    return undefined;
+  }
+
+  if (claim.isClaimant()) {
+    return 'claimant';
+  }
+
+  if (claim.isDefendant()) {
+    return 'defendant';
+  }
+
+  return undefined;
+};
+
+/**
+ * Writes the user type to the response for the page being rendered.
+ *
+ * Per page rather than stored, because a person can be the claimant on one claim and the defendant
+ * on another: a cookie would carry whichever claim they opened last into both. Reaches the response
+ * through req.res, the same route syncCaseReferenceCookie uses, since the claim is retrieved inside
+ * the controller where only the request is to hand.
+ *
+ * Silent when there is no response, when the headers have already gone, or when the user holds no
+ * role on the claim. Outside a claim there is no role to report, so the dashboard, the eligibility
+ * pages and the claim creation journey set neither the variable nor the header.
+ */
+export const publishUserType = (req: AppRequest, claim?: Claim): void => {
+  const res = req?.res as Response | undefined;
+  if (!res || res.headersSent) {
+    return;
+  }
+
+  const userType = resolveUserType(claim);
+  if (!userType) {
+    return;
+  }
+
+  res.locals[USER_TYPE_LOCAL] = userType;
+  res.setHeader(USER_TYPE_HEADER, userType);
+};
