@@ -3,6 +3,7 @@ import {NextFunction} from 'express';
 process.env.NODE_ENV = 'test';
 import '../../setup/testSetup';
 import {civilServiceClientMock} from '../../setup/sharedMocks';
+import {Claim} from '../../../main/common/models/claim';
 
 jest.mock('routes/guards/allResponseTasksCompletedGuard', () => ({
   AllResponseTasksCompletedGuard: {
@@ -14,13 +15,19 @@ jest.mock('routes/guards/pcqGuard', () => ({
   isFirstTimeInPCQ: (_req: unknown, _res: unknown, next: NextFunction) => next(),
 }));
 
+jest.mock('modules/draft-store/response/responseDraftStoreService', () => ({
+  getResponseClaimById: jest.fn().mockResolvedValue(new Claim()),
+  getResponseDraft: jest.fn().mockResolvedValue(null),
+  deleteResponseDraft: jest.fn().mockResolvedValue(undefined),
+  updateResponseDraft: jest.fn().mockResolvedValue(undefined),
+}));
+
 import {app} from '../../../main/app';
 import {RESPONSE_CHECK_ANSWERS_URL} from '../../../main/routes/urls';
 import {
   createClaimWithBasicApplicantDetails,
   createClaimWithFullRejection,
 } from '../../../test/utils/mockClaimForCheckAnswers';
-import * as draftStoreService from '../../../main/modules/draft-store/draftStoreService';
 import {
   isCarmEnabledForCase,
   isMintiEnabledForCase,
@@ -29,9 +36,9 @@ import {RejectAllOfClaimType} from '../../../main/common/form/models/rejectAllOf
 import {StatementOfMeans} from '../../../main/common/models/statementOfMeans';
 import {CourtOrders} from '../../../main/common/form/models/statementOfMeans/courtOrders/courtOrders';
 import {CourtOrder} from '../../../main/common/form/models/statementOfMeans/courtOrders/courtOrder';
-import {Claim} from '../../../main/common/models/claim';
+import {getResponseClaimById} from 'modules/draft-store/response/responseDraftStoreService';
 
-const CLAIM_ID = '000MC123';
+const CLAIM_ID = '1645882162449409';
 const CLAIM_NUMBER_ERROR = 'Enter a claim number using only letters and numbers';
 
 const buildClaimWithCourtOrderClaimNumber = (claimNumber: string): Claim => {
@@ -46,28 +53,16 @@ const buildClaimWithCourtOrderClaimNumber = (claimNumber: string): Claim => {
   return claim;
 };
 
-const setDraftClaim = (claim: Claim) => {
-  app.locals.draftStoreClient = {
-    set: jest.fn(() => Promise.resolve({})),
-    get: jest.fn(() => Promise.resolve(JSON.stringify({id: claim.id, case_data: claim}))),
-    del: jest.fn(() => Promise.resolve({})),
-    ttl: jest.fn(() => Promise.resolve({})),
-    expireat: jest.fn(() => Promise.resolve({})),
-  };
-};
-
 describe('Integration: response check answers with stored court orders', () => {
-  beforeAll(() => {
-    jest.spyOn(draftStoreService, 'generateRedisKey').mockReturnValue('12345');
-  });
-
   beforeEach(() => {
     (isCarmEnabledForCase as jest.Mock).mockResolvedValue(false);
     (isMintiEnabledForCase as jest.Mock).mockResolvedValue(false);
   });
 
   it('shows the claim number error instead of submitting when a stored claim number is not alphanumeric', async () => {
-    setDraftClaim(buildClaimWithCourtOrderClaimNumber('H0QZ/1234'));
+    (getResponseClaimById as jest.Mock).mockResolvedValue(
+      buildClaimWithCourtOrderClaimNumber('H0QZ/1234'),
+    );
 
     await request(app)
       .post(RESPONSE_CHECK_ANSWERS_URL.replace(':id', CLAIM_ID))
