@@ -11,7 +11,7 @@ export enum EvidenceType {
 
 }
 
-export function convertToEvidenceType(type: CCDEvidenceType): EvidenceType {
+export function convertToEvidenceType(type?: CCDEvidenceType): EvidenceType | undefined {
   switch (type) {
     case CCDEvidenceType.CONTRACTS_AND_AGREEMENTS:
       return EvidenceType.CONTRACTS_AND_AGREEMENTS;
@@ -28,6 +28,7 @@ export function convertToEvidenceType(type: CCDEvidenceType): EvidenceType {
     case CCDEvidenceType.OTHER:
       return EvidenceType.OTHER;
   }
+  return undefined;
 }
 
 export function convertToEvidenceTypeToTranslationKey(type: EvidenceType): string {

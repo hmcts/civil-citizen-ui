@@ -26,16 +26,17 @@ export class Evidence {
   }
 
   setRows(countRow?:number) {
-    for (let i = 0; i < countRow; i++) {
-      this.evidenceItem.push(new EvidenceItem(null,''));
+    for (let i = 0; i < (countRow ?? 0); i++) {
+      this.evidenceItem?.push(new EvidenceItem(null,''));
     }
   }
 
   static buildForm(claimDetails: ClaimDetails) {
     if (claimDetails.evidence) {
       claimDetails.evidence = new Evidence(claimDetails.evidence.comment,claimDetails.evidence.evidenceItem);
-      if (claimDetails.evidence.evidenceItem.length < INIT_ROW_COUNT) {
-        claimDetails.evidence.setRows(INIT_ROW_COUNT - claimDetails.evidence.evidenceItem.length);
+      const evidenceItemCount = claimDetails.evidence.evidenceItem?.length ?? 0;
+      if (evidenceItemCount < INIT_ROW_COUNT) {
+        claimDetails.evidence.setRows(INIT_ROW_COUNT - evidenceItemCount);
       }
     } else {
       claimDetails.evidence = new Evidence();

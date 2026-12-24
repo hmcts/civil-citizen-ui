@@ -9,6 +9,9 @@ import {getDraftClaimDeletionDate} from 'common/utils/draftClaimUtils';
 
 const ocmcBaseUrl = config.get<string>('services.cmc.url');
 
+const formatDateIfPresent = (date: Date | undefined, lang: string): string =>
+  date ? formatDateToFullDate(date, lang) : '';
+
 export interface DashboardStatusTranslationParam {
   key: string;
   value: string;
@@ -169,14 +172,15 @@ export class DashboardDefendantItem extends DashboardItem {
   }
 
   getDashboardStatus(lang: string ): DashboardStatus {
-    const paramNumberOfDays = {key: 'numberOfDays', value: this.numberOfDays};
-    const paramNumberOfDaysOverdue = {key: 'numberOfDays', value: this.numberOfDaysOverdue};
-    const paramPaymentDate = {key: 'paymentDate', value: formatDateToFullDate(this.paymentDate, lang)};
+    const paramNumberOfDays = {key: 'numberOfDays', value: this.numberOfDays ?? ''};
+    const paramNumberOfDaysOverdue = {key: 'numberOfDays', value: this.numberOfDaysOverdue ?? ''};
+    const paramPaymentDate = {key: 'paymentDate', value: formatDateIfPresent(this.paymentDate, lang)};
     const paramClaimantName = {key: 'claimantName', value: this.claimantName};
-    const paramCCJRequestedDate = {key: 'ccjRequestedDate', value: formatDateToFullDate(this.ccjRequestedDate, lang)};
-    const paramResponseDeadline = {key: 'responseDeadline', value: formatDateToFullDate(this.responseDeadline, lang)};
+    const paramCCJRequestedDate = {key: 'ccjRequestedDate', value: formatDateIfPresent(this.ccjRequestedDate, lang)};
+    const paramResponseDeadline = {key: 'responseDeadline', value: formatDateIfPresent(this.responseDeadline, lang)};
     const paramDefaultJudgementIssuedDate = { key: 'ccjRequestedDate', value: formatDateToFullDate(this.defaultJudgementIssuedDate as unknown as Date, lang) };
-    const displayedAmount = noGroupingCurrencyFormatWithNoTrailingZeros(this.respondToAdmittedClaimOwingAmountPounds ?? this.admittedAmount);
+    const admittedAmount = this.respondToAdmittedClaimOwingAmountPounds ?? this.admittedAmount;
+    const displayedAmount = admittedAmount !== undefined ? noGroupingCurrencyFormatWithNoTrailingZeros(admittedAmount) : '';
     const paramAdmittedAmount = {key: 'amount', value: displayedAmount};
 
     return {
@@ -322,8 +326,8 @@ export const toDraftClaimDashboardItem = (claim: Claim): DashboardClaimantItem |
     draftClaim.ocmc = false;
     draftClaim.status = 'NO_STATUS';
     draftClaim.claimNumber = 'PAGES.DASHBOARD.DRAFT_CLAIM_NUMBER';
-    draftClaim.claimantName = claim.getClaimantFullName();
-    draftClaim.defendantName = claim.getDefendantFullName();
+    draftClaim.claimantName = claim.getClaimantFullName() ?? '';
+    draftClaim.defendantName = claim.getDefendantFullName() ?? '';
     draftClaim.draftClaimCreatedAt = claim.draftClaimCreatedAt;
     draftClaim.draftClaimCacheTtlDays = claim.draftClaimCacheTtlDays;
 

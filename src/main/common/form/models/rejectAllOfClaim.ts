@@ -8,7 +8,7 @@ import {DefendantTimeline} from 'form/models/timeLineOfEvents/defendantTimeline'
 export class RejectAllOfClaim {
   @IsDefined({message: 'ERRORS.REJECT_ALL_REASON_REQUIRED'})
   @IsIn(Object.values(RejectAllOfClaimType), {message: 'ERRORS.REJECT_ALL_REASON_REQUIRED'})
-    option: string;
+    option?: string;
 
   howMuchHaveYouPaid?: HowMuchHaveYouPaid;
   whyDoYouDisagree?: WhyDoYouDisagree;
