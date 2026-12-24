@@ -1,11 +1,14 @@
 import config from 'config';
-import {NextFunction, Response} from 'express';
+import express, {NextFunction, Response} from 'express';
+import session from 'express-session';
+import Redis from 'ioredis';
+import {createSessionStore} from 'modules/sessionStore';
 import nock from 'nock';
 import request from 'supertest';
 import {app} from '../../../main/app';
 import {SESSION_EXTEND_URL, SESSION_TIMEOUT_URL} from 'routes/urls';
 import {t} from 'i18next';
-import sessionTimeoutController from '../../../main/routes/sessionTimeoutController';
+import sessionTimeoutController, {checkSessionStatus} from '../../../main/routes/sessionTimeoutController';
 import {AppRequest} from 'models/AppRequest';
 
 jest.mock('../../../main/modules/oidc');
@@ -22,6 +25,60 @@ describe('Session timeout', () => {
   });
 
   describe('GET /session-timeout', () => {
+    it('skips the Redis lookup when the request has no session', async () => {
+      const client = new Redis();
+      const store = createSessionStore(client);
+      const remainingMs = jest.spyOn(store, 'remainingMs');
+      const server = express();
+      server.get(SESSION_TIMEOUT_URL, checkSessionStatus(store));
+      await request(server).get(SESSION_TIMEOUT_URL).set('Accept', 'application/json').expect(200, {expired: true});
+      expect(remainingMs).not.toHaveBeenCalled();
+      client.disconnect();
+    });
+
+    it('reports expiry without clearing cookies or rendering a page on a background request', async () => {
+      const res = await request(app).get(SESSION_TIMEOUT_URL).set('Accept', 'application/json')
+        .set('Cookie', 'citizen-ui-session=expired; caseReference=123; lang=cy').expect(200);
+      expect(res.body).toEqual({expired: true});
+      expect(res.headers['set-cookie']).toBeUndefined();
+      expect(res.headers['cache-control']).toContain('no-store');
+    });
+
+    it('reads the remaining Redis lifetime without rolling the cookie or touching the session', async () => {
+      const client = new Redis();
+      const store = createSessionStore(client);
+      const server = express();
+      server.use(session({secret: 'fixture', store, resave: false, saveUninitialized: false,
+        rolling: true, cookie: {maxAge: 5400000}}));
+      server.get('/login', (req: AppRequest, res) => {
+        req.session.user = {id: 'citizen'} as AppRequest['session']['user'];
+        res.send(req.sessionID);
+      });
+      server.get(SESSION_TIMEOUT_URL, checkSessionStatus(store));
+      const browser = request.agent(server);
+      const login = await browser.get('/login');
+      // Simulate a key whose remaining lifetime differs from its serialized cookie.
+      await client.pexpire(store.prefix + login.text, 29000);
+      const touch = jest.spyOn(store, 'touch');
+      const save = jest.spyOn(store, 'set');
+      const probe = () => browser.get(SESSION_TIMEOUT_URL).set('Accept', 'application/json');
+      const live = await probe().expect(409);
+      expect(live.body.expired).toBe(false);
+      expect(live.body.remainingMs).toBeGreaterThan(0);
+      expect(live.body.remainingMs).toBeLessThanOrEqual(29000);
+      expect(live.headers['set-cookie']).toBeUndefined();
+
+      jest.spyOn(store, 'remainingMs').mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce(-2);
+      const unavailable = await probe().expect(503);
+      expect(unavailable.headers['set-cookie']).toBeUndefined();
+      const expired = await probe().expect(200);
+      expect(expired.body).toEqual({expired: true});
+      expect(expired.headers['set-cookie']).toBeUndefined();
+      expect(touch).not.toHaveBeenCalled();
+      expect(save).not.toHaveBeenCalled();
+      client.disconnect();
+    });
+
     it('should display the session timeout page without the timeout warning', async () => {
       const res = await request(app).get(SESSION_TIMEOUT_URL);
       expect(res.status).toBe(200);

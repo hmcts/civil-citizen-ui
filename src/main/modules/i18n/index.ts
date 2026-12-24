@@ -1,5 +1,6 @@
-import {Express} from 'express';
+import {Express, Request} from 'express';
 import {i18n} from 'i18next';
+import {SESSION_TIMEOUT_URL} from 'routes/urls';
 
 const i18next = require('i18next');
 const i18nextMiddleware = require('i18next-http-middleware');
@@ -30,7 +31,9 @@ export class I18Next {
       .use(i18nextMiddleware.LanguageDetector)
       .init(options);
 
-    app.use(i18nextMiddleware.handle(i18next));
+    app.use(i18nextMiddleware.handle(i18next, {
+      ignoreRoutes: (req: Request) => req.path === SESSION_TIMEOUT_URL && req.headers.accept === 'application/json',
+    }));
     return i18next;
   }
 }

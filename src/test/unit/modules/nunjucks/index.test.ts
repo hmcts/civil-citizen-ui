@@ -65,14 +65,17 @@ describe('Nunjucks configuration', () => {
     ]);
   });
 
-  it('uses the session cookie expiry when it is available', () => {
+  it('renders the rolling page lifetime even when the incoming cookie is about to expire', () => {
     const app = {set: jest.fn(), use: jest.fn()};
     new Nunjucks(false).enableFor(app as never);
     const middleware = app.use.mock.calls[0][0] as Middleware;
     const expiry = new Date(Date.now() + 60000);
     const req = {path: '/test', cookies: {}, session: {user: {id: 'user-id'}, cookie: {expires: expiry}}} as never;
     const res: {locals: Record<string, unknown>} = {locals: {lang: 'en'}};
+    const before = Date.now();
     middleware(req, res, jest.fn());
-    expect((res.locals.sessionTimeout as {expiresAt: number}).expiresAt).toBe(expiry.getTime());
+    const {expiresAt, totalSeconds} = res.locals.sessionTimeout as {expiresAt: number; totalSeconds: number};
+    expect(expiresAt).toBeGreaterThanOrEqual(before + totalSeconds * 1000);
+    expect(expiresAt).toBeLessThanOrEqual(Date.now() + totalSeconds * 1000);
   });
 });

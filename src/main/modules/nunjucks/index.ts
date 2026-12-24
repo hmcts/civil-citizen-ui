@@ -180,7 +180,8 @@ const buildSessionTimeoutLocals = (lang?: string, req?: AppRequest) => {
   const minutesModalVisible = config.get<number>('sessionTimeout.minutesModalVisible');
   const totalMinutes = Math.max(1, Math.floor(cookieMaxAgeMs / 60000));
   const idleMinutesBeforeWarning = Math.max(1, totalMinutes - minutesModalVisible);
-  const expiry = req?.session?.cookie?.expires ? new Date(req.session.cookie.expires) : new Date(Date.now() + cookieMaxAgeMs);
+  // The response rolls the session even when the next automatic renewal is still on cooldown.
+  const expiry = new Date(Date.now() + cookieMaxAgeMs);
   const locale = lang === 'cy' ? 'cy-GB' : 'en-GB';
 
   return {

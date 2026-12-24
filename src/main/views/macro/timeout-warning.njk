@@ -32,15 +32,20 @@
   aria-live="polite"
   aria-labelledby="timeout-warning-dialog-title"
   aria-describedby="at-timer">
-  <h2 id="timeout-warning-dialog-title" class="govuk-heading-l">
+  <h2 id="timeout-warning-dialog-title" class="govuk-heading-l" data-recovery-title="{{ t('COMMON.HEADER.MY_ACCOUNT') }}">
     {{ t('COMMON.TIMEOUT_WARNING.TITLE') }}
   </h2>
   <div class="govuk-body">
     <div class="govuk-timeout-warning__timer timer" aria-hidden="true" aria-relevant="additions"></div>
     <div class="govuk-timeout-warning__at-timer at-timer govuk-visually-hidden" role="status" id="at-timer"></div>
   </div>
-  <button type="button" class="govuk-button dialog-button js-dialog-close" data-module="govuk-button">
-    {{ t('COMMON.TIMEOUT_WARNING.EXTEND_BUTTON') }}
-  </button>
+  {% if csrfToken %}
+    <button type="button" class="govuk-button dialog-button js-dialog-close" data-module="govuk-button">
+      {{ t('COMMON.TIMEOUT_WARNING.EXTEND_BUTTON') }}
+    </button>
+  {% endif %}
+  <a class="govuk-link js-dialog-dashboard" href="{{ urls.DASHBOARD_URL }}" target="_blank" rel="noopener noreferrer"{% if csrfToken %} hidden{% endif %}>
+    {{ t('PAGES.QM.CONFIRMATION_PAGE.GO_TO_DASHBOARD') }} {{ t('COMMON.OPENS_IN_NEW_TAB') }}
+  </a>
 </dialog>
 {% endmacro %}

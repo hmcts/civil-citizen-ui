@@ -38,6 +38,7 @@ export interface PaymentConfirmationContext {
 
 export interface AppSession extends Session {
   user: UserDetails;
+  csrfSecret?: string;
   lang: string | undefined;
   draftId?: string;
   previousUrl: string;
