@@ -77,4 +77,13 @@ describe('HTTP security headers', () => {
     expect(String(policy).split(';')).toContain("object-src 'none'");
     expect(response.headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
   });
+
+  it('lets Google Analytics 4 send its hits', () => {
+    const policy = String(invoke(app).headers['content-security-policy']);
+    const connectSrc = policy.split(';').find(directive => directive.startsWith('connect-src'));
+
+    expect(connectSrc).toBeDefined();
+    expect(connectSrc?.split(' ')).toEqual(expect.arrayContaining(
+      ['*.googletagmanager.com', '*.google-analytics.com', '*.google.com']));
+  });
 });
