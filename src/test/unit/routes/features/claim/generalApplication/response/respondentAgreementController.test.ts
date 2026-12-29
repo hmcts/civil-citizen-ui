@@ -5,7 +5,7 @@ import {Claim} from 'models/claim';
 import {PartyType} from 'models/partyType';
 import {GaResponse} from 'models/generalApplication/response/gaResponse';
 import {ApplicationTypeOption} from 'models/generalApplication/applicationType';
-import {YesNo} from 'form/models/yesNo';
+import {YesNo, YesNoUpperCamelCase} from 'form/models/yesNo';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {getRespondToApplicationCaption} from 'services/features/generalApplication/response/generalApplicationResponseService';
 import * as draftStoreService from 'modules/draft-store/draftStoreService';
@@ -66,6 +66,33 @@ describe('General Application - respondent agreement', () => {
         caption: getRespondToApplicationCaption(applicationType, 'en'),
       }));
       expect(next).not.toHaveBeenCalled();
+    });
+
+    it('should use the shared solicitor wording for a non-Vary Payment Terms application', async () => {
+      const claim = buildClaim();
+      claim.respondent2SameLegalRepresentative = YesNoUpperCamelCase.YES;
+      mockGetCaseData.mockResolvedValue(claim);
+
+      await getHandler(req as never, res as unknown as Response, next);
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        title: 'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.SAME_SOLICITOR_TITLE',
+      }));
+    });
+
+    it('should use the Vary Payment Terms wording for a shared solicitor', async () => {
+      const claim = buildClaim();
+      claim.respondent2SameLegalRepresentative = YesNoUpperCamelCase.YES;
+      mockGetCaseData.mockResolvedValue(claim);
+      gaResponse.generalApplicationType = [ApplicationTypeOption.VARY_PAYMENT_TERMS_OF_JUDGMENT];
+
+      await getHandler(req as never, res as unknown as Response, next);
+      await new Promise((resolve) => setImmediate(resolve));
+
+      expect(res.render).toHaveBeenCalledWith(viewPath, expect.objectContaining({
+        title: 'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.SAME_SOLICITOR_VARY_PAYMENT_TERMS_TITLE',
+      }));
     });
 
     it('should reject when loading the claim fails', async () => {

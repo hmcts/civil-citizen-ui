@@ -3917,6 +3917,8 @@
         "DISAGREE_EXPLANATION": "Explain why you disagree with the application",
         "NEED_TO_TELL": "You need to tell us if you agree that the court should make the order requested by the other party. Choose option Yes or No",
         "TEXT_REVIEW": "Make sure you've reviewed the full application. If you disagree with any part of the application, select 'No' and explain why.",
+        "SAME_SOLICITOR_TITLE": "Have both defendants agreed to the order the applicant asked the court to make?",
+        "SAME_SOLICITOR_VARY_PAYMENT_TERMS_TITLE": "Do both defendants agree the court should make the order that the applicant has requested?",
         "TITLE": "Do you agree that the court should make the order that the other parties have requested?"
       },
       "RESPONDENT_VIEW_APPLICATION": {

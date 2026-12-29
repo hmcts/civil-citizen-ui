@@ -17,17 +17,33 @@ import { getDraftGARespondentResponse } from 'services/features/generalApplicati
 import {GaResponse} from 'models/generalApplication/response/gaResponse';
 import {constructResponseUrlWithIdAndAppIdParams} from 'common/utils/urlFormatter';
 import {getRouteParam} from 'common/utils/routeParamUtils';
+import {YesNoUpperCamelCase} from 'form/models/yesNo';
+import {ApplicationTypeOption} from 'models/generalApplication/applicationType';
 
 const respondentAgreementController = Router();
 const viewPath = 'features/generalApplication/respondent-agreement';
+const sameSolicitorTitle = 'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.SAME_SOLICITOR_TITLE';
+const sameSolicitorVaryPaymentTermsTitle = 'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.SAME_SOLICITOR_VARY_PAYMENT_TERMS_TITLE';
+
+const getRespondentAgreementTitle = (claim: Claim, gaResponse: GaResponse): string => {
+  if (claim.respondent2SameLegalRepresentative !== YesNoUpperCamelCase.YES) {
+    return 'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.TITLE';
+  }
+
+  return gaResponse.generalApplicationType?.includes(ApplicationTypeOption.VARY_PAYMENT_TERMS_OF_JUDGMENT)
+    ? sameSolicitorVaryPaymentTermsTitle
+    : sameSolicitorTitle;
+};
 
 const renderView = async (claimId: string, claim: Claim, form: GenericForm<RespondentAgreement>, lng: string, appId: string, gaResponse: GaResponse, res: Response): Promise<void> => {
   const cancelUrl = await getCancelUrl(claimId, claim);
   const backLinkUrl = BACK_URL;
+  const title = getRespondentAgreementTitle(claim, gaResponse);
   res.render(viewPath, {
     cancelUrl,
     caption: getRespondToApplicationCaption(gaResponse.generalApplicationType, lng),
     backLinkUrl,
+    title,
     form,
   });
 };

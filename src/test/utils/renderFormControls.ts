@@ -64,7 +64,7 @@ export function formControlContext(view: string, language = 'en', state: FormCon
   const isDate = /citizen-dob|date-paid|defendant-dob|payment-date|accept-defendant-offer/.test(view);
   const field = isDate ? view.includes('defendant-dob') ? 'dob[day]' : 'day' : 'option';
   const form = formControlForm(model, state === 'error' ? {[field]: isDate ? 'ERRORS.VALID_DAY' : 'ERRORS.VALID_YES_NO_OPTION'} : {});
-  const titleKey = view.includes('subject-to-frc') ? 'PAGES.SUBJECT_TO_FRC.TITLE' : view.includes('frc-band-agreed') ? 'PAGES.FRC_BAND_AGREED.TITLE' : view.includes('expert-evidence') ? 'PAGES.DEFENDANT_EXPERT_EVIDENCE.TITLE' : view.includes('request-extra') ? 'PAGES.REQUEST_EXTRA_4WEEKS.PAGE_TITLE' : 'PAGES.ADMISSION_PAYMENT_DATE.TITLE';
+  const titleKey = view.includes('respondent-agreement') ? 'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.TITLE' : view.includes('subject-to-frc') ? 'PAGES.SUBJECT_TO_FRC.TITLE' : view.includes('frc-band-agreed') ? 'PAGES.FRC_BAND_AGREED.TITLE' : view.includes('expert-evidence') ? 'PAGES.DEFENDANT_EXPERT_EVIDENCE.TITLE' : view.includes('request-extra') ? 'PAGES.REQUEST_EXTRA_4WEEKS.PAGE_TITLE' : 'PAGES.ADMISSION_PAYMENT_DATE.TITLE';
   const content = (text: string) => [{type: ClaimSummaryType.MAINTITLE, data: {text}}];
   return {t, lang: language, form, csrf: 'fixture-csrf', pageTitle: titleKey,
     ...(view.includes('request-extra') ? {} : {title: view.includes('expert-evidence') ? t(titleKey) : titleKey}),
