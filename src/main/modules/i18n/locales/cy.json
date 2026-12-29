@@ -3915,6 +3915,8 @@
         "DISAGREE_EXPLANATION": "Esboniwch pam rydych yn anghytuno â’r cais",
         "NEED_TO_TELL": "Mae arnoch angen dweud wrthym os ydych yn cytuno y dylai'r llys wneud y gorchymyn y gofynnwyd amdano gan y parti arall. Dewiswch opsiwn: Ydw neu Nac ydw",
         "TEXT_REVIEW": "Gwnewch yn siŵr eich bod wedi adolygu’r cais yn llawn. Os ydych yn anghytuno ag unrhyw ran o’r cais, dewiswch ‘Nac ydw’ ac esboniwch pam.",
+        "SAME_SOLICITOR_TITLE": "A yw’r ddau ddiffynnydd wedi cytuno i’r gorchymyn y gofynnodd yr hawlydd i’r llys ei wneud?",
+        "SAME_SOLICITOR_VARY_PAYMENT_TERMS_TITLE": "A yw’r ddau ddiffynnydd yn cytuno y dylai’r llys wneud y gorchymyn y mae’r hawlydd wedi gofyn amdano?",
         "TITLE": "Ydych chi’n cytuno y dylai’r llys wneud y gorchymyn y mae’r partïon eraill wedi gofyn amdano?"
       },
       "RESPONDENT_VIEW_APPLICATION": {

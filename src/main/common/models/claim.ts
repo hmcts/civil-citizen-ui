@@ -116,6 +116,7 @@ export class Claim {
   respondent1ResponseDeadline: Date;
   claimDetails: ClaimDetails;
   respondent1?: Party;
+  respondent2SameLegalRepresentative?: YesNoUpperCamelCase;
   statementOfMeans?: StatementOfMeans;
   fullAdmission?: FullAdmission;
   partialAdmission?: PartialAdmission;

@@ -7,11 +7,11 @@
 {% from "../../macro/heading-with-caption.njk" import headingWithCaption %}
 
 {% block pageTitle %}
-  {{ setPageTitle(t, 'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.TITLE') }}
+  {{ setPageTitle(t, title) }}
 {% endblock %}
 
 {% block nestedContent %}
-{{ headingWithCaption(t,caption,'PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.TITLE' ) }}
+{{ headingWithCaption(t,caption,title ) }}
   <form method="post" novalidate>
     {{ csrfProtection(csrf) }}
     {% set noHtml %}
@@ -28,7 +28,7 @@
       }) }}
     {% endset %}
 
-    {{ yesNoRadioButton(t, 'option', 'option', t('PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.TITLE'),
+    {{ yesNoRadioButton(t, 'option', 'option', t(title),
           form,
           t('PAGES.GENERAL_APPLICATION.RESPONDENT_AGREEMENT.TEXT_REVIEW'),{noHtml:noHtml, yes: 'COMMON.VARIATION_2.YES', no: 'COMMON.VARIATION_2.NO', isPageHeading: false, legendClasses: 'govuk-visually-hidden'}) }}
     {{ addButton(t, 'CONTINUE', cancelUrl) }}
