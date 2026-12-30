@@ -319,24 +319,10 @@ export class OidcMiddleware {
           !!appReq.session?.firstContact?.claimId &&
           !!appReq.session?.firstContact?.pin;
 
-        // A session cookie with no authenticated session means the session
-        // expired or was signed out in another tab. Show the timeout page so
-        // form submissions do not silently send the user back to the
-        // dashboard/sign-in journey.
-        // Logout must remain reachable when the browser has a stale session
-        // cookie. Otherwise an expired local session is redirected to the
-        // timeout page before the logout handler can clear the IDAM session.
-        if (
-          req.cookies?.['citizen-ui-session'] &&
-          // First-contact journeys can have valid anonymous sessions.
-          !requestIsForPinAndPost(req) &&
-          !isFirstContactClaimAssignment &&
-          !isSessionTimeoutPage(req.originalUrl) &&
-          !req.originalUrl.startsWith(SIGN_OUT_URL)
-        ) {
-          return res.redirect(SESSION_TIMEOUT_URL);
-        }
-
+        // Public pages (eligibility, make-claim, contact us, etc.) never need a signed-in user,
+        // so they are let through before the session-timeout check. Otherwise an anonymous
+        // session cookie set by a public page (e.g. /make-claim) sends a new visitor to
+        // "You have been signed out" on the next page.
         if (
           req.path === UNAUTHORISED_URL ||
           requestIsForPinAndPost(req) ||
@@ -353,6 +339,24 @@ export class OidcMiddleware {
           isSessionExtendUrl(req.originalUrl)
         ) {
           return next();
+        }
+
+        // A session cookie with no authenticated session means the session
+        // expired or was signed out in another tab. Show the timeout page so
+        // form submissions do not silently send the user back to the
+        // dashboard/sign-in journey.
+        // Logout must remain reachable when the browser has a stale session
+        // cookie. Otherwise an expired local session is redirected to the
+        // timeout page before the logout handler can clear the IDAM session.
+        if (
+          req.cookies?.['citizen-ui-session'] &&
+          // First-contact journeys can have valid anonymous sessions.
+          !requestIsForPinAndPost(req) &&
+          !isFirstContactClaimAssignment &&
+          !isSessionTimeoutPage(req.originalUrl) &&
+          !req.originalUrl.startsWith(SIGN_OUT_URL)
+        ) {
+          return res.redirect(SESSION_TIMEOUT_URL);
         }
 
         if (requestIsForAssigningClaimForDefendant(req)) {

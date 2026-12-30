@@ -389,6 +389,21 @@ describe('OIDC middleware', () => {
       expect(res.redirect).not.toHaveBeenCalled();
     });
 
+    it.each([
+      `${BASE_ELIGIBILITY_URL}/known-claim-amount`,
+      BASE_ELIGIBILITY_URL,
+      '/make-claim',
+    ])('allows public page %s through when the start page has set an anonymous session cookie', async url => {
+      const {res, next} = await invoke(authGate, {
+        originalUrl: url,
+        cookies: {'citizen-ui-session': 'anonymous-session'},
+        session: createSession(),
+      });
+
+      expect(next).toHaveBeenCalledWith();
+      expect(res.redirect).not.toHaveBeenCalled();
+    });
+
     it('redirects a protected page with an expired session cookie to timeout', async () => {
       const {res, next} = await invoke(authGate, {
         originalUrl: DASHBOARD_URL,

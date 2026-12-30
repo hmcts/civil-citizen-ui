@@ -58,9 +58,6 @@ Each hold in `.github/renovate.json` gives its reason in `description`.
 | Package | Held below | In use | Reason |
 |---|---|---|---|
 | `typescript` | 6.1.0 | 6.0.3 | typescript-eslint 8 only supports TypeScript below 6.1.0 |
-| `@types/config` | 4.0.0 | 3.3.5 | Version 4 is an empty stub; `config` ships its own types |
-| `@types/glob` | 9.0.0 | 8.1.0 | Version 9 is an empty stub; `glob` ships its own types |
-| `@types/uuid` | 11.0.0 | 10.0.0 | Version 11 is an empty stub; `uuid` ships its own types |
 | `@types/multer` | 3.0.0 | 2.3.0 | Matches Multer 2 |
 | `@types/supertest` | 8.0.0 | 7.2.1 | Matches Supertest 7 |
 | `@types/chai` | 6.0.0 | 5.2.3 | Matches the Chai 5 test tooling |
@@ -74,7 +71,6 @@ Each hold in `.github/renovate.json` gives its reason in `description`.
 
 These need checking:
 
-- `@types/node` is held below 25.0.0 to "keep Node types on the supported Node 24 runtime", but `.nvmrc` and `engines` are now Node 26.13.1, and `@types/node` is on 24.19.2. Raise the hold to below 27.0.0 so the types follow the runtime.
 - `@types/chai` is held to Chai 5 types, but `chai` is now 6.3.0. Check whether the test tooling still needs the Chai 5 types.
 
 When a Renovate PR fails the build on every rebase, find the cause and add a hold with its reason rather than leaving the PR open: with `rebaseWhen: behind-base-branch`, a PR that can never pass is rebuilt on every merge to `master`.

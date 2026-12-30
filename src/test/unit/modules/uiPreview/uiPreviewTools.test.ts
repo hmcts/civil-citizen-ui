@@ -25,18 +25,18 @@ describe('preview Node runtime', () => {
   it('reports an unsupported engine range instead of silently misinterpreting it', () => {
     expect(() => assertSupportedNode('25.0.0', '^24.18.0')).toThrow('Unsupported package.json Node requirement');
   });
-  it.each(['26.13.1', 'v26.13.1'])('honours the exact Node pin %s', requirement => {
-    expect(() => assertSupportedNode('26.13.1', requirement, '26.13.1')).not.toThrow();
-    for (const version of ['26.13.0', '26.13.2', '26.14.0', '27.0.0', '25.99.99', '26.13.1-rc.1', 'invalid']) {
-      expect(() => assertSupportedNode(version, requirement, '26.13.1')).toThrow(`Use Node ${requirement} from package.json (running ${version})`);
+  it.each(['26.15.1', 'v26.15.1'])('honours the exact Node pin %s', requirement => {
+    expect(() => assertSupportedNode('26.15.1', requirement, '26.15.1')).not.toThrow();
+    for (const version of ['26.15.0', '26.15.2', '27.0.0', '25.99.99', '26.15.1-rc.1', 'invalid']) {
+      expect(() => assertSupportedNode(version, requirement, '26.15.1')).toThrow(`Use Node ${requirement} from package.json (running ${version})`);
     }
   });
   it('accepts the configured runner patch alongside an exact engine pin', () => {
-    expect(() => assertSupportedNode('26.13.0', 'v26.13.1', '26.13.0')).not.toThrow();
-    expect(() => assertSupportedNode('26.13.1', 'v26.13.1', '26.13.0')).not.toThrow();
-    expect(() => assertSupportedNode('26.13.2', 'v26.13.1', '26.13.0')).toThrow();
-    expect(() => assertSupportedNode('26.12.0', 'v26.13.1', '26.12.0')).toThrow();
-    expect(() => assertSupportedNode('26.13.0', '>=26.13.1', '26.13.0')).toThrow();
+    expect(() => assertSupportedNode('26.15.0', 'v26.15.1', '26.15.0')).not.toThrow();
+    expect(() => assertSupportedNode('26.15.1', 'v26.15.1', '26.15.0')).not.toThrow();
+    expect(() => assertSupportedNode('26.15.2', 'v26.15.1', '26.15.0')).toThrow();
+    expect(() => assertSupportedNode('26.14.0', 'v26.15.1', '26.14.0')).toThrow();
+    expect(() => assertSupportedNode('26.15.0', '>=26.15.1', '26.15.0')).toThrow();
   });
   it('reads the declared package.json requirement when no override is supplied', () => {
     const requirement = require('../../../../../package.json').engines.node;

@@ -33,4 +33,4 @@ Scenario('Response with RejectAll and DisputeAll - Claimant Welsh - GA (Ask for 
   await I.amOnPage('/dashboard');
   await I.click(claimNumber);
   await createGASteps.askForMoreTimeCourtOrderGA(claimRef, 'Miss Jane Doe v Sir John Doe');
-});
+}).tag('@thin-full-stack');
