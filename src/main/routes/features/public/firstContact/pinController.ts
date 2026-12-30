@@ -1,6 +1,11 @@
 import {NextFunction, Request, RequestHandler, Response, Router} from 'express';
 import config from 'config';
-import {FIRST_CONTACT_ACCESS_DENIED_URL, FIRST_CONTACT_CLAIM_SUMMARY_URL, FIRST_CONTACT_PIN_URL} from '../../../urls';
+import {
+  FIRST_CONTACT_ACCESS_DENIED_URL,
+  FIRST_CONTACT_CLAIM_REFERENCE_URL,
+  FIRST_CONTACT_CLAIM_SUMMARY_URL,
+  FIRST_CONTACT_PIN_URL,
+} from '../../../urls';
 import {GenericForm} from 'form/models/genericForm';
 import {PinType} from 'models/firstContact/pin';
 import {CivilServiceClient} from 'client/civilServiceClient';
@@ -10,6 +15,7 @@ import {saveDraftClaim} from 'modules/draft-store/draftStoreService';
 import {Claim} from 'models/claim';
 import {getFirstContactData, saveFirstContactData} from 'services/firstcontact/firstcontactService';
 import {encryptSessionValue} from 'services/firstcontact/sessionValueCrypto';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const pinController = Router();
 const pinViewPath = 'features/public/firstContact/pin';
@@ -53,8 +59,11 @@ pinController.post(FIRST_CONTACT_PIN_URL, (async (req: Request, res: Response, n
           await saveDraftClaim(claim.id, claim, true);
           const ciphertext = encryptSessionValue(YesNo.YES, pin);
           req.session = saveFirstContactData(req.session as AppSession, {claimId: claim.id, pin: ciphertext});
+          await saveSession(req);
           res.redirect(FIRST_CONTACT_CLAIM_SUMMARY_URL);
         }
+      } else {
+        res.redirect(FIRST_CONTACT_CLAIM_REFERENCE_URL);
       }
     }
   } catch (error) {

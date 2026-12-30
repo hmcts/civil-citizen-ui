@@ -22,6 +22,7 @@ import config from 'config';
 import {getClaimById} from 'modules/utilityService';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import {createNoValidDocumentsError, FILE_UPLOAD_SOURCE} from 'common/utils/fileUploadUtils';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const checkAnswersViewPath = 'features/caseProgression/check-answers';
 const documentUploadCheckAnswerController = Router();
@@ -46,13 +47,14 @@ const hasSelectedDocumentTypes = (claim: Claim): boolean => {
     .some(types => types?.some(type => type?.selected));
 };
 
-const redirectWithNoValidDocumentsError = (req: AppRequest, res: Response, claim: Claim, claimId: string) => {
+const redirectWithNoValidDocumentsError = async (req: AppRequest, res: Response, claim: Claim, claimId: string): Promise<void> => {
   const [source, url] = hasSelectedDocumentTypes(claim)
     ? [FILE_UPLOAD_SOURCE.CP_UPLOAD_DOCUMENTS, CP_UPLOAD_DOCUMENTS_URL]
     : [FILE_UPLOAD_SOURCE.CP_TYPE_OF_DOCUMENTS, TYPES_OF_DOCUMENTS_URL];
   req.session.fileUpload = JSON.stringify(createNoValidDocumentsError());
   req.session.fileUploadSource = source;
-  req.session.save(() => res.redirect(constructResponseUrlWithIdParams(claimId, url)));
+  await saveSession(req);
+  res.redirect(constructResponseUrlWithIdParams(claimId, url));
 };
 
 function renderView(res: Response, form: GenericForm<DocumentUploadSubmissionForm>, claim: Claim, claimId: string, summarySections: DocumentUploadSections) {
@@ -74,11 +76,11 @@ documentUploadCheckAnswerController.get(CP_CHECK_ANSWERS_URL, (async (req: AppRe
     req.session.previousUrl = req.originalUrl;
     const claim = await getClaimById(claimId, req,true);
     if (!hasUploadDraft(claim)) {
-      return redirectWithNoValidDocumentsError(req, res, claim, claimId);
+      return await redirectWithNoValidDocumentsError(req, res, claim, claimId);
     }
     const summarySections = getSummarySections(getUploadedDocuments(claim), claimId, claim.isSmallClaimsTrackDQ, lang);
     if (summarySections === null) {
-      return redirectWithNoValidDocumentsError(req, res, claim, claimId);
+      return await redirectWithNoValidDocumentsError(req, res, claim, claimId);
     }
     const form = new GenericForm(new DocumentUploadSubmissionForm());
     renderView(res, form, claim, claimId, summarySections);
@@ -96,7 +98,7 @@ documentUploadCheckAnswerController.post(CP_CHECK_ANSWERS_URL, (async (req: Requ
     const claim = await getClaimById(claimId, req, true);
     const uploadedDocuments = getUploadedDocuments(claim);
     if (!hasUploadDraft(claim)) {
-      return redirectWithNoValidDocumentsError(appReq, res, claim, claimId);
+      return await redirectWithNoValidDocumentsError(appReq, res, claim, claimId);
     }
     const form = new GenericForm<DocumentUploadSubmissionForm>(new DocumentUploadSubmissionForm(req.body?.signed));
     await form.validate();

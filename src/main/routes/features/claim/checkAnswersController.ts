@@ -30,6 +30,7 @@ import {CcdFieldError, isCallbackFieldValidationError} from 'client/common/error
 import {applyCcdFieldErrorsToCya} from 'common/utils/checkYourAnswer/ccdFieldErrorsOnCya';
 import {t} from 'i18next';
 import {getLng} from 'common/utils/languageToggleUtils';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const {Logger} = require('@hmcts/nodejs-logging');
 const logger = Logger.getLogger('claimCheckAnswersController');
@@ -72,6 +73,14 @@ function renderView(
     pageTitle: 'PAGES.CHECK_YOUR_ANSWER.TITLE',
   });
 }
+
+const saveSessionAfterSubmission = async (req: AppRequest, submittedClaimId: string): Promise<void> => {
+  try {
+    await saveSession(req);
+  } catch (error) {
+    logger.error(`[checkAnswersController] ${error.message} after CCD accept for case ${submittedClaimId}, continuing to confirmation`);
+  }
+};
 
 claimCheckAnswersController.get(CLAIM_CHECK_ANSWERS_URL,
   checkYourAnswersClaimGuard,isFirstTimeInPCQ,
@@ -129,6 +138,7 @@ claimCheckAnswersController.post(CLAIM_CHECK_ANSWERS_URL, checkYourAnswersClaimG
         //res.redirect(paymentUrlWithId);
         res.clearCookie('eligibilityCompleted');
       }
+      await saveSessionAfterSubmission(appReq, submittedClaim.id);
       res.redirect(constructResponseUrlWithIdParams(submittedClaim.id, CLAIM_CONFIRMATION_URL));
     } catch (error) {
       if (isCallbackFieldValidationError(error)) {

@@ -13,6 +13,7 @@ import {generateRedisKey} from 'modules/draft-store/draftStoreService';
 import { createMulterErrorMiddlewareForSingleField, getFileUploadErrorsForSource, FILE_UPLOAD_SOURCE } from 'common/utils/fileUploadUtils';
 import {getRouteParam} from 'common/utils/routeParamUtils';
 import { handleMulterError } from 'services/features/generalApplication/uploadEvidenceDocumentService';
+import {saveSession} from 'common/utils/sessionUtils';
 
 const viewPath = 'features/queryManagement/sendFollowUpQuery';
 const sendFollowUpQueryController = Router();
@@ -88,9 +89,8 @@ sendFollowUpQueryController.post(QM_FOLLOW_UP_MESSAGE, multerMiddleware, (async 
       });
 
     if (handleMulterError(req, FILE_UPLOAD_SOURCE.QM_SEND_FOLLOW_UP)) {
-      return req.session.save(() => {
-        res.redirect(`${currentUrl}`);
-      });
+      await saveSession(req);
+      return res.redirect(currentUrl);
     }
 
     if (action === 'uploadButton') {

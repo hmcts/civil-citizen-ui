@@ -15,6 +15,8 @@ import {GenericForm} from 'form/models/genericForm';
 import {DocumentUploadSubmissionForm} from 'form/models/caseProgression/documentUploadSubmission';
 import {getUploadDocumentsForm} from 'services/features/caseProgression/caseProgressionService';
 import {createMockResponse, createMockSession, getRouteHandler} from '../../../../utils/getRouteHandler';
+import {SESSION_SAVE_FAILED_MESSAGE} from 'common/utils/sessionUtils';
+import {failSessionSave, trackSessionSave} from '../../../../utils/sessionSave';
 
 jest.mock('modules/utilityService', () => ({getClaimById: jest.fn()}));
 jest.mock('modules/draft-store/draftStoreService', () => ({deleteDraftClaimFromStore: jest.fn(), generateRedisKey: jest.fn()}));
@@ -122,6 +124,31 @@ describe.each([CaseRole.CLAIMANT, CaseRole.DEFENDANT])('case-progression check a
       expect(deleteDraftClaimFromStore).not.toHaveBeenCalled();
       expect(JSON.stringify(claim)).toBe(before);
       expect(next).not.toHaveBeenCalled();
+    });
+  });
+
+  describe.each([['GET', get], ['POST', post]])('when the session is saved on %s', (_method, handler) => {
+    beforeEach(() => {
+      delete claim.caseProgression;
+    });
+
+    it('redirects only after the session is saved', async () => {
+      const {save, events} = trackSessionSave(res);
+      req.session.save = save;
+
+      await handler(req, res as unknown as Response, next);
+
+      expect(events).toEqual(['saved', 'redirected']);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('shows the error page and does not redirect when the session cannot be saved', async () => {
+      req.session.save = failSessionSave();
+
+      await handler(req, res as unknown as Response, next);
+
+      expect(next).toHaveBeenCalledWith(new Error(SESSION_SAVE_FAILED_MESSAGE));
+      expect(res.redirect).not.toHaveBeenCalled();
     });
   });
 
