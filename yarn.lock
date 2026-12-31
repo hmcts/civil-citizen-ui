@@ -9301,10 +9301,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hono@npm:4.13.27":
-  version: 4.13.27
-  resolution: "hono@npm:4.13.27"
-  checksum: 10/189acb042d6d5330084ee3248498345a4931f22fc1b3614ede6f6d3c59bead36e001d4514cad9161f439dcf2609f80eee2a79452c0bb0310c402564d8d3e1577
+"hono@npm:5.0.5":
+  version: 5.0.5
+  resolution: "hono@npm:5.0.5"
+  checksum: 10/e5bc31453d365670971e3bda34f7779328866cbdc64778bbc67b2f40c098564c46a6ace1e286a58bc72ce3e7609fa695eb9659dba032e7d1ac4ecb5237be0c69
   languageName: node
   linkType: hard
 
